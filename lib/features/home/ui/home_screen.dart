@@ -245,7 +245,8 @@ class _KitchenSummary extends ConsumerWidget {
                       _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
                   ],
                 ),
-              if (soon.isNotEmpty) ...[
+              // Wait for the names: never show a technical id such as "poulet_cuisses".
+              if (soon.isNotEmpty && names.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: Palette.mangoInk)),
                 const SizedBox(height: 8),
@@ -258,13 +259,14 @@ class _KitchenSummary extends ConsumerWidget {
                         MetaPill(
                           icon: Icons.delete_outline,
                           tone: PillTone.alert,
-                          label: '${names[key]?.nom ?? key} · périmé',
+                          label: '${names[key]?.nom ?? capitalize(key.replaceAll('_', ' '))} · périmé',
                         )
                       else
                         MetaPill(
                           icon: Icons.schedule,
                           tone: PillTone.urgent,
-                          label: '${names[key]?.nom ?? key} · ${_when(value.daysLeft(today)!)}',
+                          label:
+                              '${names[key]?.nom ?? capitalize(key.replaceAll('_', ' '))} · ${_when(value.daysLeft(today)!)}',
                         ),
                   ],
                 ),
