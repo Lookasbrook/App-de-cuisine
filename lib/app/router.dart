@@ -6,12 +6,14 @@ import '../core/widgets/async_view.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
+import '../features/capture/ui/photo_screen.dart';
 import '../features/cook_mode/ui/cook_mode_screen.dart';
 import '../features/cuisine_choice/ui/cuisine_choice_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/ingredients/domain/ingredient.dart';
 import '../features/ingredients/ui/ingredients_screen.dart';
 import '../features/kitchen/ui/kitchen_screen.dart';
+import '../features/kitchen_setup/ui/setup_screen.dart';
 import '../features/recipe/ui/recipe_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
@@ -38,6 +40,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
+      GoRoute(path: '/installation', builder: (_, _) => const SetupScreen()),
       GoRoute(path: '/ma-cuisine', builder: (_, _) => const KitchenScreen()),
       GoRoute(
         path: '/ingredients',

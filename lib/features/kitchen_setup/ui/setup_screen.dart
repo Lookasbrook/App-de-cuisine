@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/analytics/analytics.dart';
+import '../../../core/failure.dart';
+import '../../../core/firebase/feature_flags.dart';
+import '../../../core/widgets/async_view.dart';
+import '../../auth/auth_providers.dart';
+import '../../capture/data/photo_repository.dart';
+import '../../kitchen/data/kitchen_repository.dart';
+import '../../kitchen/domain/kitchen.dart';
+import '../data/assistant_repository.dart';
+import '../domain/assistant.dart';
+
+class SetupScreen extends ConsumerWidget {
+  const SetupScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(title: const Text('Installer ma cuisine')),
+    body: PageBody(
+      child: AsyncView(
+        value: ref.watch(kitchenProvider),
+        onRetry: ref.retryKitchen,
+        builder: (kitchen) => _Chat(kitchen),
+      ),
+    ),
+  );
+}
+
+class _Chat extends ConsumerStatefulWidget {
+  const _Chat(this.kitchen);
+
+  final Kitchen kitchen;
+
+  @override
+  ConsumerState<_Chat> createState() => _ChatState();
+}
+
+class _ChatState extends ConsumerState<_Chat> {
+  final _history = <({String text, bool mine})>[];
+  final _text = TextEditingController();
+  final _scroll = ScrollController();
+  AssistantTurn? _question;
+  Set<String> _selected = {};
+  Failure? _failure;
+  bool _busy = false;
+  late Future<void> Function() _retry = _start;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(analyticsProvider).log('installation_commencee');
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _start() =>
+      _run(() => ref.read(assistantRepositoryProvider).start(installationFrom(widget.kitchen.config)));
+
+  Future<void> _answer(AssistantAnswer answer, String shown) {
+    final question = _question!;
+    _history
+      ..add((text: question.message, mine: false))
+      ..add((text: shown, mine: true));
+    _text.clear();
+    return _run(() async {
+      final next = await ref.read(assistantRepositoryProvider).answer(question, answer);
+      // The only write of the installation, right after the user confirmed the summary.
+      if (question.step == 'verification' && next.step == 'contenu') {
+        final config = configFrom(next.installation);
+        await ref.read(kitchenRepositoryProvider).saveConfig(ref.read(currentUidProvider), config);
+        ref.read(analyticsProvider).log('installation_confirmee', {'appareils': config.equipement.length});
+      }
+      if (question.step == 'confirmer_appareil' && next.step == 'encore_appareil') {
+        final custom = '${question.proposedAppliance?['id']}'.startsWith('perso_');
+        ref.read(analyticsProvider).log('appareil_ajoute', {'perso': custom ? 1 : 0});
+      }
+      return next;
+    });
+  }
+
+  Future<void> _run(Future<AssistantTurn> Function() call) async {
+    if (!mounted) return;
+    _retry = () => _run(call);
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      final next = await call();
+      if (!mounted) return;
+      if (next.step == 'fin') return _finish(next.choices.firstOrNull?.id);
+      ref.read(analyticsProvider).log('installation_etape', {'etape': next.step});
+      setState(() {
+        _question = next;
+        _selected = next.multiple ? next.preselection.toSet() : {};
+      });
+    } catch (error) {
+      if (mounted) setState(() => _failure = Failure.from(error));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        });
+      }
+    }
+  }
+
+  void _finish(String? choice) => context.go(switch (choice) {
+    'photo' when ref.read(photoEnabledProvider) => '/photo',
+    'photo' || 'liste' => '/ingredients',
+    _ => '/ma-cuisine',
+  });
+
+  Future<void> _sendPhoto() async {
+    final repository = ref.read(photoRepositoryProvider);
+    try {
+      final photo = await repository.pick(camera: true);
+      if (photo == null || !mounted) return;
+      setState(() => _busy = true);
+      final path = await repository.upload(ref.read(currentUidProvider), photo);
+      if (mounted) await _answer(AssistantAnswer(photoPath: path), 'Photo envoyée');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      showMessage(context, Failure.from(error).message);
+    }
+  }
+
+  void _toggle(String id) => setState(() {
+    if (id == 'aucun') {
+      _selected = {'aucun'};
+    } else {
+      _selected.remove('aucun');
+      if (!_selected.remove(id)) _selected.add(id);
+    }
+  });
+
+  void _sendText() {
+    final text = _text.text.trim();
+    if (text.isNotEmpty) _answer(AssistantAnswer(text: text), text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final question = _question;
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            controller: _scroll,
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final line in _history) _Bubble(line.text, mine: line.mine),
+              if (_busy)
+                const _Bubble('…', mine: false)
+              else if (_failure case final failure?)
+                _failureView(failure)
+              else if (question != null) ...[
+                Semantics(liveRegion: true, child: _Bubble(question.message, mine: false)),
+                _choices(question),
+              ],
+            ],
+          ),
+        ),
+        if (question != null && question.allowsText && !_busy && _failure == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 8, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _text,
+                    maxLength: 200,
+                    decoration: const InputDecoration(labelText: 'Ou écris ta réponse', counterText: ''),
+                    onSubmitted: (_) => _sendText(),
+                  ),
+                ),
+                if (question.allowsPhoto && ref.watch(photoEnabledProvider))
+                  IconButton(
+                    tooltip: 'Prendre l’appareil en photo',
+                    onPressed: _sendPhoto,
+                    icon: const Icon(Icons.photo_camera_outlined),
+                  ),
+                IconButton(tooltip: 'Envoyer', onPressed: _sendText, icon: const Icon(Icons.send)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _failureView(Failure failure) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      _Bubble(failure.message, mine: false),
+      FilledButton(onPressed: () => _retry(), child: const Text('Réessayer')),
+      OutlinedButton(onPressed: () => context.go('/ma-cuisine'), child: const Text('Remplir à la main')),
+    ],
+  );
+
+  Widget _choices(AssistantTurn question) {
+    if (!question.multiple) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final choice in question.choices)
+            ActionChip(
+              label: Text(choice.label),
+              onPressed: () => _answer(AssistantAnswer(choices: [choice.id]), choice.label),
+            ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final choice in question.choices)
+              FilterChip(
+                label: Text(choice.label),
+                selected: _selected.contains(choice.id),
+                onSelected: (_) => _toggle(choice.id),
+              ),
+          ],
+        ),
+        FilledButton(
+          onPressed: _selected.isEmpty
+              ? null
+              : () => _answer(
+                  AssistantAnswer(choices: _selected.toList()),
+                  [
+                    for (final c in question.choices)
+                      if (_selected.contains(c.id)) c.label,
+                  ].join(', '),
+                ),
+          child: const Text('Continuer'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.text, {required this.mine});
+
+  final String text;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      constraints: const BoxConstraints(maxWidth: 460),
+      decoration: BoxDecoration(
+        color: mine ? Theme.of(context).colorScheme.primaryContainer : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(text),
+    ),
+  );
+}
