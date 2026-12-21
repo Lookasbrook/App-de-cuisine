@@ -15,6 +15,8 @@ Future<void> main() async {
   installErrorHandlers(reporter);
   runApp(
     ProviderScope(
+      // Screens show their own error with a retry button.
+      retry: (_, _) => null,
       overrides: [
         appConfigProvider.overrideWithValue(config),
         crashReporterProvider.overrideWithValue(reporter),

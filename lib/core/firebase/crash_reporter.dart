@@ -49,4 +49,3 @@ void installErrorHandlers(CrashReporter reporter) {
 }
 
 final crashReporterProvider = Provider<CrashReporter>((ref) => LogCrashReporter());
-final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.fromEnvironment());

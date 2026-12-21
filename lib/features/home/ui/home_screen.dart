@@ -13,10 +13,7 @@ class HomeScreen extends ConsumerWidget {
     body: Center(
       child: ref.watch(appConfigProvider).env == AppEnv.prod
           ? null
-          : TextButton(
-              onPressed: ref.read(crashReporterProvider).testCrash,
-              child: const Text('Plantage de test'),
-            ),
+          : TextButton(onPressed: ref.read(crashReporterProvider).testCrash, child: const Text('Plantage de test')),
     ),
   );
 }

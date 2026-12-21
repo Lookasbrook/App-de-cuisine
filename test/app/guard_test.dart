@@ -1,0 +1,59 @@
+import 'package:app_cuisine/app/guard.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const user = SignedIn('u', Profile());
+  const cook = SignedIn('r', Profile(roles: Roles(ressource: ['senegal'])));
+  const admin = SignedIn('a', Profile(roles: Roles(admin: true)));
+  String? go(Session session, String location) => guard(session, Uri.parse(location));
+
+  test("un compte sans rôle ressource n'ouvre pas /ressource", () {
+    for (final path in ['/ressource', '/ressource/recette/x', '/ressource/signalements', '/admin']) {
+      expect(go(user, path), '/', reason: path);
+    }
+  });
+
+  test('la ressource ouvre /ressource mais pas /admin ; l’admin ouvre les deux', () {
+    expect(go(cook, '/ressource/recette/x'), isNull);
+    expect(go(cook, '/admin'), '/');
+    expect(go(admin, '/ressource'), isNull);
+    expect(go(admin, '/admin'), isNull);
+  });
+
+  test('un visiteur va à la connexion, puis revient où il voulait', () {
+    expect(go(const SignedOut(), '/plats?cuisine=senegal'), '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal');
+    expect(go(user, '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal'), '/plats?cuisine=senegal');
+    expect(go(const SignedOut(), '/connexion'), isNull);
+    expect(go(user, '/connexion'), '/');
+  });
+
+  test('pendant le chargement des rôles, rien de protégé ne s’affiche', () {
+    expect(go(const SessionLoading(), '/ressource'), '/chargement?de=%2Fressource');
+    expect(go(const SessionLoading(), '/chargement?de=%2Fressource'), isNull);
+    expect(go(cook, '/chargement?de=%2Fressource'), '/ressource');
+  });
+
+  test('refuse une destination hors de l’app', () {
+    for (final target in ['https://pirate.test', '//pirate.test/x', 'pirate', '/connexion', '/chargement']) {
+      expect(
+        go(user, Uri(path: '/connexion', queryParameters: {'de': target}).toString()),
+        '/',
+        reason: target,
+      );
+    }
+  });
+
+  test('des rôles mal formés ne donnent aucun droit', () {
+    for (final value in [
+      null,
+      'admin',
+      {'admin': 'true'},
+      {'ressource': 'senegal'},
+    ]) {
+      final roles = Roles.fromMap(value);
+      expect(roles.admin, isFalse);
+      expect(roles.canOpenRessource, isFalse);
+    }
+  });
+}
