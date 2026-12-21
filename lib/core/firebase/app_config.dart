@@ -1,0 +1,87 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+enum AppEnv { emulator, dev, prod }
+
+/// Build-time configuration, passed with `--dart-define-from-file`.
+/// Without it the app only ever talks to the local emulators.
+class AppConfig {
+  const AppConfig({required this.env, required this.options, this.googleClientIdIos, this.googleClientIdWeb});
+
+  final AppEnv env;
+  final FirebaseOptions options;
+  final String? googleClientIdIos;
+  final String? googleClientIdWeb;
+
+  bool get isEmulator => env == AppEnv.emulator;
+
+  static const _values = {
+    'APP_ENV': String.fromEnvironment('APP_ENV'),
+    'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    'FIREBASE_MESSAGING_SENDER_ID': String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'),
+    'FIREBASE_STORAGE_BUCKET': String.fromEnvironment('FIREBASE_STORAGE_BUCKET'),
+    'FIREBASE_AUTH_DOMAIN': String.fromEnvironment('FIREBASE_AUTH_DOMAIN'),
+    'FIREBASE_API_KEY_ANDROID': String.fromEnvironment('FIREBASE_API_KEY_ANDROID'),
+    'FIREBASE_API_KEY_IOS': String.fromEnvironment('FIREBASE_API_KEY_IOS'),
+    'FIREBASE_API_KEY_WEB': String.fromEnvironment('FIREBASE_API_KEY_WEB'),
+    'FIREBASE_APP_ID_ANDROID': String.fromEnvironment('FIREBASE_APP_ID_ANDROID'),
+    'FIREBASE_APP_ID_IOS': String.fromEnvironment('FIREBASE_APP_ID_IOS'),
+    'FIREBASE_APP_ID_WEB': String.fromEnvironment('FIREBASE_APP_ID_WEB'),
+    'GOOGLE_CLIENT_ID_IOS': String.fromEnvironment('GOOGLE_CLIENT_ID_IOS'),
+    'GOOGLE_CLIENT_ID_WEB': String.fromEnvironment('GOOGLE_CLIENT_ID_WEB'),
+  };
+
+  factory AppConfig.fromEnvironment() => AppConfig.parse(
+    _values,
+    platform: kIsWeb ? 'WEB' : (defaultTargetPlatform == TargetPlatform.iOS ? 'IOS' : 'ANDROID'),
+    isRelease: kReleaseMode,
+  );
+
+  @visibleForTesting
+  factory AppConfig.parse(Map<String, String> values, {required String platform, required bool isRelease}) {
+    String read(String key) => values[key] ?? '';
+    final name = read('APP_ENV');
+    if (name.isEmpty || name == 'emulator') {
+      if (isRelease) {
+        throw StateError('Version release sans configuration : ajoute --dart-define-from-file=config/prod.json');
+      }
+      return const AppConfig(
+        env: AppEnv.emulator,
+        options: FirebaseOptions(
+          apiKey: 'demo-key',
+          appId: '1:1234567890:android:0000000000000000000000',
+          messagingSenderId: '1234567890',
+          projectId: 'demo-app-cuisine',
+          storageBucket: 'demo-app-cuisine.appspot.com',
+        ),
+      );
+    }
+    final env = switch (name) {
+      'dev' => AppEnv.dev,
+      'prod' => AppEnv.prod,
+      _ => throw StateError('APP_ENV inconnu : $name'),
+    };
+    String required(String key) {
+      final value = read(key);
+      if (value.isEmpty) throw StateError('Configuration $name incomplète : $key manque.');
+      return value;
+    }
+
+    String? optional(String key) => read(key).isEmpty ? null : read(key);
+
+    return AppConfig(
+      env: env,
+      options: FirebaseOptions(
+        apiKey: required('FIREBASE_API_KEY_$platform'),
+        appId: required('FIREBASE_APP_ID_$platform'),
+        messagingSenderId: required('FIREBASE_MESSAGING_SENDER_ID'),
+        projectId: required('FIREBASE_PROJECT_ID'),
+        storageBucket: required('FIREBASE_STORAGE_BUCKET'),
+        authDomain: optional('FIREBASE_AUTH_DOMAIN'),
+        iosClientId: optional('GOOGLE_CLIENT_ID_IOS'),
+      ),
+      googleClientIdIos: optional('GOOGLE_CLIENT_ID_IOS'),
+      googleClientIdWeb: optional('GOOGLE_CLIENT_ID_WEB'),
+    );
+  }
+}

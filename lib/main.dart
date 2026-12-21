@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/app.dart';
+import 'core/analytics/analytics.dart';
+import 'core/firebase/app_config.dart';
+import 'core/firebase/crash_reporter.dart';
+import 'core/firebase/firebase_bootstrap.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final config = AppConfig.fromEnvironment();
+  await bootstrapFirebase(config);
+  final reporter = await createCrashReporter(config);
+  installErrorHandlers(reporter);
+  runApp(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        crashReporterProvider.overrideWithValue(reporter),
+        analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
+      ],
+      child: const App(),
+    ),
+  );
+}
