@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 /// An error whose message can be shown to the user as is.
 class Failure implements Exception {
@@ -12,6 +13,8 @@ class Failure implements Exception {
 
   factory Failure.from(Object error) {
     if (error is Failure) return error;
+    // The user only sees a simple sentence: keep the technical cause for developers.
+    debugPrint('[erreur] ${error is FirebaseException ? '${error.plugin}/${error.code}: ${error.message}' : error}');
     if (error is FirebaseFunctionsException) {
       final details = error.details;
       final reason = details is Map ? details['raison'] as String? : null;

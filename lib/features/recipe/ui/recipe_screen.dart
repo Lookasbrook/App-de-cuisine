@@ -8,6 +8,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
+import '../../report/ui/report_sheet.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/shopping.dart';
@@ -130,6 +131,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     ],
                   ),
                 ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ReportButton(recipe: recipe),
+              ),
             ],
           ),
         ),

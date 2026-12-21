@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/async_view.dart';
+import '../features/admin/ui/admin_screen.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
 import '../features/capture/ui/photo_screen.dart';
+import '../features/contribute/ui/contribute_screen.dart';
 import '../features/cook_mode/ui/cook_mode_screen.dart';
 import '../features/cuisine_choice/ui/cuisine_choice_screen.dart';
 import '../features/home/ui/home_screen.dart';
@@ -17,6 +19,7 @@ import '../features/kitchen_setup/ui/setup_screen.dart';
 import '../features/recipe/ui/recipe_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
+import '../features/ressource/review_queue/ui/review_queue_screen.dart';
 import '../features/suggestions/ui/suggestions_screen.dart';
 import 'guard.dart';
 
@@ -69,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/ressource',
         builder: (_, _) => const RessourceScreen(),
         routes: [
+          GoRoute(path: 'signalements', builder: (_, _) => const ReviewQueueScreen()),
           GoRoute(
             path: 'recette/:id',
             builder: (_, state) {
@@ -81,10 +85,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(
-        path: '/admin',
-        builder: (_, _) => const Scaffold(body: Center(child: Text('Tableau de bord'))),
-      ),
+      GoRoute(path: '/contribuer', builder: (_, _) => const ContributeScreen()),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
     ],
   );
   ref.onDispose(router.dispose);

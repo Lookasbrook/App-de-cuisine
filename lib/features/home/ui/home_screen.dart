@@ -87,6 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 if (kitchen.hasValue && kitchen.value!.config == null)
                   _link('Installer ma cuisine avec l’assistant', '/installation', Icons.chat_bubble_outline),
+                _link('Ajoute les recettes de ton pays', '/contribuer', Icons.public),
                 if (roles.canOpenRessource) _link('Mes recettes à valider', '/ressource', Icons.menu_book_outlined),
                 if (roles.admin) _link('Tableau de bord', '/admin', Icons.admin_panel_settings_outlined),
                 if (ref.watch(appConfigProvider).env != AppEnv.prod)
