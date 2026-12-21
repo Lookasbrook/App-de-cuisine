@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
+import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
@@ -45,7 +46,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                 message: "Aucune recette validée pour l'instant. Je préfère te le dire que d'en inventer une.",
                 actions: [
                   FilledButton(
-                    onPressed: () => context.go('/cuisines'),
+                    onPressed: () => context.goFromHome('/cuisines'),
                     child: const Text('Choisir une autre cuisine'),
                   ),
                 ],

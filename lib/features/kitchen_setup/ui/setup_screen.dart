@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/feature_flags.dart';
+import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/auth_providers.dart';
 import '../../capture/data/photo_repository.dart';
@@ -115,7 +115,7 @@ class _ChatState extends ConsumerState<_Chat> {
     }
   }
 
-  void _finish(String? choice) => context.go(switch (choice) {
+  void _finish(String? choice) => context.goFromHome(switch (choice) {
     'photo' when ref.read(photoEnabledProvider) => '/photo',
     'photo' || 'liste' => '/ingredients',
     _ => '/ma-cuisine',
@@ -205,7 +205,7 @@ class _ChatState extends ConsumerState<_Chat> {
     children: [
       _Bubble(failure.message, mine: false),
       FilledButton(onPressed: () => _retry(), child: const Text('Réessayer')),
-      OutlinedButton(onPressed: () => context.go('/ma-cuisine'), child: const Text('Remplir à la main')),
+      OutlinedButton(onPressed: () => context.goFromHome('/ma-cuisine'), child: const Text('Remplir à la main')),
     ],
   );
 

@@ -62,6 +62,7 @@ void main() {
     expect(kitchen.articles.keys, {'oeuf', 'petits_pois'});
     expect(kitchen.articles['petits_pois']!.zone, Zone.freezer);
 
+    expect(find.byType(BackButton), findsOneWidget);
     await tapText(tester, 'Québec');
     expect(suggestions.asked, ['quebec']);
     expect(find.textContaining('Il manque 1 ingrédient : lait'), findsOneWidget);

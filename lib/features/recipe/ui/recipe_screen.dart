@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
+import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
@@ -22,7 +23,9 @@ class RecipeGone extends StatelessWidget {
   Widget build(BuildContext context) => MessageView(
     icon: Icons.menu_book_outlined,
     message: "Cette recette n'est plus disponible. Sa cuisinière est peut-être en train de la corriger.",
-    actions: [FilledButton(onPressed: () => context.go('/cuisines'), child: const Text('Choisir un autre plat'))],
+    actions: [
+      FilledButton(onPressed: () => context.goFromHome('/cuisines'), child: const Text('Choisir un autre plat')),
+    ],
   );
 }
 
