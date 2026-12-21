@@ -1,0 +1,21 @@
+.env
+*.env
+GoogleService-Info.plist
+google-services.json
+firebase_options.dart
+serviceAccount*.json
+.firebase/
+node_modules/
+build/
+.dart_tool/
+.DS_Store
+_to_delete/
+
+# Config Firebase locale (dev/prod) : jamais dans git
+config/*.json
+!config/example.json
+.secret.local
+functions/lib/
+*-debug.log
+banc_essai/photos/
+banc_essai/resultats/
