@@ -5,7 +5,7 @@ Les consignes sont dans `functions/src/prompts/`, versionnées dans git (`VERSIO
 ## Règles communes
 
 1. **Ne jamais inventer une recette.** Aucun appel ne demande une recette ou une idée de plat. Le choix des plats est un calcul. `structurerRecette` ne fait que mettre en forme ce que la personne a dit.
-2. **Liste fermée.** La consigne contient la liste, le schéma JSON impose une énumération, et le code filtre la réponse. Seul le filtre du code est une garantie ; les deux autres améliorent la qualité.
+2. **Liste fermée.** La consigne contient la liste et le code filtre la réponse. Seul le filtre du code est une garantie. Le schéma n'impose pas d'énumération de 150 valeurs : Gemini peut refuser un schéma aussi large, et ce n'est pas vérifiable sans clé.
 3. **JSON imposé** (`responseMimeType: application/json` et schéma), température 0, délai de 30 s, un seul nouvel essai si la réponse est illisible.
 4. **Le contenu fourni est une donnée.** Un texte écrit sur un emballage ou dans l'explication ne change pas la consigne. Même si le modèle se laisse tromper, il ne peut rendre que des ids filtrés, et rien n'est écrit sans confirmation.
 5. Aucune donnée personnelle n'est envoyée : ni uid, ni courriel, ni nom.
@@ -29,7 +29,7 @@ LISTE (id : nom, synonymes)
 {{liste}}
 ```
 
-Schéma : `{ingredients: [{id: enum, confiance: number}], horsListe: integer}`.
+Schéma : `{ingredients: [{id: string, confiance: number}], horsListe: integer}`.
 
 ## `structurerRecette`
 

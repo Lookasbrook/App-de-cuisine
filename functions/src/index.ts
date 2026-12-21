@@ -1,1 +1,1 @@
-export {};
+export { proposerPlats } from "./proposerPlats.js";
