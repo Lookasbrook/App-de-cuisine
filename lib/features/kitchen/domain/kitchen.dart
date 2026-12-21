@@ -108,11 +108,11 @@ class Kitchen {
       if (!value.isExpired(today)) key,
   };
 
-  /// Items still good but close to their date, soonest first.
+  /// Items past or close to their date, soonest first (expired ones lead: they need a decision).
   List<MapEntry<String, PantryItem>> useSoon(DateTime today) {
     final soon = [
       for (final entry in articles.entries)
-        if (entry.value.daysLeft(today) case final days? when days >= 0 && days <= useSoonDays) entry,
+        if (entry.value.daysLeft(today) case final days? when days <= useSoonDays) entry,
     ];
     return soon..sort((a, b) => a.value.peremption!.compareTo(b.value.peremption!));
   }
@@ -120,5 +120,28 @@ class Kitchen {
   Map<String, PantryItem> inZone(Zone zone) => {
     for (final MapEntry(:key, :value) in articles.entries)
       if (value.zone.within(zones) == zone) key: value,
+  };
+}
+
+const _months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+/// "AAAA-MM-JJ" as people say it: "21 déc." (the year only when it is not this year).
+String formatShortDay(String day, DateTime today) {
+  final date = DateTime.tryParse(day);
+  if (date == null) return day;
+  final text = '${date.day} ${_months[date.month - 1]}';
+  return date.year == today.year ? text : '$text ${date.year}';
+}
+
+/// What an expiry date means today, in words.
+String describeExpiry(PantryItem item, DateTime today) {
+  final days = item.daysLeft(today);
+  if (days == null) return '';
+  final date = formatShortDay(item.peremption!, today);
+  return switch (days) {
+    < 0 => 'périmé depuis le $date',
+    0 => 'à utiliser aujourd’hui',
+    1 => 'à utiliser demain',
+    _ => 'à utiliser avant le $date',
   };
 }

@@ -40,6 +40,7 @@ class MetaPill extends StatelessWidget {
       PillTone.neutral => (Palette.sunken, Palette.ink),
       PillTone.good => (Palette.leafSoft, Palette.leafDeep),
       PillTone.urgent => (Palette.mangoSoft, Palette.mangoInk),
+      PillTone.alert => (const Color(0xFFF8DEDA), Palette.chili),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -62,7 +63,7 @@ class MetaPill extends StatelessWidget {
   }
 }
 
-enum PillTone { neutral, good, urgent }
+enum PillTone { neutral, good, urgent, alert }
 
 /// The main action of a screen, pinned at the bottom, within thumb reach.
 class BottomAction extends StatelessWidget {

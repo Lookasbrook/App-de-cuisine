@@ -215,7 +215,8 @@ class _KitchenSummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final names = ref.watch(ingredientsByIdProvider).value ?? const <String, Ingredient>{};
-    final soon = kitchen.useSoon(ref.watch(clockProvider)());
+    final today = ref.watch(clockProvider)();
+    final soon = kitchen.useSoon(today);
     final count = kitchen.articles.length;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -252,11 +253,18 @@ class _KitchenSummary extends ConsumerWidget {
                   runSpacing: 8,
                   children: [
                     for (final MapEntry(:key, :value) in soon.take(6))
-                      MetaPill(
-                        icon: Icons.schedule,
-                        tone: PillTone.urgent,
-                        label: '${names[key]?.nom ?? key} · ${_when(value.daysLeft(ref.watch(clockProvider)())!)}',
-                      ),
+                      if (value.daysLeft(today)! < 0)
+                        MetaPill(
+                          icon: Icons.delete_outline,
+                          tone: PillTone.alert,
+                          label: '${names[key]?.nom ?? key} · périmé',
+                        )
+                      else
+                        MetaPill(
+                          icon: Icons.schedule,
+                          tone: PillTone.urgent,
+                          label: '${names[key]?.nom ?? key} · ${_when(value.daysLeft(today)!)}',
+                        ),
                   ],
                 ),
               ],
@@ -292,11 +300,10 @@ class _ZoneCount extends StatelessWidget {
         children: [
           Icon(zone.icon, size: 20, color: zone.ink),
           Expanded(
-            child: Text(
-              zone.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink)),
             ),
           ),
           Text('$count', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: zone.ink, height: 1)),
