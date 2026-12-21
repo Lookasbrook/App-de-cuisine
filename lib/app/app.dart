@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/widgets/ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'router.dart';
@@ -13,5 +16,6 @@ class App extends ConsumerWidget {
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     routerConfig: ref.watch(routerProvider),
+    builder: (context, child) => ScaledIcons(child: child!),
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -113,9 +114,11 @@ class _CookingState extends ConsumerState<_Cooking> {
   void _go(int index) {
     if (index >= widget.recipe.etapes.length) {
       ref.read(analyticsProvider).log('cuisson_terminee', {'recette': widget.recipe.id});
+      HapticFeedback.mediumImpact();
       return setState(() => _finished = true);
     }
     ref.read(analyticsProvider).log('cuisson_etape', {'etape': index + 1});
+    HapticFeedback.selectionClick();
     setState(() => _index = index);
   }
 
@@ -127,6 +130,8 @@ class _CookingState extends ConsumerState<_Cooking> {
     final step = steps[_index];
     final running = _timers.any((t) => t.step == _index);
     final last = _index == steps.length - 1;
+    // People who ask the system for less motion get instant changes.
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -134,10 +139,12 @@ class _CookingState extends ConsumerState<_Cooking> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: (_index + 1) / steps.length,
-              minHeight: 6,
-              semanticsLabel: 'Avancement',
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (_index + 1) / steps.length),
+              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              builder: (_, value, _) =>
+                  LinearProgressIndicator(value: value, minHeight: 6, semanticsLabel: 'Avancement'),
             ),
           ),
         ),
@@ -147,33 +154,52 @@ class _CookingState extends ConsumerState<_Cooking> {
             child: Column(spacing: 8, children: [for (final timer in _timers) _timerBar(timer)]),
           ),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 20,
-              children: [
-                Text(
-                  'Étape ${_index + 1} sur ${steps.length}',
-                  style: theme.textTheme.labelLarge?.copyWith(color: Palette.leaf),
-                ),
-                Text(
-                  step.texte,
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 26, height: 1.4, fontWeight: FontWeight.w500),
-                ),
-                if (step.minuteur case final seconds? when !running)
-                  FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Palette.mangoSoft,
-                      foregroundColor: Palette.mangoInk,
-                      minimumSize: const Size(0, 56),
+          child: AnimatedSwitcher(
+            duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween(begin: const Offset(0.04, 0), end: Offset.zero).animate(animation),
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(
+              key: ValueKey(_index),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 20,
+                  children: [
+                    Text(
+                      'Étape ${_index + 1} sur ${steps.length}',
+                      style: theme.textTheme.labelLarge?.copyWith(color: Palette.leaf),
                     ),
-                    onPressed: () => _start(_index, seconds),
-                    icon: const Icon(Icons.timer_outlined),
-                    label: Text('Lancer ${formatCountdown(Duration(seconds: seconds))}'),
-                  ),
-                ReportButton(recipe: widget.recipe, etape: _index),
-              ],
+                    Text(
+                      step.texte,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: 26,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (step.minuteur case final seconds? when !running)
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Palette.mangoSoft,
+                          foregroundColor: Palette.mangoInk,
+                          minimumSize: const Size(0, 56),
+                        ),
+                        onPressed: () => _start(_index, seconds),
+                        icon: const Icon(Icons.timer_outlined),
+                        label: Text('Lancer ${formatCountdown(Duration(seconds: seconds))}'),
+                      ),
+                    ReportButton(recipe: widget.recipe, etape: _index),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

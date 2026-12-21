@@ -99,7 +99,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
               ),
               const SizedBox(height: 32),
-              Text(_creating ? 'Crée ton compte' : 'Cuisine avec ce que tu as', style: theme.textTheme.displaySmall),
+              Text(_creating ? 'Crée ton compte' : 'Cuisine avec\nce que tu as', style: theme.textTheme.displaySmall),
               const SizedBox(height: 10),
               Text(
                 'Des recettes validées par de vraies cuisinières.',
@@ -165,9 +165,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: const Text('Continuer avec Google'),
               ),
               const SizedBox(height: 12),
-              OutlinedButton(
+              // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
                 onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
-                child: const Text('Continuer avec Apple'),
+                icon: const Icon(Icons.apple, size: 22),
+                label: const Text('Continuer avec Apple'),
               ),
             ],
           ),
