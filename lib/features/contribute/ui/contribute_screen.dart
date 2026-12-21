@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../data/application_repository.dart';
 import '../domain/application.dart';
@@ -85,41 +87,77 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   @override
-  Widget build(BuildContext context) => Form(
-    key: _form,
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Form(
+      key: _form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
         children: [
-          Text(switch (widget.previous) {
-            ApplicationStatus.accepted =>
-              'Ta candidature est acceptée. Tu peux en proposer une pour une autre cuisine.',
-            ApplicationStatus.refused => "Ta dernière candidature n'a pas été retenue. Tu peux en envoyer une autre.",
-            _ => 'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
-          }),
-          _field(_name, 'Ton nom', 80),
-          _field(_country, 'Ton pays', 80),
-          _field(_cuisine, 'La cuisine que tu connais', 80),
-          _field(_dish, 'Un plat que tu fais, et comment', 1000, lines: 4),
-          if (_error != null)
-            Semantics(
-              liveRegion: true,
-              child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(color: Palette.mangoSoft, borderRadius: BorderRadius.circular(20)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      const IconBadge(icon: Icons.public, background: Palette.mango, foreground: Palette.ink, size: 48),
+                      Text('Partage la cuisine de ton pays', style: theme.textTheme.headlineSmall),
+                      Text(switch (widget.previous) {
+                        ApplicationStatus.accepted =>
+                          'Ta candidature est acceptée. Tu peux en proposer une pour une autre cuisine.',
+                        ApplicationStatus.refused =>
+                          "Ta dernière candidature n'a pas été retenue. Tu peux en envoyer une autre.",
+                        _ => 'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
+                      }, style: theme.textTheme.bodyLarge?.copyWith(color: Palette.mangoInk)),
+                    ],
+                  ),
+                ),
+                const SectionTitle('Toi'),
+                _field(_name, 'Ton nom', 80, icon: Icons.person_outline),
+                const SizedBox(height: 12),
+                _field(_country, 'Ton pays', 80, icon: Icons.flag_outlined),
+                const SectionTitle('Ta cuisine'),
+                _field(_cuisine, 'La cuisine que tu connais', 80, icon: Icons.restaurant_menu),
+                const SizedBox(height: 12),
+                _field(_dish, 'Un plat que tu fais, et comment', 1000, lines: 5),
+              ],
             ),
-          FilledButton(onPressed: _busy ? null : _send, child: Text(_busy ? 'Envoi…' : 'Envoyer ma candidature')),
+          ),
+          BottomAction(
+            above: _error == null
+                ? null
+                : Semantics(
+                    liveRegion: true,
+                    child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
+                  ),
+            child: FilledButton(
+              onPressed: _busy ? null : _send,
+              child: Text(_busy ? 'Envoi…' : 'Envoyer ma candidature'),
+            ),
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _field(TextEditingController controller, String label, int max, {int lines = 1}) => TextFormField(
-    controller: controller,
-    maxLength: max,
-    minLines: lines,
-    maxLines: lines,
-    decoration: InputDecoration(labelText: label, counterText: ''),
-    validator: (value) => (value ?? '').trim().isEmpty ? 'À remplir.' : null,
-  );
+  Widget _field(TextEditingController controller, String label, int max, {int lines = 1, IconData? icon}) =>
+      TextFormField(
+        controller: controller,
+        maxLength: max,
+        minLines: lines,
+        maxLines: lines,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: label,
+          counterText: '',
+          alignLabelWithHint: lines > 1,
+          prefixIcon: icon == null ? null : Icon(icon),
+        ),
+        validator: (value) => (value ?? '').trim().isEmpty ? 'À remplir.' : null,
+      );
 }

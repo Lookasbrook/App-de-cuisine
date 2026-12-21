@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/analytics/analytics.dart';
+import '../../../../core/widgets/ui.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../cuisine_choice/data/cuisine_repository.dart';
 import '../../../cuisine_choice/domain/cuisine.dart';
@@ -104,35 +106,88 @@ class _RecipeList extends ConsumerWidget {
               message: 'Aucune recette pour ${cuisine.nom}.',
               actions: [FilledButton(onPressed: create, child: const Text('Créer une recette'))],
             )
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                FilledButton.icon(
-                  onPressed: create,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Créer une recette'),
-                ),
-                const SizedBox(height: 16),
-                for (final recipe in recipes)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Card(
-                      child: ListTile(
-                        title: Text(recipe.titre),
-                        subtitle: Text(
-                          recipe.validee
-                              ? 'Validée par ${recipe.valideeParNom ?? ''}'
-                              : 'Brouillon, invisible dans l’app',
-                        ),
-                        leading: Icon(
-                          recipe.validee ? Icons.check_circle : Icons.edit_note,
-                          color: recipe.validee ? Theme.of(context).colorScheme.primary : null,
-                        ),
-                        onTap: () => context.push('/ressource/recette/${recipe.id}'),
+          : Builder(
+              builder: (context) {
+                final theme = Theme.of(context);
+                final drafts = recipes.where((r) => !r.validee).toList();
+                final published = recipes.where((r) => r.validee).toList();
+                Widget row(Recipe recipe) => Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => context.push('/ressource/recette/${recipe.id}'),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+                      child: Row(
+                        spacing: 14,
+                        children: [
+                          IconBadge(
+                            icon: recipe.validee ? Icons.verified_outlined : Icons.edit_note,
+                            background: recipe.validee ? Palette.leafSoft : Palette.mangoSoft,
+                            foreground: recipe.validee ? Palette.leaf : Palette.mangoInk,
+                            size: 44,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 2,
+                              children: [
+                                Text(recipe.titre, style: theme.textTheme.titleMedium),
+                                Text(
+                                  recipe.validee
+                                      ? 'Validée par ${recipe.valideeParNom ?? ''}'
+                                      : 'Brouillon, invisible dans l’app',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: Palette.muted),
+                        ],
                       ),
                     ),
                   ),
-              ],
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        children: [
+                          if (drafts.isNotEmpty) ...[
+                            SectionTitle(
+                              'Brouillons',
+                              trailing: Text(
+                                '${drafts.length}',
+                                style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted),
+                              ),
+                            ),
+                            for (final r in drafts) row(r),
+                          ],
+                          if (published.isNotEmpty) ...[
+                            SectionTitle(
+                              'Publiées',
+                              trailing: Text(
+                                '${published.length}',
+                                style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted),
+                              ),
+                            ),
+                            for (final r in published) row(r),
+                          ],
+                        ],
+                      ),
+                    ),
+                    BottomAction(
+                      child: FilledButton.icon(
+                        onPressed: create,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Créer une recette'),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }
