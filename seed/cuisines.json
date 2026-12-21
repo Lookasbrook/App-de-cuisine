@@ -1,0 +1,22 @@
+[
+ {
+  "id": "quebec",
+  "nom": "Québec",
+  "pays": "Canada",
+  "drapeau": "⚜️",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-quebec"
+  ]
+ },
+ {
+  "id": "senegal",
+  "nom": "Sénégal",
+  "pays": "Sénégal",
+  "drapeau": "🇸🇳",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-senegal"
+  ]
+ }
+]

@@ -1,0 +1,147 @@
+# Modèle de données Firestore
+
+Conventions : `?` = champ facultatif. Dates en `Timestamp`, sauf `peremption` (jour civil, `AAAA-MM-JJ`, sans fuseau). Les noms de champs suivent CLAUDE.md, donc `validee_par` et non `valideePar`. Les champs marqués ➕ ne sont pas dans CLAUDE.md ; la raison est donnée.
+
+## `cuisines/{cuisineId}`
+
+| Champ | Type | Note |
+| --- | --- | --- |
+| nom, pays, drapeau | string | drapeau = emoji |
+| actif | bool | affichée dans l'app |
+| ressourcesIds | string[] | uid ; tenu à jour par `traiterCandidature` |
+
+```json
+{"nom": "Sénégal", "pays": "Sénégal", "drapeau": "🇸🇳", "actif": true, "ressourcesIds": ["uid1"]}
+```
+
+## `ingredients/{ingredientId}`
+
+La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
+
+| Champ | Type | Note |
+| --- | --- | --- |
+| nom | string | |
+| synonymes | string[] | recherche et consigne de vision |
+| rayon | `supermarche` \| `epicerie_specialisee` | |
+| zoneParDefaut ➕ | `frigo` \| `congelateur` \| `garde_manger` \| `epices` | pour placer un ingrédient dans « la bonne zone » |
+| substituts | {ingredientId, niveau}[] | niveau : `equivalent`, `proche`, `depannage` |
+
+```json
+{"nom": "Riz brisé", "synonymes": ["brisures de riz"], "rayon": "epicerie_specialisee", "zoneParDefaut": "garde_manger",
+ "substituts": [{"ingredientId": "riz_long", "niveau": "proche"}]}
+```
+
+## `recettes/{recetteId}`
+
+| Champ | Type | Note |
+| --- | --- | --- |
+| titre | string (1 à 120) | |
+| cuisineId | string | ne change jamais après la création |
+| portionsDeBase | int (1 à 50) | |
+| temps | int (1 à 1440) | minutes |
+| niveau | `facile` \| `moyen` \| `difficile` | |
+| fonctionsRequises ➕ | string[] | ex. `cuire_four` ; pour tenir compte de l'équipement |
+| ingredients | {ingredientId, quantite, unite, optionnel}[] | 60 au plus ; `optionnel` ➕ : son absence ne compte pas dans le score |
+| etapes | {texte, minuteur}[] | 40 au plus ; `minuteur` en secondes ou `null` |
+| statut | `brouillon` \| `validee` | |
+| validee_par | string \| null | uid de la dernière validation |
+| validee_par_nom ➕ | string \| null | la fiche affiche le nom, et un utilisateur ne peut pas lire `users` |
+| version | int | +1 à chaque écriture ; empêche deux personnes de s'écraser |
+| modifieeLe ➕ | Timestamp | tri dans l'éditeur |
+
+Unités : `g`, `ml`, `unite`, `c_a_soupe`, `c_a_the`, `pincee`.
+
+Modifier une recette validée la fait repasser en `brouillon`, sauf si on la valide dans le même geste : ce que voit l'utilisateur a toujours été validé tel quel.
+
+```json
+{"titre": "Yassa au poulet", "cuisineId": "senegal", "portionsDeBase": 4, "temps": 100, "niveau": "moyen",
+ "fonctionsRequises": ["cuire_plaque", "mijoter"],
+ "ingredients": [{"ingredientId": "oignon", "quantite": 5, "unite": "unite", "optionnel": false}],
+ "etapes": [{"texte": "Émince les oignons.", "minuteur": null}, {"texte": "Laisse mijoter.", "minuteur": 1500}],
+ "statut": "validee", "validee_par": "uid1", "validee_par_nom": "Awa D.", "version": 3, "modifieeLe": "2026-12-21T02:00:00Z"}
+```
+
+## `appareils/{appareilId}`
+
+`nom` (string), `type` (`cuisson` \| `preparation`), `fonctions` (string[] parmi `cuire_four`, `cuire_plaque`, `mijoter`, `rechauffer`, `frire_air`, `cuire_pression`, `cuire_riz`, `mixer`, `hacher`, `griller`).
+
+```json
+{"nom": "Mijoteuse", "type": "cuisson", "fonctions": ["mijoter"]}
+```
+
+## `signalements/{auto}`
+
+| Champ | Type | Note |
+| --- | --- | --- |
+| recetteId | string | |
+| recetteTitre ➕ | string | affichage sans lecture de plus |
+| cuisineId ➕ | string | route le signalement ; les règles vérifient qu'il est celui de la recette |
+| etape | int \| null | index à partir de 0 |
+| message | string (1 à 1000) | |
+| auteurId | string | |
+| statut | `nouveau` \| `resolu` | |
+| creeLe ➕ | Timestamp | heure du serveur |
+
+```json
+{"recetteId": "yassa-poulet", "recetteTitre": "Yassa au poulet", "cuisineId": "senegal", "etape": 2,
+ "message": "Le temps est trop court.", "auteurId": "uid9", "statut": "nouveau", "creeLe": "2026-12-21T02:00:00Z"}
+```
+
+## `candidatures/{uid}`
+
+L'identifiant est l'uid du candidat : une seule candidature en attente par compte, ce qui limite l'abus. Une fois traitée, elle peut être remplacée par une nouvelle.
+
+`nom`, `pays`, `cuisine` (1 à 80), `exempleDePlat` (1 à 1000), `statut` (`nouvelle` \| `acceptee` \| `refusee`), `auteurId` ➕, `creeLe` ➕, et `cuisineId` ➕ (posé par le serveur à l'acceptation).
+
+```json
+{"nom": "Awa D.", "pays": "Sénégal", "cuisine": "Sénégalaise", "exempleDePlat": "Thiéboudienne", "statut": "nouvelle",
+ "auteurId": "uid1", "creeLe": "2026-12-21T02:00:00Z"}
+```
+
+## `users/{uid}`
+
+| Champ | Type | Écrit par |
+| --- | --- | --- |
+| nom ➕ | string (0 à 80) | l'utilisateur ; sert de signature sur les fiches validées, obligatoire pour valider |
+| preferences | {cuisines: string[]} | l'utilisateur |
+| roles | {admin?: bool, ressource?: string[]} | le serveur seulement |
+
+```json
+{"nom": "Awa D.", "preferences": {"cuisines": ["senegal"]}, "roles": {"ressource": ["senegal"]}}
+```
+
+## `users/{uid}/cuisine/config` et `users/{uid}/cuisine/articles`
+
+Deux documents fixes. La cuisine entière se lit en deux lectures, au lieu d'une par article.
+
+`config` :
+
+| Champ | Type | Note |
+| --- | --- | --- |
+| typeCuisine ➕ | `studio` \| `en_l` \| `ilot` \| `partagee` | |
+| zones | {id, nom, type, position, couleur}[] | 4 types fixes au MVP ; `couleur` = `null` |
+| equipement | string[] | ids du catalogue ou ids `perso_…` |
+| appareilsPerso ➕ | {id, nom, type, fonctions}[] | appareils inconnus du catalogue, pour cet utilisateur seulement |
+
+`articles` : un champ `articles`, table `ingredientId → {zone, quantite, peremption}`. `quantite` est un texte libre facultatif (« un demi-sac »).
+
+```json
+{"articles": {"oignon": {"zone": "garde_manger", "quantite": null, "peremption": null},
+              "poulet_cuisses": {"zone": "frigo", "quantite": "1 kg", "peremption": "2026-12-23"}}}
+```
+
+Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste fermée borne le document à 150 articles, loin de la limite de 1 Mo.
+
+## `quotas/{uid}_{fonction}_{AAAA-MM-JJ}` ➕
+
+`n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement.
+
+## Index composites
+
+| Collection | Champs | Usage |
+| --- | --- | --- |
+| signalements | cuisineId ↑, creeLe ↓ | file de la personne ressource |
+| recettes | cuisineId ↑, modifieeLe ↓ | liste de l'éditeur |
+| candidatures | statut ↑, creeLe ↑ | tableau de bord admin |
+
+`recettes` par `cuisineId` et `statut` (égalités seules) n'a pas besoin d'index composite.

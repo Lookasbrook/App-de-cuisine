@@ -1,0 +1,2022 @@
+[
+ {
+  "id": "oignon",
+  "nom": "Oignon",
+  "synonymes": [
+   "oignon jaune",
+   "oignon blanc"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "echalote",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "oignon_vert",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "oignon_vert",
+  "nom": "Oignon vert",
+  "synonymes": [
+   "échalote verte",
+   "cive"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "ciboulette",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "oignon",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "echalote",
+  "nom": "Échalote",
+  "synonymes": [
+   "échalote française"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "oignon",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "ail",
+  "nom": "Ail",
+  "synonymes": [
+   "gousse d'ail"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "gingembre",
+  "nom": "Gingembre",
+  "synonymes": [
+   "gingembre frais"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "carotte",
+  "nom": "Carotte",
+  "synonymes": [
+   "carottes"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "patate_douce",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "pomme_de_terre",
+  "nom": "Pomme de terre",
+  "synonymes": [
+   "patate"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "patate_douce",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "patate_douce",
+  "nom": "Patate douce",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "pomme_de_terre",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "courge_butternut",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "navet",
+  "nom": "Navet",
+  "synonymes": [
+   "rabiole",
+   "rutabaga"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "chou_vert",
+    "niveau": "depannage"
+   },
+   {
+    "ingredientId": "carotte",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "chou_vert",
+  "nom": "Chou vert",
+  "synonymes": [
+   "chou",
+   "chou blanc"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "chou_fleur",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "chou_fleur",
+  "nom": "Chou-fleur",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "brocoli",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "brocoli",
+  "nom": "Brocoli",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "chou_fleur",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poivron_rouge",
+  "nom": "Poivron rouge",
+  "synonymes": [
+   "piment doux rouge"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "poivron_vert",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poivron_vert",
+  "nom": "Poivron vert",
+  "synonymes": [
+   "piment vert doux"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "poivron_rouge",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "tomate",
+  "nom": "Tomate",
+  "synonymes": [
+   "tomates fraîches"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "tomates_conserve",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "concombre",
+  "nom": "Concombre",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "courgette",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "courgette",
+  "nom": "Courgette",
+  "synonymes": [
+   "zucchini"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "aubergine",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "aubergine",
+  "nom": "Aubergine",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "courgette",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "epinard",
+  "nom": "Épinard",
+  "synonymes": [
+   "épinards"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "laitue",
+  "nom": "Laitue",
+  "synonymes": [
+   "salade"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "epinard",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "celeri",
+  "nom": "Céleri",
+  "synonymes": [
+   "branche de céleri"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "poireau",
+  "nom": "Poireau",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "oignon",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "champignon",
+  "nom": "Champignon",
+  "synonymes": [
+   "champignons de Paris"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "mais_grains",
+  "nom": "Maïs en grains",
+  "synonymes": [
+   "blé d'Inde en grains"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "mais_creme",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "mais_creme",
+  "nom": "Maïs en crème",
+  "synonymes": [
+   "blé d'Inde en crème"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "mais_grains",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "petits_pois",
+  "nom": "Petits pois",
+  "synonymes": [
+   "pois verts surgelés"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "haricots_verts",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "haricots_verts",
+  "nom": "Haricots verts",
+  "synonymes": [
+   "fèves vertes"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "petits_pois",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "courge_butternut",
+  "nom": "Courge musquée",
+  "synonymes": [
+   "butternut"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "patate_douce",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "avocat",
+  "nom": "Avocat",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "piment_frais",
+  "nom": "Piment frais",
+  "synonymes": [
+   "piment antillais",
+   "habanero"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "piment_seche",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "gombo",
+  "nom": "Gombo",
+  "synonymes": [
+   "okra"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "manioc",
+  "nom": "Manioc",
+  "synonymes": [
+   "yuca"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "igname",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "pomme_de_terre",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "igname",
+  "nom": "Igname",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "manioc",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "pomme_de_terre",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "plantain",
+  "nom": "Banane plantain",
+  "synonymes": [
+   "plantain",
+   "alloco"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "aubergine_africaine",
+  "nom": "Aubergine africaine",
+  "synonymes": [
+   "jaxatu",
+   "diakhatou"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "aubergine",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "feuilles_manioc",
+  "nom": "Feuilles de manioc",
+  "synonymes": [
+   "saka-saka",
+   "pondu"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "epinard",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "feuilles_oseille",
+  "nom": "Feuilles d'oseille",
+  "synonymes": [
+   "oseille de Guinée",
+   "bissap vert"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "epinard",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "citron",
+  "nom": "Citron",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lime",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "vinaigre_blanc",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "lime",
+  "nom": "Lime",
+  "synonymes": [
+   "citron vert"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "citron",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "orange",
+  "nom": "Orange",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "pomme",
+  "nom": "Pomme",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "banane",
+  "nom": "Banane",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "mangue",
+  "nom": "Mangue",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "ananas",
+  "nom": "Ananas",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "fraise",
+  "nom": "Fraise",
+  "synonymes": [
+   "fraises"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "bleuet",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "bleuet",
+  "nom": "Bleuet",
+  "synonymes": [
+   "myrtille",
+   "bleuets"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "fraise",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "canneberge",
+  "nom": "Canneberge",
+  "synonymes": [
+   "cranberry",
+   "atoca"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": []
+ },
+ {
+  "id": "raisins_secs",
+  "nom": "Raisins secs",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "tamarin",
+  "nom": "Tamarin",
+  "synonymes": [
+   "pâte de tamarin",
+   "dakhar"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "citron",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "persil",
+  "nom": "Persil",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "coriandre",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "coriandre",
+  "nom": "Coriandre fraîche",
+  "synonymes": [
+   "cilantro"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "persil",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "ciboulette",
+  "nom": "Ciboulette",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "oignon_vert",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "basilic",
+  "nom": "Basilic",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "poulet_cuisses",
+  "nom": "Cuisses de poulet",
+  "synonymes": [
+   "hauts de cuisse",
+   "pilons"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "poulet_entier",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "poulet_poitrine",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poulet_poitrine",
+  "nom": "Poitrine de poulet",
+  "synonymes": [
+   "blanc de poulet"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poulet_entier",
+  "nom": "Poulet entier",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "boeuf_hache",
+  "nom": "Bœuf haché",
+  "synonymes": [
+   "viande hachée"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "dinde_hachee",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "porc_hache",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "boeuf_ragout",
+  "nom": "Bœuf à ragoût",
+  "synonymes": [
+   "cubes de bœuf"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "agneau_ragout",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "porc_hache",
+  "nom": "Porc haché",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "boeuf_hache",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "dinde_hachee",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "porc_filet",
+  "nom": "Filet de porc",
+  "synonymes": [
+   "longe de porc"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "jambon",
+  "nom": "Jambon cuit",
+  "synonymes": [
+   "jambon tranché"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "jarret_jambon",
+  "nom": "Jarret de jambon",
+  "synonymes": [
+   "os de jambon"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lard_sale",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "jambon",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "lard_sale",
+  "nom": "Lard salé",
+  "synonymes": [
+   "porc salé"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "bacon",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "bacon",
+  "nom": "Bacon",
+  "synonymes": [
+   "lard fumé"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lard_sale",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "saucisse",
+  "nom": "Saucisse",
+  "synonymes": [
+   "saucisses"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "agneau_ragout",
+  "nom": "Agneau à ragoût",
+  "synonymes": [
+   "cubes d'agneau",
+   "mouton"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "boeuf_ragout",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "dinde_hachee",
+  "nom": "Dinde hachée",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "boeuf_hache",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "porc_hache",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poisson_blanc",
+  "nom": "Filet de poisson blanc",
+  "synonymes": [
+   "morue",
+   "aiglefin",
+   "tilapia"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "poisson_entier",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "saumon",
+  "nom": "Saumon",
+  "synonymes": [
+   "pavé de saumon"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "thon_conserve",
+  "nom": "Thon en conserve",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "sardines_conserve",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "sardines_conserve",
+  "nom": "Sardines en conserve",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "thon_conserve",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "crevettes",
+  "nom": "Crevettes",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": []
+ },
+ {
+  "id": "poisson_entier",
+  "nom": "Poisson entier",
+  "synonymes": [
+   "daurade",
+   "mérou",
+   "thiof"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "poisson_blanc",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "poisson_seche",
+  "nom": "Poisson séché",
+  "synonymes": [
+   "guedj",
+   "poisson fumé séché"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "crevettes_sechees",
+  "nom": "Crevettes séchées",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "poisson_seche",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "yete",
+  "nom": "Yét",
+  "synonymes": [
+   "yete",
+   "mollusque fermenté"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "poisson_seche",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "oeuf",
+  "nom": "Œuf",
+  "synonymes": [
+   "œufs"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "lait",
+  "nom": "Lait",
+  "synonymes": [
+   "lait de vache"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "boisson_soya",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "lait_evapore",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "beurre",
+  "nom": "Beurre",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "margarine",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "margarine",
+  "nom": "Margarine",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "beurre",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "creme_cuisson",
+  "nom": "Crème à cuisson",
+  "synonymes": [
+   "crème 15 %",
+   "crème 35 %"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lait_evapore",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "creme_sure",
+  "nom": "Crème sure",
+  "synonymes": [
+   "crème aigre"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "yogourt_nature",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "yogourt_nature",
+  "nom": "Yogourt nature",
+  "synonymes": [
+   "yaourt"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "creme_sure",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "fromage_cheddar",
+  "nom": "Cheddar",
+  "synonymes": [
+   "fromage cheddar"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "mozzarella",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "fromage_grains",
+  "nom": "Fromage en grains",
+  "synonymes": [
+   "fromage à poutine"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "mozzarella",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "fromage_cheddar",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "mozzarella",
+  "nom": "Mozzarella",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "fromage_cheddar",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "parmesan",
+  "nom": "Parmesan",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "fromage_cheddar",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "lait_evapore",
+  "nom": "Lait évaporé",
+  "synonymes": [
+   "lait Carnation"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "creme_cuisson",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "lait_concentre_sucre",
+  "nom": "Lait concentré sucré",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "tofu",
+  "nom": "Tofu",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "boisson_soya",
+  "nom": "Boisson de soya",
+  "synonymes": [
+   "lait de soja"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lait",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "riz_long",
+  "nom": "Riz à grain long",
+  "synonymes": [
+   "riz blanc"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "riz_basmati",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "riz_brise",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "riz_brise",
+  "nom": "Riz brisé",
+  "synonymes": [
+   "brisures de riz"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "riz_long",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "riz_basmati",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "riz_basmati",
+  "nom": "Riz basmati",
+  "synonymes": [
+   "riz parfumé",
+   "riz jasmin"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "riz_long",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "riz_brise",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "pates",
+  "nom": "Pâtes",
+  "synonymes": [
+   "spaghetti",
+   "macaroni"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "couscous",
+  "nom": "Couscous",
+  "synonymes": [
+   "semoule de blé"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "couscous_mil",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "fonio",
+  "nom": "Fonio",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "couscous",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "couscous_mil",
+  "nom": "Couscous de mil",
+  "synonymes": [
+   "thiéré",
+   "cere"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "couscous",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "farine_ble",
+  "nom": "Farine de blé",
+  "synonymes": [
+   "farine tout usage"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "semoule_mais",
+  "nom": "Semoule de maïs",
+  "synonymes": [
+   "farine de maïs",
+   "polenta"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "fecule_mais",
+  "nom": "Fécule de maïs",
+  "synonymes": [
+   "maïzena"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "farine_ble",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "flocons_avoine",
+  "nom": "Flocons d'avoine",
+  "synonymes": [
+   "gruau"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "chapelure",
+  "nom": "Chapelure",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "flocons_avoine",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "pain",
+  "nom": "Pain",
+  "synonymes": [
+   "pain tranché",
+   "baguette"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "attieke",
+  "nom": "Attiéké",
+  "synonymes": [
+   "semoule de manioc"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "couscous",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "pate_tarte",
+  "nom": "Pâte à tarte",
+  "synonymes": [
+   "abaisse"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": []
+ },
+ {
+  "id": "pois_jaunes",
+  "nom": "Pois jaunes secs",
+  "synonymes": [
+   "pois à soupe"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "lentilles",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "lentilles",
+  "nom": "Lentilles",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "pois_chiches",
+  "nom": "Pois chiches",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "haricots_blancs",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "haricots_rouges",
+  "nom": "Haricots rouges",
+  "synonymes": [
+   "fèves rouges"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "haricots_blancs",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "haricots_blancs",
+  "nom": "Haricots blancs",
+  "synonymes": [
+   "fèves blanches"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "haricots_rouges",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "niebe",
+  "nom": "Niébé",
+  "synonymes": [
+   "haricot à œil noir",
+   "cornille"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "haricots_blancs",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "arachides",
+  "nom": "Arachides",
+  "synonymes": [
+   "cacahuètes"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "beurre_arachide",
+  "nom": "Beurre d'arachide naturel",
+  "synonymes": [
+   "pâte d'arachide",
+   "tigadégué"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "tomates_conserve",
+  "nom": "Tomates en conserve",
+  "synonymes": [
+   "tomates en dés"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "tomate",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "concentre_tomate",
+  "nom": "Concentré de tomate",
+  "synonymes": [
+   "pâte de tomate"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "tomates_conserve",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "lait_coco",
+  "nom": "Lait de coco",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "creme_cuisson",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "bouillon_poulet",
+  "nom": "Bouillon de poulet",
+  "synonymes": [
+   "bouillon de volaille"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "cube_bouillon",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "bouillon_legumes",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "bouillon_legumes",
+  "nom": "Bouillon de légumes",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "bouillon_poulet",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "cube_bouillon",
+  "nom": "Cube de bouillon",
+  "synonymes": [
+   "cube Maggi",
+   "bouillon en poudre"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "bouillon_poulet",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "bouillon_legumes",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "moutarde",
+  "nom": "Moutarde",
+  "synonymes": [
+   "moutarde de Dijon"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "ketchup",
+  "nom": "Ketchup",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "mayonnaise",
+  "nom": "Mayonnaise",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "sauce_soya",
+  "nom": "Sauce soya",
+  "synonymes": [
+   "sauce soja"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "vinaigre_blanc",
+  "nom": "Vinaigre blanc",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "vinaigre_cidre",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "citron",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "vinaigre_cidre",
+  "nom": "Vinaigre de cidre",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "vinaigre_blanc",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "olives_vertes",
+  "nom": "Olives vertes",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": []
+ },
+ {
+  "id": "huile_vegetale",
+  "nom": "Huile végétale",
+  "synonymes": [
+   "huile de canola",
+   "huile d'arachide"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "huile_olive",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "huile_olive",
+  "nom": "Huile d'olive",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "huile_vegetale",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "huile_palme",
+  "nom": "Huile de palme rouge",
+  "synonymes": [
+   "huile rouge"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "huile_vegetale",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "sucre",
+  "nom": "Sucre blanc",
+  "synonymes": [
+   "sucre granulé"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "cassonade",
+    "niveau": "equivalent"
+   },
+   {
+    "ingredientId": "miel",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "cassonade",
+  "nom": "Cassonade",
+  "synonymes": [
+   "sucre brun"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "sucre",
+    "niveau": "equivalent"
+   }
+  ]
+ },
+ {
+  "id": "sirop_erable",
+  "nom": "Sirop d'érable",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "miel",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "cassonade",
+    "niveau": "depannage"
+   }
+  ]
+ },
+ {
+  "id": "miel",
+  "nom": "Miel",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "sirop_erable",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "sel",
+  "nom": "Sel",
+  "synonymes": [
+   "sel de table"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "poivre_noir",
+  "nom": "Poivre noir",
+  "synonymes": [
+   "poivre moulu"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "paprika",
+  "nom": "Paprika",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "cumin",
+  "nom": "Cumin",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "curcuma",
+  "nom": "Curcuma",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "thym_seche",
+  "nom": "Thym séché",
+  "synonymes": [
+   "thym"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "sarriette",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "laurier",
+  "nom": "Feuille de laurier",
+  "synonymes": [
+   "laurier"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "sarriette",
+  "nom": "Sarriette séchée",
+  "synonymes": [
+   "sarriette"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "thym_seche",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "piment_seche",
+  "nom": "Piment séché",
+  "synonymes": [
+   "piment de Cayenne",
+   "flocons de piment"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "piment_frais",
+    "niveau": "proche"
+   }
+  ]
+ },
+ {
+  "id": "cannelle",
+  "nom": "Cannelle",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "muscade",
+  "nom": "Muscade",
+  "synonymes": [
+   "noix de muscade"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "clou_girofle",
+  "nom": "Clou de girofle",
+  "synonymes": [
+   "girofle"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "netetou",
+  "nom": "Nététou",
+  "synonymes": [
+   "soumbala",
+   "dawadawa"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ },
+ {
+  "id": "hibiscus_seche",
+  "nom": "Fleurs d'hibiscus séchées",
+  "synonymes": [
+   "bissap"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "levure_chimique",
+  "nom": "Poudre à pâte",
+  "synonymes": [
+   "levure chimique"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": []
+ },
+ {
+  "id": "vanille",
+  "nom": "Vanille",
+  "synonymes": [
+   "extrait de vanille"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": []
+ }
+]
