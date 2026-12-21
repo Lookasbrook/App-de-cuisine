@@ -3,16 +3,16 @@
 **Les tâches 1 à 7 sont codées et fusionnées dans `main`. Deux critères ne sont pas atteints : la relecture par Gemini et les 80 % sur 30 photos.**
 
 ## Ce qui marche
-Joué à l'écran sur l'émulateur Android, avec les émulateurs Firebase et une fausse IA : connexion, assistant d'installation, liste, 3 plats, fiche, début du mode cuisine, photo (supprimée après analyse), signalement reçu par la bonne ressource.
+Joué à l'écran sur l'émulateur Android, avec les émulateurs Firebase et une fausse IA : connexion, assistant d'installation, liste, 3 plats, fiche, début du mode cuisine, photo (supprimée après analyse), signalement reçu par la bonne ressource, recette mise en fiche puis publiée, candidature acceptée par l'admin, minuteur qui sonne.
 
 ## Ce qui est testé
-`flutter analyze` propre, 56 tests Flutter, 36 tests serveur, 54 tests dans l'émulateur Firebase, dont les règles. Testés sans être joués à l'écran : publication d'une recette, acceptation d'une candidature, son du minuteur.
+`flutter analyze` propre, 56 tests Flutter, 36 tests serveur, 54 tests dans l'émulateur Firebase, dont les règles.
 
 ## Pas vérifié
-iPhone, Crashlytics, connexion Google et Apple, vrai Gemini.
+iPhone (build bloqué par macOS, voir le point 1), Crashlytics, connexion Google et Apple, vrai Gemini.
 
 ## Ce que tu dois faire
-1. **Redémarrer le Mac** : la surveillance de fichiers est figée et bloque `flutter analyze`. Puis `sudo xcodebuild -runFirstLaunch` pour l'iPhone.
+1. **Redémarrer le Mac** : deux services de fichiers de macOS sont figés. Ils bloquent `flutter analyze` et Xcode. Puis `flutter build ios --simulator --debug`.
 2. **Firebase** : créer les projets dev et prod. La région Firestore ne se change plus ensuite ; je suggère Montréal. Remplir `config/dev.json` d'après `config/example.json`.
 3. **Premier admin** : mettre `roles.admin` à `true` dans `users/{ton uid}`.
 4. **Clé Gemini** : projet avec facturation et alerte de budget, puis `firebase functions:secrets:set GEMINI_API_KEY`.

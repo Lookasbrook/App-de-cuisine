@@ -114,6 +114,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   bool _busy = false;
   List<String> _problems = const [];
 
+  /// What the AI could not fill in: shown at the top, where the cook starts reading.
+  List<String> _notices = const [];
+
   @override
   void initState() {
     super.initState();
@@ -233,7 +236,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (text == null || !mounted) return;
     setState(() {
       _busy = true;
-      _problems = const [];
+      _notices = const [];
     });
     try {
       final result = await ref.read(structureRecipeProvider)(_saved.cuisineId, text);
@@ -242,10 +245,10 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _fill(result.recipe);
         if (result.toComplete.contains('portionsDeBase')) _servings.clear();
         if (result.toComplete.contains('temps')) _time.clear();
-        _problems = result.notices;
+        _notices = result.notices;
       });
     } catch (error) {
-      if (mounted) setState(() => _problems = [Failure.from(error).message]);
+      if (mounted) setState(() => _notices = [Failure.from(error).message]);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -305,6 +308,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                   label: const Text('Coller mon explication'),
                 ),
               if (_busy) const LinearProgressIndicator(semanticsLabel: 'Chargement'),
+              if (_notices.isNotEmpty)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_notices.join('\n'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ),
               TextField(
                 controller: _title,
                 maxLength: 120,
