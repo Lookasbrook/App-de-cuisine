@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/navigation.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
@@ -108,80 +110,152 @@ class _ChecklistState extends ConsumerState<_Checklist> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final seen = _detection?.ingredientIds.toSet() ?? const <String>{};
     final visible = widget.all.where((i) => i.matches(_query) && (_zone == null || i.zone == _zone)).toList();
+    // Grouped by zone while browsing everything; a flat list once the user searches or filters.
+    final grouped = _zone == null && _query.trim().isEmpty;
     final rows = <Widget>[
       if (_detection != null) _photoSummary(context, seen),
       for (final i in visible)
         if (seen.contains(i.id)) _tile(i, subtitle: 'Vu sur la photo'),
-      for (final i in visible)
-        if (!seen.contains(i.id)) _tile(i),
+      if (grouped)
+        for (final zone in Zone.values) ...[
+          if (visible.any((i) => i.zone == zone && !seen.contains(i.id))) _zoneHeader(zone, visible),
+          for (final i in visible)
+            if (i.zone == zone && !seen.contains(i.id)) _tile(i),
+        ]
+      else
+        for (final i in visible)
+          if (!seen.contains(i.id)) _tile(i),
     ];
+    final (added, removed) = (_added.length, _removed.length);
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: TextField(
             decoration: const InputDecoration(labelText: 'Chercher', prefixIcon: Icon(Icons.search)),
+            textInputAction: TextInputAction.search,
             onChanged: (value) => setState(() => _query = value),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            spacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Tout'),
-                selected: _zone == null,
-                onSelected: (_) => setState(() => _zone = null),
-              ),
-              for (final zone in Zone.values)
-                ChoiceChip(
-                  label: Text(zone.label),
-                  selected: _zone == zone,
-                  onSelected: (_) => setState(() => _zone = zone),
-                ),
-            ],
+        SizedBox(
+          height: 44,
+          child: ShaderMask(
+            // Fades the right edge: shows that the row scrolls.
+            shaderCallback: (rect) => const LinearGradient(
+              colors: [Colors.black, Colors.black, Colors.transparent],
+              stops: [0, 0.88, 1],
+            ).createShader(rect),
+            blendMode: BlendMode.dstIn,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 0, 32, 0),
+              children: [
+                for (final zone in [null, ...Zone.values])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      showCheckmark: false,
+                      avatar: zone == null ? null : Icon(zone.icon, size: 18, color: zone.ink),
+                      label: Text(zone?.label ?? 'Tout'),
+                      selected: _zone == zone,
+                      onSelected: (_) => setState(() => _zone = zone),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
+        const SizedBox(height: 4),
         Expanded(
           child: visible.isEmpty
-              ? const MessageView(icon: Icons.search_off, message: 'Aucun ingrédient ne correspond.')
-              : ListView.builder(itemCount: rows.length, itemBuilder: (_, index) => rows[index]),
+              ? const MessageView(
+                  icon: Icons.search_off,
+                  message: 'Aucun ingrédient ne correspond. Il n’est peut-être pas encore dans la liste.',
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  itemCount: rows.length,
+                  itemBuilder: (_, index) => rows[index],
+                ),
         ),
-        if (_error != null)
-          Semantics(
-            liveRegion: true,
-            child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(onPressed: _busy ? null : _confirm, child: Text(_buttonLabel)),
+        BottomAction(
+          above: _error != null
+              ? Semantics(
+                  liveRegion: true,
+                  child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
+                )
+              : Text(
+                  '${_checked.length} coché${_checked.length > 1 ? 's' : ''}'
+                  '${added + removed == 0 ? ', rien de changé' : ''}',
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+          child: FilledButton(
+            onPressed: _busy ? null : _confirm,
+            child: _busy
+                ? const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                  )
+                : Text(_buttonLabel),
           ),
         ),
       ],
     );
   }
 
-  Widget _photoSummary(BuildContext context, Set<String> seen) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-    child: Text(
-      seen.isEmpty
-          ? 'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.'
-          : 'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
-      style: Theme.of(context).textTheme.titleMedium,
+  Widget _zoneHeader(Zone zone, List<Ingredient> visible) {
+    final checked = visible.where((i) => i.zone == zone && _checked.contains(i.id)).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 6),
+      child: Row(
+        spacing: 10,
+        children: [
+          IconBadge(icon: zone.icon, background: zone.tint, foreground: zone.ink, size: 32),
+          Expanded(
+            child: Semantics(header: true, child: Text(zone.label, style: Theme.of(context).textTheme.titleLarge)),
+          ),
+          if (checked > 0) MetaPill(icon: Icons.check, label: '$checked', tone: PillTone.good),
+        ],
+      ),
+    );
+  }
+
+  Widget _photoSummary(BuildContext context, Set<String> seen) => Container(
+    margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: Palette.leafSoft, borderRadius: BorderRadius.circular(14)),
+    child: Row(
+      spacing: 12,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.photo_camera_outlined, color: Palette.leafDeep),
+        Expanded(
+          child: Text(
+            seen.isEmpty
+                ? 'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.'
+                : 'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Palette.leafDeep, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
     ),
   );
 
-  Widget _tile(Ingredient ingredient, {String? subtitle}) => CheckboxListTile(
-    key: ValueKey(ingredient.id),
-    value: _checked.contains(ingredient.id),
-    title: Text(ingredient.nom),
-    subtitle: subtitle == null ? null : Text(subtitle),
-    onChanged: (on) => setState(() => on! ? _checked.add(ingredient.id) : _checked.remove(ingredient.id)),
-  );
+  Widget _tile(Ingredient ingredient, {String? subtitle}) {
+    final on = _checked.contains(ingredient.id);
+    return CheckboxListTile(
+      key: ValueKey(ingredient.id),
+      value: on,
+      tileColor: on ? Palette.leafSoft.withValues(alpha: 0.45) : null,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      title: Text(ingredient.nom, style: on ? const TextStyle(fontWeight: FontWeight.w600) : null),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      onChanged: (on) => setState(() => on! ? _checked.add(ingredient.id) : _checked.remove(ingredient.id)),
+    );
+  }
 }
