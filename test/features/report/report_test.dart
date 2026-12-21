@@ -34,7 +34,8 @@ void main() {
     await open(tester, '/ressource/signalements');
     expect(find.text('Yassa au poulet, étape 2'), findsOneWidget);
     await tapText(tester, 'Marquer comme réglé');
-    expect(find.text('Yassa au poulet, étape 2, réglé'), findsOneWidget);
+    expect(find.text('Réglé'), findsOneWidget);
+    expect(find.text('Rouvrir'), findsOneWidget);
   });
 
   testWidgets('un envoi raté garde le message', (tester) async {

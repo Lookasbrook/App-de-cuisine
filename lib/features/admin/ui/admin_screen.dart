@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../contribute/data/application_repository.dart';
 import '../../contribute/domain/application.dart';
@@ -23,8 +25,17 @@ class AdminScreen extends ConsumerWidget {
         builder: (pending) => pending.isEmpty
             ? const MessageView(icon: Icons.inbox_outlined, message: 'Aucune candidature en attente.')
             : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid))],
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                    child: Text(
+                      '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Palette.muted),
+                    ),
+                  ),
+                  for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid)),
+                ],
               ),
       ),
     ),
@@ -83,22 +94,56 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
     // Keeps the list of cuisines ready for the dialog.
     ref.watch(cuisinesProvider);
     final a = widget.application;
+    final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
           children: [
-            Text(a.nom, style: Theme.of(context).textTheme.titleMedium),
-            Text('Cuisine : ${a.cuisine}. Pays : ${a.pays}.'),
-            Text(a.exempleDePlat),
             Row(
-              spacing: 8,
+              spacing: 12,
               children: [
-                FilledButton(onPressed: _busy ? null : _accept, child: const Text('Accepter')),
-                OutlinedButton(onPressed: _busy ? null : _refuse, child: const Text('Refuser')),
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: Palette.leafSoft,
+                  foregroundColor: Palette.leafDeep,
+                  child: Text(
+                    a.nom.trim().isEmpty ? '?' : a.nom.trim()[0].toUpperCase(),
+                    style: theme.textTheme.titleLarge?.copyWith(color: Palette.leafDeep),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a.nom, style: theme.textTheme.titleLarge),
+                      Text(a.pays, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: MetaPill(icon: Icons.restaurant_menu, label: a.cuisine),
+            ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: Palette.ground, borderRadius: BorderRadius.circular(12)),
+              child: Text(a.exempleDePlat, style: theme.textTheme.bodyLarge),
+            ),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: _busy ? null : _refuse, child: const Text('Refuser')),
+                ),
+                Expanded(
+                  child: FilledButton(onPressed: _busy ? null : _accept, child: const Text('Accepter')),
+                ),
               ],
             ),
           ],

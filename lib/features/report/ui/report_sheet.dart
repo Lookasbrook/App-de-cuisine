@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/auth_providers.dart';
 import '../../recipe/domain/recipe.dart';
@@ -77,9 +79,28 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
+        Row(
+          spacing: 12,
+          children: [
+            const IconBadge(
+              icon: Icons.flag_outlined,
+              background: Palette.mangoSoft,
+              foreground: Palette.mangoInk,
+              size: 44,
+            ),
+            Expanded(
+              child: Text(
+                widget.etape == null
+                    ? 'Une erreur dans cette recette ?'
+                    : 'Une erreur à l’étape ${widget.etape! + 1} ?',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+          ],
+        ),
         Text(
-          widget.etape == null ? 'Une erreur dans cette recette ?' : 'Une erreur à l’étape ${widget.etape! + 1} ?',
-          style: Theme.of(context).textTheme.titleLarge,
+          'La personne qui s’occupe de cette cuisine lira ton message.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.muted),
         ),
         TextField(
           controller: _message,
@@ -87,7 +108,8 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           minLines: 3,
           maxLines: 6,
           maxLength: 1000,
-          decoration: const InputDecoration(labelText: 'Dis ce qui ne va pas'),
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: 'Dis ce qui ne va pas', alignLabelWithHint: true),
           onChanged: (_) => setState(() {}),
         ),
         if (_error != null)

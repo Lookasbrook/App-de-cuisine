@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/analytics/analytics.dart';
 import '../../../../core/failure.dart';
+import '../../../../core/widgets/ui.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../cuisine_choice/data/cuisine_repository.dart';
 import '../../../report/data/report_repository.dart';
@@ -60,45 +62,72 @@ class _ReportCard extends ConsumerWidget {
   final Report report;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Card(
-    margin: const EdgeInsets.only(bottom: 8),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Text(
-            [
-              report.recetteTitre,
-              if (report.etape != null) 'étape ${report.etape! + 1}',
-              if (report.resolu) 'réglé',
-            ].join(', '),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(report.message),
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton(
-                onPressed: () => context.push('/ressource/recette/${report.recetteId}'),
-                child: const Text('Ouvrir la recette'),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final done = report.resolu;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: done ? Palette.sunken : null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Text(
+                      report.etape == null ? report.recetteTitre : '${report.recetteTitre}, étape ${report.etape! + 1}',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  MetaPill(
+                    icon: done ? Icons.check : Icons.flag_outlined,
+                    tone: done ? PillTone.good : PillTone.urgent,
+                    label: done ? 'Réglé' : 'À regarder',
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () async {
-                  try {
-                    await ref.read(reportRepositoryProvider).setResolved(report.id, resolved: !report.resolu);
-                    if (!report.resolu) ref.read(analyticsProvider).log('signalement_resolu');
-                  } catch (error) {
-                    if (context.mounted) showMessage(context, Failure.from(error).message);
-                  }
-                },
-                child: Text(report.resolu ? 'Rouvrir' : 'Marquer comme réglé'),
+            ),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: done ? Palette.card : Palette.ground,
+                borderRadius: BorderRadius.circular(12),
               ),
-            ],
-          ),
-        ],
+              child: Text('« ${report.message} »', style: theme.textTheme.bodyLarge),
+            ),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.push('/ressource/recette/${report.recetteId}'),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Corriger'),
+                ),
+                TextButton.icon(
+                  onPressed: () async {
+                    try {
+                      await ref.read(reportRepositoryProvider).setResolved(report.id, resolved: !done);
+                      if (!done) ref.read(analyticsProvider).log('signalement_resolu');
+                    } catch (error) {
+                      if (context.mounted) showMessage(context, Failure.from(error).message);
+                    }
+                  },
+                  icon: Icon(done ? Icons.undo : Icons.check_circle_outline),
+                  label: Text(done ? 'Rouvrir' : 'Marquer comme réglé'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
