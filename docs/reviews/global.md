@@ -10,3 +10,4 @@ Relecture adverse faite par Claude, pas par Gemini (CLI non connecté).
 | important | Les limites d'appels IA sont par compte : créer plusieurs comptes les contourne. | ouvert : App Check et alerte de budget avant la bêta |
 | important | Suppression de compte absente, exigée par Apple. | ouvert : hors sprint 1 |
 | mineur | `proposerPlats` relit toutes les recettes et les 150 ingrédients à chaque appel. | accepté : à revoir quand il y aura des centaines de recettes |
+| important | Après « Coller mon explication », la liste de ce qui manque s'affichait tout en bas, hors de l'écran du téléphone. | corrigé : affichée en haut de la fiche |
