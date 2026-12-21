@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/analytics/analytics.dart';
 import '../../../../core/failure.dart';
+import '../../../../core/widgets/ui.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../auth/auth_providers.dart';
 import '../../../auth/domain/session.dart';
@@ -299,7 +300,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              Text(_saved.validee ? 'Validée : visible dans l’app' : 'Brouillon : invisible dans l’app'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: MetaPill(
+                  icon: _saved.validee ? Icons.verified_outlined : Icons.edit_note,
+                  tone: _saved.validee ? PillTone.good : PillTone.urgent,
+                  label: _saved.validee ? 'Validée : visible dans l’app' : 'Brouillon : invisible dans l’app',
+                ),
+              ),
               // Only on an empty form: it must never replace what the cook already wrote.
               if (_ingredients.isEmpty && _steps.isEmpty)
                 OutlinedButton.icon(
@@ -344,7 +352,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 children: [
                   for (final f in CookingFunction.values)
                     FilterChip(
-                      label: Text(f.label),
+                      label: Text(capitalize(f.label)),
                       selected: _functions.contains(f.id),
                       onSelected: (on) => _change(() => on ? _functions.add(f.id) : _functions.remove(f.id)),
                     ),

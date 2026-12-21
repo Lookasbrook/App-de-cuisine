@@ -71,11 +71,23 @@ class MessageView extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 360),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(icon, size: 40, color: Theme.of(context).colorScheme.primary),
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 34, color: Theme.of(context).colorScheme.primary),
+              ),
+            ),
+            const SizedBox(height: 20),
             Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-            ...actions,
+            if (actions.isNotEmpty) const SizedBox(height: 24),
+            for (final (index, action) in actions.indexed) ...[if (index > 0) const SizedBox(height: 10), action],
           ],
         ),
       ),

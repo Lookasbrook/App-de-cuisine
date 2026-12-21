@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
+import '../../../app/theme.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../auth_providers.dart';
 import '../domain/auth_repository.dart';
@@ -89,12 +91,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
             children: [
-              Text(
-                'Cuisine avec ce que tu as',
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+              Row(
+                spacing: 10,
+                children: [
+                  const IconBadge(icon: Icons.restaurant, background: Palette.leaf, foreground: Colors.white, size: 40),
+                  Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: Palette.leaf)),
+                ],
               ),
-              const SizedBox(height: 8),
-              const Text('Des recettes validées par de vraies cuisinières.'),
+              const SizedBox(height: 32),
+              Text(_creating ? 'Crée ton compte' : 'Cuisine avec ce que tu as', style: theme.textTheme.displaySmall),
+              const SizedBox(height: 10),
+              Text(
+                'Des recettes validées par de vraies cuisinières.',
+                style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted),
+              ),
               const SizedBox(height: 32),
               TextFormField(
                 controller: _email,
@@ -102,7 +112,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Courriel'),
+                decoration: const InputDecoration(labelText: 'Courriel', prefixIcon: Icon(Icons.mail_outline)),
                 validator: (value) => (value ?? '').contains('@') ? null : 'Écris ton courriel.',
               ),
               const SizedBox(height: 12),
@@ -111,7 +121,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 enabled: !_busy,
                 obscureText: true,
                 autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
-                decoration: const InputDecoration(labelText: 'Mot de passe'),
+                decoration: const InputDecoration(labelText: 'Mot de passe', prefixIcon: Icon(Icons.lock_outline)),
                 onFieldSubmitted: (_) => _submit(),
                 validator: (value) => (value ?? '').isEmpty
                     ? 'Écris ton mot de passe.'
@@ -129,7 +139,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               FilledButton(
                 onPressed: _busy ? null : _submit,
                 child: _busy
-                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                      )
                     : Text(_creating ? 'Créer mon compte' : 'Me connecter'),
               ),
               TextButton(
@@ -137,6 +150,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: Text(_creating ? "J'ai déjà un compte" : 'Créer un compte'),
               ),
               if (!_creating) TextButton(onPressed: _busy ? null : _reset, child: const Text('Mot de passe oublié')),
+              const SizedBox(height: 16),
+              Row(
+                spacing: 12,
+                children: [
+                  const Expanded(child: Divider()),
+                  Text('ou', style: theme.textTheme.bodySmall),
+                  const Expanded(child: Divider()),
+                ],
+              ),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),

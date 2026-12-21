@@ -232,18 +232,19 @@ class _KitchenSummary extends ConsumerWidget {
                 style: count == 0 ? theme.textTheme.bodyLarge : theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 2.9,
-                children: [
-                  for (final zone in Zone.values.where(kitchen.zones.contains))
-                    _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
-                ],
-              ),
+              if (kitchen.articles.isNotEmpty)
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 2.9,
+                  children: [
+                    for (final zone in Zone.values.where(kitchen.zones.contains))
+                      _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
+                  ],
+                ),
               if (soon.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: Palette.mangoInk)),
