@@ -79,7 +79,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final available = ref.watch(kitchenProvider).value?.available(ref.watch(clockProvider)()) ?? const <String>{};
     final groups = groupIngredients(recipe, list, available);
     final factor = servings / recipe.portionsDeBase;
-    final toBuy = groups.supermarket.length + groups.specialty.length;
+    final toBuy = groups.toBuy;
     return Column(
       children: [
         Expanded(
