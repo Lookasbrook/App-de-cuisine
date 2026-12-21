@@ -11,6 +11,10 @@ import 'package:app_cuisine/features/cuisine_choice/data/cuisine_repository.dart
 import 'package:app_cuisine/features/cuisine_choice/domain/cuisine.dart';
 import 'package:app_cuisine/features/ingredients/data/ingredient_repository.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/kitchen/data/kitchen_repository.dart';
+import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:app_cuisine/features/suggestions/data/suggestion_repository.dart';
+import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
 import 'package:app_cuisine/features/recipe/data/recipe_repository.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:flutter/material.dart';
@@ -92,6 +96,8 @@ Widget testApp({
   FakeAnalytics? analytics,
   FakeRecipes? recipes,
   FakeCuisines? cuisines,
+  FakeKitchen? kitchen,
+  FakeSuggestions? suggestions,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -101,6 +107,8 @@ Widget testApp({
     recipeRepositoryProvider.overrideWithValue(recipes ?? FakeRecipes()),
     cuisineRepositoryProvider.overrideWithValue(cuisines ?? FakeCuisines()),
     ingredientRepositoryProvider.overrideWithValue(FakeIngredients()),
+    kitchenRepositoryProvider.overrideWithValue(kitchen ?? FakeKitchen()),
+    suggestionRepositoryProvider.overrideWithValue(suggestions ?? FakeSuggestions()),
     ...overrides,
   ],
   child: const App(),
@@ -203,4 +211,75 @@ Future<void> tapText(WidgetTester tester, String text) async {
   }
   await tester.tap(finder.first);
   await tester.pumpAndSettle();
+}
+
+class FakeKitchen implements KitchenRepository {
+  FakeKitchen({this.config, Map<String, PantryItem> articles = const {}}) : articles = {...articles};
+
+  KitchenConfig? config;
+  final Map<String, PantryItem> articles;
+  final _changes = StreamController<void>.broadcast();
+  Object? nextWriteError;
+  int writes = 0;
+
+  void _write() {
+    if (nextWriteError case final error?) {
+      nextWriteError = null;
+      throw error;
+    }
+    writes++;
+  }
+
+  @override
+  Stream<KitchenConfig?> watchConfig(String uid) async* {
+    yield config;
+    yield* _changes.stream.map((_) => config);
+  }
+
+  @override
+  Stream<Map<String, PantryItem>> watchArticles(String uid) async* {
+    yield {...articles};
+    yield* _changes.stream.map((_) => {...articles});
+  }
+
+  @override
+  Stream<List<Appliance>> watchCatalogue() =>
+      Stream.value([for (final a in readSeed('appareils')) Appliance.fromMap(a['id'] as String, a)]);
+
+  @override
+  Future<void> saveConfig(String uid, KitchenConfig config) async {
+    _write();
+    this.config = config;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> updateArticles(
+    String uid, {
+    Map<String, PantryItem> set = const {},
+    Iterable<String> remove = const [],
+  }) async {
+    _write();
+    articles.addAll(set);
+    remove.toList().forEach(articles.remove);
+    _changes.add(null);
+  }
+}
+
+class FakeSuggestions implements SuggestionRepository {
+  FakeSuggestions([this.result = const Suggestions(plats: [])]);
+
+  Suggestions result;
+  Object? nextError;
+  final asked = <String?>[];
+
+  @override
+  Future<Suggestions> suggest(String? cuisineId) async {
+    asked.add(cuisineId);
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return result;
+  }
 }

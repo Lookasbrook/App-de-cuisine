@@ -37,7 +37,7 @@ Sans IA, sans quota. Entrée : `{"cuisineId": "senegal"}` ou `{"cuisineId": null
 ```json
 {"plats": [{"recetteId": "yassa-poulet", "cuisineId": "senegal", "titre": "Yassa au poulet", "temps": 100, "niveau": "moyen",
   "faisabilite": 0.9, "score": 1.0, "aUtiliserVite": ["poulet_cuisses"],
-  "manquants": [{"ingredientId": "moutarde", "substitutDisponible": null}],
+  "manquants": ["moutarde"],
   "remplaces": [{"ingredientId": "citron", "par": "lime", "niveau": "equivalent"}],
   "fonctionsManquantes": []}],
  "aucuneRecettePourCuisine": false}
@@ -79,15 +79,15 @@ Entrée :
 
 ```json
 {"etape": "equipement", "reponse": {"choix": ["four", "autre"], "texte": null, "photoPath": null},
- "installation": {"typeCuisine": "studio", "equipement": [], "appareilsPerso": [], "zones": []}}
+ "installation": {"typeCuisine": "studio", "equipement": [], "appareilsPerso": [], "zones": []}, "appareilPropose": null}
 ```
 
-`etape: "debut"` ouvre la conversation. `installation` est l'état provisoire ; le serveur le revalide à chaque tour.
+`etape: "debut"` ouvre la conversation. `installation` (`zones` = ids) est l'état provisoire ; le serveur le revalide à chaque tour. `preselection` = choix déjà cochés. `appareilPropose` = l'appareil à confirmer, renvoyé tel quel par l'app.
 
 Sortie :
 
 ```json
-{"etape": "autre_appareil", "message": "Quel est cet appareil ?", "choix": [{"id": "passer", "libelle": "Passer"}], "multiple": false,
+{"etape": "autre_appareil", "message": "Quel est cet appareil ?", "choix": [{"id": "passer", "libelle": "Passer"}], "preselection": [], "multiple": false,
  "texteLibre": true, "photoPermise": true, "appareilPropose": null, "installation": {"typeCuisine": "studio", "equipement": ["four"], "appareilsPerso": [], "zones": []}}
 ```
 
@@ -100,11 +100,11 @@ Sortie :
 | `encore_appareil` | Un autre appareil ? | `autre_appareil` ou `zones` |
 | `zones` | Zones proposées selon la disposition (multiple) | `verification` |
 | `verification` | Récapitulatif, « J'enregistre ? » | `contenu` (l'app enregistre), ou `type_cuisine` |
-| `contenu` | On remplit ta cuisine ? `photo`, `liste`, `plus_tard` | fin : l'app ouvre l'écran choisi |
+| `contenu` | On remplit ta cuisine ? `photo`, `liste`, `plus_tard` | `fin`, avec le choix retenu : l'app ouvre l'écran |
 
 - Réponse libre là où des choix existent : comparée d'abord aux libellés sans IA, puis par l'IA, qui ne peut rendre que des ids proposés. Rien de compris : la même question revient, avec « Je n'ai pas compris ».
 - Appareil déjà au catalogue : son id est utilisé. Sinon, `perso_…` avec des fonctions de la liste fermée.
-- Relancer le chat ne touche pas aux articles. Si une zone disparaît, l'app déplace ses articles vers la zone de repli dans la même écriture.
+- Relancer le chat ne touche pas aux articles. Si une zone disparaît, l'app affiche ses articles dans la zone de repli ; ils reviennent si la zone est recréée.
 - Frigo et garde-manger sont toujours présents. Un ingrédient dont la zone n'existe pas va au frigo (congélateur) ou au garde-manger (épices).
 
 ## `traiterCandidature` (hors liste de CLAUDE.md, exigée par la tâche 7)

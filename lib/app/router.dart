@@ -6,9 +6,16 @@ import '../core/widgets/async_view.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
+import '../features/cook_mode/ui/cook_mode_screen.dart';
+import '../features/cuisine_choice/ui/cuisine_choice_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/ingredients/domain/ingredient.dart';
+import '../features/ingredients/ui/ingredients_screen.dart';
+import '../features/kitchen/ui/kitchen_screen.dart';
+import '../features/recipe/ui/recipe_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
+import '../features/suggestions/ui/suggestions_screen.dart';
 import 'guard.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -31,6 +38,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/ma-cuisine', builder: (_, _) => const KitchenScreen()),
+      GoRoute(
+        path: '/ingredients',
+        builder: (_, state) => IngredientsScreen(
+          zone: Zone.values.where((z) => z.id == state.uri.queryParameters['zone']).firstOrNull,
+          thenChooseCuisine: state.uri.queryParameters['suite'] == 'cuisines',
+        ),
+      ),
+      GoRoute(path: '/cuisines', builder: (_, _) => const CuisineChoiceScreen()),
+      GoRoute(
+        path: '/plats',
+        builder: (_, state) => SuggestionsScreen(cuisineId: state.uri.queryParameters['cuisine']),
+      ),
+      GoRoute(
+        path: '/recette/:id',
+        builder: (_, state) => RecipeScreen(recipeId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'cuisiner',
+            builder: (_, state) => CookModeScreen(recipeId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/ressource',
         builder: (_, _) => const RessourceScreen(),

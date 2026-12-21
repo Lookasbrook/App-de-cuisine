@@ -47,7 +47,7 @@ Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lanc
 
 ## Précisions
 
-- **Ingrédients.** Un seul écran pour la photo et la liste. Les ingrédients vus sont cochés et regroupés en haut. Le bouton annonce le nombre (« Ajouter 6 ingrédients à ma cuisine »).
+- **Ingrédients.** Un seul écran pour la photo et la liste. Les ingrédients vus sont cochés et regroupés en haut. Le contenu actuel de la cuisine est coché ; décocher le retire. Le bouton annonce ce qu'il fera (« Ajouter 6 et retirer 1 »).
 - **Recette.** Trois groupes : « Tu l'as », « Supermarché », « Épicerie spécialisée ». Un ingrédient manquant montre ses substituts et signale ceux que l'utilisateur possède. Portions de 1 à 20. Les minuteurs et le temps ne changent pas avec les portions, et l'écran le dit. Nom de la personne qui a validé la fiche.
 - **Mode cuisine.** Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
 - **Éditeur.** « Enregistrer le brouillon » et « Valider et publier » sont deux boutons distincts. Quitter avec des changements demande une confirmation.
