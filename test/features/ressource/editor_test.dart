@@ -2,6 +2,8 @@ import 'package:app_cuisine/core/failure.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/ressource/recipe_editor/domain/recipe_checks.dart';
+import 'package:app_cuisine/features/ressource/recipe_editor/domain/structured_recipe.dart';
+import 'package:app_cuisine/features/ressource/recipe_editor/structuring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -112,6 +114,48 @@ void main() {
     expect(find.text('Réessayer'), findsOneWidget);
     await tapText(tester, 'Réessayer');
     expect(find.text('Recette introuvable.'), findsOneWidget);
+  });
+
+  testWidgets('mettre une explication en fiche : à corriger, jamais enregistrée seule', (tester) async {
+    final recipes = FakeRecipes();
+    await tester.pumpWidget(
+      testApp(
+        auth: cook(),
+        recipes: recipes,
+        overrides: [
+          structureRecipeProvider.overrideWithValue(
+            (cuisineId, text) async => StructuredRecipe.fromMap(cuisineId, {
+              'fiche': {
+                'titre': 'Thiou',
+                'portionsDeBase': null,
+                'temps': 45,
+                'niveau': 'facile',
+                'ingredients': [
+                  {'ingredientId': 'oignon', 'quantite': null, 'unite': null, 'optionnel': false},
+                ],
+                'etapes': [
+                  {'texte': 'Émince.', 'minuteur': null},
+                ],
+              },
+              'aCompleter': ['portionsDeBase', 'ingredients'],
+              'nonReconnus': ['baobab'],
+            }),
+          ),
+        ],
+      ),
+    );
+    await open(tester, '/ressource/recette/nouvelle?cuisine=senegal');
+    await tapText(tester, 'Coller mon explication');
+    await tester.enterText(find.byType(TextField).last, 'Tu émincés les oignons et tu laisses cuire.');
+    await tapText(tester, 'Mettre en fiche');
+    expect(find.textContaining('À compléter : les portions, les quantités.'), findsOneWidget);
+    expect(find.textContaining('baobab'), findsOneWidget);
+    expect(tester.widget<TextField>(field('Portions')).controller!.text, isEmpty);
+    expect(recipes.recipes, isEmpty);
+    expect(find.text('Coller mon explication'), findsNothing);
+    await tapText(tester, 'Valider et publier');
+    expect(find.textContaining('Indique la quantité'), findsOneWidget);
+    expect(recipes.recipes, isEmpty);
   });
 
   test('vérifications avant publication', () {

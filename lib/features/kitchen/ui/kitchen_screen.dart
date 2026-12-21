@@ -58,6 +58,12 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                 Text('Mes appareils', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 _equipment(kitchen),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/installation'),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: Text(kitchen.config == null ? 'Installer avec l’assistant' : 'Refaire l’installation'),
+                ),
               ],
             ),
           );

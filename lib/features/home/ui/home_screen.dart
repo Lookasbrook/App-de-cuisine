@@ -6,6 +6,7 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
+import '../../../core/firebase/feature_flags.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../kitchen/data/kitchen_repository.dart';
@@ -59,6 +60,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
                   child: const Text('Trouver un plat'),
                 ),
+                if (ref.watch(photoEnabledProvider)) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/photo'),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: const Text('Photographier ce que j’ai'),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Card(
                   child: ListTile(
@@ -76,6 +85,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onTap: () => context.push('/ma-cuisine'),
                   ),
                 ),
+                if (kitchen.hasValue && kitchen.value!.config == null)
+                  _link('Installer ma cuisine avec l’assistant', '/installation', Icons.chat_bubble_outline),
                 if (roles.canOpenRessource) _link('Mes recettes à valider', '/ressource', Icons.menu_book_outlined),
                 if (roles.admin) _link('Tableau de bord', '/admin', Icons.admin_panel_settings_outlined),
                 if (ref.watch(appConfigProvider).env != AppEnv.prod)

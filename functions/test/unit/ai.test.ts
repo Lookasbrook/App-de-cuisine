@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { filterPhotoAnswer } from "../../src/analyserPhoto.js";
+import { cleanInstallation, matchLabels, parseAppliance } from "../../src/assistantCuisine.js";
+import { FakeProvider } from "../../src/ia/fake.js";
+import { askAi } from "../../src/ia/provider.js";
+import { requireOwnPhoto } from "../../src/photos.js";
+import { analysePhotoPrompt, structureRecipePrompt } from "../../src/prompts/index.js";
+import { seedAppliances, seedIngredients } from "../../src/seedData.js";
+import { cleanStructuredRecipe } from "../../src/structurerRecette.js";
+
+const list = new Map(seedIngredients().map((i) => [i.id, i]));
+const catalogue = seedAppliances();
+
+describe("liste fermée", () => {
+  it("ne garde que les ingrédients connus, sans doublon, triés, avec leur zone", () => {
+    const result = filterPhotoAnswer({
+      ingredients: [{ id: "oignon", confiance: 0.5 }, { id: "licorne", confiance: 1 }, { id: "tomate", confiance: 0.9 },
+        { id: "oignon", confiance: 0.7 }, { id: "ail", confiance: 0.1 }, null, { id: 3 }],
+      horsListe: 2,
+    }, list);
+    expect(result.ingredients).toEqual([
+      { ingredientId: "tomate", zone: "garde_manger", confiance: 0.9 },
+      { ingredientId: "oignon", zone: "garde_manger", confiance: 0.7 },
+    ]);
+    expect(result.ignores).toBe(5);
+  });
+  it("une liste vide est une réponse valide", () => {
+    expect(filterPhotoAnswer({ ingredients: [], horsListe: 0 }, list)).toEqual({ ingredients: [], ignores: 0 });
+  });
+  it("les consignes contiennent toute la liste et interdisent d'inventer", () => {
+    const prompt = analysePhotoPrompt(list.values());
+    for (const id of list.keys()) expect(prompt).toContain(`${id} : `);
+    expect(prompt).toContain("Ne propose ni plat ni recette");
+    expect(structureRecipePrompt(list.values())).toContain("Ne devine pas");
+  });
+});
+
+describe("appel au modèle", () => {
+  const request = { task: "analyse_photo" as const, instructions: "", schema: {} };
+  const parse = (v: unknown) => filterPhotoAnswer(v, list);
+  it("réessaie une fois une réponse illisible", async () => {
+    const ai = new FakeProvider({ analyse_photo: ["pas du json", { ingredients: [], horsListe: 0 }] });
+    await expect(askAi(ai, request, parse)).resolves.toEqual({ ingredients: [], ignores: 0 });
+    expect(ai.requests).toHaveLength(2);
+  });
+  it("abandonne après deux réponses illisibles", async () => {
+    const ai = new FakeProvider({ analyse_photo: ["x", { autre: 1 }] });
+    await expect(askAi(ai, request, parse)).rejects.toMatchObject({ code: "unavailable", details: { raison: "ia_indisponible" } });
+  });
+  it("ne réessaie pas une panne", async () => {
+    const ai = new FakeProvider({ analyse_photo: [new Error("503")] });
+    await expect(askAi(ai, request, parse)).rejects.toMatchObject({ code: "unavailable" });
+    expect(ai.requests).toHaveLength(1);
+  });
+});
+
+describe("photo : chemin", () => {
+  it("accepte seulement sa propre photo", () => {
+    expect(requireOwnPhoto("photos/u1/a-1.jpg", "u1")).toBe("photos/u1/a-1.jpg");
+    for (const bad of ["photos/u2/a.jpg", "photos/u1/../u2/a.jpg", "photos/u1/..", "photos/u1/", "autre/u1/a.jpg", "photos/u1/a/b.jpg", null, 3]) {
+      expect(() => requireOwnPhoto(bad, "u1"), String(bad)).toThrow();
+    }
+  });
+});
+
+describe("structurerRecette", () => {
+  it("ne devine rien : ce qui manque est à compléter", () => {
+    const result = cleanStructuredRecipe({
+      titre: "Thiou", portionsDeBase: null, temps: 0, niveau: "expert", fonctionsRequises: ["voler", "mijoter"],
+      ingredients: [{ id: "oignon", quantite: null, unite: "poignée" }, { id: "baobab", quantite: 1, unite: "g" }],
+      etapes: [{ texte: " Coupe. ", minuteur: -3 }, { texte: "" }], nonReconnus: [],
+    }, list);
+    expect(result.fiche).toMatchObject({ portionsDeBase: null, temps: null, niveau: null, fonctionsRequises: ["mijoter"] });
+    expect(result.fiche.ingredients).toEqual([{ ingredientId: "oignon", quantite: null, unite: null, optionnel: false }]);
+    expect(result.fiche.etapes).toEqual([{ texte: "Coupe.", minuteur: null }]);
+    expect(result.aCompleter).toEqual(["portionsDeBase", "temps", "niveau", "ingredients"]);
+    expect(result.nonReconnus).toEqual(["baobab"]);
+  });
+});
+
+describe("assistant : fonctions pures", () => {
+  it("reconnaît les libellés sans IA", () => {
+    const choices = catalogue.map((a) => ({ id: a.id, libelle: a.nom }));
+    expect(matchLabels("un four et une mijoteuse", choices)).toEqual(["four", "mijoteuse"]);
+    expect(matchLabels("j'ai un four", choices)).toEqual(["four"]);
+    expect(matchLabels("j'ai une plaque de cuisson", choices)).toEqual(["plaque"]);
+    expect(matchLabels("four solaire", choices)).toEqual([]);
+  });
+  it("nettoie l'état envoyé par l'app", () => {
+    expect(cleanInstallation({
+      typeCuisine: "chateau", equipement: ["four", "four", "inconnu", "perso_wok"], zones: ["cave", "epices", "frigo"],
+      appareilsPerso: [{ id: "perso_wok", nom: "Wok", type: "x", fonctions: ["cuire_plaque", "voler"] }, { id: "four", nom: "Faux four" }],
+    }, catalogue)).toEqual({
+      typeCuisine: null, equipement: ["four", "perso_wok"], zones: ["frigo", "epices"],
+      appareilsPerso: [{ id: "perso_wok", nom: "Wok", type: "cuisson", fonctions: ["cuire_plaque"] }],
+    });
+    expect(cleanInstallation("n'importe quoi", catalogue).equipement).toEqual([]);
+  });
+  it("un appareil inconnu devient personnel, avec des fonctions de la liste", () => {
+    expect(parseAppliance({ reconnu: true, catalogueId: null, nom: "Gaufrier électrique", type: "cuisson", fonctions: ["griller", "voler"] }, catalogue))
+      .toEqual({ id: "perso_gaufrier_electrique", nom: "Gaufrier électrique", type: "cuisson", fonctions: ["griller"] });
+    expect(parseAppliance({ reconnu: true, catalogueId: "four" }, catalogue)?.id).toBe("four");
+    expect(parseAppliance({ reconnu: false }, catalogue)).toBeNull();
+  });
+});

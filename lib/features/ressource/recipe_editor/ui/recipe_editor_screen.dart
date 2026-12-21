@@ -13,6 +13,7 @@ import '../../../ingredients/ui/ingredient_picker.dart';
 import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../domain/recipe_checks.dart';
+import '../structuring.dart';
 
 /// Loads the recipe once: the form must not change under the cook's fingers.
 final _initialRecipeProvider = FutureProvider.autoDispose.family<Recipe?, String>(
@@ -227,6 +228,29 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     }
   }
 
+  Future<void> _structure() async {
+    final text = await showDialog<String>(context: context, builder: (_) => const _ExplanationDialog());
+    if (text == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _problems = const [];
+    });
+    try {
+      final result = await ref.read(structureRecipeProvider)(_saved.cuisineId, text);
+      if (!mounted) return;
+      _change(() {
+        _fill(result.recipe);
+        if (result.toComplete.contains('portionsDeBase')) _servings.clear();
+        if (result.toComplete.contains('temps')) _time.clear();
+        _problems = result.notices;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _problems = [Failure.from(error).message]);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _addIngredient() async {
     final picked = await pickIngredient(
       context,
@@ -273,6 +297,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             spacing: 12,
             children: [
               Text(_saved.validee ? 'Validée : visible dans l’app' : 'Brouillon : invisible dans l’app'),
+              // Only on an empty form: it must never replace what the cook already wrote.
+              if (_ingredients.isEmpty && _steps.isEmpty)
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _structure,
+                  icon: const Icon(Icons.notes),
+                  label: const Text('Coller mon explication'),
+                ),
+              if (_busy) const LinearProgressIndicator(semanticsLabel: 'Chargement'),
               TextField(
                 controller: _title,
                 maxLength: 120,
@@ -454,5 +486,46 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         ],
       ),
     ),
+  );
+}
+
+class _ExplanationDialog extends StatefulWidget {
+  const _ExplanationDialog();
+
+  @override
+  State<_ExplanationDialog> createState() => _ExplanationDialogState();
+}
+
+class _ExplanationDialogState extends State<_ExplanationDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Explique ta recette'),
+    content: SizedBox(
+      width: 480,
+      child: TextField(
+        controller: _text,
+        autofocus: true,
+        minLines: 6,
+        maxLines: 12,
+        maxLength: 8000,
+        decoration: const InputDecoration(hintText: 'Comme tu la dirais à une amie. Je la mets en fiche, tu corriges.'),
+        onChanged: (_) => setState(() {}),
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+      TextButton(
+        onPressed: _text.text.trim().length < 20 ? null : () => Navigator.pop(context, _text.text.trim()),
+        child: const Text('Mettre en fiche'),
+      ),
+    ],
   );
 }
