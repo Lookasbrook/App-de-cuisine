@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/feature_flags.dart';
@@ -263,17 +265,37 @@ class _Bubble extends StatelessWidget {
   final bool mine;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 12),
+  Widget build(BuildContext context) {
+    final bubble = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      constraints: const BoxConstraints(maxWidth: 460),
+      constraints: const BoxConstraints(maxWidth: 420),
       decoration: BoxDecoration(
-        color: mine ? Theme.of(context).colorScheme.primaryContainer : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: mine ? Palette.leaf : Palette.card,
+        border: mine ? null : Border.all(color: Palette.line),
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(18),
+          topRight: const Radius.circular(18),
+          bottomLeft: Radius.circular(mine ? 18 : 4),
+          bottomRight: Radius.circular(mine ? 4 : 18),
+        ),
       ),
-      child: Text(text),
-    ),
-  );
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: mine ? Colors.white : Palette.ink),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 8,
+        children: [
+          if (!mine)
+            const IconBadge(icon: Icons.restaurant, background: Palette.leafSoft, foreground: Palette.leaf, size: 30),
+          Flexible(child: bubble),
+        ],
+      ),
+    );
+  }
 }

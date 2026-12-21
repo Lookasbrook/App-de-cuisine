@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
 import '../../../core/failure.dart';
+import '../../../app/theme.dart';
+import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
@@ -46,23 +49,43 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             value: ref.watch(ingredientsByIdProvider),
             onRetry: () => ref.invalidate(ingredientsProvider),
             builder: (names) => ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                FilledButton.icon(
-                  onPressed: () => context.push('/ingredients'),
-                  icon: const Icon(Icons.checklist),
-                  label: const Text('Cocher ce que j’ai'),
+                Row(
+                  spacing: 10,
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.push('/ingredients'),
+                        icon: const Icon(Icons.checklist),
+                        label: const Text('Cocher ce que j’ai'),
+                      ),
+                    ),
+                    if (ref.watch(photoEnabledProvider))
+                      IconButton.outlined(
+                        tooltip: 'Photographier ce que j’ai',
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(54, 54),
+                          side: const BorderSide(color: Palette.line, width: 1.5),
+                          backgroundColor: Palette.card,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () => context.push('/photo'),
+                        icon: const Icon(Icons.photo_camera_outlined, color: Palette.leaf),
+                      ),
+                  ],
                 ),
                 for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
-                const SizedBox(height: 24),
-                Text('Mes appareils', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
+                const SectionTitle('Mes appareils'),
                 _equipment(kitchen),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/installation'),
-                  icon: const Icon(Icons.chat_bubble_outline),
-                  label: Text(kitchen.config == null ? 'Installer avec l’assistant' : 'Refaire l’installation'),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/installation'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: Text(kitchen.config == null ? 'Installer avec l’assistant' : 'Refaire l’installation'),
+                  ),
                 ),
               ],
             ),
@@ -76,52 +99,94 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     final items = kitchen.inZone(zone).entries.toList()
       ..sort((a, b) => (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key));
     final today = ref.watch(clockProvider)();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Row(
-            children: [
-              Expanded(child: Text(zone.label, style: Theme.of(context).textTheme.titleLarge)),
-              IconButton(
-                tooltip: 'Remplir : ${zone.label}',
-                onPressed: () => context.push('/ingredients?zone=${zone.id}'),
-                icon: const Icon(Icons.add),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              child: Row(
+                spacing: 12,
+                children: [
+                  IconBadge(icon: zone.icon, background: zone.tint, foreground: zone.ink, size: 40),
+                  Expanded(
+                    child: Semantics(header: true, child: Text(zone.label, style: theme.textTheme.titleLarge)),
+                  ),
+                  if (items.isNotEmpty)
+                    Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted)),
+                  IconButton(
+                    tooltip: 'Remplir : ${zone.label}',
+                    onPressed: () => context.push('/ingredients?zone=${zone.id}'),
+                    icon: const Icon(Icons.add_circle_outline, color: Palette.leaf),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        if (items.isEmpty) const Text('Rien ici.'),
-        for (final MapEntry(key: id, value: item) in items)
-          Card(
-            margin: const EdgeInsets.only(bottom: 6),
-            child: ListTile(
-              title: Text(names[id]?.nom ?? id),
-              subtitle: switch ([?item.quantite, if (item.peremption != null) _expiry(item, today)].join(', ')) {
-                '' => null,
-                final details => Text(
-                  details,
-                  style: item.isExpired(today) ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                ),
-              },
-              trailing: IconButton(
-                tooltip: 'Retirer ${names[id]?.nom ?? id}',
-                icon: const Icon(Icons.close),
-                onPressed: () {
-                  ref.read(analyticsProvider).log('article_retire');
-                  _write((repository, uid) => repository.updateArticles(uid, remove: [id]));
-                },
-              ),
-              onTap: () => _edit(id, names[id]?.nom ?? id, item, kitchen.zones),
             ),
-          ),
-      ],
+            if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(68, 0, 16, 16),
+                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
+              ),
+            for (final MapEntry(key: id, value: item) in items) ...[
+              const Divider(indent: 16),
+              _itemRow(id, names[id]?.nom ?? id, item, kitchen.zones, today),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
-  String _expiry(PantryItem item, DateTime today) =>
-      item.isExpired(today) ? 'périmé depuis le ${item.peremption}' : 'à utiliser avant le ${item.peremption}';
+  Widget _itemRow(String id, String name, PantryItem item, Set<Zone> zones, DateTime today) {
+    final theme = Theme.of(context);
+    final days = item.daysLeft(today);
+    final expiry = describeExpiry(item, today);
+    final details = [?item.quantite, if (expiry.isNotEmpty) expiry].join(' · ');
+    final color = switch (days) {
+      final d? when d < 0 => Palette.chili,
+      final d? when d <= useSoonDays => Palette.mangoInk,
+      _ => Palette.muted,
+    };
+    return InkWell(
+      onTap: () => _edit(id, name, item, zones),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
+                  if (details.isNotEmpty)
+                    Text(
+                      details,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: color,
+                        fontWeight: days != null && days <= useSoonDays ? FontWeight.w600 : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Retirer $name',
+              icon: const Icon(Icons.close, size: 20, color: Palette.muted),
+              onPressed: () {
+                ref.read(analyticsProvider).log('article_retire');
+                _write((repository, uid) => repository.updateArticles(uid, remove: [id]));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _edit(String id, String name, PantryItem item, Set<Zone> zones) async {
     final edited = await showModalBottomSheet<PantryItem>(
@@ -209,7 +274,11 @@ class _ItemSheetState extends State<_ItemSheet> {
         ),
         Row(
           children: [
-            Expanded(child: Text(_expiry == null ? 'Pas de date' : 'À utiliser avant le $_expiry')),
+            Expanded(
+              child: Text(
+                _expiry == null ? 'Pas de date' : 'À utiliser avant le ${formatShortDay(_expiry!, widget.today)}',
+              ),
+            ),
             if (_expiry != null)
               TextButton(onPressed: () => setState(() => _expiry = null), child: const Text('Effacer')),
             TextButton(onPressed: _pickDate, child: const Text('Choisir une date')),

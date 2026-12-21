@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/navigation.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/ui.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../recipe/domain/recipe.dart';
@@ -33,7 +35,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
       }
     });
     return Scaffold(
-      appBar: AppBar(title: const Text('Voici tes plats')),
+      appBar: AppBar(title: Text(widget.cuisineId == null ? 'Toutes les cuisines' : 'Voici tes plats')),
       body: PageBody(
         child: AsyncView(
           value: ref.watch(provider),
@@ -59,16 +61,29 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   if (suggestions.aucuneRecettePourCuisine)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        "Aucune recette validée dans cette cuisine pour l'instant. Voici la plus proche, venue d'une autre.",
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: Palette.mangoSoft, borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        spacing: 12,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline, color: Palette.mangoInk),
+                          Expanded(
+                            child: Text(
+                              "Aucune recette validée dans cette cuisine pour l'instant. Voici la plus proche, venue d'une autre.",
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   for (final (index, dish) in suggestions.plats.indexed)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _DishCard(
+                        best: index == 0 && suggestions.plats.length > 1,
                         dish: dish,
                         names: names,
                         onTap: () {
@@ -91,45 +106,89 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
 }
 
 class _DishCard extends StatelessWidget {
-  const _DishCard({required this.dish, required this.names, required this.onTap});
+  const _DishCard({required this.dish, required this.names, required this.onTap, required this.best});
 
   final DishSuggestion dish;
   final Map<String, Ingredient> names;
   final VoidCallback onTap;
+  final bool best;
 
-  String _list(Iterable<String> ids) => ids.map((id) => (names[id]?.nom ?? id).toLowerCase()).join(', ');
+  String _name(String id) => names[id]?.nom ?? id;
+  String _list(Iterable<String> ids) => ids.map((id) => _name(id).toLowerCase()).join(', ');
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final missing = dish.manquants;
+    final complete = missing.isEmpty;
     return Card(
       clipBehavior: Clip.antiAlias,
+      shape: best
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: Palette.leaf, width: 2),
+            )
+          : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
             children: [
-              Text(dish.titre, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              Text('${formatMinutes(dish.temps)}, ${dish.niveau.label.toLowerCase()}'),
-              Text(
-                missing.isEmpty
+              if (best)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: MetaPill(icon: Icons.emoji_events_outlined, label: 'Le plus faisable', tone: PillTone.good),
+                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 8, top: 4),
+                    child: Icon(Icons.arrow_forward, color: Palette.leaf),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
+                  MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.label),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _Line(
+                icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
+                color: complete ? Palette.leaf : Palette.ink,
+                text: complete
                     ? 'Tu as tout ce qu’il faut'
                     : 'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(missing)}',
-                style: missing.isEmpty
-                    ? TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)
-                    : null,
+                strong: complete,
               ),
               for (final MapEntry(:key, :value) in dish.remplaces.entries)
-                Text('${names[value]?.nom ?? value} à la place de ${(names[key]?.nom ?? key).toLowerCase()}'),
-              if (dish.aUtiliserVite.isNotEmpty) Text('À utiliser vite : ${_list(dish.aUtiliserVite)}'),
+                _Line(
+                  icon: Icons.swap_horiz,
+                  color: Palette.leaf,
+                  text: '${_name(value)} à la place de ${_name(key).toLowerCase()}',
+                ),
               if (dish.fonctionsManquantes.isNotEmpty)
-                Text(
-                  'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
-                  style: TextStyle(color: theme.colorScheme.error),
+                _Line(
+                  icon: Icons.info_outline,
+                  color: Palette.mangoInk,
+                  text: 'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
+                ),
+              if (dish.aUtiliserVite.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: MetaPill(
+                    icon: Icons.schedule,
+                    tone: PillTone.urgent,
+                    label: 'À utiliser vite : ${_list(dish.aUtiliserVite)}',
+                  ),
                 ),
             ],
           ),
@@ -137,4 +196,35 @@ class _DishCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.color, required this.text, this.strong = false});
+
+  final IconData icon;
+  final Color color;
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 18, color: color),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: strong ? color : null, fontWeight: strong ? FontWeight.w600 : null),
+          ),
+        ),
+      ],
+    ),
+  );
 }
