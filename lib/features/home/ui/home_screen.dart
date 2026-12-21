@@ -233,17 +233,23 @@ class _KitchenSummary extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               if (kitchen.articles.isNotEmpty)
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 2.9,
-                  children: [
-                    for (final zone in Zone.values.where(kitchen.zones.contains))
-                      _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Two columns normally; one when text is very large, so labels grow instead of shrinking.
+                    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.5 ? 1 : 2;
+                    final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final zone in Zone.values.where(kitchen.zones.contains))
+                          SizedBox(
+                            width: width,
+                            child: _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               // Wait for the names: never show a technical id such as "poulet_cuisses".
               if (soon.isNotEmpty && names.isNotEmpty) ...[
@@ -296,20 +302,21 @@ class _ZoneCount extends StatelessWidget {
     label: '${zone.label} : $count',
     excludeSemantics: true,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(color: zone.tint, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        spacing: 8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
         children: [
-          Icon(zone.icon, size: 20, color: zone.ink),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink)),
-            ),
+          Row(
+            children: [
+              Icon(zone.icon, size: context.iconSize(20), color: zone.ink),
+              const Spacer(),
+              Text('$count', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: zone.ink, height: 1)),
+            ],
           ),
-          Text('$count', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: zone.ink, height: 1)),
+          Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink)),
         ],
       ),
     ),

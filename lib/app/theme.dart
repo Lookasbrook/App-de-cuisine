@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 /// The design system. See DESIGN.md: light theme, one green, mango only for what is urgent.
 abstract final class Palette {
+  /// Borders that carry state (checkboxes, owned/not-owned rings): 3:1 or more on every surface.
+  static const control = Color(0xFF76847E);
   static const leaf = Color(0xFF1E5B45);
   static const leafDeep = Color(0xFF123D2E);
   static const leafSoft = Color(0xFFDCEBE3);
@@ -103,6 +105,7 @@ ThemeData buildTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: rounded,
         textStyle: buttonText,
         disabledBackgroundColor: Palette.line,
@@ -111,6 +114,7 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: rounded,
         foregroundColor: Palette.leaf,
         side: const BorderSide(color: Palette.line, width: 1.5),
@@ -132,7 +136,7 @@ ThemeData buildTheme() {
     ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      side: const BorderSide(color: Color(0xFF9AA8A1), width: 1.8),
+      side: const BorderSide(color: Palette.control, width: 1.8),
     ),
     listTileTheme: ListTileThemeData(
       titleTextStyle: text(16, FontWeight.w500, height: 1.3),

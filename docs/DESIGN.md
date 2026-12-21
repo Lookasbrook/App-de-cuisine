@@ -17,7 +17,8 @@ Une cuisine claire et chaleureuse, pas un tableau de bord. On lit l'app avec des
 | mangoSoft / mangoInk | `#FCEBCB` / `#7A4600` | urgence douce : à utiliser vite, il te faudrait, brouillon |
 | chili | `#B3372B` | erreurs et produits périmés seulement |
 | ink / muted | `#17211D` / `#56645E` | texte / texte secondaire |
-| line | `#DDE4DF` | bordures, séparateurs |
+| line | `#DDE4DF` | bordures décoratives, séparateurs |
+| control | `#76847E` | contours qui portent un état (cases à cocher, « pas encore à toi ») : 3:1 ou plus sur tous les fonds |
 | ground / card | `#F4F6F3` / blanc | fond d'écran / cartes |
 
 Règle : le rouge ne sert jamais à dire « il manque quelque chose ». Un manque, c'est de la mangue ; le rouge, c'est une erreur ou un produit périmé.
@@ -52,4 +53,8 @@ Couleurs des zones (`ZoneLook`) : frigo bleu, congélateur indigo, garde-manger 
 2. Chaque écran garde ses trois états : chargement, vide, erreur.
 3. Les dates s'écrivent comme on les dit : « demain », « 30 déc. », jamais « 2026-12-30 ».
 4. Les libellés du catalogue commencent par une majuscule à l'affichage (`capitalize`).
-5. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.
+5. Le texte agrandi (réglage du téléphone) doit grossir, jamais rétrécir : pas de `FittedBox` sur un libellé. Les icônes qui portent un sens grossissent avec lui (`context.iconSize`, `ScaledIcons`). Testé à 130 % et 200 % (`test/app/large_text_test.dart`).
+6. Mouvement rare et court : seul le changement d'étape du mode cuisine est animé (220 ms), et rien ne bouge si le téléphone demande moins d'animations.
+7. Retour tactile seulement sur les moments forts : étape suivante, plat terminé, minuteur sonné.
+8. Le bouton Apple est noir avec le logo Apple, de la même taille que les autres : un bouton Apple personnalisé doit se reconnaître au premier coup d'œil (App Review le contrôle).
+9. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.

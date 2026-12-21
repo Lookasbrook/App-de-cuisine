@@ -44,17 +44,17 @@ class MetaPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(14)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          Icon(icon, size: 16, color: foreground),
+          Icon(icon, size: context.iconSize(16), color: foreground),
           Flexible(
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground),
-              overflow: TextOverflow.ellipsis,
+              maxLines: 3,
             ),
           ),
         ],
@@ -138,3 +138,33 @@ class IconBadge extends StatelessWidget {
 }
 
 String capitalize(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// Icons that carry meaning grow with the text-size setting (Apple: typography › Supporting Dynamic Type).
+extension ScaledIconSize on BuildContext {
+  double iconSize(double base) => MediaQuery.textScalerOf(this).scale(base).clamp(base, base * 1.8);
+}
+
+/// Scales the default icon sizes of icons and buttons app-wide with the text-size setting.
+class ScaledIcons extends StatelessWidget {
+  const ScaledIcons({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final factor = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8);
+    if (factor == 1.0) return child;
+    ButtonStyle? scaled(ButtonStyle? style) =>
+        (style ?? const ButtonStyle()).copyWith(iconSize: WidgetStatePropertyAll(20 * factor));
+    return Theme(
+      data: theme.copyWith(
+        iconTheme: theme.iconTheme.copyWith(size: 24 * factor),
+        filledButtonTheme: FilledButtonThemeData(style: scaled(theme.filledButtonTheme.style)),
+        outlinedButtonTheme: OutlinedButtonThemeData(style: scaled(theme.outlinedButtonTheme.style)),
+        textButtonTheme: TextButtonThemeData(style: scaled(theme.textButtonTheme.style)),
+      ),
+      child: child,
+    );
+  }
+}

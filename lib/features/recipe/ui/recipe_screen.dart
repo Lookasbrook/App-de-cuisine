@@ -239,8 +239,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         padding: const EdgeInsets.only(top: 1),
                         child: Icon(
                           owned ? Icons.check_circle : Icons.radio_button_unchecked,
-                          size: 22,
-                          color: owned ? Palette.leaf : const Color(0xFFB9C4BE),
+                          size: context.iconSize(22),
+                          color: owned ? Palette.leaf : Palette.control,
                         ),
                       ),
                       Expanded(

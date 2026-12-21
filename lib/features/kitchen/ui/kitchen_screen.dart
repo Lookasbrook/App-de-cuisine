@@ -176,7 +176,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
             IconButton(
               tooltip: 'Retirer $name',
-              icon: const Icon(Icons.close, size: 20, color: Palette.muted),
+              icon: Icon(Icons.close, size: context.iconSize(20), color: Palette.muted),
               onPressed: () {
                 ref.read(analyticsProvider).log('article_retire');
                 _write((repository, uid) => repository.updateArticles(uid, remove: [id]));
