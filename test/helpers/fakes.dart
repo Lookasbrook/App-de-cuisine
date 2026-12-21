@@ -1,12 +1,22 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:app_cuisine/app/app.dart';
 import 'package:app_cuisine/core/analytics/analytics.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
-import 'package:flutter/widgets.dart';
+import 'package:app_cuisine/features/cuisine_choice/data/cuisine_repository.dart';
+import 'package:app_cuisine/features/cuisine_choice/domain/cuisine.dart';
+import 'package:app_cuisine/features/ingredients/data/ingredient_repository.dart';
+import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/recipe/data/recipe_repository.dart';
+import 'package:app_cuisine/features/recipe/domain/recipe.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:app_cuisine/app/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FakeAnalytics implements Analytics {
@@ -77,13 +87,120 @@ class FakeAuth implements AuthRepository {
   Future<void> signOut() async => _uids.add(_uid = null);
 }
 
-Widget testApp({required FakeAuth auth, FakeAnalytics? analytics, List<Override> overrides = const []}) =>
-    ProviderScope(
-      retry: (_, _) => null,
-      overrides: [
-        authRepositoryProvider.overrideWithValue(auth),
-        analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
-        ...overrides,
-      ],
-      child: const App(),
-    );
+Widget testApp({
+  required FakeAuth auth,
+  FakeAnalytics? analytics,
+  FakeRecipes? recipes,
+  FakeCuisines? cuisines,
+  List<Override> overrides = const [],
+}) => ProviderScope(
+  retry: (_, _) => null,
+  overrides: [
+    authRepositoryProvider.overrideWithValue(auth),
+    analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
+    recipeRepositoryProvider.overrideWithValue(recipes ?? FakeRecipes()),
+    cuisineRepositoryProvider.overrideWithValue(cuisines ?? FakeCuisines()),
+    ingredientRepositoryProvider.overrideWithValue(FakeIngredients()),
+    ...overrides,
+  ],
+  child: const App(),
+);
+
+class FakeRecipes implements RecipeRepository {
+  FakeRecipes([List<Recipe> recipes = const []]) : recipes = {for (final r in recipes) r.id: r};
+
+  final Map<String, Recipe> recipes;
+  final _changes = StreamController<void>.broadcast();
+  Object? nextError;
+  Signature? lastSignature;
+
+  void put(Recipe recipe) {
+    recipes[recipe.id] = recipe;
+    _changes.add(null);
+  }
+
+  void remove(String id) {
+    recipes.remove(id);
+    _changes.add(null);
+  }
+
+  Stream<T> _watch<T>(T Function() read) async* {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+
+  @override
+  Stream<Recipe?> watch(String id) => _watch(() => recipes[id]);
+
+  @override
+  Stream<List<Recipe>> watchCuisine(String cuisineId) => _watch(
+    () => [
+      for (final r in recipes.values)
+        if (r.cuisineId == cuisineId) r,
+    ],
+  );
+
+  @override
+  Future<Recipe> save(Recipe recipe, {Signature? signature}) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    lastSignature = signature;
+    final saved = Recipe.fromMap(recipe.id.isEmpty ? 'new-${recipes.length}' : recipe.id, {
+      ...recipe.contentToMap(),
+      'statut': signature == null ? 'brouillon' : 'validee',
+      'validee_par_nom': signature?.nom,
+      'version': recipe.version + 1,
+    });
+    put(saved);
+    return saved;
+  }
+}
+
+class FakeIngredients implements IngredientRepository {
+  @override
+  Stream<List<Ingredient>> watchAll() =>
+      Stream.value([for (final i in readSeed('ingredients')) Ingredient.fromMap(i['id'] as String, i)]);
+}
+
+class FakeCuisines implements CuisineRepository {
+  FakeCuisines([
+    this.cuisines = const [
+      Cuisine(id: 'quebec', nom: 'Québec', drapeau: '⚜️'),
+      Cuisine(id: 'senegal', nom: 'Sénégal', drapeau: '🇸🇳'),
+    ],
+  ]);
+
+  final List<Cuisine> cuisines;
+
+  @override
+  Stream<List<Cuisine>> watchAll() => Stream.value(cuisines);
+}
+
+List<Map<String, dynamic>> readSeed(String name) =>
+    (jsonDecode(File('seed/$name.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+
+List<Recipe> seedRecipes() => [for (final r in readSeed('recettes')) Recipe.fromMap(r['id'] as String, r)];
+
+/// Opens [location] in the app under test.
+Future<void> open(WidgetTester tester, String location) async {
+  await tester.pumpAndSettle();
+  ProviderScope.containerOf(tester.element(find.byType(MaterialApp))).read(routerProvider).go(location);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.pumpAndSettle();
+  final finder = find.text(text);
+  if (finder.hitTestable().evaluate().isEmpty) {
+    await tester.ensureVisible(finder.first);
+    await tester.pump();
+  }
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}

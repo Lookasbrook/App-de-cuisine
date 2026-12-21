@@ -7,6 +7,8 @@ import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
+import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import 'guard.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -31,7 +33,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: '/ressource',
-        builder: (_, _) => const Scaffold(body: Center(child: Text('Mes recettes'))),
+        builder: (_, _) => const RessourceScreen(),
+        routes: [
+          GoRoute(
+            path: 'recette/:id',
+            builder: (_, state) {
+              final id = state.pathParameters['id']!;
+              return RecipeEditorScreen(
+                recipeId: id == 'nouvelle' ? null : id,
+                cuisineId: state.uri.queryParameters['cuisine'],
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: '/admin',

@@ -1,0 +1,139 @@
+import 'package:app_cuisine/core/failure.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/recipe/domain/recipe.dart';
+import 'package:app_cuisine/features/ressource/recipe_editor/domain/recipe_checks.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+
+const _draft = Recipe(
+  id: 'x',
+  titre: 'Thiakry',
+  cuisineId: 'senegal',
+  ingredients: [RecipeIngredient(ingredientId: 'couscous_mil', quantite: 200, unite: Unit.gram)],
+  etapes: [RecipeStep('Cuis le mil.', minuteur: 90)],
+  version: 1,
+);
+
+void main() {
+  FakeAuth cook({String nom = 'Awa'}) => FakeAuth(
+    uid: 'r',
+    profile: Profile(
+      nom: nom,
+      roles: const Roles(ressource: ['senegal']),
+    ),
+  );
+
+  Finder field(String label) => find.widgetWithText(TextField, label);
+
+  testWidgets('la ressource ne voit que sa cuisine', (tester) async {
+    await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/ressource');
+    expect(find.text('Yassa au poulet'), findsOneWidget);
+    expect(find.text('Pâté chinois'), findsNothing);
+  });
+
+  testWidgets('créer une recette, l’enregistrer puis la publier', (tester) async {
+    final (recipes, analytics) = (FakeRecipes(), FakeAnalytics());
+    await tester.pumpWidget(
+      testApp(
+        auth: cook(nom: ''),
+        recipes: recipes,
+        analytics: analytics,
+      ),
+    );
+    await open(tester, '/ressource');
+    await tapText(tester, 'Créer une recette');
+    await tester.enterText(field('Titre'), 'Riz au lait');
+    await tapText(tester, 'Enregistrer le brouillon');
+    expect(recipes.recipes.values.single.validee, isFalse);
+
+    await tapText(tester, 'Valider et publier');
+    expect(find.textContaining('Écris ton nom'), findsOneWidget);
+    expect(find.textContaining('au moins un ingrédient'), findsOneWidget);
+    expect(recipes.recipes.values.single.validee, isFalse);
+
+    await tapText(tester, 'Ajouter un ingrédient');
+    await tester.enterText(field('Chercher un ingrédient'), 'riz bris');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Riz brisé'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Quantité'), '1,5');
+    await tapText(tester, 'Ajouter une étape');
+    await tester.enterText(field('Quoi faire'), 'Cuis le riz.');
+    await tester.enterText(field('Minuteur (min)'), '20');
+    await tester.enterText(field('Ton nom, affiché sur la fiche'), 'Awa D.');
+    await tapText(tester, 'Valider et publier');
+
+    final saved = recipes.recipes.values.single;
+    expect(saved.validee, isTrue);
+    expect(saved.version, 2);
+    expect(saved.ingredients.single.quantite, 1.5);
+    expect(saved.etapes.single.minuteur, 1200);
+    expect(recipes.lastSignature, (uid: 'r', nom: 'Awa D.'));
+    expect(analytics.events, containsAll(['recette_enregistree', 'recette_validee']));
+  });
+
+  testWidgets('un conflit garde la saisie et l’explique', (tester) async {
+    final recipes = FakeRecipes([_draft]);
+    await tester.pumpWidget(testApp(auth: cook(), recipes: recipes));
+    await open(tester, '/ressource/recette/x');
+    await tester.enterText(field('Titre'), 'Mon titre');
+    recipes.nextError = const Failure("Quelqu'un a modifié cette recette.", reason: 'conflit');
+    await tapText(tester, 'Valider et publier');
+    expect(find.textContaining("Quelqu'un a modifié"), findsOneWidget);
+    expect(find.text('Mon titre'), findsOneWidget);
+  });
+
+  testWidgets('quitter avec des changements demande confirmation', (tester) async {
+    await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes([_draft])));
+    await open(tester, '/ressource/recette/x');
+    await tester.enterText(field('Titre'), 'Autre');
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+    await tapText(tester, 'Rester');
+    expect(find.text('Autre'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Quitter');
+    expect(find.text('Mes recettes'), findsOneWidget);
+  });
+
+  testWidgets('états vide, erreur et recette introuvable', (tester) async {
+    final recipes = FakeRecipes();
+    await tester.pumpWidget(testApp(auth: cook(), recipes: recipes));
+    await open(tester, '/ressource');
+    expect(find.text('Aucune recette pour Sénégal.'), findsOneWidget);
+    recipes.nextError = Exception('panne');
+    await open(tester, '/ressource/recette/absente');
+    expect(find.text('Réessayer'), findsOneWidget);
+    await tapText(tester, 'Réessayer');
+    expect(find.text('Recette introuvable.'), findsOneWidget);
+  });
+
+  test('vérifications avant publication', () {
+    List<String> check(Recipe r) => publishProblems(r, nom: 'Awa', knownIngredients: {'couscous_mil'});
+    expect(check(_draft), isEmpty);
+    expect(check(const Recipe(id: 'x', titre: ' ', cuisineId: 's', temps: 0)), hasLength(4));
+    expect(publishProblems(_draft, nom: '', knownIngredients: {}), hasLength(2));
+    expect(parseDecimal('1,5'), 1.5);
+    expect(parseDecimal('beaucoup'), isNull);
+    expect(parseDecimal('Infinity'), isNull);
+    expect(formatDecimal(1.5), '1,5');
+    expect(formatDecimal(1200 / 60), '20');
+  });
+
+  test('les 5 recettes de départ sont publiables', () {
+    final known = {for (final i in readSeed('ingredients')) i['id'] as String};
+    for (final recipe in seedRecipes()) {
+      expect(
+        publishProblems(recipe, nom: 'Awa', knownIngredients: known),
+        isEmpty,
+        reason: recipe.id,
+      );
+    }
+  });
+}
