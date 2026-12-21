@@ -1,0 +1,118 @@
+# API des Cloud Functions
+
+Fonctions « callable » (2e génération), région `northamerica-northeast1`. Toutes exigent un compte connecté. Une erreur suit la forme `{code, message, details: {raison}}` ; `message` est en français et affichable tel quel.
+
+## Erreurs communes
+
+| Code | Raison | Cas |
+| --- | --- | --- |
+| `unauthenticated` | `non_connecte` | pas de compte |
+| `permission-denied` | `role_requis` | rôle insuffisant, ou photo d'un autre |
+| `invalid-argument` | `entree_invalide` | champ manquant, mauvais type, trop long |
+| `not-found` | `introuvable` | photo, cuisine ou candidature absente |
+| `resource-exhausted` | `quota_atteint` | limite du jour (heure de Montréal) |
+| `unavailable` | `ia_indisponible` | Gemini en panne, délai dépassé ou réponse invalide |
+
+Un appel IA compte dans le quota même s'il échoue : il peut avoir été facturé.
+
+## `analyserPhoto`
+
+Quota : 20 par jour et par compte.
+
+Entrée : `{"photoPath": "photos/{uid}/{fichier}"}`
+
+```json
+{"ingredients": [{"ingredientId": "tomate", "zone": "garde_manger", "confiance": 0.94}], "ignores": 2}
+```
+
+- Triés par confiance décroissante, sans doublon ; sous 0,3, écartés. `ignores` = nombre de réponses hors liste.
+- Liste vide : réponse valide, pas une erreur. L'app propose la liste à cocher.
+- La photo est supprimée avant la réponse, même en cas d'erreur ou de quota atteint. Si la suppression échoue, `purgerPhotos` s'en charge.
+- `photoPath` doit être exactement `photos/{son uid}/{nom simple}` ; tout autre chemin donne `role_requis`.
+
+## `proposerPlats`
+
+Sans IA, sans quota. Entrée : `{"cuisineId": "senegal"}` ou `{"cuisineId": null}` pour « Surprends-moi ». Le contenu de la cuisine est lu côté serveur.
+
+```json
+{"plats": [{"recetteId": "yassa-poulet", "cuisineId": "senegal", "titre": "Yassa au poulet", "temps": 100, "niveau": "moyen",
+  "faisabilite": 0.9, "score": 1.0, "aUtiliserVite": ["poulet_cuisses"],
+  "manquants": [{"ingredientId": "moutarde", "substitutDisponible": null}],
+  "remplaces": [{"ingredientId": "citron", "par": "lime", "niveau": "equivalent"}],
+  "fonctionsManquantes": []}],
+ "aucuneRecettePourCuisine": false}
+```
+
+**Score**
+
+1. Chaque ingrédient non optionnel vaut 1 s'il est là, sinon la valeur du meilleur substitut présent (`equivalent` 0,9 ; `proche` 0,7 ; `depannage` 0,4), sinon 0. Un article ne remplace qu'un seul ingrédient, et jamais s'il est déjà demandé par la recette. Les meilleurs niveaux sont attribués d'abord.
+2. `faisabilite` = moyenne de ces valeurs.
+3. Un article périmé (date avant aujourd'hui) compte comme absent.
+4. Équipement déclaré et une fonction requise manque : `score` = `faisabilite` × 0,5. Équipement non déclaré : pas de pénalité.
+5. Bonus de péremption : +0,1 par article utilisé qui périme dans 3 jours ou moins, 0,2 au plus. Il départage des plats proches ; il ne fait pas passer un plat infaisable devant un plat faisable.
+6. Tri : score, puis moins d'ingrédients manquants, puis temps, puis id. 3 plats au plus.
+
+« Aujourd'hui » est calculé à l'heure de Montréal.
+
+Si la cuisine n'a aucune recette validée, `aucuneRecettePourCuisine` vaut `true` et `plats` contient la plus faisable des autres cuisines (0 ou 1 plat). Cuisine absente ou inactive : `not-found`.
+
+## `structurerRecette`
+
+Rôle ressource sur `cuisineId`, ou admin. Quota : 30 par jour. N'écrit rien.
+
+Entrée : `{"cuisineId": "senegal", "texte": "…"}` (20 à 8000 caractères).
+
+```json
+{"fiche": {"titre": "…", "portionsDeBase": 4, "temps": 90, "niveau": "moyen", "fonctionsRequises": ["mijoter"],
+  "ingredients": [{"ingredientId": "oignon", "quantite": 5, "unite": "unite", "optionnel": false}],
+  "etapes": [{"texte": "…", "minuteur": 1500}]},
+ "aCompleter": ["portionsDeBase"], "nonReconnus": ["feuilles de baobab"]}
+```
+
+Un champ absent de l'explication n'est pas deviné : il vaut `null` et figure dans `aCompleter`. Un ingrédient hors liste va dans `nonReconnus`. La fiche s'ouvre dans l'éditeur, en brouillon.
+
+## `assistantCuisine`
+
+Sans mémoire : l'app renvoie à chaque tour l'étape et la réponse. N'écrit rien ; l'app enregistre après confirmation. L'IA n'intervient que pour l'appareil inconnu (texte ou photo) et la réponse libre. Quota : 40 appels IA par jour ; les choix tactiles sont gratuits.
+
+Entrée :
+
+```json
+{"etape": "equipement", "reponse": {"choix": ["four", "autre"], "texte": null, "photoPath": null},
+ "installation": {"typeCuisine": "studio", "equipement": [], "appareilsPerso": [], "zones": []}}
+```
+
+`etape: "debut"` ouvre la conversation. `installation` est l'état provisoire ; le serveur le revalide à chaque tour.
+
+Sortie :
+
+```json
+{"etape": "autre_appareil", "message": "Quel est cet appareil ?", "choix": [{"id": "passer", "libelle": "Passer"}], "multiple": false,
+ "texteLibre": true, "photoPermise": true, "appareilPropose": null, "installation": {"typeCuisine": "studio", "equipement": ["four"], "appareilsPerso": [], "zones": []}}
+```
+
+| Étape | Question | Suite |
+| --- | --- | --- |
+| `type_cuisine` | Comment est ta cuisine ? | `equipement` |
+| `equipement` | Qu'est-ce que tu as comme appareils ? (multiple) | `zones`, ou `autre_appareil` si « Autre appareil » |
+| `autre_appareil` | Nom ou photo | `confirmer_appareil` |
+| `confirmer_appareil` | « C'est bien ça ? » : `oui`, `non` | `oui` → `encore_appareil` ; `non` → `autre_appareil` |
+| `encore_appareil` | Un autre appareil ? | `autre_appareil` ou `zones` |
+| `zones` | Zones proposées selon la disposition (multiple) | `verification` |
+| `verification` | Récapitulatif, « J'enregistre ? » | `contenu` (l'app enregistre), ou `type_cuisine` |
+| `contenu` | On remplit ta cuisine ? `photo`, `liste`, `plus_tard` | fin : l'app ouvre l'écran choisi |
+
+- Réponse libre là où des choix existent : comparée d'abord aux libellés sans IA, puis par l'IA, qui ne peut rendre que des ids proposés. Rien de compris : la même question revient, avec « Je n'ai pas compris ».
+- Appareil déjà au catalogue : son id est utilisé. Sinon, `perso_…` avec des fonctions de la liste fermée.
+- Relancer le chat ne touche pas aux articles. Si une zone disparaît, l'app déplace ses articles vers la zone de repli dans la même écriture.
+- Frigo et garde-manger sont toujours présents. Un ingrédient dont la zone n'existe pas va au frigo (congélateur) ou au garde-manger (épices).
+
+## `traiterCandidature` (hors liste de CLAUDE.md, exigée par la tâche 7)
+
+Admin seulement. Entrée : `{"candidatureId": "uid", "decision": "accepter", "cuisineId": "senegal"}` ; ou, pour une cuisine nouvelle, `"nouvelleCuisine": {"nom": "…", "pays": "…", "drapeau": "…"}` à la place de `cuisineId` ; ou `"decision": "refuser"`.
+
+Dans une transaction : statut, `roles.ressource`, `ressourcesIds` et `actif: true`. Sortie : `{"statut": "acceptee", "cuisineId": "senegal"}`. Déjà traitée : `failed-precondition`, raison `deja_traitee`.
+
+## `purgerPhotos`
+
+Tâche planifiée, chaque heure. Supprime les fichiers de `photos/` créés il y a plus de 23 h, pour tenir la promesse de 24 h.

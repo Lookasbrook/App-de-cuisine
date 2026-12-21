@@ -1,0 +1,53 @@
+# Écrans
+
+Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce qui s'est passé et offre « Réessayer » ou une autre voie. Chaque étape envoie un événement Analytics, sans donnée personnelle (ni message, ni nom, ni courriel).
+
+| Écran | Route | Accès |
+| --- | --- | --- |
+| Connexion | `/connexion` | visiteur |
+| Accueil | `/` | compte |
+| Installation (assistant) | `/installation` | compte |
+| Ma cuisine | `/ma-cuisine` | compte |
+| Photo | `/photo` | compte |
+| Ingrédients | `/ingredients` | compte |
+| Choix de la cuisine | `/cuisines` | compte |
+| Trois plats | `/plats?cuisine=…` | compte |
+| Recette | `/recette/:id` | compte |
+| Mode cuisine | `/recette/:id/cuisiner` | compte |
+| Candidature | `/contribuer` | compte |
+| Recettes de la ressource | `/ressource` | ressource, admin |
+| Éditeur | `/ressource/recette/:id` (`nouvelle` pour créer) | ressource, admin |
+| Signalements | `/ressource/signalements` | ressource, admin |
+| Tableau de bord | `/admin` | admin |
+
+Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le chargement des rôles, un écran d'attente s'affiche : ni l'écran protégé, ni une redirection trop tôt.
+
+## États et événements
+
+| Écran | Chargement | Vide | Erreur | Événements |
+| --- | --- | --- | --- | --- |
+| Connexion | bouton inactif avec indicateur | formulaire | message par cas (mot de passe faux, courriel déjà utilisé, réseau) ; fermer la fenêtre Google ou Apple n'est pas une erreur | `connexion_reussie` (methode), `inscription_reussie` (methode) |
+| Accueil | indicateur dans la carte « Ma cuisine » | « Ta cuisine est vide » et bouton d'installation | carte d'erreur, le reste marche | `accueil_vu` |
+| Installation | bulle d'attente | première question | « Je n'arrive pas à répondre », réessayer ou remplir à la main | `installation_commencee`, `installation_etape` (etape), `installation_confirmee`, `appareil_ajoute` (perso) |
+| Ma cuisine | indicateur | par zone : « Rien ici » ; aucune config : proposer l'installation | réessayer | `ma_cuisine_vue` (articles), `article_retire`, `equipement_modifie` |
+| Photo | aperçu et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, ignores), `photo_echouee` (raison) |
+| Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) |
+| Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
+| Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang) |
+| Recette | indicateur | « Cette recette n'est plus disponible » | réessayer | `recette_ouverte` (recette), `portions_modifiees` (portions) |
+| Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `minuteur_lance`, `cuisson_terminee`, `articles_consommes` (nb) |
+| Signaler (feuille) | bouton inactif | champ vide : envoi impossible | le message écrit est gardé | `signalement_envoye` (recette) |
+| Candidature | bouton inactif | formulaire ; candidature en attente : son état | saisie gardée | `candidature_envoyee` |
+| Ressource, liste | indicateur | « Aucune recette » et bouton créer | réessayer | `ressource_ouverte` |
+| Éditeur | indicateur | fiche vierge | saisie gardée ; conflit de version expliqué | `recette_enregistree`, `recette_validee` |
+| Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
+| Tableau de bord | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+
+Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.
+
+## Précisions
+
+- **Ingrédients.** Un seul écran pour la photo et la liste. Les ingrédients vus sont cochés et regroupés en haut. Le bouton annonce le nombre (« Ajouter 6 ingrédients à ma cuisine »).
+- **Recette.** Trois groupes : « Tu l'as », « Supermarché », « Épicerie spécialisée ». Un ingrédient manquant montre ses substituts et signale ceux que l'utilisateur possède. Portions de 1 à 20. Les minuteurs et le temps ne changent pas avec les portions, et l'écran le dit. Nom de la personne qui a validé la fiche.
+- **Mode cuisine.** Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
+- **Éditeur.** « Enregistrer le brouillon » et « Valider et publier » sont deux boutons distincts. Quitter avec des changements demande une confirmation.

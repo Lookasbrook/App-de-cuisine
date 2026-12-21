@@ -1,0 +1,496 @@
+[
+ {
+  "id": "pate-chinois",
+  "titre": "Pâté chinois",
+  "cuisineId": "quebec",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "cuire_four"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pomme_de_terre",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_hache",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "mais_creme",
+    "quantite": 400,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "mais_grains",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lait",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre",
+    "quantite": 30,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Épluche les pommes de terre et coupe-les en morceaux. Fais-les bouillir dans l'eau salée jusqu'à ce qu'une fourchette les traverse.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Pendant ce temps, hache l'oignon et fais-le revenir à feu moyen. Ajoute le bœuf haché et cuis-le jusqu'à ce qu'il ne reste plus de rose (71 °C au centre). Sale et poivre.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Égoutte les pommes de terre et écrase-les avec le lait et le beurre.",
+    "minuteur": null
+   },
+   {
+    "texte": "Dans un plat allant au four, étale la viande, puis le maïs en crème et le maïs en grains, puis la purée. Saupoudre de paprika si tu en as.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais cuire au four à 190 °C (375 °F) jusqu'à ce que le dessus soit doré.",
+    "minuteur": 1800
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-quebec",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "soupe-aux-pois",
+  "titre": "Soupe aux pois",
+  "cuisineId": "quebec",
+  "portionsDeBase": 6,
+  "temps": 150,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pois_jaunes",
+    "quantite": 450,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "jarret_jambon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "celeri",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sarriette",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "La veille, couvre les pois d'eau froide et laisse-les tremper toute la nuit. Le temps indiqué ne compte pas ce trempage.",
+    "minuteur": null
+   },
+   {
+    "texte": "Égoutte et rince les pois. Hache l'oignon, les carottes et le céleri.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mets tout dans une grande casserole avec 2,5 litres d'eau, le jarret, le laurier et la sarriette. Porte à ébullition et retire l'écume.",
+    "minuteur": null
+   },
+   {
+    "texte": "Couvre à moitié et laisse mijoter à feu doux jusqu'à ce que les pois se défassent. Remue de temps en temps.",
+    "minuteur": 7200
+   },
+   {
+    "texte": "Retire le laurier et l'os. Effiloche la viande et remets-la dans la soupe. Goûte avant de saler : le jambon l'est déjà.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-quebec",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "crepes",
+  "titre": "Crêpes au sirop d’érable",
+  "cuisineId": "quebec",
+  "portionsDeBase": 4,
+  "temps": 30,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "farine_ble",
+    "quantite": 250,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oeuf",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lait",
+    "quantite": 500,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre",
+    "quantite": 30,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sirop_erable",
+    "quantite": 60,
+    "unite": "ml",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Mélange la farine et le sel dans un bol. Ajoute les œufs, puis le lait petit à petit en fouettant pour éviter les grumeaux.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais fondre la moitié du beurre et incorpore-le à la pâte. Laisse reposer.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Fais chauffer une poêle à feu moyen avec un peu de beurre. Verse une louche de pâte et étale-la.",
+    "minuteur": null
+   },
+   {
+    "texte": "Retourne la crêpe quand les bords se décollent, puis cuis l'autre côté. Recommence avec le reste de la pâte.",
+    "minuteur": 60
+   },
+   {
+    "texte": "Sers avec le sirop d'érable.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-quebec",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "yassa-poulet",
+  "titre": "Yassa au poulet",
+  "cuisineId": "senegal",
+  "portionsDeBase": 4,
+  "temps": 100,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 5,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "moutarde",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "olives_vertes",
+    "quantite": 60,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Émince les oignons et hache l'ail. Mélange-les avec le jus des citrons, la moutarde, la moitié de l'huile, le sel et le poivre.",
+    "minuteur": null
+   },
+   {
+    "texte": "Enrobe le poulet de cette marinade et laisse-le au frigo.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Sors le poulet de la marinade, garde les oignons. Fais dorer le poulet de tous les côtés dans le reste de l'huile, puis réserve-le.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Dans la même marmite, fais fondre les oignons avec leur marinade à feu moyen, en remuant souvent. La marinade doit bouillir.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Remets le poulet, ajoute le cube de bouillon, un verre d'eau et le piment entier. Couvre et laisse mijoter jusqu'à ce que le poulet soit cuit (74 °C au centre).",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Pendant ce temps, cuis le riz. Ajoute les olives au poulet en fin de cuisson et sers sur le riz.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-senegal",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "mafe-boeuf",
+  "titre": "Mafé au bœuf",
+  "cuisineId": "senegal",
+  "portionsDeBase": 4,
+  "temps": 120,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 700,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre_arachide",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pomme_de_terre",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Hache les oignons et l'ail. Coupe les carottes, les pommes de terre et le chou en gros morceaux.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais dorer la viande dans l'huile à feu vif, puis ajoute les oignons et l'ail.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute le concentré de tomate et remue sans arrêt pour qu'il ne brûle pas.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Délaye le beurre d'arachide dans un peu d'eau chaude. Verse-le dans la marmite avec 1,5 litre d'eau et le sel. Couvre et laisse mijoter à feu doux, en remuant le fond.",
+    "minuteur": 2700
+   },
+   {
+    "texte": "Ajoute les légumes et le piment entier. Laisse mijoter jusqu'à ce que la viande soit tendre et que l'huile remonte à la surface.",
+    "minuteur": 2100
+   },
+   {
+    "texte": "Pendant ce temps, cuis le riz. Sers la sauce sur le riz.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-senegal",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ }
+]

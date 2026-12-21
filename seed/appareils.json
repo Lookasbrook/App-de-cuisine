@@ -1,0 +1,85 @@
+[
+ {
+  "id": "four",
+  "nom": "Four",
+  "type": "cuisson",
+  "fonctions": [
+   "cuire_four"
+  ]
+ },
+ {
+  "id": "plaque",
+  "nom": "Plaque de cuisson",
+  "type": "cuisson",
+  "fonctions": [
+   "cuire_plaque",
+   "mijoter"
+  ]
+ },
+ {
+  "id": "micro_ondes",
+  "nom": "Micro-ondes",
+  "type": "cuisson",
+  "fonctions": [
+   "rechauffer"
+  ]
+ },
+ {
+  "id": "air_fryer",
+  "nom": "Air fryer",
+  "type": "cuisson",
+  "fonctions": [
+   "frire_air"
+  ]
+ },
+ {
+  "id": "mijoteuse",
+  "nom": "Mijoteuse",
+  "type": "cuisson",
+  "fonctions": [
+   "mijoter"
+  ]
+ },
+ {
+  "id": "autocuiseur",
+  "nom": "Autocuiseur",
+  "type": "cuisson",
+  "fonctions": [
+   "mijoter",
+   "cuire_pression"
+  ]
+ },
+ {
+  "id": "riz_cuiseur",
+  "nom": "Riz-cuiseur",
+  "type": "cuisson",
+  "fonctions": [
+   "cuire_riz"
+  ]
+ },
+ {
+  "id": "mixeur",
+  "nom": "Mixeur",
+  "type": "preparation",
+  "fonctions": [
+   "mixer"
+  ]
+ },
+ {
+  "id": "robot",
+  "nom": "Robot culinaire",
+  "type": "preparation",
+  "fonctions": [
+   "mixer",
+   "hacher"
+  ]
+ },
+ {
+  "id": "grille_pain",
+  "nom": "Grille-pain",
+  "type": "cuisson",
+  "fonctions": [
+   "griller"
+  ]
+ }
+]
