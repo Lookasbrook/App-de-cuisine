@@ -1,0 +1,30 @@
+import '../features/auth/domain/session.dart';
+
+/// Decides where a session may go. Comfort only: the security rules protect the data.
+String? guard(Session session, Uri uri) {
+  final path = uri.path;
+  final waiting = path == '/chargement' || path == '/connexion';
+  final wanted = waiting ? _safeTarget(uri.queryParameters['de']) : uri.toString();
+  String withTarget(String page) => Uri(path: page, queryParameters: wanted == '/' ? null : {'de': wanted}).toString();
+
+  switch (session) {
+    case SessionLoading():
+      return path == '/chargement' ? null : withTarget('/chargement');
+    case SignedOut():
+      return path == '/connexion' ? null : withTarget('/connexion');
+    case SignedIn(:final profile):
+      if (waiting) return wanted;
+      if (_isUnder(path, '/admin') && !profile.roles.admin) return '/';
+      if (_isUnder(path, '/ressource') && !profile.roles.canOpenRessource) return '/';
+      return null;
+  }
+}
+
+bool _isUnder(String path, String root) => path == root || path.startsWith('$root/');
+
+/// Only paths of this app: a link must not send the user elsewhere after signing in.
+String _safeTarget(String? target) {
+  final uri = Uri.tryParse(target ?? '');
+  final valid = uri != null && !uri.hasScheme && !uri.hasAuthority && uri.path.startsWith('/');
+  return valid && uri.path != '/chargement' && uri.path != '/connexion' ? target! : '/';
+}

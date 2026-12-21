@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum AppEnv { emulator, dev, prod }
 
@@ -85,3 +86,5 @@ class AppConfig {
     );
   }
 }
+
+final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.fromEnvironment());

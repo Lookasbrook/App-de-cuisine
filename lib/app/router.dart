@@ -1,12 +1,45 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/async_view.dart';
+import '../features/auth/auth_providers.dart';
+import '../features/auth/domain/session.dart';
+import '../features/auth/ui/sign_in_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import 'guard.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final session = ValueNotifier<Session>(ref.read(sessionProvider));
+  ref.listen(sessionProvider, (_, next) => session.value = next);
   final router = GoRouter(
-    routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+    refreshListenable: session,
+    redirect: (_, state) => guard(session.value, state.uri),
+    errorBuilder: (context, _) => Scaffold(
+      body: MessageView(
+        icon: Icons.search_off,
+        message: "Cette page n'existe pas.",
+        actions: [FilledButton(onPressed: () => context.go('/'), child: const Text("Retour à l'accueil"))],
+      ),
+    ),
+    routes: [
+      GoRoute(
+        path: '/chargement',
+        builder: (_, _) => const Scaffold(body: LoadingView()),
+      ),
+      GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/ressource',
+        builder: (_, _) => const Scaffold(body: Center(child: Text('Mes recettes'))),
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (_, _) => const Scaffold(body: Center(child: Text('Tableau de bord'))),
+      ),
+    ],
   );
   ref.onDispose(router.dispose);
+  ref.onDispose(session.dispose);
   return router;
 });
