@@ -30,3 +30,10 @@ Relevés par Claude, pas par Gemini.
 ```
 tool/check.sh
 ```
+
+
+## Refonte visuelle (21 déc.)
+
+Tous les écrans ont été repris : voir `docs/DESIGN.md` pour les couleurs, les polices et les règles. Deux ajouts techniques :
+- `assets/fonts/` : Bricolage Grotesque et DM Sans, avec leur licence OFL ;
+- `test/flutter_test_config.dart` : les tests de widgets tournent à la taille d'un téléphone.
