@@ -1,0 +1,79 @@
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { HttpsError, type CallableRequest, type FunctionsErrorCode } from "firebase-functions/v2/https";
+
+export const REGION = "northamerica-northeast1";
+
+export function database(): Firestore {
+  if (getApps().length === 0) initializeApp();
+  return getFirestore();
+}
+
+export type Reason =
+  | "non_connecte" | "role_requis" | "entree_invalide" | "introuvable"
+  | "quota_atteint" | "ia_indisponible" | "deja_traitee";
+
+const CODES: Record<Reason, FunctionsErrorCode> = {
+  non_connecte: "unauthenticated",
+  role_requis: "permission-denied",
+  entree_invalide: "invalid-argument",
+  introuvable: "not-found",
+  quota_atteint: "resource-exhausted",
+  ia_indisponible: "unavailable",
+  deja_traitee: "failed-precondition",
+};
+
+export function fail(raison: Reason, message: string): HttpsError {
+  return new HttpsError(CODES[raison], message, { raison });
+}
+
+export function requireUid(request: CallableRequest<unknown>): string {
+  if (!request.auth) throw fail("non_connecte", "Connecte-toi pour continuer.");
+  return request.auth.uid;
+}
+
+export function asObject(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw fail("entree_invalide", "Demande invalide.");
+  }
+  return value as Record<string, unknown>;
+}
+
+export function asText(value: unknown, field: string, min: number, max: number): string {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (text.length < min || text.length > max) throw fail("entree_invalide", `Champ invalide : ${field}.`);
+  return text;
+}
+
+/** Firestore document ids: no slash, so that a value can never point to another collection. */
+export function asId(value: unknown, field: string): string {
+  const id = asText(value, field, 1, 128);
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw fail("entree_invalide", `Champ invalide : ${field}.`);
+  return id;
+}
+
+export interface Roles {
+  admin: boolean;
+  ressource: string[];
+}
+
+export async function readRoles(db: Firestore, uid: string): Promise<Roles> {
+  const roles = (await db.doc(`users/${uid}`).get()).get("roles") as Partial<Roles> | undefined;
+  return {
+    admin: roles?.admin === true,
+    ressource: Array.isArray(roles?.ressource) ? roles.ressource.filter((r) => typeof r === "string") : [],
+  };
+}
+
+/** Calendar day in Montréal, as AAAA-MM-JJ. */
+export function montrealDay(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+}
+
+export function addDays(day: string, count: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}

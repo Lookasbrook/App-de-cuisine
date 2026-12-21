@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parseRecipe } from "../../src/model.js";
+import { seedAppliances, seedCuisines, seedIngredients, seedRecipes } from "../../src/seedData.js";
+
+const ingredients = seedIngredients();
+const ids = new Set(ingredients.map((i) => i.id));
+
+describe("données de départ", () => {
+  it("contient 150 ingrédients uniques, 2 cuisines et 5 recettes", () => {
+    expect(ingredients).toHaveLength(150);
+    expect(ids.size).toBe(150);
+    expect(seedCuisines()).toHaveLength(2);
+    expect(seedRecipes()).toHaveLength(5);
+  });
+
+  it("chaque ingrédient a une zone, un rayon et des substituts existants", () => {
+    for (const i of ingredients) {
+      expect(ZONES, i.id).toContain(i.zoneParDefaut);
+      expect(["supermarche", "epicerie_specialisee"], i.id).toContain(i.rayon);
+      for (const s of i.substituts) {
+        expect(ids.has(s.ingredientId), `${i.id} -> ${s.ingredientId}`).toBe(true);
+        expect(s.ingredientId).not.toBe(i.id);
+        expect(LEVELS).toContain(s.niveau);
+      }
+    }
+  });
+
+  it("chaque recette n'utilise que la liste fermée et des fonctions connues", () => {
+    const cuisines = new Set(seedCuisines().map((c) => c.id));
+    for (const r of seedRecipes()) {
+      expect(parseRecipe(r.id, { ...r }), r.id).not.toBeNull();
+      expect(cuisines.has(r.cuisineId)).toBe(true);
+      expect(DIFFICULTIES).toContain(r.niveau);
+      for (const i of r.ingredients) {
+        expect(ids.has(i.ingredientId), `${r.id} -> ${i.ingredientId}`).toBe(true);
+        expect(UNITS).toContain(i.unite);
+        expect(i.quantite).toBeGreaterThan(0);
+      }
+      for (const f of r.fonctionsRequises) expect(COOKING_FUNCTIONS).toContain(f);
+    }
+  });
+
+  it("le catalogue n'utilise que des fonctions de cuisson connues", () => {
+    for (const a of seedAppliances()) for (const f of a.fonctions) expect(COOKING_FUNCTIONS).toContain(f);
+  });
+});

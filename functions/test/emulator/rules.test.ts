@@ -1,0 +1,219 @@
+import { readFileSync } from "node:fs";
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
+import {
+  collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
+} from "firebase/firestore";
+import { getBytes, ref, uploadBytes } from "firebase/storage";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { PROJECT } from "./setup.js";
+
+let env: RulesTestEnvironment;
+const as = (uid: string) => env.authenticatedContext(uid).firestore() as unknown as Firestore;
+const visitor = () => env.unauthenticatedContext().firestore() as unknown as Firestore;
+const [USER, SENEGAL, QUEBEC, ADMIN] = ["user", "senegal", "quebec", "admin"];
+
+const recipe = (extra: object = {}) => ({
+  titre: "Yassa", cuisineId: "senegal", portionsDeBase: 4, temps: 60, niveau: "facile", fonctionsRequises: [],
+  ingredients: [{ ingredientId: "oignon", quantite: 1, unite: "unite", optionnel: false }],
+  etapes: [{ texte: "Coupe.", minuteur: null }],
+  statut: "brouillon", validee_par: null, validee_par_nom: null, version: 1, modifieeLe: serverTimestamp(), ...extra,
+});
+const validated = (extra: object = {}) =>
+  recipe({ statut: "validee", validee_par: SENEGAL, validee_par_nom: "Awa", ...extra });
+const report = (extra: object = {}) => ({
+  recetteId: "publiee", recetteTitre: "Yassa", cuisineId: "senegal", etape: 0, message: "Trop court",
+  auteurId: USER, statut: "nouveau", creeLe: serverTimestamp(), ...extra,
+});
+const application = (extra: object = {}) => ({
+  nom: "Awa", pays: "Mali", cuisine: "Malienne", exempleDePlat: "Tiguadèguèna", statut: "nouvelle",
+  auteurId: USER, creeLe: serverTimestamp(), ...extra,
+});
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: PROJECT,
+    firestore: { rules: readFileSync("../firestore.rules", "utf8") },
+    storage: { rules: readFileSync("../storage.rules", "utf8") },
+  });
+});
+afterAll(() => env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore() as unknown as Firestore;
+    await setDoc(doc(db, "users", USER), { nom: "Paul", preferences: {} });
+    await setDoc(doc(db, "users", SENEGAL), { nom: "Awa", preferences: {}, roles: { ressource: ["senegal"] } });
+    await setDoc(doc(db, "users", QUEBEC), { nom: "Lise", preferences: {}, roles: { ressource: ["quebec"] } });
+    await setDoc(doc(db, "users", ADMIN), { nom: "Admin", preferences: {}, roles: { admin: true } });
+    await setDoc(doc(db, "recettes", "publiee"), validated());
+    await setDoc(doc(db, "recettes", "brouillon"), recipe());
+    await setDoc(doc(db, "ingredients", "oignon"), { nom: "Oignon" });
+    await setDoc(doc(db, "cuisines", "senegal"), { nom: "Sénégal", actif: true, ressourcesIds: [SENEGAL] });
+    await setDoc(doc(db, "appareils", "four"), { nom: "Four" });
+    await setDoc(doc(db, "users", USER, "cuisine", "articles"), { articles: {} });
+    await setDoc(doc(db, "quotas", "user_x"), { n: 20 });
+  });
+});
+
+describe("recettes : lecture (F1, F2, F3)", () => {
+  it("F1 un visiteur ne lit rien", async () => {
+    for (const path of ["recettes/publiee", "ingredients/oignon", "cuisines/senegal"]) await assertFails(getDoc(doc(visitor(), path)));
+  });
+  it("F2 un utilisateur lit une recette validée, seule ou en liste filtrée", async () => {
+    await assertSucceeds(getDoc(doc(as(USER), "recettes/publiee")));
+    await assertSucceeds(getDocs(query(collection(as(USER), "recettes"), where("statut", "==", "validee"))));
+  });
+  it("F2 un compte sans profil lit aussi les recettes validées", async () => {
+    await assertSucceeds(getDoc(doc(as("nouveau"), "recettes/publiee")));
+    await assertFails(getDoc(doc(as("nouveau"), "recettes/brouillon")));
+  });
+  it("F2 une liste non filtrée est refusée", () => assertFails(getDocs(collection(as(USER), "recettes"))));
+  it("F3 un utilisateur ne lit pas un brouillon", async () => {
+    await assertFails(getDoc(doc(as(USER), "recettes/brouillon")));
+    await assertFails(getDocs(query(collection(as(USER), "recettes"), where("statut", "==", "brouillon"))));
+  });
+  it("F3 seules la ressource de la cuisine et l'admin lisent un brouillon", async () => {
+    await assertSucceeds(getDoc(doc(as(SENEGAL), "recettes/brouillon")));
+    await assertSucceeds(getDoc(doc(as(ADMIN), "recettes/brouillon")));
+    await assertFails(getDoc(doc(as(QUEBEC), "recettes/brouillon")));
+    const list = (db: Firestore) => getDocs(query(collection(db, "recettes"), where("cuisineId", "==", "senegal"), orderBy("modifieeLe", "desc")));
+    await assertSucceeds(list(as(SENEGAL)));
+    await assertFails(list(as(QUEBEC)));
+  });
+});
+
+describe("recettes : écriture (F4 à F7)", () => {
+  it("F4 la ressource crée dans sa cuisine seulement", async () => {
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/a"), recipe()));
+    await assertSucceeds(setDoc(doc(as(ADMIN), "recettes/b"), recipe({ cuisineId: "quebec" })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/c"), recipe({ cuisineId: "quebec" })));
+    await assertFails(setDoc(doc(as(USER), "recettes/d"), recipe()));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/e"), recipe({ version: 2 })));
+  });
+  it("F5 modification : même cuisine et version suivante", async () => {
+    const target = (uid: string) => doc(as(uid), "recettes/brouillon");
+    await assertFails(setDoc(target(USER), recipe({ version: 2 })));
+    await assertFails(setDoc(target(QUEBEC), recipe({ version: 2 })));
+    await assertFails(setDoc(target(ADMIN), recipe({ version: 2, cuisineId: "quebec" })));
+    await assertFails(setDoc(target(SENEGAL), recipe({ version: 1 })));
+    await assertFails(setDoc(target(SENEGAL), recipe({ version: 3 })));
+    await assertSucceeds(setDoc(target(SENEGAL), recipe({ version: 2 })));
+  });
+  it("F6 valider : en son nom, fiche non vide", async () => {
+    const target = doc(as(SENEGAL), "recettes/brouillon");
+    const next = { version: 2 };
+    await assertFails(setDoc(target, validated({ ...next, validee_par: QUEBEC })));
+    await assertFails(setDoc(target, validated({ ...next, validee_par_nom: "Lise" })));
+    await assertFails(setDoc(target, validated({ ...next, ingredients: [] })));
+    await assertFails(setDoc(target, validated({ ...next, etapes: [] })));
+    await assertSucceeds(setDoc(target, validated(next)));
+  });
+  it("F6 forme : champ inconnu, types, bornes, statut", async () => {
+    const target = doc(as(SENEGAL), "recettes/z");
+    for (const bad of [{ pub: true }, { titre: "" }, { temps: "60" }, { portionsDeBase: 0 }, { niveau: "dur" },
+      { statut: "publiee" }, { ingredients: "x" }, { validee_par: SENEGAL }, { modifieeLe: new Date(0) }]) {
+      await assertFails(setDoc(target, recipe(bad)));
+    }
+  });
+  it("F7 personne ne supprime", async () => {
+    await assertFails(deleteDoc(doc(as(SENEGAL), "recettes/brouillon")));
+    await assertFails(deleteDoc(doc(as(ADMIN), "recettes/brouillon")));
+  });
+});
+
+describe("données communes et profils (F8 à F10, F14)", () => {
+  it("F8 lecture avec un compte, aucune écriture, même en admin", async () => {
+    for (const path of ["cuisines/senegal", "ingredients/oignon", "appareils/four"]) {
+      await assertSucceeds(getDoc(doc(as(USER), path)));
+      for (const uid of [USER, SENEGAL, ADMIN]) await assertFails(updateDoc(doc(as(uid), path), { nom: "x" }));
+    }
+  });
+  it("F9 le profil : jamais de rôle écrit par l'app", async () => {
+    await assertSucceeds(setDoc(doc(as("nouveau"), "users/nouveau"), { nom: "N", preferences: {} }));
+    await assertFails(setDoc(doc(as("pirate"), "users/pirate"), { nom: "P", preferences: {}, roles: { admin: true } }));
+    await assertFails(updateDoc(doc(as(USER), "users", USER), { roles: { admin: true } }));
+    await assertFails(updateDoc(doc(as(SENEGAL), "users", SENEGAL), { "roles.ressource": ["senegal", "quebec"] }));
+    await assertFails(updateDoc(doc(as(ADMIN), "users", USER), { roles: { admin: true } }));
+    await assertSucceeds(updateDoc(doc(as(USER), "users", USER), { preferences: { cuisines: ["senegal"] } }));
+  });
+  it("F9 un profil n'est lu que par soi et l'admin", async () => {
+    await assertSucceeds(getDoc(doc(as(USER), "users", USER)));
+    await assertSucceeds(getDoc(doc(as(ADMIN), "users", USER)));
+    await assertFails(getDoc(doc(as(SENEGAL), "users", USER)));
+  });
+  it("F10 la cuisine est privée, même pour l'admin", async () => {
+    const path = `users/${USER}/cuisine/articles`;
+    await assertSucceeds(setDoc(doc(as(USER), path), { articles: { oignon: { zone: "frigo" } } }));
+    await assertSucceeds(setDoc(doc(as(USER), `users/${USER}/cuisine/config`), { typeCuisine: "studio", zones: [], equipement: [], appareilsPerso: [] }));
+    await assertFails(setDoc(doc(as(USER), `users/${USER}/cuisine/autre`), { articles: {} }));
+    await assertFails(setDoc(doc(as(USER), path), { articles: {}, x: 1 }));
+    for (const uid of [SENEGAL, ADMIN]) {
+      await assertFails(getDoc(doc(as(uid), path)));
+      await assertFails(setDoc(doc(as(uid), path), { articles: {} }));
+    }
+  });
+  it("F14 quotas et collections inconnues : refusés", async () => {
+    await assertFails(getDoc(doc(as(USER), "quotas/user_x")));
+    await assertFails(setDoc(doc(as(USER), "quotas/user_x"), { n: 0 }));
+    await assertFails(setDoc(doc(as(ADMIN), "divers/x"), { a: 1 }));
+  });
+});
+
+describe("signalements et candidatures (F11 à F13)", () => {
+  it("F11 signaler en son nom, avec la vraie cuisine de la recette", async () => {
+    const target = doc(as(USER), "signalements/a");
+    for (const bad of [{ auteurId: SENEGAL }, { cuisineId: "quebec" }, { message: "" }, { message: "x".repeat(1001) },
+      { recetteId: "brouillon" }, { recetteId: "absente" }, { statut: "resolu" }, { recetteTitre: "Faux" }, { creeLe: new Date(0) }]) {
+      await assertFails(setDoc(target, report(bad)));
+    }
+    await assertSucceeds(setDoc(target, report()));
+  });
+  it("F12 seule la ressource de la cuisine (ou l'admin) lit et résout", async () => {
+    await assertSucceeds(setDoc(doc(as(USER), "signalements/a"), report()));
+    const list = (uid: string, cuisine: string) =>
+      getDocs(query(collection(as(uid), "signalements"), where("cuisineId", "==", cuisine), orderBy("creeLe", "desc")));
+    await assertSucceeds(list(SENEGAL, "senegal"));
+    await assertSucceeds(list(ADMIN, "senegal"));
+    await assertFails(list(QUEBEC, "senegal"));
+    await assertFails(getDoc(doc(as(USER), "signalements/a")));
+    await assertFails(updateDoc(doc(as(SENEGAL), "signalements/a"), { message: "modifié" }));
+    await assertFails(updateDoc(doc(as(QUEBEC), "signalements/a"), { statut: "resolu" }));
+    await assertSucceeds(updateDoc(doc(as(SENEGAL), "signalements/a"), { statut: "resolu" }));
+  });
+  it("F13 candidature : une seule en attente, statut décidé par le serveur", async () => {
+    const mine = doc(as(USER), "candidatures", USER);
+    await assertFails(setDoc(mine, application({ statut: "acceptee" })));
+    await assertFails(setDoc(doc(as(USER), "candidatures", SENEGAL), application()));
+    await assertSucceeds(setDoc(mine, application()));
+    await assertFails(setDoc(mine, application({ nom: "Autre" })));
+    await assertFails(getDoc(doc(as(SENEGAL), "candidatures", USER)));
+    await assertFails(updateDoc(doc(as(ADMIN), "candidatures", USER), { statut: "acceptee" }));
+    await assertSucceeds(getDocs(query(collection(as(ADMIN), "candidatures"), where("statut", "==", "nouvelle"), orderBy("creeLe"))));
+    await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore() as unknown as Firestore, "candidatures", USER), { statut: "refusee" }));
+    await assertSucceeds(setDoc(mine, application()));
+  });
+});
+
+describe("Storage (S1 à S4)", () => {
+  const bytes = (size: number) => new Uint8Array(size);
+  const put = (uid: string | null, path: string, size = 1000, contentType = "image/jpeg") => {
+    const storage = (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).storage();
+    return uploadBytes(ref(storage as never, path), bytes(size), { contentType });
+  };
+  it("S1 chacun n'envoie que dans son dossier", async () => {
+    await assertSucceeds(put(USER, `photos/${USER}/${Date.now()}.jpg`));
+    await assertFails(put(USER, `photos/${SENEGAL}/x.jpg`));
+    await assertFails(put(null, `photos/${USER}/y.jpg`));
+  });
+  it("S2 image de moins de 8 Mo", async () => {
+    await assertFails(put(USER, `photos/${USER}/a.pdf`, 1000, "application/pdf"));
+    await assertFails(put(USER, `photos/${USER}/gros.jpg`, 9 * 1024 * 1024));
+  });
+  it("S3 ni relecture, ni écrasement", async () => {
+    const path = `photos/${USER}/une-${Date.now()}.jpg`;
+    await assertSucceeds(put(USER, path));
+    await assertFails(put(USER, path));
+    await assertFails(getBytes(ref(env.authenticatedContext(USER).storage() as never, path)));
+  });
+  it("S4 tout autre chemin est refusé", () => assertFails(put(USER, "x.jpg")));
+});

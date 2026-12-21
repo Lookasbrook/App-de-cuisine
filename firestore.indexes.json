@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    { "collectionGroup": "signalements", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] },
+    { "collectionGroup": "recettes", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "modifieeLe", "order": "DESCENDING" }] },
+    { "collectionGroup": "candidatures", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "ASCENDING" }] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "quotas", "fieldPath": "expireLe", "ttl": true, "indexes": [] }
+  ]
+}
