@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
+import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/auth_providers.dart';
 import '../../kitchen/data/kitchen_repository.dart';
@@ -98,7 +98,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         if (seen != null) 'corriges': seen.difference(_checked).length + _added.difference(seen).length,
       });
       ref.read(detectionProvider.notifier).set(null);
-      if (mounted) context.go(widget.thenChooseCuisine ? '/cuisines' : '/ma-cuisine');
+      if (mounted) context.goFromHome(widget.thenChooseCuisine ? '/cuisines' : '/ma-cuisine');
     } catch (error) {
       if (mounted) setState(() => _error = Failure.from(error).message);
     } finally {

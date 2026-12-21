@@ -15,6 +15,7 @@ import '../../kitchen/data/kitchen_repository.dart';
 import '../../recipe/data/recipe_repository.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../recipe/ui/recipe_screen.dart';
+import '../../report/ui/report_sheet.dart';
 
 class CookModeScreen extends ConsumerStatefulWidget {
   const CookModeScreen({super.key, required this.recipeId});
@@ -143,6 +144,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                     icon: const Icon(Icons.timer_outlined),
                     label: Text('Lancer ${formatCountdown(Duration(seconds: seconds))}'),
                   ),
+                ReportButton(recipe: widget.recipe, etape: _index),
               ],
             ),
           ),

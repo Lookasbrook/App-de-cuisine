@@ -49,7 +49,8 @@ class AppConfig {
       return const AppConfig(
         env: AppEnv.emulator,
         options: FirebaseOptions(
-          apiKey: 'demo-key',
+          // Not a real key. Android refuses to call functions unless it looks like one ("A" + 38 characters).
+          apiKey: 'A-fake-key-for-local-emulators-only----',
           appId: '1:1234567890:android:0000000000000000000000',
           messagingSenderId: '1234567890',
           projectId: 'demo-app-cuisine',

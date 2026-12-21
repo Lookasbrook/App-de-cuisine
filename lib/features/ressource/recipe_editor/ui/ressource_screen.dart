@@ -26,7 +26,16 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mes recettes')),
+    appBar: AppBar(
+      title: const Text('Mes recettes'),
+      actions: [
+        TextButton.icon(
+          onPressed: () => context.push('/ressource/signalements'),
+          icon: const Icon(Icons.flag_outlined),
+          label: const Text('Signalements'),
+        ),
+      ],
+    ),
     body: PageBody(
       maxWidth: 800,
       child: AsyncView(

@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
+import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
+import '../../report/ui/report_sheet.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/shopping.dart';
@@ -21,7 +23,9 @@ class RecipeGone extends StatelessWidget {
   Widget build(BuildContext context) => MessageView(
     icon: Icons.menu_book_outlined,
     message: "Cette recette n'est plus disponible. Sa cuisinière est peut-être en train de la corriger.",
-    actions: [FilledButton(onPressed: () => context.go('/cuisines'), child: const Text('Choisir un autre plat'))],
+    actions: [
+      FilledButton(onPressed: () => context.goFromHome('/cuisines'), child: const Text('Choisir un autre plat')),
+    ],
   );
 }
 
@@ -130,6 +134,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     ],
                   ),
                 ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ReportButton(recipe: recipe),
+              ),
             ],
           ),
         ),

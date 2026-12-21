@@ -7,6 +7,9 @@ import 'package:app_cuisine/core/analytics/analytics.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/contribute/data/application_repository.dart';
+import 'package:app_cuisine/features/contribute/domain/application.dart';
+import 'package:app_cuisine/features/report/data/report_repository.dart';
 import 'package:app_cuisine/features/cuisine_choice/data/cuisine_repository.dart';
 import 'package:app_cuisine/features/cuisine_choice/domain/cuisine.dart';
 import 'package:app_cuisine/features/ingredients/data/ingredient_repository.dart';
@@ -98,6 +101,8 @@ Widget testApp({
   FakeCuisines? cuisines,
   FakeKitchen? kitchen,
   FakeSuggestions? suggestions,
+  FakeReports? reports,
+  FakeApplications? applications,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -109,6 +114,8 @@ Widget testApp({
     ingredientRepositoryProvider.overrideWithValue(FakeIngredients()),
     kitchenRepositoryProvider.overrideWithValue(kitchen ?? FakeKitchen()),
     suggestionRepositoryProvider.overrideWithValue(suggestions ?? FakeSuggestions()),
+    reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
+    applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
     ...overrides,
   ],
   child: const App(),
@@ -281,5 +288,93 @@ class FakeSuggestions implements SuggestionRepository {
       throw error;
     }
     return result;
+  }
+}
+
+class FakeReports implements ReportRepository {
+  final byCuisine = <String, List<Report>>{};
+  final _changes = StreamController<void>.broadcast();
+  Object? nextError;
+
+  @override
+  Future<void> send(String uid, Recipe recipe, {required String message, int? etape}) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    final list = byCuisine.putIfAbsent(recipe.cuisineId, () => []);
+    list.add(
+      Report(id: 's${list.length}', recetteId: recipe.id, recetteTitre: recipe.titre, message: message, etape: etape),
+    );
+    _changes.add(null);
+  }
+
+  @override
+  Stream<List<Report>> watchCuisine(String cuisineId) async* {
+    yield [...?byCuisine[cuisineId]];
+    yield* _changes.stream.map((_) => [...?byCuisine[cuisineId]]);
+  }
+
+  @override
+  Future<void> setResolved(String id, {required bool resolved}) async {
+    for (final list in byCuisine.values) {
+      for (final (i, r) in list.indexed) {
+        if (r.id != id) continue;
+        list[i] = Report(
+          id: id,
+          recetteId: r.recetteId,
+          recetteTitre: r.recetteTitre,
+          message: r.message,
+          etape: r.etape,
+          resolu: resolved,
+        );
+      }
+    }
+    _changes.add(null);
+  }
+}
+
+class FakeApplications implements ApplicationRepository {
+  FakeApplications([List<Application> pending = const []]) : pending = [...pending];
+
+  final List<Application> pending;
+  Application? mine;
+  final accepted = <String, CuisineTarget>{};
+  final refused = <String>[];
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<Application?> watchMine(String uid) async* {
+    yield mine;
+    yield* _changes.stream.map((_) => mine);
+  }
+
+  @override
+  Future<void> send(String uid, Application application) async {
+    mine = application;
+    _changes.add(null);
+  }
+
+  @override
+  Stream<List<Application>> watchPending() async* {
+    yield [...pending];
+    yield* _changes.stream.map((_) => [...pending]);
+  }
+
+  void _treat(String uid) {
+    pending.removeWhere((a) => a.uid == uid);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> accept(String uid, CuisineTarget target) async {
+    accepted[uid] = target;
+    _treat(uid);
+  }
+
+  @override
+  Future<void> refuse(String uid) async {
+    refused.add(uid);
+    _treat(uid);
   }
 }
