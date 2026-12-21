@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/widgets/async_view.dart';
 import '../data/cuisine_repository.dart';
@@ -16,8 +17,9 @@ class CuisineChoiceScreen extends ConsumerWidget {
       context.push(id == null ? '/plats' : '/plats?cuisine=$id');
     }
 
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Tu as envie de quoi ?')),
+      appBar: AppBar(),
       body: PageBody(
         child: AsyncView(
           value: ref.watch(cuisinesProvider),
@@ -30,16 +32,22 @@ class CuisineChoiceScreen extends ConsumerWidget {
                 message: "Aucune cuisine n'est prête pour l'instant. Reviens bientôt.",
               );
             }
-            return GridView.extent(
-              padding: const EdgeInsets.all(16),
-              maxCrossAxisExtent: 240,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.25,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: [
+                Text('Tu as envie de quoi ?', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'Choisis une cuisine. Je te montre les 3 plats les plus faisables avec ce que tu as.',
+                  style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted),
+                ),
+                const SizedBox(height: 24),
                 for (final cuisine in cuisines)
-                  _Tile(symbol: cuisine.drapeau, label: cuisine.nom, onTap: () => choose(cuisine.id)),
-                _Tile(symbol: '🎲', label: 'Surprends-moi', onTap: () => choose(null), highlighted: true),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _CuisineTile(flag: cuisine.drapeau, label: cuisine.nom, onTap: () => choose(cuisine.id)),
+                  ),
+                _SurpriseTile(onTap: () => choose(null)),
               ],
             );
           },
@@ -49,32 +57,76 @@ class CuisineChoiceScreen extends ConsumerWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.symbol, required this.label, required this.onTap, this.highlighted = false});
+class _CuisineTile extends StatelessWidget {
+  const _CuisineTile({required this.flag, required this.label, required this.onTap});
 
-  final String symbol;
+  final String flag;
   final String label;
   final VoidCallback onTap;
-  final bool highlighted;
 
   @override
   Widget build(BuildContext context) => Card(
     clipBehavior: Clip.antiAlias,
-    color: highlighted ? Theme.of(context).colorScheme.secondary : null,
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        child: Row(
+          spacing: 16,
           children: [
-            ExcludeSemantics(child: Text(symbol, style: const TextStyle(fontSize: 36))),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Palette.sunken, borderRadius: BorderRadius.circular(16)),
+              child: ExcludeSemantics(child: Text(flag, style: const TextStyle(fontSize: 30))),
             ),
+            Expanded(child: Text(label, style: Theme.of(context).textTheme.headlineSmall)),
+            const Icon(Icons.arrow_forward, color: Palette.leaf),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SurpriseTile extends StatelessWidget {
+  const _SurpriseTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Palette.mangoSoft,
+    borderRadius: BorderRadius.circular(16),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        child: Row(
+          spacing: 16,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: Palette.mango, borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Icons.casino_outlined, color: Palette.ink, size: 28),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text('Surprends-moi', style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    'Toutes les cuisines, le plus faisable d’abord',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward, color: Palette.mangoInk),
           ],
         ),
       ),

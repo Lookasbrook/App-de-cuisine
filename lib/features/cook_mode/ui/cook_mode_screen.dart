@@ -8,7 +8,9 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/chime.dart';
 import '../../../core/clock.dart';
 import '../../../core/failure.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../kitchen/data/kitchen_repository.dart';
@@ -124,22 +126,48 @@ class _CookingState extends ConsumerState<_Cooking> {
     final steps = widget.recipe.etapes;
     final step = steps[_index];
     final running = _timers.any((t) => t.step == _index);
+    final last = _index == steps.length - 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinearProgressIndicator(value: (_index + 1) / steps.length, semanticsLabel: 'Avancement'),
-        for (final timer in _timers) _timerBar(timer),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: (_index + 1) / steps.length,
+              minHeight: 6,
+              semanticsLabel: 'Avancement',
+            ),
+          ),
+        ),
+        if (_timers.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(spacing: 8, children: [for (final timer in _timers) _timerBar(timer)]),
+          ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 16,
+              spacing: 20,
               children: [
-                Text('Étape ${_index + 1} sur ${steps.length}', style: theme.textTheme.titleMedium),
-                Text(step.texte, style: theme.textTheme.headlineSmall?.copyWith(height: 1.4)),
+                Text(
+                  'Étape ${_index + 1} sur ${steps.length}',
+                  style: theme.textTheme.labelLarge?.copyWith(color: Palette.leaf),
+                ),
+                Text(
+                  step.texte,
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 26, height: 1.4, fontWeight: FontWeight.w500),
+                ),
                 if (step.minuteur case final seconds? when !running)
-                  OutlinedButton.icon(
+                  FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Palette.mangoSoft,
+                      foregroundColor: Palette.mangoInk,
+                      minimumSize: const Size(0, 56),
+                    ),
                     onPressed: () => _start(_index, seconds),
                     icon: const Icon(Icons.timer_outlined),
                     label: Text('Lancer ${formatCountdown(Duration(seconds: seconds))}'),
@@ -149,8 +177,7 @@ class _CookingState extends ConsumerState<_Cooking> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(16),
+        BottomAction(
           child: Row(
             spacing: 12,
             children: [
@@ -158,7 +185,10 @@ class _CookingState extends ConsumerState<_Cooking> {
               Expanded(
                 child: FilledButton(
                   onPressed: () => _go(_index + 1),
-                  child: Text(_index == steps.length - 1 ? 'C’est prêt' : 'Étape suivante'),
+                  style: last
+                      ? FilledButton.styleFrom(backgroundColor: Palette.mango, foregroundColor: Palette.ink)
+                      : null,
+                  child: Text(last ? 'C’est prêt' : 'Étape suivante'),
                 ),
               ),
             ],
@@ -171,31 +201,38 @@ class _CookingState extends ConsumerState<_Cooking> {
   Widget _timerBar(_RunningTimer timer) {
     final left = timer.end.difference(_now);
     final done = left <= Duration.zero;
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: done ? scheme.secondary : scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                liveRegion: done,
-                child: Text(
-                  done
-                      ? 'Étape ${timer.step + 1} : c’est l’heure !'
-                      : 'Étape ${timer.step + 1} : ${formatCountdown(left)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.only(left: 16),
+      decoration: BoxDecoration(
+        color: done ? Palette.mango : Palette.leafDeep,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(done ? Icons.notifications_active : Icons.timer_outlined, color: done ? Palette.ink : Colors.white),
+          Expanded(
+            child: Semantics(
+              liveRegion: done,
+              child: Text(
+                done
+                    ? 'Étape ${timer.step + 1} : c’est l’heure !'
+                    : 'Étape ${timer.step + 1} : ${formatCountdown(left)}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: done ? Palette.ink : Colors.white,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
-            IconButton(
-              tooltip: 'Arrêter le minuteur de l’étape ${timer.step + 1}',
-              onPressed: () => setState(() => _timers.remove(timer)),
-              icon: const Icon(Icons.close),
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            tooltip: 'Arrêter le minuteur de l’étape ${timer.step + 1}',
+            color: done ? Palette.ink : Colors.white,
+            onPressed: () => setState(() => _timers.remove(timer)),
+            icon: const Icon(Icons.close),
+          ),
+        ],
       ),
     );
   }
@@ -243,33 +280,53 @@ class _FinishedState extends ConsumerState<_Finished> {
     final names = ref.watch(ingredientsByIdProvider).value ?? const {};
     final owned = ref.watch(kitchenProvider).value?.articles.keys.toSet() ?? const <String>{};
     final items = widget.recipe.ingredients.map((i) => i.ingredientId).where(owned.contains).toList();
+    final theme = Theme.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             children: [
-              Text('Bon appétit !', style: Theme.of(context).textTheme.headlineMedium),
+              const Center(
+                child: IconBadge(
+                  icon: Icons.restaurant,
+                  background: Palette.mangoSoft,
+                  foreground: Palette.mangoInk,
+                  size: 72,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text('Bon appétit !', textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
               if (items.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                const Text('Coche ce que tu as fini : je le retire de ta cuisine.'),
-                for (final id in items)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(names[id]?.nom ?? id),
-                    value: _used.contains(id),
-                    onChanged: (on) => setState(() => on! ? _used.add(id) : _used.remove(id)),
+                const SizedBox(height: 8),
+                Text(
+                  'Coche ce que tu as fini : je le retire de ta cuisine.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (final (index, id) in items.indexed) ...[
+                        if (index > 0) const Divider(indent: 16),
+                        CheckboxListTile(
+                          title: Text(names[id]?.nom ?? id),
+                          value: _used.contains(id),
+                          onChanged: (on) => setState(() => on! ? _used.add(id) : _used.remove(id)),
+                        ),
+                      ],
+                    ],
                   ),
+                ),
               ],
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(onPressed: _busy ? null : _done, child: const Text('Terminer')),
-          ),
+        BottomAction(
+          child: FilledButton(onPressed: _busy ? null : _done, child: const Text('Terminer')),
         ),
       ],
     );
