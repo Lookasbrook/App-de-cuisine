@@ -1,0 +1,61 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/recipe/domain/recipe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+List<Map<String, dynamic>> seed(String name) =>
+    (jsonDecode(File('seed/$name.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+
+void main() {
+  test('les données de départ se lisent sans perte', () {
+    for (final map in seed('recettes')) {
+      final recipe = Recipe.fromMap(map['id'] as String, map);
+      expect(recipe.validee, isTrue);
+      final content = recipe.contentToMap();
+      for (final key in content.keys) {
+        expect(content[key], map[key], reason: '${recipe.id}.$key');
+      }
+    }
+    expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(150));
+  });
+
+  test('quantités lisibles', () {
+    expect(formatQuantity(1.25, Unit.piece), '1 ¼');
+    expect(formatQuantity(0.1, Unit.piece), '¼');
+    expect(formatQuantity(5, Unit.piece), '5');
+    expect(formatQuantity(333.3, Unit.gram), '330 g');
+    expect(formatQuantity(62.5, Unit.milliliter), '65 ml');
+    expect(formatQuantity(0.2, Unit.gram), '1 g');
+    expect(formatQuantity(1.5, Unit.tablespoon), '1 ½ c. à soupe');
+    expect(formatQuantity(2, Unit.pinch), '2 pincées');
+    expect(formatQuantity(1.99, Unit.piece), '2');
+  });
+
+  test('durées', () {
+    expect(formatMinutes(45), '45 min');
+    expect(formatMinutes(120), '2 h');
+    expect(formatMinutes(125), '2 h 05');
+  });
+
+  test('recherche sans accents, avec synonymes', () {
+    const egg = Ingredient(id: 'oeuf', nom: 'Œuf');
+    const potato = Ingredient(id: 'pdt', nom: 'Pomme de terre', synonymes: ['patate']);
+    expect(egg.matches('oeuf'), isTrue);
+    expect(potato.matches(' PATATE '), isTrue);
+    expect(potato.matches('riz'), isFalse);
+  });
+
+  test('un champ abîmé ne fait pas planter la lecture', () {
+    final recipe = Recipe.fromMap('x', {
+      'titre': 3,
+      'portionsDeBase': 0,
+      'ingredients': 'non',
+      'etapes': [null],
+    });
+    expect(recipe.titre, 'Sans titre');
+    expect(recipe.portionsDeBase, 1);
+    expect(recipe.validee, isFalse);
+  });
+}

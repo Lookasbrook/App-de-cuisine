@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// Every rule is numbered in docs/SECURITY_RULES.md and tested in functions/test/emulator/rules.test.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isAdmin() {
+      return signedIn() && profile().get('roles', {}).get('admin', false) == true;
+    }
+    function canManage(cuisineId) {
+      return signedIn()
+        && (profile().get('roles', {}).get('admin', false) == true
+          || cuisineId in profile().get('roles', {}).get('ressource', []));
+    }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    function whole(value, min, max) {
+      return value is int && value >= min && value <= max;
+    }
+
+    match /cuisines/{id} {
+      allow read: if signedIn();
+    }
+    match /ingredients/{id} {
+      allow read: if signedIn();
+    }
+    match /appareils/{id} {
+      allow read: if signedIn();
+    }
+
+    match /recettes/{id} {
+      function validRecipe(d) {
+        return d.keys().hasOnly(['titre', 'cuisineId', 'portionsDeBase', 'temps', 'niveau', 'fonctionsRequises',
+              'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe'])
+          && text(d.titre, 1, 120)
+          && text(d.cuisineId, 1, 60)
+          && whole(d.portionsDeBase, 1, 50)
+          && whole(d.temps, 1, 1440)
+          && d.niveau in ['facile', 'moyen', 'difficile']
+          && d.fonctionsRequises is list && d.fonctionsRequises.size() <= 10
+          && d.ingredients is list && d.ingredients.size() <= 60
+          && d.etapes is list && d.etapes.size() <= 40
+          && d.modifieeLe == request.time
+          && (draft(d) || validated(d));
+      }
+      function draft(d) {
+        return d.statut == 'brouillon' && d.validee_par == null && d.validee_par_nom == null;
+      }
+      function validated(d) {
+        return d.statut == 'validee'
+          && d.ingredients.size() >= 1
+          && d.etapes.size() >= 1
+          && d.validee_par == request.auth.uid
+          && text(d.validee_par_nom, 1, 80)
+          && d.validee_par_nom == profile().nom;
+      }
+
+      allow read: if signedIn() && (resource.data.statut == 'validee' || canManage(resource.data.cuisineId));
+      allow create: if canManage(request.resource.data.cuisineId)
+        && request.resource.data.version == 1
+        && validRecipe(request.resource.data);
+      allow update: if canManage(resource.data.cuisineId)
+        && request.resource.data.cuisineId == resource.data.cuisineId
+        && request.resource.data.version == resource.data.version + 1
+        && validRecipe(request.resource.data);
+    }
+
+    match /signalements/{id} {
+      function matchesRecipe(d) {
+        let recipe = get(/databases/$(database)/documents/recettes/$(d.recetteId)).data;
+        return recipe.statut == 'validee' && recipe.cuisineId == d.cuisineId && recipe.titre == d.recetteTitre;
+      }
+      allow read: if canManage(resource.data.cuisineId);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['recetteId', 'recetteTitre', 'cuisineId', 'etape', 'message',
+             'auteurId', 'statut', 'creeLe'])
+        && request.resource.data.auteurId == request.auth.uid
+        && request.resource.data.statut == 'nouveau'
+        && request.resource.data.creeLe == request.time
+        && text(request.resource.data.message, 1, 1000)
+        && (request.resource.data.etape == null || whole(request.resource.data.etape, 0, 39))
+        && matchesRecipe(request.resource.data);
+      allow update: if canManage(resource.data.cuisineId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut'])
+        && request.resource.data.statut in ['nouveau', 'resolu'];
+    }
+
+    match /candidatures/{uid} {
+      function validApplication(d) {
+        return d.keys().hasOnly(['nom', 'pays', 'cuisine', 'exempleDePlat', 'statut', 'auteurId', 'creeLe'])
+          && text(d.nom, 1, 80) && text(d.pays, 1, 80) && text(d.cuisine, 1, 80)
+          && text(d.exempleDePlat, 1, 1000)
+          && d.statut == 'nouvelle'
+          && d.auteurId == request.auth.uid
+          && d.creeLe == request.time;
+      }
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid) && validApplication(request.resource.data);
+      allow update: if isSelf(uid) && resource.data.statut != 'nouvelle' && validApplication(request.resource.data);
+    }
+
+    match /users/{uid} {
+      function validProfile(d) {
+        return text(d.get('nom', ''), 0, 80) && d.get('preferences', {}) is map && d.get('preferences', {}).size() <= 5;
+      }
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['nom', 'preferences'])
+        && validProfile(request.resource.data);
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'preferences'])
+        && validProfile(request.resource.data);
+
+      match /cuisine/config {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['typeCuisine', 'zones', 'equipement', 'appareilsPerso'])
+          && request.resource.data.typeCuisine in ['studio', 'en_l', 'ilot', 'partagee']
+          && request.resource.data.zones is list && request.resource.data.zones.size() <= 10
+          && request.resource.data.equipement is list && request.resource.data.equipement.size() <= 40
+          && request.resource.data.appareilsPerso is list && request.resource.data.appareilsPerso.size() <= 20;
+      }
+      match /cuisine/articles {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['articles'])
+          && request.resource.data.articles is map && request.resource.data.articles.size() <= 200;
+      }
+    }
+  }
+}

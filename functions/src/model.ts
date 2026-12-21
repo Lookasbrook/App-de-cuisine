@@ -1,0 +1,102 @@
+import type { Firestore } from "firebase-admin/firestore";
+
+export const LEVELS = ["equivalent", "proche", "depannage"] as const;
+export type SubstituteLevel = (typeof LEVELS)[number];
+export const ZONES = ["frigo", "congelateur", "garde_manger", "epices"] as const;
+export type Zone = (typeof ZONES)[number];
+export const UNITS = ["g", "ml", "unite", "c_a_soupe", "c_a_the", "pincee"] as const;
+export type Unit = (typeof UNITS)[number];
+export const DIFFICULTIES = ["facile", "moyen", "difficile"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export const COOKING_FUNCTIONS = [
+  "cuire_four", "cuire_plaque", "mijoter", "rechauffer", "frire_air",
+  "cuire_pression", "cuire_riz", "mixer", "hacher", "griller",
+] as const;
+
+export interface Ingredient {
+  id: string;
+  nom: string;
+  synonymes: string[];
+  rayon: "supermarche" | "epicerie_specialisee";
+  zoneParDefaut: Zone;
+  substituts: { ingredientId: string; niveau: SubstituteLevel }[];
+}
+
+export interface RecipeIngredient {
+  ingredientId: string;
+  quantite: number;
+  unite: Unit;
+  optionnel: boolean;
+}
+
+export interface Recipe {
+  id: string;
+  titre: string;
+  cuisineId: string;
+  temps: number;
+  niveau: Difficulty;
+  fonctionsRequises: string[];
+  ingredients: RecipeIngredient[];
+}
+
+export interface Appliance {
+  id: string;
+  nom: string;
+  type: "cuisson" | "preparation";
+  fonctions: string[];
+}
+
+export interface PantryItem {
+  zone: string;
+  peremption: string | null;
+}
+
+export function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
+  return typeof value === "string" && (values as readonly string[]).includes(value);
+}
+
+export function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+export async function loadIngredients(db: Firestore): Promise<Map<string, Ingredient>> {
+  const snapshot = await db.collection("ingredients").get();
+  return new Map(snapshot.docs.map((d) => [d.id, { ...(d.data() as Omit<Ingredient, "id">), id: d.id }]));
+}
+
+export async function loadAppliances(db: Firestore): Promise<Appliance[]> {
+  const snapshot = await db.collection("appareils").get();
+  return snapshot.docs.map((d) => ({ ...(d.data() as Omit<Appliance, "id">), id: d.id }));
+}
+
+/** Security rules cannot check list items, so a malformed recipe is dropped here. */
+export function parseRecipe(id: string, data: Record<string, unknown>): Recipe | null {
+  const { titre, cuisineId, temps, niveau, ingredients } = data;
+  if (typeof titre !== "string" || typeof cuisineId !== "string" || typeof temps !== "number") return null;
+  if (!isOneOf(DIFFICULTIES, niveau) || !Array.isArray(ingredients)) return null;
+  const parsed: RecipeIngredient[] = [];
+  for (const raw of ingredients as Partial<RecipeIngredient>[]) {
+    if (typeof raw?.ingredientId !== "string") return null;
+    parsed.push({
+      ingredientId: raw.ingredientId,
+      quantite: typeof raw.quantite === "number" ? raw.quantite : 0,
+      unite: isOneOf(UNITS, raw.unite) ? raw.unite : "unite",
+      optionnel: raw.optionnel === true,
+    });
+  }
+  if (!parsed.some((i) => !i.optionnel)) return null;
+  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed };
+}
+
+export function parsePantry(value: unknown): Map<string, PantryItem> {
+  const pantry = new Map<string, PantryItem>();
+  if (typeof value !== "object" || value === null) return pantry;
+  for (const [id, raw] of Object.entries(value as Record<string, Partial<PantryItem> | null>)) {
+    const day = raw?.peremption;
+    pantry.set(id, {
+      zone: typeof raw?.zone === "string" ? raw.zone : "garde_manger",
+      peremption: typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null,
+    });
+  }
+  return pantry;
+}
