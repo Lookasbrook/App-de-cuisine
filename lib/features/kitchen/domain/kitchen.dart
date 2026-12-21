@@ -74,7 +74,21 @@ class PantryItem {
   PantryItem inZone(Zone zone) => PantryItem(zone: zone, quantite: quantite, peremption: peremption);
 
   bool isExpired(DateTime today) => peremption != null && peremption!.compareTo(formatDay(today)) < 0;
+
+  /// Days before the expiry date (0 = today, negative = expired), or null without a date.
+  int? daysLeft(DateTime today) {
+    final end = DateTime.tryParse(peremption ?? '');
+    if (end == null) return null;
+    return DateTime.utc(
+      end.year,
+      end.month,
+      end.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  }
 }
+
+/// Same window as the server's "à utiliser vite" (functions/src/score.ts).
+const useSoonDays = 3;
 
 String formatDay(DateTime day) =>
     '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -93,6 +107,15 @@ class Kitchen {
     for (final MapEntry(:key, :value) in articles.entries)
       if (!value.isExpired(today)) key,
   };
+
+  /// Items still good but close to their date, soonest first.
+  List<MapEntry<String, PantryItem>> useSoon(DateTime today) {
+    final soon = [
+      for (final entry in articles.entries)
+        if (entry.value.daysLeft(today) case final days? when days >= 0 && days <= useSoonDays) entry,
+    ];
+    return soon..sort((a, b) => a.value.peremption!.compareTo(b.value.peremption!));
+  }
 
   Map<String, PantryItem> inZone(Zone zone) => {
     for (final MapEntry(:key, :value) in articles.entries)

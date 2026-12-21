@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
+import '../../../core/clock.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/firebase/feature_flags.dart';
+import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
+import '../../ingredients/data/ingredient_repository.dart';
+import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
+import '../../kitchen/domain/kitchen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -32,15 +38,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final roles = session.profile.roles;
     final kitchen = ref.watch(kitchenProvider);
     final empty = kitchen.value?.articles.isEmpty ?? true;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('app-cuisine'),
+        titleSpacing: 20,
+        title: Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: Palette.leaf)),
         actions: [
           IconButton(
             tooltip: 'Me déconnecter',
             onPressed: () => ref.read(authRepositoryProvider).signOut(),
             icon: const Icon(Icons.logout),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -49,51 +58,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                Text(
-                  'Qu’est-ce qu’on cuisine ?',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
-                  child: const Text('Trouver un plat'),
-                ),
-                if (ref.watch(photoEnabledProvider)) ...[
+                _Hero(empty: empty, photo: ref.watch(photoEnabledProvider)),
+                if (kitchen.hasValue && kitchen.value!.config == null) ...[
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => context.push('/photo'),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text('Photographier ce que j’ai'),
-                  ),
+                  _SetupBanner(onTap: () => context.push('/installation')),
                 ],
-                const SizedBox(height: 24),
-                Card(
-                  child: ListTile(
-                    title: const Text('Ma cuisine'),
-                    subtitle: switch (kitchen) {
-                      AsyncValue(hasValue: true, :final value!) => Text(
-                        value.articles.isEmpty
-                            ? 'Ta cuisine est vide. Dis-moi ce que tu as.'
-                            : '${value.articles.length} ingrédient${value.articles.length > 1 ? 's' : ''}',
-                      ),
-                      AsyncValue(:final error?) => Text(Failure.from(error).message),
-                      _ => const Align(alignment: Alignment.centerLeft, child: Text('Chargement…')),
-                    },
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/ma-cuisine'),
-                  ),
+                SectionTitle(
+                  'Ma cuisine',
+                  trailing: TextButton(onPressed: () => context.push('/ma-cuisine'), child: const Text('Tout voir')),
                 ),
-                if (kitchen.hasValue && kitchen.value!.config == null)
-                  _link('Installer ma cuisine avec l’assistant', '/installation', Icons.chat_bubble_outline),
-                _link('Ajoute les recettes de ton pays', '/contribuer', Icons.public),
-                if (roles.canOpenRessource) _link('Mes recettes à valider', '/ressource', Icons.menu_book_outlined),
-                if (roles.admin) _link('Tableau de bord', '/admin', Icons.admin_panel_settings_outlined),
+                switch (kitchen) {
+                  AsyncValue(hasValue: true, :final value!) => _KitchenSummary(kitchen: value),
+                  AsyncValue(:final error?) => Text(Failure.from(error).message),
+                  _ => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
+                },
+                const SectionTitle('Partager'),
+                _LinkGroup(
+                  children: [
+                    _LinkRow(
+                      icon: Icons.public,
+                      title: 'Ajoute les recettes de ton pays',
+                      subtitle: 'Propose-toi comme cuisinière ou cuisinier',
+                      onTap: () => context.push('/contribuer'),
+                    ),
+                    if (roles.canOpenRessource)
+                      _LinkRow(
+                        icon: Icons.menu_book_outlined,
+                        title: 'Mes recettes à valider',
+                        subtitle: 'Écrire, corriger, publier',
+                        onTap: () => context.push('/ressource'),
+                      ),
+                    if (roles.admin)
+                      _LinkRow(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: 'Tableau de bord',
+                        subtitle: 'Candidatures en attente',
+                        onTap: () => context.push('/admin'),
+                      ),
+                  ],
+                ),
                 if (ref.watch(appConfigProvider).env != AppEnv.prod)
-                  TextButton(
-                    onPressed: ref.read(crashReporterProvider).testCrash,
-                    child: const Text('Plantage de test (dev)'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: TextButton(
+                      onPressed: ref.read(crashReporterProvider).testCrash,
+                      style: TextButton.styleFrom(foregroundColor: Palette.muted),
+                      child: const Text('Plantage de test (dev)'),
+                    ),
                   ),
               ],
             ),
@@ -102,16 +115,229 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
+}
 
-  Widget _link(String label, String route, IconData icon) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Card(
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(label),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push(route),
+/// The one thing to do here: find a dish.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.empty, required this.photo});
+
+  final bool empty;
+  final bool photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      decoration: BoxDecoration(color: Palette.leaf, borderRadius: BorderRadius.circular(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Qu’est-ce qu’on cuisine ?', style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white)),
+          const SizedBox(height: 8),
+          Text(
+            empty
+                ? 'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.'
+                : 'Trois plats faisables avec ce que tu as, validés par de vraies cuisinières.',
+            style: theme.textTheme.bodyLarge?.copyWith(color: const Color(0xFFD5E6DD)),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
+            style: FilledButton.styleFrom(backgroundColor: Palette.mango, foregroundColor: Palette.ink),
+            icon: const Icon(Icons.restaurant_menu),
+            label: const Text('Trouver un plat'),
+          ),
+          if (photo) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/photo'),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Color(0x66FFFFFF), width: 1.5),
+              ),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Photographier ce que j’ai'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SetupBanner extends StatelessWidget {
+  const _SetupBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Palette.mangoSoft,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          spacing: 14,
+          children: [
+            const IconBadge(icon: Icons.chat_bubble_outline, background: Palette.mango, foreground: Palette.ink),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text('Installer ma cuisine avec l’assistant', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Tes appareils et tes rangements, en 1 minute.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Palette.mangoInk),
+          ],
+        ),
       ),
     ),
+  );
+}
+
+class _KitchenSummary extends ConsumerWidget {
+  const _KitchenSummary({required this.kitchen});
+
+  final Kitchen kitchen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final names = ref.watch(ingredientsByIdProvider).value ?? const <String, Ingredient>{};
+    final soon = kitchen.useSoon(ref.watch(clockProvider)());
+    final count = kitchen.articles.length;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/ma-cuisine'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                count == 0 ? 'Ta cuisine est vide. Dis-moi ce que tu as.' : '$count ingrédient${count > 1 ? 's' : ''}',
+                style: count == 0 ? theme.textTheme.bodyLarge : theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 2.9,
+                children: [
+                  for (final zone in Zone.values.where(kitchen.zones.contains))
+                    _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
+                ],
+              ),
+              if (soon.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: Palette.mangoInk)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final MapEntry(:key, :value) in soon.take(6))
+                      MetaPill(
+                        icon: Icons.schedule,
+                        tone: PillTone.urgent,
+                        label: '${names[key]?.nom ?? key} · ${_when(value.daysLeft(ref.watch(clockProvider)())!)}',
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _when(int days) => switch (days) {
+    0 => 'aujourd’hui',
+    1 => 'demain',
+    _ => 'dans $days j',
+  };
+}
+
+class _ZoneCount extends StatelessWidget {
+  const _ZoneCount({required this.zone, required this.count});
+
+  final Zone zone;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '${zone.label} : $count',
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(color: zone.tint, borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        spacing: 8,
+        children: [
+          Icon(zone.icon, size: 20, color: zone.ink),
+          Expanded(
+            child: Text(
+              zone.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink),
+            ),
+          ),
+          Text('$count', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: zone.ink, height: 1)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Secondary links, grouped in one block instead of one card each.
+class _LinkGroup extends StatelessWidget {
+  const _LinkGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (index, child) in children.indexed) ...[if (index > 0) const Divider(indent: 72), child],
+      ],
+    ),
+  );
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: IconBadge(icon: icon, background: Palette.leafSoft, foreground: Palette.leaf, size: 40),
+    title: Text(title),
+    subtitle: Text(subtitle),
+    trailing: const Icon(Icons.chevron_right, color: Palette.muted),
+    onTap: onTap,
   );
 }
