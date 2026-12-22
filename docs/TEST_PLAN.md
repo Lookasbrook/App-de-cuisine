@@ -23,9 +23,10 @@ Commande unique : `tool/check.sh` (analyse, tests Flutter, compilation TypeScrip
 
 ## Cas limites à couvrir
 
-- Cuisine vide : les plats sortent quand même, avec tout en manquant.
-- Article périmé hier, aujourd'hui, dans 3 jours, dans 4 jours ; passage de minuit à Montréal.
-- Recette repassée en brouillon pendant qu'elle est ouverte.
-- Un même article demandé comme substitut par deux ingrédients.
-- Id d'ingrédient supprimé de la liste mais encore dans une cuisine.
-- Portions : 5 oignons pour 4 → 1,25 pour 1, affiché « 1 ¼ ».
+- Cuisine vide : les plats sortent quand même, avec tout en manquant. → `functions/test/emulator/proposerPlats.test.ts`
+- Article périmé hier, aujourd'hui, dans 3 jours, dans 4 jours ; passage de minuit à Montréal. → `functions/test/unit/score.test.ts`, `test/features/kitchen/kitchen_test.dart`
+- Recette repassée en brouillon pendant qu'elle est ouverte. → `test/features/journey/journey_test.dart` (fiche et mode cuisine)
+- Un même article demandé comme substitut par deux ingrédients. → `score.test.ts` « un article ne remplace qu'un ingrédient »
+- Id d'ingrédient supprimé de la liste mais encore dans une cuisine. → `score.test.ts`, et l'éditeur des cuisinières le signale
+- Portions : 5 oignons pour 4 → 1,25 pour 1, affiché « 1 ¼ ». → `journey_test.dart`, `recipe_test.dart`
+- Suppression du compte : tout ce qui est à la personne part, le reste perd son uid. → `functions/test/emulator/compte.test.ts`, `test/features/home/delete_account_test.dart`
