@@ -27,7 +27,10 @@ class BrandMark extends StatelessWidget {
             width: size,
             height: size,
             cacheWidth: (size * 3).round(),
-            errorBuilder: (_, _, _) => SizedBox.square(dimension: size, child: ColoredBox(color: context.palette.leaf)),
+            errorBuilder: (_, _, _) => SizedBox.square(
+              dimension: size,
+              child: ColoredBox(color: context.palette.leaf),
+            ),
           ),
         ),
         if (showName)

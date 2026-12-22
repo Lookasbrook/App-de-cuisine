@@ -7,15 +7,19 @@ import '../../helpers/fakes.dart';
 /// Apple and Law 25: the account can be deleted from the app, after one clear confirmation.
 void main() {
   Future<void> askToDelete(WidgetTester tester) async {
-    await tester.scrollUntilVisible(find.text('Supprimer mon compte'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Supprimer mon compte'));
+    final row = find.text('Supprimer mon compte');
+    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    // Lift it above the tab bar before tapping.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(row);
     await tester.pumpAndSettle();
   }
 
   testWidgets('annuler ne supprime rien ; confirmer supprime et déconnecte', (tester) async {
     final (auth, analytics) = (FakeAuth(uid: 'u1'), FakeAnalytics());
     await tester.pumpWidget(testApp(auth: auth, analytics: analytics, recipes: FakeRecipes(seedRecipes())));
-    await open(tester, '/');
+    await open(tester, '/profil');
 
     await askToDelete(tester);
     expect(find.text('Supprimer ton compte ?'), findsOneWidget);
@@ -35,7 +39,7 @@ void main() {
   testWidgets('un échec est expliqué et la personne reste connectée', (tester) async {
     final auth = FakeAuth(uid: 'u1')..nextError = const Failure('Pas de connexion.', en: 'No connection.');
     await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
-    await open(tester, '/');
+    await open(tester, '/profil');
     await askToDelete(tester);
     await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
     await tester.pumpAndSettle();

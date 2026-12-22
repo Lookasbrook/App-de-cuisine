@@ -8,20 +8,22 @@ void main() {
   testWidgets('déconnexion : confirmation, annulation possible', (tester) async {
     final auth = FakeAuth(uid: 'u1');
     await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
-    await open(tester, '/');
-    await tester.tap(find.byTooltip('Me déconnecter'));
+    await open(tester, '/profil');
+    final row = find.widgetWithText(ListTile, 'Me déconnecter');
+    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text('Te déconnecter ?'), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byTooltip('Me déconnecter'), findsOneWidget);
+    expect(row, findsOneWidget);
 
-    await tester.tap(find.byTooltip('Me déconnecter'));
+    await tester.tap(row);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Me déconnecter'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Me déconnecter'), findsNothing);
+    expect(row, findsNothing);
   });
 
   testWidgets('mot de passe : l’œil l’affiche puis le masque', (tester) async {

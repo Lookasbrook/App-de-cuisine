@@ -1,5 +1,6 @@
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,7 +28,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(find.text('Garde-manger'), 300);
+      await tester.scrollUntilVisible(find.text('Garde-manger'), 300, scrollable: find.byType(Scrollable).first);
       expect(tester.takeException(), isNull);
       // The zone label is drawn at least at the requested size, never shrunk to fit.
       final label = tester.renderObject<RenderParagraph>(find.text('Garde-manger'));

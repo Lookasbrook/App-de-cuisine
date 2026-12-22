@@ -359,30 +359,32 @@ class _CuisineStrip extends ConsumerWidget {
     final cuisines = ref.watch(cuisinesProvider);
     final favourites = ref.watch(foodProfileProvider).cuisines;
     return switch (cuisines) {
-      AsyncValue(hasValue: true, :final value!) when value.any((c) => c.actif) => SizedBox(
-        // Grows with the text size, so names are never cut at 200 %.
-        height: 104 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2.2),
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          children: [
-            for (final c in [
-              ...value.where((c) => c.actif && favourites.contains(c.id)),
-              ...value.where((c) => c.actif && !favourites.contains(c.id)),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: _CuisineTile(
-                  flag: c.drapeau,
-                  name: c.nomIn(context.lang),
-                  favourite: favourites.contains(c.id),
-                  onTap: () {
-                    ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': c.id, 'depuis': 'accueil'});
-                    context.push('/plats?cuisine=${c.id}');
-                  },
+      // Tiles take their natural height, so the names stay whole at any text size.
+      AsyncValue(hasValue: true, :final value!) when value.any((c) => c.actif) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final c in [
+                ...value.where((c) => c.actif && favourites.contains(c.id)),
+                ...value.where((c) => c.actif && !favourites.contains(c.id)),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: _CuisineTile(
+                    flag: c.drapeau,
+                    name: c.nomIn(context.lang),
+                    favourite: favourites.contains(c.id),
+                    onTap: () {
+                      ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': c.id, 'depuis': 'accueil'});
+                      context.push('/plats?cuisine=${c.id}');
+                    },
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
       AsyncValue(hasValue: true) => Text(
@@ -418,7 +420,7 @@ class _CuisineTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: SizedBox(
-          width: 92,
+          width: 92 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             child: Column(

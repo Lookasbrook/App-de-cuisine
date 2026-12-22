@@ -60,6 +60,8 @@ class FakeAuth implements AuthRepository {
   Object? nextError;
   final calls = <String>[];
 
+  Profile get currentProfile => _profile;
+
   void setProfile(Profile profile) {
     _profile = profile;
     _profiles.add(profile);

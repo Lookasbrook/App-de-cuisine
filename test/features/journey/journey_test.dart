@@ -52,7 +52,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Ta cuisine est vide'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Ta cuisine est vide'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Trouver un plat'), -300, scrollable: find.byType(Scrollable).first);
 
     await tapText(tester, 'Trouver un plat');
     await check(tester, 'Œuf');

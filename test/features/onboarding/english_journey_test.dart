@@ -26,32 +26,34 @@ void main() {
       ),
     );
     await open(tester, '/');
-    expect(find.text('What are we cooking?'), findsOneWidget);
+    expect(find.text('What are we eating today?'), findsOneWidget);
     expect(find.text('My kitchen'), findsOneWidget);
     expect(find.text('Fridge'), findsOneWidget);
 
     await open(tester, '/recette/crepes?portions=8');
     expect(find.textContaining('This recipe is in French'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Egg'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Egg'), findsOneWidget);
     expect(find.text('Easy'), findsOneWidget);
     expect(find.text('Start cooking'), findsOneWidget);
   });
 
-  testWidgets('la langue se change depuis l’accueil, en un toucher', (tester) async {
+  testWidgets('la langue se change depuis le profil, en un toucher', (tester) async {
     await tester.pumpWidget(
       testApp(
         auth: FakeAuth(uid: 'u1'),
         recipes: FakeRecipes(seedRecipes()),
       ),
     );
-    await open(tester, '/');
-    expect(find.text('Qu’est-ce qu’on cuisine ?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'English'));
+    await open(tester, '/profil');
+    final english = find.text('English');
+    await tester.scrollUntilVisible(english, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(english);
     await tester.pumpAndSettle();
-    expect(find.text('What are we cooking?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Français'));
+    expect(find.text('Profile'), findsWidgets);
+    await tester.tap(find.text('Français'));
     await tester.pumpAndSettle();
-    expect(find.text('Qu’est-ce qu’on cuisine ?'), findsOneWidget);
+    expect(find.text('Profil'), findsWidgets);
   });
 
   test('quantités et dates en anglais', () {

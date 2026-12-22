@@ -1,0 +1,113 @@
+import 'package:app_cuisine/core/lang.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/profile/domain/food_profile.dart';
+import 'package:app_cuisine/features/profile/reminder_planner.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+
+/// Allergies and diets decide what Ribo may suggest: their storage and their rules must not drift.
+void main() {
+  final ingredients = {
+    for (final i in readSeed('ingredients')) i['id'] as String: Ingredient.fromMap(i['id'] as String, i),
+  };
+
+  test('le profil se relit tel quel', () {
+    const profile = FoodProfile(
+      allergies: {Allergen.peanuts, Allergen.milk},
+      diet: Diet.noPork,
+      cuisines: {'senegal'},
+      household: 4,
+      level: CookingLevel.beginner,
+      reminder: TimeOfDay(hour: 18, minute: 30),
+      expiryAlerts: false,
+      completed: true,
+    );
+    expect(FoodProfile.fromMap(profile.toMap()), profile);
+    expect(FoodProfile.fromMap(null), const FoodProfile());
+    expect(
+      FoodProfile.fromMap({
+        'allergies': ['inconnu', 'sesame'],
+        'foyer': 99,
+      }).allergies,
+      {Allergen.sesame},
+    );
+  });
+
+  test('chaque ingrédient de départ a ses étiquettes', () {
+    for (final i in readSeed('ingredients')) {
+      expect(i['allergenes'], isA<List<dynamic>>(), reason: i['id'] as String);
+      expect(i.containsKey('animal'), isTrue, reason: i['id'] as String);
+    }
+  });
+
+  test('allergie et régime écartent les bons ingrédients', () {
+    const peanuts = FoodProfile(allergies: {Allergen.peanuts});
+    expect(ingredients['beurre_arachide']!.unsafeFor(peanuts), isTrue);
+    expect(ingredients['oignon']!.unsafeFor(peanuts), isFalse);
+    const veg = FoodProfile(diet: Diet.vegetarian);
+    expect(ingredients['poulet_cuisses']!.unsafeFor(veg), isTrue);
+    expect(ingredients['oeuf']!.unsafeFor(veg), isFalse);
+    expect(Diet.noPork.excludes(AnimalKind.meat), isFalse);
+    expect(Diet.pescatarian.excludes(AnimalKind.fish), isFalse);
+  });
+
+  test('le rappel du jour nomme ce qui est à utiliser vite', () {
+    expect(ReminderPlanner.dailyBody(Lang.fr, []), contains('ce qui reste dans ton frigo'));
+    expect(ReminderPlanner.dailyBody(Lang.fr, ['Gombo']), startsWith('Gombo est à utiliser vite'));
+    expect(
+      ReminderPlanner.dailyBody(Lang.en, ['Okra', 'Milk', 'Eggs']),
+      startsWith('Okra and Milk should be used soon'),
+    );
+  });
+
+  testWidgets('accueil avec Ribo : les réponses deviennent le profil, puis l’accueil', (tester) async {
+    final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
+    final analytics = FakeAnalytics();
+    final reminders = FakeReminders();
+    await tester.pumpWidget(
+      testApp(auth: auth, analytics: analytics, reminders: reminders, recipes: FakeRecipes(seedRecipes())),
+    );
+    await open(tester, '/');
+    expect(find.textContaining('Je suis Ribo'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Awa');
+    await tapText(tester, 'OK');
+    expect(find.text('Enchanté, Awa !'), findsOneWidget);
+    await tapText(tester, '🇸🇳  Sénégal');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Arachides');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Végétarien');
+    await tapText(tester, '3 ou 4');
+    await tapText(tester, 'Je débute');
+    // The third preset is 18:00, whatever the locale's time format.
+    await tester.tap(find.byIcon(Icons.notifications_active_outlined).at(2));
+    await tester.pumpAndSettle();
+    expect(reminders.calls, contains('permission'));
+    await tapText(tester, 'C’est parti');
+
+    expect(auth.calls, containsAll(['food']));
+    final food = auth.currentProfile.food;
+    expect(food.allergies, {Allergen.peanuts});
+    expect(food.diet, Diet.vegetarian);
+    expect(food.cuisines, {'senegal'});
+    expect(food.household, 4);
+    expect(food.reminder, const TimeOfDay(hour: 18, minute: 0));
+    expect(food.completed, isTrue);
+    expect(analytics.events, contains('bienvenue_fini'));
+    expect(reminders.calls.any((c) => c.startsWith('daily 18:0')), isTrue);
+    expect(find.text('Qu’est-ce qu’on mange aujourd’hui ?'), findsOneWidget);
+  });
+
+  testWidgets('« Plus tard » ne repose pas la question', (tester) async {
+    final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
+    await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/');
+    await tapText(tester, 'Plus tard');
+    expect(auth.currentProfile.food.completed, isTrue);
+    expect(find.text('Qu’est-ce qu’on mange aujourd’hui ?'), findsOneWidget);
+  });
+}

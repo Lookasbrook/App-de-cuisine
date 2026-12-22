@@ -31,6 +31,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   void initState() {
     super.initState();
     ref.read(analyticsProvider).log('courses_vues');
+    // A « added to your list » message from the recipe must not cover the « put away » button.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    });
   }
 
   Future<void> _toggle(String id, ShoppingItem item) => ref
