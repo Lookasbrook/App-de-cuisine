@@ -37,10 +37,10 @@ class MetaPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (tone) {
-      PillTone.neutral => (Palette.sunken, Palette.ink),
-      PillTone.good => (Palette.leafSoft, Palette.leafDeep),
-      PillTone.urgent => (Palette.mangoSoft, Palette.mangoInk),
-      PillTone.alert => (const Color(0xFFF8DEDA), Palette.chili),
+      PillTone.neutral => (context.palette.sunken, context.palette.ink),
+      PillTone.good => (context.palette.leafSoft, context.palette.leafDeep),
+      PillTone.urgent => (context.palette.mangoSoft, context.palette.mangoInk),
+      PillTone.alert => (context.palette.chiliSoft, context.palette.chili),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -76,9 +76,9 @@ class BottomAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Palette.card,
-      border: Border(top: BorderSide(color: Palette.line)),
+    decoration: BoxDecoration(
+      color: context.palette.card,
+      border: Border(top: BorderSide(color: context.palette.line)),
     ),
     child: SafeArea(
       top: false,
@@ -104,19 +104,9 @@ extension ZoneLook on Zone {
     Zone.spices => Icons.spa_outlined,
   };
 
-  Color get tint => switch (this) {
-    Zone.fridge => const Color(0xFFDDEBF2),
-    Zone.freezer => const Color(0xFFE3E6F5),
-    Zone.pantry => const Color(0xFFF3E9D8),
-    Zone.spices => const Color(0xFFF6E1D9),
-  };
+  Color tintOf(BuildContext context) => context.palette.zoneTints[index];
 
-  Color get ink => switch (this) {
-    Zone.fridge => const Color(0xFF1F4E66),
-    Zone.freezer => const Color(0xFF33407A),
-    Zone.pantry => const Color(0xFF6B4A12),
-    Zone.spices => const Color(0xFF7D3420),
-  };
+  Color inkOf(BuildContext context) => context.palette.zoneInks[index];
 }
 
 /// A rounded square holding an icon, tinted by its context.
@@ -165,6 +155,56 @@ class ScaledIcons extends StatelessWidget {
         textButtonTheme: TextButtonThemeData(style: scaled(theme.textButtonTheme.style)),
       ),
       child: child,
+    );
+  }
+}
+
+/// A dish or cuisine picture: an app asset, an https image, or, when there is none or it fails to load,
+/// a drawn placeholder in the app's colors so a card never shows a broken image.
+class DishPhoto extends StatelessWidget {
+  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 16, this.icon});
+
+  final String? photo;
+  final double aspectRatio;
+  final double radius;
+
+  /// Shown on the placeholder; a plate by default.
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [p.leafSoft, p.mangoSoft],
+        ),
+      ),
+      child: Center(child: Icon(icon ?? Icons.restaurant, size: 40, color: p.leafDeep.withValues(alpha: 0.55))),
+    );
+    final source = photo;
+    final Widget image = switch (source) {
+      final s? when s.startsWith('assets/') => Image.asset(
+        s,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => placeholder,
+      ),
+      final s? when s.startsWith('https://') => Image.network(
+        s,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => placeholder,
+        loadingBuilder: (_, child, progress) => progress == null ? child : placeholder,
+      ),
+      _ => placeholder,
+    };
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: ExcludeSemantics(child: image),
+      ),
     );
   }
 }

@@ -270,8 +270,8 @@ class _Bubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       constraints: const BoxConstraints(maxWidth: 420),
       decoration: BoxDecoration(
-        color: mine ? Palette.leaf : Palette.card,
-        border: mine ? null : Border.all(color: Palette.line),
+        color: mine ? context.palette.leaf : context.palette.card,
+        border: mine ? null : Border.all(color: context.palette.line),
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(18),
           topRight: const Radius.circular(18),
@@ -281,7 +281,8 @@ class _Bubble extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: mine ? Colors.white : Palette.ink),
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: mine ? context.palette.onLeaf : context.palette.ink),
       ),
     );
     return Padding(
@@ -292,7 +293,12 @@ class _Bubble extends StatelessWidget {
         spacing: 8,
         children: [
           if (!mine)
-            const IconBadge(icon: Icons.restaurant, background: Palette.leafSoft, foreground: Palette.leaf, size: 30),
+            IconBadge(
+              icon: Icons.restaurant,
+              background: context.palette.leafSoft,
+              foreground: context.palette.leaf,
+              size: 30,
+            ),
           Flexible(child: bubble),
         ],
       ),

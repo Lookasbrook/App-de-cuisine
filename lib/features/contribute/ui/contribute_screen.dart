@@ -100,12 +100,17 @@ class _FormState extends ConsumerState<_Form> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: Palette.mangoSoft, borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(20)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 12,
                     children: [
-                      const IconBadge(icon: Icons.public, background: Palette.mango, foreground: Palette.ink, size: 48),
+                      IconBadge(
+                        icon: Icons.public,
+                        background: context.palette.mango,
+                        foreground: context.palette.onMango,
+                        size: 48,
+                      ),
                       Text('Partage la cuisine de ton pays', style: theme.textTheme.headlineSmall),
                       Text(switch (widget.previous) {
                         ApplicationStatus.accepted =>
@@ -113,7 +118,7 @@ class _FormState extends ConsumerState<_Form> {
                         ApplicationStatus.refused =>
                           'Ta dernière candidature n’a pas été retenue. Tu peux en envoyer une autre.',
                         _ => 'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
-                      }, style: theme.textTheme.bodyLarge?.copyWith(color: Palette.mangoInk)),
+                      }, style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.mangoInk)),
                     ],
                   ),
                 ),

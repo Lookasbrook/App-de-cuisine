@@ -90,6 +90,14 @@ describe("recettes : écriture (F4 à F7)", () => {
     await assertFails(setDoc(doc(as(USER), "recettes/d"), recipe()));
     await assertFails(setDoc(doc(as(SENEGAL), "recettes/e"), recipe({ version: 2 })));
   });
+  it("F4 photo du plat : un asset de l'app ou une image https, rien d'autre", async () => {
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p1"), recipe({ photo: "assets/photos/yassa-poulet.jpg" })));
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p2"), recipe({ photo: "https://exemple.sn/yassa.jpg" })));
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p3"), recipe({ photo: null })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/p4"), recipe({ photo: "javascript:alert(1)" })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/p5"), recipe({ photo: "http://exemple.sn/yassa.jpg" })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/p6"), recipe({ photo: 42 })));
+  });
   it("F5 modification : même cuisine et version suivante", async () => {
     const target = (uid: string) => doc(as(uid), "recettes/brouillon");
     await assertFails(setDoc(target(USER), recipe({ version: 2 })));

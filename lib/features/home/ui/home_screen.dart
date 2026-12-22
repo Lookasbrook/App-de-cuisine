@@ -42,7 +42,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: Palette.leaf)),
+        title: Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
         actions: [
           IconButton(
             tooltip: 'Me déconnecter',
@@ -104,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.only(top: 24),
                     child: TextButton(
                       onPressed: ref.read(crashReporterProvider).testCrash,
-                      style: TextButton.styleFrom(foregroundColor: Palette.muted),
+                      style: TextButton.styleFrom(foregroundColor: context.palette.muted),
                       child: const Text('Plantage de test (dev)'),
                     ),
                   ),
@@ -129,22 +129,28 @@ class _Hero extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      decoration: BoxDecoration(color: Palette.leaf, borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(color: context.palette.hero, borderRadius: BorderRadius.circular(24)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Qu’est-ce qu’on cuisine ?', style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white)),
+          Text(
+            'Qu’est-ce qu’on cuisine ?',
+            style: theme.textTheme.headlineMedium?.copyWith(color: context.palette.onHero),
+          ),
           const SizedBox(height: 8),
           Text(
             empty
                 ? 'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.'
                 : 'Trois plats faisables avec ce que tu as, validés par de vraies cuisinières.',
-            style: theme.textTheme.bodyLarge?.copyWith(color: const Color(0xFFD5E6DD)),
+            style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.heroSub),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
-            style: FilledButton.styleFrom(backgroundColor: Palette.mango, foregroundColor: Palette.ink),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.palette.mango,
+              foregroundColor: context.palette.onMango,
+            ),
             icon: const Icon(Icons.restaurant_menu),
             label: const Text('Trouver un plat'),
           ),
@@ -154,7 +160,7 @@ class _Hero extends StatelessWidget {
               onPressed: () => context.push('/photo'),
               style: OutlinedButton.styleFrom(
                 backgroundColor: Colors.transparent,
-                foregroundColor: Colors.white,
+                foregroundColor: context.palette.onHero,
                 side: const BorderSide(color: Color(0x66FFFFFF), width: 1.5),
               ),
               icon: const Icon(Icons.photo_camera_outlined),
@@ -174,7 +180,7 @@ class _SetupBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Palette.mangoSoft,
+    color: context.palette.mangoSoft,
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -184,7 +190,11 @@ class _SetupBanner extends StatelessWidget {
         child: Row(
           spacing: 14,
           children: [
-            const IconBadge(icon: Icons.chat_bubble_outline, background: Palette.mango, foreground: Palette.ink),
+            IconBadge(
+              icon: Icons.chat_bubble_outline,
+              background: context.palette.mango,
+              foreground: context.palette.onMango,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,12 +203,12 @@ class _SetupBanner extends StatelessWidget {
                   Text('Installer ma cuisine avec l’assistant', style: Theme.of(context).textTheme.titleMedium),
                   Text(
                     'Tes appareils et tes rangements, en 1 minute.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Palette.mangoInk),
+            Icon(Icons.chevron_right, color: context.palette.mangoInk),
           ],
         ),
       ),
@@ -254,7 +264,7 @@ class _KitchenSummary extends ConsumerWidget {
               // Wait for the names: never show a technical id such as "poulet_cuisses".
               if (soon.isNotEmpty && names.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: Palette.mangoInk)),
+                Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: context.palette.mangoInk)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -304,19 +314,22 @@ class _ZoneCount extends StatelessWidget {
     child: Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(color: zone.tint, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: zone.tintOf(context), borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
         children: [
           Row(
             children: [
-              Icon(zone.icon, size: context.iconSize(20), color: zone.ink),
+              Icon(zone.icon, size: context.iconSize(20), color: zone.inkOf(context)),
               const Spacer(),
-              Text('$count', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: zone.ink, height: 1)),
+              Text(
+                '$count',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: zone.inkOf(context), height: 1),
+              ),
             ],
           ),
-          Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.ink)),
+          Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.inkOf(context))),
         ],
       ),
     ),
@@ -351,10 +364,10 @@ class _LinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    leading: IconBadge(icon: icon, background: Palette.leafSoft, foreground: Palette.leaf, size: 40),
+    leading: IconBadge(icon: icon, background: context.palette.leafSoft, foreground: context.palette.leaf, size: 40),
     title: Text(title),
     subtitle: Text(subtitle),
-    trailing: const Icon(Icons.chevron_right, color: Palette.muted),
+    trailing: Icon(Icons.chevron_right, color: context.palette.muted),
     onTap: onTap,
   );
 }

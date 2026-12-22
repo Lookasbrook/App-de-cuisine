@@ -64,16 +64,19 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                     Container(
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: Palette.mangoSoft, borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(
+                        color: context.palette.mangoSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       child: Row(
                         spacing: 12,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline, color: Palette.mangoInk),
+                          Icon(Icons.info_outline, color: context.palette.mangoInk),
                           Expanded(
                             child: Text(
                               "Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.",
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                             ),
                           ),
                         ],
@@ -106,7 +109,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                         suggestions.plats.length == 1
                             ? 'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.'
                             : 'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.muted),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                       ),
                     ),
                 ],
@@ -140,72 +143,84 @@ class _DishCard extends StatelessWidget {
       shape: best
           ? RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Palette.leaf, width: 2),
+              side: BorderSide(color: context.palette.leaf, width: 2),
             )
           : null,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (best)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: MetaPill(icon: Icons.emoji_events_outlined, label: 'Le plus faisable', tone: PillTone.good),
-                ),
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The dish first: people choose what to cook with their eyes.
+            Stack(
+              children: [
+                DishPhoto(photo: dish.photo, aspectRatio: best ? 16 / 9 : 21 / 9, radius: 0),
+                if (best)
+                  const Positioned(
+                    left: 14,
+                    top: 14,
+                    child: MetaPill(icon: Icons.emoji_events_outlined, label: 'Le plus faisable', tone: PillTone.good),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
-                  const Padding(
-                    padding: EdgeInsets.only(left: 8, top: 4),
-                    child: Icon(Icons.arrow_forward, color: Palette.leaf),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8, top: 4),
+                        child: Icon(Icons.arrow_forward, color: context.palette.leaf),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
+                      MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.label),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _Line(
+                    icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
+                    color: complete ? context.palette.leaf : context.palette.ink,
+                    text: complete
+                        ? 'Tu as tout ce qu’il faut'
+                        : 'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(missing)}',
+                    strong: complete,
+                  ),
+                  for (final MapEntry(:key, :value) in dish.remplaces.entries)
+                    _Line(
+                      icon: Icons.swap_horiz,
+                      color: context.palette.leaf,
+                      text: '${_name(value)} à la place de ${_name(key).toLowerCase()}',
+                    ),
+                  if (dish.fonctionsManquantes.isNotEmpty)
+                    _Line(
+                      icon: Icons.info_outline,
+                      color: context.palette.mangoInk,
+                      text: 'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
+                    ),
+                  if (dish.aUtiliserVite.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: MetaPill(
+                        icon: Icons.schedule,
+                        tone: PillTone.urgent,
+                        label: 'À utiliser vite : ${_list(dish.aUtiliserVite)}',
+                      ),
+                    ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
-                  MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.label),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _Line(
-                icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
-                color: complete ? Palette.leaf : Palette.ink,
-                text: complete
-                    ? 'Tu as tout ce qu’il faut'
-                    : 'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(missing)}',
-                strong: complete,
-              ),
-              for (final MapEntry(:key, :value) in dish.remplaces.entries)
-                _Line(
-                  icon: Icons.swap_horiz,
-                  color: Palette.leaf,
-                  text: '${_name(value)} à la place de ${_name(key).toLowerCase()}',
-                ),
-              if (dish.fonctionsManquantes.isNotEmpty)
-                _Line(
-                  icon: Icons.info_outline,
-                  color: Palette.mangoInk,
-                  text: 'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
-                ),
-              if (dish.aUtiliserVite.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: MetaPill(
-                    icon: Icons.schedule,
-                    tone: PillTone.urgent,
-                    label: 'À utiliser vite : ${_list(dish.aUtiliserVite)}',
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

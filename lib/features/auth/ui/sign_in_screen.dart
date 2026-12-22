@@ -94,8 +94,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Row(
                 spacing: 10,
                 children: [
-                  const IconBadge(icon: Icons.restaurant, background: Palette.leaf, foreground: Colors.white, size: 40),
-                  Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: Palette.leaf)),
+                  IconBadge(
+                    icon: Icons.restaurant,
+                    background: context.palette.leaf,
+                    foreground: context.palette.onLeaf,
+                    size: 40,
+                  ),
+                  Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
                 ],
               ),
               const SizedBox(height: 32),
@@ -103,14 +108,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 10),
               Text(
                 'Des recettes validées par de vraies cuisinières.',
-                style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted),
+                style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
               ),
               const SizedBox(height: 32),
               TextFormField(
                 controller: _email,
                 enabled: !_busy,
                 keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
+                autofillHints: [AutofillHints.email],
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(labelText: 'Courriel', prefixIcon: Icon(Icons.mail_outline)),
                 validator: (value) => (value ?? '').contains('@') ? null : 'Écris ton courriel.',
@@ -139,9 +144,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               FilledButton(
                 onPressed: _busy ? null : _submit,
                 child: _busy
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: context.palette.onLeaf),
                       )
                     : Text(_creating ? 'Créer mon compte' : 'Me connecter'),
               ),
@@ -167,7 +172,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 12),
               // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
               FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                // Apple's button: black on a light screen, white on a dark one.
+                style: Theme.of(context).brightness == Brightness.dark
+                    ? FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black)
+                    : FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
                 onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
                 icon: const Icon(Icons.apple, size: 22),
                 label: const Text('Continuer avec Apple'),

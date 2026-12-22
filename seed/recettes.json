@@ -2,6 +2,7 @@
  {
   "id": "pate-chinois",
   "titre": "Pâté chinois",
+  "photo": "assets/photos/pate-chinois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
   "temps": 60,
@@ -102,6 +103,7 @@
  {
   "id": "soupe-aux-pois",
   "titre": "Soupe aux pois",
+  "photo": "assets/photos/soupe-aux-pois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 6,
   "temps": 150,
@@ -189,6 +191,7 @@
  {
   "id": "crepes",
   "titre": "Crêpes au sirop d’érable",
+  "photo": "assets/photos/crepes.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
   "temps": 30,
@@ -264,6 +267,7 @@
  {
   "id": "yassa-poulet",
   "titre": "Yassa au poulet",
+  "photo": "assets/photos/yassa-poulet.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
   "temps": 100,
@@ -380,6 +384,7 @@
  {
   "id": "mafe-boeuf",
   "titre": "Mafé au bœuf",
+  "photo": "assets/photos/mafe-boeuf.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
   "temps": 120,

@@ -40,7 +40,7 @@ service cloud.firestore {
     match /recettes/{id} {
       function validRecipe(d) {
         return d.keys().hasOnly(['titre', 'cuisineId', 'portionsDeBase', 'temps', 'niveau', 'fonctionsRequises',
-              'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe'])
+              'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe', 'photo'])
           && text(d.titre, 1, 120)
           && text(d.cuisineId, 1, 60)
           && whole(d.portionsDeBase, 1, 50)
@@ -49,6 +49,9 @@ service cloud.firestore {
           && d.fonctionsRequises is list && d.fonctionsRequises.size() <= 10
           && d.ingredients is list && d.ingredients.size() <= 60
           && d.etapes is list && d.etapes.size() <= 40
+          // A dish photo: an app asset or an https image, nothing else.
+          && (!('photo' in d) || d.photo == null
+              || (d.photo is string && d.photo.matches('^(assets/photos/[a-z0-9-]+[.]jpg|https://[^ ]{1,500})$')))
           && d.modifieeLe == request.time
           && (draft(d) || validated(d));
       }

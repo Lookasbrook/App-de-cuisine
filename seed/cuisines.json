@@ -1,6 +1,7 @@
 [
  {
   "id": "quebec",
+  "photo": "assets/photos/cuisine-quebec.jpg",
   "nom": "Québec",
   "pays": "Canada",
   "drapeau": "⚜️",
@@ -11,6 +12,7 @@
  },
  {
   "id": "senegal",
+  "photo": "assets/photos/cuisine-senegal.jpg",
   "nom": "Sénégal",
   "pays": "Sénégal",
   "drapeau": "🇸🇳",

@@ -14,6 +14,7 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../data/kitchen_repository.dart';
 import '../domain/kitchen.dart';
+import 'kitchen_scene.dart';
 
 class KitchenScreen extends ConsumerStatefulWidget {
   const KitchenScreen({super.key});
@@ -24,6 +25,78 @@ class KitchenScreen extends ConsumerStatefulWidget {
 
 class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   bool _logged = false;
+
+  /// The room in perspective first; the plain list stays one tap away.
+  bool _scene = true;
+
+  void _setScene(bool scene) {
+    setState(() => _scene = scene);
+    ref.read(analyticsProvider).log('ma_cuisine_mode', {'mode': scene ? '3d' : 'liste'});
+  }
+
+  void _openZone(Zone zone) {
+    ref.read(analyticsProvider).log('ma_cuisine_meuble', {'zone': zone.id});
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final kitchen = ref.watch(kitchenProvider).value;
+          final names = ref.watch(ingredientsByIdProvider).value;
+          if (kitchen == null || names == null) {
+            return const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: _zone(kitchen, zone, names, inSheet: true),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _sceneCard(Kitchen kitchen) {
+    final today = ref.read(clockProvider)();
+    final zones = [
+      for (final zone in Zone.values.where(kitchen.zones.contains))
+        SceneZone(
+          zone: zone,
+          count: kitchen.inZone(zone).length,
+          urgent: kitchen
+              .inZone(zone)
+              .values
+              .where((i) => (i.daysLeft(today) ?? useSoonDays + 1) <= useSoonDays)
+              .length,
+        ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+          child: Column(
+            children: [
+              KitchenScene(zones: zones, onOpen: _openZone),
+              Text(
+                'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _write(Future<void> Function(KitchenRepository repository, String uid) action) async {
     try {
@@ -66,16 +139,31 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                         tooltip: 'Photographier ce que j’ai',
                         style: IconButton.styleFrom(
                           minimumSize: const Size(54, 54),
-                          side: const BorderSide(color: Palette.line, width: 1.5),
-                          backgroundColor: Palette.card,
+                          side: BorderSide(color: context.palette.line, width: 1.5),
+                          backgroundColor: context.palette.card,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () => context.push('/photo'),
-                        icon: const Icon(Icons.photo_camera_outlined, color: Palette.leaf),
+                        icon: Icon(Icons.photo_camera_outlined, color: context.palette.leaf),
                       ),
                   ],
                 ),
-                for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, icon: Icon(Icons.view_in_ar_outlined), label: Text('Vue 3D')),
+                      ButtonSegment(value: false, icon: Icon(Icons.view_list_outlined), label: Text('Liste')),
+                    ],
+                    selected: {_scene},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (value) => _setScene(value.first),
+                  ),
+                ),
+                if (_scene)
+                  _sceneCard(kitchen)
+                else
+                  for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
                 const SectionTitle('Mes appareils'),
                 _equipment(kitchen),
                 const SizedBox(height: 12),
@@ -95,7 +183,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     ),
   );
 
-  Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names) {
+  Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names, {bool inSheet = false}) {
     // What spoils first comes first (expired at the top), then the rest by name.
     final items = kitchen.inZone(zone).entries.toList()
       ..sort((a, b) {
@@ -107,10 +195,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
         }
         return (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key);
       });
-    final today = ref.watch(clockProvider)();
+    final today = ref.read(clockProvider)();
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: EdgeInsets.only(top: inSheet ? 0 : 16),
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -121,16 +209,21 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               child: Row(
                 spacing: 12,
                 children: [
-                  IconBadge(icon: zone.icon, background: zone.tint, foreground: zone.ink, size: 40),
+                  IconBadge(
+                    icon: zone.icon,
+                    background: zone.tintOf(context),
+                    foreground: zone.inkOf(context),
+                    size: 40,
+                  ),
                   Expanded(
                     child: Semantics(header: true, child: Text(zone.label, style: theme.textTheme.titleLarge)),
                   ),
                   if (items.isNotEmpty)
-                    Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted)),
+                    Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
                   IconButton(
                     tooltip: 'Remplir : ${zone.label}',
                     onPressed: () => context.push('/ingredients?zone=${zone.id}'),
-                    icon: const Icon(Icons.add_circle_outline, color: Palette.leaf),
+                    icon: Icon(Icons.add_circle_outline, color: context.palette.leaf),
                   ),
                 ],
               ),
@@ -138,7 +231,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(68, 0, 16, 16),
-                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
+                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
               ),
             for (final MapEntry(key: id, value: item) in items) ...[
               const Divider(indent: 16),
@@ -156,9 +249,9 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     final expiry = describeExpiry(item, today);
     final details = [?item.quantite, if (expiry.isNotEmpty) expiry].join(' · ');
     final color = switch (days) {
-      final d? when d < 0 => Palette.chili,
-      final d? when d <= useSoonDays => Palette.mangoInk,
-      _ => Palette.muted,
+      final d? when d < 0 => context.palette.chili,
+      final d? when d <= useSoonDays => context.palette.mangoInk,
+      _ => context.palette.muted,
     };
     return InkWell(
       onTap: () => _edit(id, name, item, zones),
@@ -185,7 +278,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
             IconButton(
               tooltip: 'Retirer $name',
-              icon: Icon(Icons.close, size: context.iconSize(20), color: Palette.muted),
+              icon: Icon(Icons.close, size: context.iconSize(20), color: context.palette.muted),
               onPressed: () {
                 ref.read(analyticsProvider).log('article_retire');
                 _write((repository, uid) => repository.updateArticles(uid, remove: [id]));

@@ -67,7 +67,7 @@ class _ReportCard extends ConsumerWidget {
     final done = report.resolu;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: done ? Palette.sunken : null,
+      color: done ? context.palette.sunken : null,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
         child: Column(
@@ -98,7 +98,7 @@ class _ReportCard extends ConsumerWidget {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: done ? Palette.card : Palette.ground,
+                color: done ? context.palette.card : context.palette.ground,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text('« ${report.message} »', style: theme.textTheme.bodyLarge),

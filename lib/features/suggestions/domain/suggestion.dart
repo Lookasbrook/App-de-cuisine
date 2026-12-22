@@ -8,6 +8,7 @@ class DishSuggestion {
     required this.titre,
     required this.temps,
     required this.niveau,
+    this.photo,
     this.manquants = const [],
     this.remplaces = const {},
     this.aUtiliserVite = const [],
@@ -19,6 +20,7 @@ class DishSuggestion {
   final String titre;
   final int temps;
   final Difficulty niveau;
+  final String? photo;
   final List<String> manquants;
 
   /// Requested ingredient -> what the user has instead.
@@ -32,6 +34,7 @@ class DishSuggestion {
     titre: readString(map['titre']),
     temps: readInt(map['temps']),
     niveau: Difficulty.parse(map['niveau']),
+    photo: map['photo'] is String ? map['photo'] as String : null,
     manquants: readStrings(map['manquants']),
     remplaces: {for (final r in readMaps(map['remplaces'])) readString(r['ingredientId']): readString(r['par'])},
     aUtiliserVite: readStrings(map['aUtiliserVite']),
