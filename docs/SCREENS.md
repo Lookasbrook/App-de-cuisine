@@ -19,6 +19,12 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Éditeur | `/ressource/recette/:id` (`nouvelle` pour créer) | ressource, admin |
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
+| Bienvenue (conversation avec Ribo) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
+| Explorer ➕ | `/explorer` (onglet) | compte |
+| Courses ➕ | `/courses` (onglet) | compte |
+| Profil ➕ | `/profil` (onglet) | compte |
+
+Barre d'onglets ➕ : Accueil, Explorer, Ma cuisine, Courses (pastille du nombre à acheter), Profil. Toucher l'onglet ouvert le ramène à son début.
 
 Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le chargement des rôles, un écran d'attente s'affiche : ni l'écran protégé, ni une redirection trop tôt.
 

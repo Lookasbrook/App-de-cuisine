@@ -25,6 +25,8 @@ La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
 | rayon | `supermarche` \| `epicerie_specialisee` | |
 | zoneParDefaut ➕ | `frigo` \| `congelateur` \| `garde_manger` \| `epices` | pour placer un ingrédient dans « la bonne zone » |
 | substituts | {ingredientId, niveau}[] | niveau : `equivalent`, `proche`, `depannage` |
+| allergenes ➕ | string[] | allergènes prioritaires ; liste vide si aucun. Absent ou inconnu : l'ingrédient est écarté pour qui a une restriction |
+| animal ➕ | `viande` \| `porc` \| `poisson` \| `fruits_de_mer` \| null | pour les régimes ; la clé doit exister |
 
 ```json
 {"nom": "Riz brisé", "synonymes": ["brisures de riz"], "rayon": "epicerie_specialisee", "zoneParDefaut": "garde_manger",
@@ -103,12 +105,31 @@ L'identifiant est l'uid du candidat : une seule candidature en attente par compt
 | Champ | Type | Écrit par |
 | --- | --- | --- |
 | nom ➕ | string (0 à 80) | l'utilisateur ; sert de signature sur les fiches validées, obligatoire pour valider |
-| preferences | {cuisines: string[]} | l'utilisateur |
+| preferences | voir ci-dessous ➕ | l'utilisateur |
 | roles | {admin?: bool, ressource?: string[]} | le serveur seulement |
 
 ```json
 {"nom": "Awa D.", "preferences": {"cuisines": ["senegal"]}, "roles": {"ressource": ["senegal"]}}
 ```
+
+`preferences` ➕ (conversation de bienvenue, écran Profil) : 10 clés au plus, types vérifiés par les règles.
+
+| Clé | Type | Note |
+| --- | --- | --- |
+| allergies | string[] (15 au plus) | `arachides`, `fruits_a_coque`, `sesame`, `lait`, `oeufs`, `poisson`, `crustaces_mollusques`, `soja`, `ble`, `moutarde`, `sulfites` (allergènes prioritaires de Santé Canada) |
+| regime | `tout` \| `sans_porc` \| `pescetarien` \| `vegetarien` | |
+| cuisines | string[] (30 au plus) | cuisines favorites, mises en avant |
+| foyer | int (1 à 12) | portions proposées par défaut sur la fiche |
+| niveau | `debutant` \| `aise` \| `passionne` \| null | |
+| rappel | int (0 à 1439) \| null | minutes depuis minuit ; rappel « Qu'est-ce qu'on mange aujourd'hui ? » |
+| alertesPeremption | bool | alerte la veille à 9 h |
+| complet | bool | `false` : l'app ouvre la conversation de bienvenue |
+
+Le serveur (`proposerPlats`) lit ces préférences. Un champ présent mais illisible compte comme le plus strict (toutes les allergies, végétarien) : jamais comme « aucune restriction ».
+
+## `users/{uid}/cuisine/courses` et `users/{uid}/cuisine/favoris` ➕
+
+`courses` : un champ `articles`, table `ingredientId → {fait, recetteId}`, 150 au plus. `favoris` : un champ `recettes`, liste d'ids, 300 au plus. Lus et écrits par la personne seulement ; supprimés avec le compte.
 
 ## `users/{uid}/cuisine/config` et `users/{uid}/cuisine/articles`
 

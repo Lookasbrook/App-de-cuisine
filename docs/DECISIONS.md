@@ -56,3 +56,21 @@ Guy a demandé ces fonctions maintenant ; CLAUDE.md §11 les plaçait après le 
 | Une question dictée reçoit sa réponse lue à voix haute ; une question écrite non | Les mains sont prises quand on dicte |
 | Interrupteur à distance `agent_actif` (Remote Config) | Couper l'agent sans nouvelle version si les réponses ou le coût posent problème |
 | Sur le projet dev, IA de démonstration tant que la clé Gemini manque | Tester tout le parcours sur l'iPhone sans clé ni frais ; jamais en production |
+
+
+## Ribo : profil, allergies, rappels, courses, monde (21-22 déc., à la demande de Guy)
+
+Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », allergies, rappels, autres pays) ; CLAUDE.md §11 plaçait listes de courses et autres cuisines après le MVP. Sa demande lève cette limite pour elles.
+
+| Décision | Raison |
+| --- | --- |
+| Nom provisoire « Ribo » (« nourriture » en mooré), choisi par Guy ; pas le nom définitif | CLAUDE.md §9 : le nom final reste à Guy |
+| Profil recueilli par une conversation à choix tactiles avec Ribo (prénom, cuisines, allergies, régime, foyer, niveau, rappel), « Plus tard » toujours possible | Plus engageant qu'un formulaire ; aucune donnée obligatoire |
+| Filtre allergies et régime **fermé en cas de doute**, au serveur et dans l'app : ingrédient sans étiquettes, étiquette inconnue ou préférence illisible = écarté | Une erreur d'allergie est grave ; mieux vaut un plat de moins |
+| Un plat dont un ingrédient obligatoire est interdit n'est jamais proposé ; un ingrédient facultatif interdit est signalé « Sans X, pour toi » ; un substitut interdit n'est jamais proposé | Même règle partout, testée dans l'émulateur |
+| Rappels natifs (AlarmManager, UNUserNotificationCenter) par un canal de méthode, sans paquet | Pas de paquet non validé par Guy ; inexact sur Android pour ne pas demander l'alarme exacte |
+| Le rappel du jour garde un texte général ; chaque ingrédient qui va se perdre a sa propre alerte datée | Une notification répétée ne doit pas nommer un ingrédient qui n'est plus là |
+| « Non merci » au rappel = aucune notification, alertes de péremption comprises ; on peut les activer dans le Profil | Respecter le refus ; la permission n'est demandée qu'avec un choix explicite |
+| Ranger les courses : un article déjà en cuisine garde sa date ; un périmé est remplacé | Ne jamais effacer une date de péremption sans raison |
+| 12 cuisines, 166 ingrédients, 36 recettes de démonstration (`tool/seed_world.py`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
+| Sur le projet dev, les fiches de démonstration portent un bandeau « une cuisinière doit encore la valider » | Honnête : elles ne sont pas validées par une personne |
