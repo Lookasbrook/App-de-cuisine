@@ -5,12 +5,12 @@ import { adminDb, clearFirestore } from "./setup.js";
 describe("chargement des données de départ", () => {
   beforeEach(clearFirestore);
 
-  it("émulateur : 150 ingrédients, 2 cuisines actives, 5 recettes validées", async () => {
+  it("émulateur : 166 ingrédients, 12 cuisines actives, 36 recettes validées", async () => {
     const db = adminDb();
     await seedDatabase(db, true);
-    expect((await db.collection("ingredients").count().get()).data().count).toBe(150);
-    expect((await db.collection("cuisines").where("actif", "==", true).get()).size).toBe(2);
-    expect((await db.collection("recettes").where("statut", "==", "validee").get()).size).toBe(5);
+    expect((await db.collection("ingredients").count().get()).data().count).toBe(166);
+    expect((await db.collection("cuisines").where("actif", "==", true).get()).size).toBe(12);
+    expect((await db.collection("recettes").where("statut", "==", "validee").get()).size).toBe(36);
   });
 
   it("vrai projet : tout en brouillon, aucune cuisine active, rien n'est écrasé", async () => {

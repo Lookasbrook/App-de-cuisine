@@ -17,6 +17,28 @@ beforeEach(async () => {
 });
 
 describe("proposerPlats", () => {
+  it("allergie aux arachides : le mafé n'est jamais proposé, et l'écart est compté", async () => {
+    await pantry(["beurre_arachide", "oignon", "concentre_tomate"]);
+    const before = await suggestDishes(db, USER, "senegal");
+    expect(before.plats.map((p) => p.recetteId)).toContain("mafe-boeuf");
+    await db.doc(`users/${USER}`).set({ preferences: { allergies: ["arachides"], regime: "tout" } }, { merge: true });
+    const after = await suggestDishes(db, USER, "senegal");
+    expect(after.plats.map((p) => p.recetteId)).not.toContain("mafe-boeuf");
+    expect(after.ecartes).toBeGreaterThanOrEqual(1);
+    const all = await suggestDishes(db, USER, null);
+    expect(all.plats.map((p) => p.recetteId)).not.toContain("mafe-boeuf");
+  });
+  it("végétarien : aucun plat avec viande ou poisson obligatoire", async () => {
+    await db.doc(`users/${USER}`).set({ preferences: { regime: "vegetarien" } }, { merge: true });
+    const { plats } = await suggestDishes(db, USER, null);
+    const recipes = new Map((await db.collection("recettes").get()).docs.map((d) => [d.id, d.data()]));
+    const ingredients = new Map((await db.collection("ingredients").get()).docs.map((d) => [d.id, d.data()]));
+    for (const p of plats) {
+      for (const i of recipes.get(p.recetteId)!.ingredients as { ingredientId: string; optionnel: boolean }[]) {
+        if (!i.optionnel) expect(ingredients.get(i.ingredientId)?.animal ?? null, `${p.recetteId} : ${i.ingredientId}`).toBeNull();
+      }
+    }
+  });
   it("lit la cuisine de l'utilisateur et classe les plats", async () => {
     await pantry(["farine_ble", "oeuf", "lait", "beurre", "sel"]);
     const { plats, aucuneRecettePourCuisine } = await suggestDishes(db, USER, "quebec");
@@ -36,17 +58,19 @@ describe("proposerPlats", () => {
     expect(plats.map((p) => p.recetteId)).not.toContain("crepes");
   });
   it("aucune recette dans la cuisine : le dit et propose la plus proche", async () => {
-    for (const id of ["yassa-poulet", "mafe-boeuf"]) await db.doc(`recettes/${id}`).update({ statut: "brouillon" });
+    const senegal = await db.collection("recettes").where("cuisineId", "==", "senegal").get();
+    for (const doc of senegal.docs) await doc.ref.update({ statut: "brouillon" });
     const result = await suggestDishes(db, USER, "senegal");
     expect(result.aucuneRecettePourCuisine).toBe(true);
     expect(result.plats).toHaveLength(1);
-    expect(result.plats[0]!.cuisineId).toBe("quebec");
+    expect(result.plats[0]!.cuisineId).not.toBe("senegal");
   });
   it("cuisine inactive : introuvable, et ses recettes ne sortent pas", async () => {
     await db.doc("cuisines/senegal").update({ actif: false });
     await expect(suggestDishes(db, USER, "senegal")).rejects.toMatchObject({ code: "not-found" });
     const { plats } = await suggestDishes(db, USER, null);
-    expect(plats.every((p) => p.cuisineId === "quebec")).toBe(true);
+    expect(plats.length).toBeGreaterThan(0);
+    expect(plats.some((p) => p.cuisineId === "senegal")).toBe(false);
   });
   it("tient compte de l'équipement, y compris personnel", async () => {
     await pantry(["pomme_de_terre", "boeuf_hache", "oignon", "mais_creme", "mais_grains", "lait", "beurre", "sel", "poivre_noir"]);
