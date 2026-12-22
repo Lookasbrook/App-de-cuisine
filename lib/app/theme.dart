@@ -220,7 +220,7 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       labelStyle: text(14, FontWeight.w600, height: 1.2),
       // Answer chips are the main input of the setup assistant: 44 pt tall to the eye, not only to the finger.
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
     ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
