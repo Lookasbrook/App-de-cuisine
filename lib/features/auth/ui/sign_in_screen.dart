@@ -10,6 +10,7 @@ import '../../../core/firebase/app_config.dart';
 import '../../../app/brand.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../onboarding/ui/widgets/cook_scene.dart';
 import '../../onboarding/ui/widgets/table_page.dart';
 import '../auth_providers.dart';
 import '../domain/auth_repository.dart';
@@ -100,12 +101,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final theme = Theme.of(context);
     final config = ref.watch(appConfigProvider);
     return TablePage(
-      photo: _creating ? 'assets/photos/pho-bo.jpg' : 'assets/photos/yassa-poulet.jpg',
-      share: 0.3,
-      over: const Align(
-        alignment: Alignment.centerLeft,
-        child: BrandMark(size: 40, color: Colors.white),
-      ),
+      share: 0.29,
+      sheet: true,
+      stage: const CookScene(act: CookAct.toss, loops: 4),
+      over: Text(appName, style: theme.textTheme.headlineSmall?.copyWith(color: context.palette.onHero)),
       child: Form(
         key: _form,
         // After a failed submit, an error clears as soon as the field is fixed.

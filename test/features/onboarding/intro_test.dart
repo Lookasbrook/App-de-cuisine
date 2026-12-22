@@ -93,9 +93,7 @@ void main() {
     for (final action in [
       'Continuer sans prénom',
       'Surprends-moi',
-      'Aucune allergie',
-      'Je mange de tout ça',
-      'Continuer',
+      'Je mange de tout',
       'Continuer',
       'Je verrai plus tard',
     ]) {

@@ -19,7 +19,7 @@ Une cuisine claire et chaleureuse, pas un tableau de bord. On lit l'app avec des
 | ink / muted | `#17211D` / `#56645E` | texte / texte secondaire |
 | line | `#E6DFD3` | bordures décoratives, séparateurs |
 | control | `#76847E` | contours qui portent un état (cases à cocher, « pas encore à toi ») : 3:1 ou plus sur tous les fonds |
-| ground / sunken / card | `#FAF7F2` / `#F2ECE2` / blanc | fond d'écran (farine, lin) / zones en creux / cartes |
+| ground / sunken / card | `#F7F8F6` / `#EDF0EB` / blanc | fond d'écran (blanc neutre) / zones en creux / cartes |
 
 Règle : le rouge ne sert jamais à dire « il manque quelque chose ». Un manque, c'est de la mangue ; le rouge, c'est une erreur ou un produit périmé.
 
@@ -29,7 +29,7 @@ Couleurs des zones (`ZoneLook`) : frigo bleu, congélateur indigo, garde-manger 
 
 Décidé avec Guy le 21 décembre 2026, sur l'avis de la revue Gemini : l'app reste claire, même quand le téléphone est en mode sombre (`ThemeMode.light`). Une cuisine est éclairée, et les photos de plats se lisent mieux sur un fond chaud. Le fond est passé d'un gris vert à un blanc cassé chaud (`#FAF7F2`).
 
-Contraste mesuré sur le nouveau fond : `muted` 5,8:1 sur `ground` et 5,3:1 sur `sunken` ; `control` 3,7:1 sur `ground` et 3,3:1 sur `sunken` (contours, seuil 3:1) ; `leaf` 7,5:1 ; `mangoInk` 7,3:1 ; `chili` 5,6:1.
+Contraste mesuré : `muted` 5,8:1 sur `ground` et 5,4:1 sur `sunken` ; `control` 3,7:1 et 3,4:1 (contours, seuil 3:1) ; `leaf` 7,5:1 ; `mangoInk` 7,3:1 ; `chili` 5,6:1 ; `heroSub` sur `hero` 8,8:1.
 
 Les couleurs restent lues dans `context.palette` : changer la palette se fait en un seul endroit.
 
@@ -107,3 +107,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 10. Une suppression se rattrape : retirer un ingrédient affiche « Annuler » quelques secondes ; se déconnecter demande une confirmation.
 11. Les quantités se lisent comme en cuisine : « 1,25 kg », « 1 L », jamais « 1250 g ».
 12. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.
+
+## Premiers écrans : la scène de cuisine
+
+Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) : elle fait sauter des légumes (langue, connexion, fin des questions, accueil), coupe une carotte (présentation 1), remue pendant que le téléphone compte (présentation 3). Tout est dessiné par le code. Quelques boucles, puis repos ; un toucher la relance ; image fixe si le téléphone demande moins d'animations. La marmite 3D a été retirée : elle faisait « généré par IA » (Guy, 22 décembre 2026). Les photos de plats montrent toujours la nourriture seule. Les pays apparaissent mélangés d'un continent à l'autre, jamais par ordre alphabétique.

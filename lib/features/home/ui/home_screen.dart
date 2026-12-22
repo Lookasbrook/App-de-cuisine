@@ -13,6 +13,7 @@ import '../../../core/clock.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../onboarding/ui/widgets/cook_scene.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
@@ -80,14 +81,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                  child: Text(
-                    _greeting(context, ref.watch(clockProvider)(), session.profile.nom),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
-                  ),
+                _Hero(
+                  empty: empty,
+                  photo: ref.watch(photoEnabledProvider),
+                  title: _question(context, session.profile.nom),
                 ),
-                _Hero(empty: empty, photo: ref.watch(photoEnabledProvider)),
+                if (!empty) ...[
+                  SectionTitle(context.t('Avec ce que tu as chez toi', 'With what you have at home')),
+                  const _TodayDishes(),
+                ],
                 if (kitchen.hasValue && kitchen.value!.config == null) ...[
                   const SizedBox(height: 12),
                   _SetupBanner(onTap: () => context.push('/installation')),
@@ -123,63 +125,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// The one thing to do here: find a dish.
+/// The one thing to do here: find a dish. The cook of the first screens is at work above the button.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.empty, required this.photo});
+  const _Hero({required this.empty, required this.photo, required this.title});
 
   final bool empty;
   final bool photo;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      decoration: BoxDecoration(color: context.palette.hero, borderRadius: BorderRadius.circular(24)),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      // The worktop runs from one side of the card to the other.
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: p.hero, borderRadius: BorderRadius.circular(28)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?'),
-            style: theme.textTheme.headlineMedium?.copyWith(color: context.palette.onHero),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            empty
-                ? context.t(
-                    'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.',
-                    'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
-                  )
-                : context.t(
-                    'Avec ce que tu as chez toi, voici ce que tu pourrais manger :',
-                    'With what’s left in your fridge, here’s what you could eat:',
-                  ),
-            style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.heroSub),
-          ),
-          if (!empty) const _TodayDishes(),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
-            style: FilledButton.styleFrom(
-              backgroundColor: context.palette.mango,
-              foregroundColor: context.palette.onMango,
-            ),
-            icon: const Icon(Icons.restaurant_menu),
-            label: Text(context.t('Trouver un plat', 'Find a dish')),
-          ),
-          if (photo) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => context.push('/photo'),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: context.palette.onHero,
-                side: const BorderSide(color: Color(0x66FFFFFF), width: 1.5),
+          Text(title, style: theme.textTheme.displaySmall?.copyWith(color: p.onHero)),
+          if (empty) ...[
+            const SizedBox(height: 8),
+            Text(
+              context.t(
+                'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.',
+                'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
               ),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(context.t('Photographier ce que j’ai', 'Take a photo of what I have')),
+              style: theme.textTheme.bodyLarge?.copyWith(color: p.heroSub),
             ),
           ],
+          const SizedBox(height: 216, child: CookScene(act: CookAct.toss, loops: 3)),
+          const SizedBox(height: 20),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
+                  style: FilledButton.styleFrom(backgroundColor: p.onHero, foregroundColor: p.hero),
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: Text(context.t('Trouver un plat', 'Find a dish')),
+                ),
+              ),
+              if (photo)
+                IconButton(
+                  onPressed: () => context.push('/photo'),
+                  tooltip: context.t('Photographier ce que j’ai', 'Take a photo of what I have'),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(54, 54),
+                    backgroundColor: p.onHero.withValues(alpha: 0.12),
+                    foregroundColor: p.onHero,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -193,7 +196,7 @@ class _SetupBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: context.palette.mangoSoft,
+    color: context.palette.sunken,
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -204,9 +207,9 @@ class _SetupBanner extends StatelessWidget {
           spacing: 14,
           children: [
             IconBadge(
-              icon: Icons.chat_bubble_outline,
-              background: context.palette.mango,
-              foreground: context.palette.onMango,
+              icon: Icons.kitchen_outlined,
+              background: context.palette.leaf,
+              foreground: context.palette.onLeaf,
             ),
             Expanded(
               child: Column(
@@ -214,7 +217,7 @@ class _SetupBanner extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(
-                    context.t('Installer ma cuisine avec l’assistant', 'Set up my kitchen with the assistant'),
+                    context.t('Installer ma cuisine', 'Set up my kitchen'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
@@ -222,12 +225,12 @@ class _SetupBanner extends StatelessWidget {
                       'Tes appareils et tes rangements, en 1 minute.',
                       'Your appliances and storage, in 1 minute.',
                     ),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: context.palette.mangoInk),
+            Icon(Icons.chevron_right, color: context.palette.muted),
           ],
         ),
       ),
@@ -367,14 +370,9 @@ class _ZoneCount extends StatelessWidget {
   );
 }
 
-String _greeting(BuildContext context, DateTime now, String name) {
-  final who = name.isEmpty ? '' : ' $name';
-  return switch (now.hour) {
-    < 5 || >= 18 => context.t('Bonsoir$who', 'Good evening$who'),
-    < 12 => context.t('Bonjour$who', 'Good morning$who'),
-    _ => context.t('Bon après-midi$who', 'Good afternoon$who'),
-  };
-}
+String _question(BuildContext context, String name) => name.isEmpty
+    ? context.t('On mange quoi\u00A0?', 'What’s cooking?')
+    : context.t('On mange quoi, $name\u00A0?', 'What’s cooking, $name?');
 
 /// Every cuisine by its most famous dish, one tap to its table: the world in one row.
 class _CuisineStrip extends ConsumerWidget {
@@ -400,8 +398,8 @@ class _CuisineStrip extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: SizedBox(
-                    width: 132 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-                    height: 156 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+                    width: 150 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+                    height: 172 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
                     child: CuisinePhotoCard(
                       cuisine: c,
                       favourite: favourites.contains(c.id),
@@ -437,12 +435,12 @@ class _TodayDishes extends ConsumerWidget {
     final p = context.palette;
     final today = ref.watch(suggestionsProvider(null));
     Widget note(String text) => Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.heroSub)),
+      padding: EdgeInsets.zero,
+      child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.muted)),
     );
     return switch (today) {
       AsyncValue(hasValue: true, :final value!) when value.plats.isNotEmpty => Padding(
-        padding: const EdgeInsets.only(top: 14),
+        padding: EdgeInsets.zero,
         child: Row(
           spacing: 10,
           children: [
@@ -462,10 +460,7 @@ class _TodayDishes extends ConsumerWidget {
           'Today’s ideas aren’t available right now.',
         ),
       ),
-      _ => const Padding(
-        padding: EdgeInsets.only(top: 16),
-        child: LinearProgressIndicator(minHeight: 2, color: Color(0xCCFFFFFF), backgroundColor: Color(0x33FFFFFF)),
-      ),
+      _ => const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator(minHeight: 2)),
     };
   }
 }
@@ -486,7 +481,7 @@ class _TodayDish extends ConsumerWidget {
       height: 190 * scale,
       child: Pressable(
         child: Material(
-          color: const Color(0x1AFFFFFF),
+          color: context.palette.sunken,
           borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: Stack(

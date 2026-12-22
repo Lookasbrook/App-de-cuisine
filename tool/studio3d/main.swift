@@ -62,6 +62,7 @@ if mode == "icons" {
 // ---------------------------------------------------------------------------
 // The room: `frames` angles with everything closed, then each opening seen from its best angle.
 
+
 let yaws: (Double, Double) = (0.20, 1.02), frames = 21
 let aspect = (w: 1080, h: 1000)
 let centre = simd_double3(1.9, 0.86, 1.72)
@@ -70,10 +71,10 @@ func roomShot(_ yaw: Double, _ scale: Double) -> Shot {
   return Shot(eye: centre + simd_double3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * d, target: centre, fov: 19.4, width: Int(Double(aspect.w) * scale), height: Int(Double(aspect.h) * scale))
 }
 func yawOf(_ i: Int) -> Double { yaws.0 + (yaws.1 - yaws.0) * Double(i) / Double(frames - 1) }
-/// Frame from which each door is opened.
-let focus = ["frigo": 12, "congelateur": 12, "garde_manger": 18, "epices": 8]
+/// Frame from which each door is opened: the resting one, so that the room never turns by itself.
+let focus = ["frigo": 10, "congelateur": 10, "garde_manger": 10, "epices": 10]
 let exposure: Float = 0.40
-let ground: [Float] = [250, 247, 242]
+let ground: [Float] = [247, 248, 246]
 
 func studioRoom(_ d: Doors, _ extra: SCNNode? = nil) -> Studio {
   let s = Studio(extent: 3.4)
@@ -91,7 +92,7 @@ func pixels(_ s: Studio, _ shot: Shot, _ passes: Int) -> [UInt8] {
 if mode == "room" {
   let preview = args.contains("preview")
   if preview {
-    let list: [(String, Int, Doors)] = [("a", 0, Doors()), ("b", 10, Doors()), ("c", 20, Doors()), ("d", 12, Doors(fridge: 1)), ("e", 12, Doors(freezer: 1)), ("f", 18, Doors(pantry: 1))]
+    let list: [(String, Int, Doors)] = [("a", 0, Doors()), ("b", 10, Doors()), ("c", 20, Doors()), ("d", 10, Doors(fridge: 1)), ("e", 10, Doors(freezer: 1)), ("f", 10, Doors(pantry: 1))]
     for (name, i, d) in list {
       let extra = SCNNode()
       if name == "b" || name == "c" { for s in slots { extra.add(appliance(s.id).rot(0, s.turn, 0).at(s.x, s.y, s.z)) } }

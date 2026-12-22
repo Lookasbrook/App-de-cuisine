@@ -106,22 +106,14 @@ func carton(_ h: Double, _ c: Int) -> SCNNode {
   SCNNode().add(box(h * 0.38, h * 0.8, h * 0.38, mat(c, 0.55), r: 0.004), box(h * 0.38, h * 0.1, h * 0.08, mat(0xffffff, 0.55), r: 0.003).at(0, h * 0.86, 0), box(h * 0.3, h * 0.14, h * 0.28, mat(0xffffff, 0.55), r: 0.02).at(0, h * 0.76, 0), box(h * 0.385, h * 0.2, h * 0.385, mat(0xffffff, 0.55), r: 0.002).at(0, h * 0.3, 0))
 }
 
-/// A woven basket: ridges all the way up.
-func basket(_ r: Double, _ h: Double) -> SCNNode {
-  let n = SCNNode(), rows = 9
-  n.add(cyl(r * 0.9, h * 0.9, mat(0x8a5f36, 0.95)))
-  for i in 0..<rows { let k = Double(i) / Double(rows - 1); n.add(torus(r * (0.86 + 0.14 * sin(k * 2.6)), h / Double(rows) * 0.62, mat(i % 3 == 1 ? 0x9a6c3f : 0xb98a55, 0.9)).at(0, h * (0.05 + 0.95 * k), 0)) }
-  return n
-}
-
 struct Doors { var fridge = 0.0, freezer = 0.0, pantry = 0.0 }
 
 func room(_ doors: Doors) -> SCNNode {
   let n = SCNNode()
-  let wall = mat(0xf3e7d3, 0.95), wall2 = mat(0xefe0c8, 0.95), sage = mat(0x2f5f4d, 0.5), sageDark = mat(0x1d3f33, 0.7), stone = marble(), white = mat(0xfbf8f2, 0.6)
+  let wall = mat(0xeeeeea, 0.95), wall2 = mat(0xe6e7e2, 0.95), sage = mat(0x2f5f4d, 0.5), sageDark = mat(0x1d3f33, 0.7), stone = marble(), white = mat(0xfbf8f2, 0.6)
   let W = 3.9, D = 3.5, H = 2.42, t = 0.09
   // Shell
-  n.add(box(W + t, 0.1, D + t, mat(0xe9dcc5, 0.9), r: 0.02).at((W - t) / 2, -0.1, (D - t) / 2))
+  n.add(box(W + t, 0.1, D + t, mat(0xdfe1dc, 0.9), r: 0.02).at((W - t) / 2, -0.1, (D - t) / 2))
   let floor = SCNNode(geometry: SCNPlane(width: W, height: D)); floor.geometry!.materials = [woodFloor()]; floor.rot(-.pi / 2, 0, 0).at(W / 2, 0.001, D / 2); n.add(floor)
   n.add(box(W + t, H, t, wall, r: 0.012).at((W - t) / 2, 0, -t / 2))
   // Left wall with a real window opening: the sun comes through it.
@@ -168,7 +160,7 @@ func room(_ doors: Doors) -> SCNNode {
   let win = Look.glow(0xff9a3a, 0.5); win.diffuse.contents = rgb(0x7a3510); r.add(box(0.44, 0.23, 0.004, win, r: 0.012).at(0, 0.34, 0.609))
   r.add(cyl(0.012, 0.56, Look.brass()).rot(0, 0, .pi / 2).at(0.28, 0.685, 0.655), box(0.66, 0.17, 0.02, mat(0xf3eadb, 0.32, coat: 0.6), r: 0.01).at(0, 0.055, 0.592))
   for (x, z) in [(-0.17, 0.17), (0.17, 0.17), (-0.17, 0.45), (0.17, 0.45)] { r.add(torus(0.085, 0.002, mat(0x9a9da0, 0.5)).at(x, 0.931, z)) }
-  r.add(pot(0.12, 0.13, mat(0xb8462c, 0.3, coat: 0.8), 0xd98324).at(-0.17, 0.932, 0.2), pot(0.095, 0.05, Look.dark(), 0x6f9a3e).at(0.17, 0.932, 0.44))
+  r.add(pot(0.12, 0.13, mat(0xf4f1ea, 0.2, coat: 1), 0xd98324).at(-0.17, 0.932, 0.2), pot(0.095, 0.05, Look.dark(), 0x6f9a3e).at(0.17, 0.932, 0.44))
   r.at(1.62, 0, 0); n.add(r)
   // Hood: a plaster chimney with a wooden lip
   n.add(lathe([(0.34, 0), (0.34, 0.0), (0.34, 0.1), (0.2, 0.34), (0.17, 0.72)], mat(0xf8f0e2, 0.9), sx: 1, sz: 0.62, seg: 4).at(1.62, 1.72, 0.2))
@@ -223,8 +215,7 @@ func room(_ doors: Doors) -> SCNNode {
   }
   dr.at(0, 0.07, 0.665 + doors.freezer * 0.44); f.add(dr)
   f.at(fx, 0, 0); n.add(f)
-  // Little wooden top with a basket, up to the ceiling line
-  n.add(basket(0.15, 0.15).at(3.16, 2.02, 0.34), plant(0.5, pot: 0xc8704a).at(3.5, 2.02, 0.35))
+  n.add(plant(0.7, pot: 0xe9ebe7).at(3.42, 2.02, 0.35))
 
   // Pantry: tall cabinet on the left wall, two doors, shelves of jars
   let p = SCNNode(), pw = 1.02, ph = 2.04, pd = 0.56, wd = mat(0xc99a66, 0.6)
@@ -248,7 +239,6 @@ func room(_ doors: Doors) -> SCNNode {
     d.rot(0, s * doors.pantry * 1.85, 0).at(s * pw / 2, 0.085, pd); p.add(d)
   }
   p.rot(0, .pi / 2, 0).at(0, 0, 2.59); n.add(p)
-  n.add(basket(0.17, 0.2).at(0.3, 2.17, 2.36), basket(0.13, 0.14).at(0.3, 2.17, 2.76))
 
   // Island
   let ix = 2.36, iz = 2.24
@@ -258,10 +248,8 @@ func room(_ doors: Doors) -> SCNNode {
     n.add(cyl(0.17, 0.05, mat(0xc18d58, 0.5)).at(x, 0.62, iz + 0.62), torus(0.13, 0.008, Look.brass()).at(x, 0.24, iz + 0.62))
     for a in 0..<4 { let q = Double(a) * .pi / 2 + .pi / 4; n.add(cyl(0.013, 0.62, Look.dark()).rot(0.12 * sin(q), 0, -0.12 * cos(q)).at(x + 0.17 * cos(q), 0, iz + 0.62 + 0.17 * sin(q))) }
   }
-  // Rug
-  let rug = SCNNode(geometry: SCNPlane(width: 1.5, height: 0.62)); rug.geometry!.materials = [texture(image(600, 248) { c in
-    c.setFillColor(rgb(0xb8573a).cgColor); c.fill(CGRect(x: 0, y: 0, width: 600, height: 248)); c.setStrokeColor(rgb(0xf3e2c2).cgColor); c.setLineWidth(6); c.stroke(CGRect(x: 14, y: 14, width: 572, height: 220))
-    c.setFillColor(rgb(0xf0a030).cgColor); for i in 0..<9 { let x = 60.0 + Double(i) * 60; c.move(to: CGPoint(x: x, y: 84)); c.addLine(to: CGPoint(x: x + 26, y: 124)); c.addLine(to: CGPoint(x: x, y: 164)); c.addLine(to: CGPoint(x: x - 26, y: 124)); c.fillPath() }
-  }, 0.95)]; rug.rot(-.pi / 2, 0, 0).at(1.62, 0.006, 1.2); n.add(rug)
+  // A plain runner, and light under the spice shelf
+  n.add(box(1.5, 0.012, 0.6, mat(0xc9cdc6, 0.97), r: 0.005).at(1.62, 0.002, 1.2))
+  n.add(box(0.74, 0.008, 0.02, Look.glow(0xffe2b0, 1.6), r: 0.002).at(0.70, 1.35, 0.13))
   return n
 }

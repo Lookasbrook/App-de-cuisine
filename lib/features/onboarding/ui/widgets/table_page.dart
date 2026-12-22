@@ -4,72 +4,77 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../core/widgets/living_photo.dart';
 
-/// The frame of the first screens: a dish across the top, the page sliding over it like a tablecloth.
+/// The frame of the first screens: the scene at night, then words straight on it, or a sheet when there is a form.
 class TablePage extends StatelessWidget {
-  const TablePage({super.key, required this.photo, required this.child, this.over, this.share = 0.4});
+  const TablePage({
+    super.key,
+    required this.stage,
+    required this.child,
+    this.over,
+    this.share = 0.4,
+    this.sheet = false,
+  });
 
-  final String photo;
+  final Widget stage;
 
-  /// Laid on the photo, above the page's edge.
+  /// At the top left, above the stage.
   final Widget? over;
   final Widget child;
 
-  /// Part of the screen's height given to the photo.
+  /// Part of the screen's height given to the stage.
   final double share;
+  final bool sheet;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final size = MediaQuery.sizeOf(context);
-    final top = math.max(150.0, size.height * share);
+    final top = math.max(170.0, size.height * share);
+    final body = SafeArea(
+      top: false,
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Padding(padding: EdgeInsets.fromLTRB(24, sheet ? 28 : 30, 24, 20), child: child),
+        ),
+      ),
+    );
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: top + 32,
-              child: LivingPhoto(
-                photo: photo,
-                steam: true,
-                aspectRatio: size.width / (top + 32),
-                radius: 0,
-                shade: true,
-              ),
-            ),
-            if (over case final over?) Positioned(left: 24, right: 24, bottom: size.height - top + 18, child: over),
-            Positioned.fill(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.only(top: top),
-                  child: Container(
-                    width: double.infinity,
-                    constraints: BoxConstraints(minHeight: size.height - top),
-                    decoration: BoxDecoration(
-                      color: context.palette.ground,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        heightFactor: 1,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 460),
-                          child: Padding(padding: const EdgeInsets.fromLTRB(24, 28, 24, 20), child: child),
-                        ),
-                      ),
-                    ),
+        backgroundColor: p.hero,
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(
+                height: top,
+                child: SafeArea(
+                  bottom: false,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: stage),
+                      if (over case final over?) PositionedDirectional(start: 24, top: 12, child: over),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ],
+              if (sheet)
+                Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(minHeight: size.height - top),
+                  decoration: BoxDecoration(
+                    color: p.ground,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                  ),
+                  child: body,
+                )
+              else
+                body,
+            ],
+          ),
         ),
       ),
     );

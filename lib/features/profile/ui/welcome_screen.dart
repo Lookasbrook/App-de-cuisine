@@ -20,14 +20,14 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/ui/ingredient_image.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
-import '../../onboarding/ui/widgets/plate_stage.dart';
+import '../../onboarding/ui/widgets/cook_scene.dart';
 import '../../suggestions/data/suggestion_repository.dart';
 import '../domain/food_profile.dart';
 import '../profile_providers.dart';
 import '../reminder_planner.dart';
 import 'food_choices.dart';
 
-enum _Step { name, cuisines, allergies, exclusions, eating, habits, staples, reminder, ready }
+enum _Step { you, cuisines, avoid, eating, staples, reminder, ready }
 
 /// Ribo gets to know the person: one question a page, answered by tapping pictures. What it learns makes every
 /// suggestion safe and personal. Nothing is saved, nor put in the kitchen, before the last button.
@@ -46,7 +46,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   ];
 
   final _name = TextEditingController();
-  var _step = _Step.name;
+  var _step = _Step.you;
   var _forward = true;
   var _saving = false;
   String? _error;
@@ -171,7 +171,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final first = _step == _Step.name;
+    final first = _step == _Step.you;
     final ready = _step == _Step.ready;
     return PopScope(
       canPop: first,
@@ -195,10 +195,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       child: Row(
                         children: [
                           if (first && !Navigator.of(context).canPop())
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: BrandMark(size: 28, showName: false),
-                            )
+                            const SizedBox(width: 12)
                           else
                             IconButton(
                               tooltip: context.t('Retour', 'Back'),
@@ -261,18 +258,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final name = _name.text.trim();
     final go = context.t('Continuer', 'Continue');
     switch (_step) {
-      case _Step.name:
+      case _Step.you:
         return _Question(
-          title: context.t('Moi, c’est Ribo. Et toi ?', 'I’m Ribo. And you?'),
+          title: context.t('On fait connaissance', 'Let’s get to know each other'),
           line: context.t(
-            '« Ribo » veut dire nourriture en mooré. Quelques questions, et je cuisine pour toi.',
-            '“Ribo” means food in Mooré. A few questions, and I’ll cook for you.',
+            'Six questions, et chaque plat proposé te ressemble.',
+            'Six questions, and every dish I suggest will suit you.',
           ),
           action: name.isEmpty ? context.t('Continuer sans prénom', 'Continue without a name') : go,
           onDone: _next,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 14,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
                 controller: _name,
@@ -283,83 +279,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 decoration: InputDecoration(labelText: context.t('Ton prénom', 'Your first name'), counterText: ''),
                 onSubmitted: (_) => _next(),
               ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: name.isEmpty
-                    ? const SizedBox(height: 28)
-                    : Text(
-                        context.t('Content de te rencontrer, $name.', 'Good to meet you, $name.'),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.leaf),
-                      ),
-              ),
-            ],
-          ),
-        );
-      case _Step.cuisines:
-        return _Question(
-          title: context.t('Qu’est-ce qui te fait envie ?', 'What are you hungry for?'),
-          line: context.t('Tes préférées passeront en premier.', 'Your favourites will come first.'),
-          action: _profile.cuisines.isEmpty ? context.t('Surprends-moi', 'Surprise me') : go,
-          onDone: _next,
-          child: CuisinePicker(
-            selected: _profile.cuisines,
-            cuisines: ref.watch(cuisinesProvider).value ?? const [],
-            onChanged: (v) => _set(_profile.copyWith(cuisines: v)),
-          ),
-        );
-      case _Step.allergies:
-        return _Question(
-          title: context.t('Une allergie ?', 'Any allergy?'),
-          line: context.t(
-            'Je ne te proposerai jamais un plat qui en contient.',
-            'I will never suggest a dish that contains it.',
-          ),
-          action: _profile.allergies.isEmpty ? context.t('Aucune allergie', 'No allergy') : go,
-          onDone: _next,
-          child: AllergyPicker(
-            selected: _profile.allergies,
-            onChanged: (v) => _set(_profile.copyWith(allergies: v)),
-          ),
-        );
-      case _Step.exclusions:
-        return _Question(
-          title: context.t('Et ce que tu n’aimes pas ?', 'Anything you don’t like?'),
-          line: context.t('Touche ce qu’il faut laisser de côté.', 'Tap what I should leave out.'),
-          action: _profile.excluded.isEmpty ? context.t('Je mange de tout ça', 'I eat all of these') : go,
-          onDone: _next,
-          child: ExclusionPicker(
-            selected: _profile.excluded,
-            onChanged: (v) => _set(_profile.copyWith(excluded: v)),
-          ),
-        );
-      case _Step.eating:
-        return _Question(
-          title: context.t('Comment tu manges ?', 'How do you eat?'),
-          action: go,
-          onDone: _next,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DietPicker(
-                selected: _profile.diet,
-                onChanged: (v) => _set(_profile.copyWith(diet: v)),
-              ),
-              SectionTitle(context.t('Ton objectif', 'Your goal')),
-              GoalPicker(
-                selected: _profile.goal,
-                onChanged: (v) => _set(_profile.copyWith(goal: v)),
-              ),
-            ],
-          ),
-        );
-      case _Step.habits:
-        return _Question(
-          title: context.t('Tu cuisines pour combien ?', 'How many do you cook for?'),
-          action: go,
-          onDone: _next,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+              SectionTitle(context.t('Tu cuisines pour combien ?', 'How many do you cook for?')),
               TileGrid(
                 columns: 4,
                 children: [
@@ -382,7 +302,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ),
                 ],
               ),
-              SectionTitle(context.t('Et aux fourneaux ? (facultatif)', 'And at the stove? (optional)')),
+              SectionTitle(context.t('Ton niveau (facultatif)', 'Your level (optional)')),
               for (final level in CookingLevel.values)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -405,6 +325,64 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     onTap: () => _set(_profile.copyWith(level: level)),
                   ),
                 ),
+            ],
+          ),
+        );
+      case _Step.cuisines:
+        return _Question(
+          title: context.t('Qu’est-ce qui te fait envie ?', 'What are you hungry for?'),
+          line: context.t('Tes préférées passeront en premier.', 'Your favourites will come first.'),
+          action: _profile.cuisines.isEmpty ? context.t('Surprends-moi', 'Surprise me') : go,
+          onDone: _next,
+          child: CuisinePicker(
+            selected: _profile.cuisines,
+            cuisines: ref.watch(cuisinesProvider).value ?? const [],
+            onChanged: (v) => _set(_profile.copyWith(cuisines: v)),
+          ),
+        );
+      case _Step.avoid:
+        final nothing = _profile.allergies.isEmpty && _profile.excluded.isEmpty;
+        return _Question(
+          title: context.t('Qu’est-ce que j’évite ?', 'What should I avoid?'),
+          line: context.t(
+            'Je ne te proposerai jamais un plat qui en contient.',
+            'I will never suggest a dish that contains it.',
+          ),
+          action: nothing ? context.t('Je mange de tout', 'I eat everything') : go,
+          onDone: _next,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(context.t('Allergies', 'Allergies'), padding: const EdgeInsets.only(bottom: 12)),
+              AllergyPicker(
+                selected: _profile.allergies,
+                onChanged: (v) => _set(_profile.copyWith(allergies: v)),
+              ),
+              SectionTitle(context.t('Ce que tu n’aimes pas', 'What you don’t like')),
+              ExclusionPicker(
+                selected: _profile.excluded,
+                onChanged: (v) => _set(_profile.copyWith(excluded: v)),
+              ),
+            ],
+          ),
+        );
+      case _Step.eating:
+        return _Question(
+          title: context.t('Comment tu manges ?', 'How do you eat?'),
+          action: go,
+          onDone: _next,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DietPicker(
+                selected: _profile.diet,
+                onChanged: (v) => _set(_profile.copyWith(diet: v)),
+              ),
+              SectionTitle(context.t('Ton objectif', 'Your goal')),
+              GoalPicker(
+                selected: _profile.goal,
+                onChanged: (v) => _set(_profile.copyWith(goal: v)),
+              ),
             ],
           ),
         );
@@ -447,8 +425,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         return _Question(
           title: context.t('Je te fais signe quand ?', 'When should I check in?'),
           line: context.t(
-            'Un message par jour, avec un plat pour ce qui reste dans ton frigo.',
-            'One message a day, with a dish for what’s left in your fridge.',
+            'Un message par jour, avec un plat pour ce que tu as chez toi.',
+            'One message a day, with a dish for what you have at home.',
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,6 +512,7 @@ class _Question extends StatelessWidget {
   }
 }
 
+/// How far the person is.
 class _Progress extends StatelessWidget {
   const _Progress({required this.step, required this.total});
 
@@ -545,26 +524,14 @@ class _Progress extends StatelessWidget {
     final p = context.palette;
     return Semantics(
       label: context.t('Question ${step + 1} sur $total', 'Question ${step + 1} of $total'),
-      child: Row(
-        spacing: 3,
-        children: [
-          for (var i = 0; i < total; i++)
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 280),
-                curve: Curves.easeOutCubic,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: i < step
-                      ? p.leaf
-                      : i == step
-                      ? p.mango
-                      : p.line,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-        ],
+      child: TweenAnimationBuilder(
+        tween: Tween(end: (step + 1) / total),
+        duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 520),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, _) => ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(value: value, minHeight: 5, color: p.leaf, backgroundColor: p.line),
+        ),
       ),
     );
   }
@@ -642,11 +609,6 @@ class _Ready extends ConsumerWidget {
     final lang = context.lang;
     final cuisines = ref.watch(cuisinesProvider).value ?? const [];
     final chosen = cuisines.where((c) => profile.cuisines.contains(c.id)).toList();
-    final photo =
-        chosen.map((c) => c.photo).nonNulls.where((s) => s.startsWith('assets/')).firstOrNull ??
-        'assets/photos/mafe-boeuf.jpg';
-    final images = ref.watch(ingredientImagesProvider);
-    final pictured = staples.where(images.contains).take(6).toList();
     final avoided = [...profile.allergies.map((a) => a.labelIn(lang))];
     final n = staples.length;
     final facts = [
@@ -683,16 +645,11 @@ class _Ready extends ConsumerWidget {
             icon: const Icon(Icons.arrow_back),
           ),
         ),
-        Expanded(
+        const Expanded(
           child: Stack(
             children: [
-              Positioned.fill(
-                child: PlateStage(
-                  photo: photo,
-                  ingredients: pictured.length >= 3 ? pictured : const ['oignon', 'tomate', 'ail', 'piment_frais'],
-                ),
-              ),
-              const Positioned.fill(child: IgnorePointer(child: _Confetti())),
+              Positioned.fill(child: CookScene(act: CookAct.toss, loops: 3)),
+              Positioned.fill(child: IgnorePointer(child: _Confetti())),
             ],
           ),
         ),

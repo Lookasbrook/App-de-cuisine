@@ -18,7 +18,19 @@ class FirestoreCuisineRepository implements CuisineRepository {
 
 final cuisineRepositoryProvider = Provider<CuisineRepository>((ref) => FirestoreCuisineRepository());
 
-final cuisinesProvider = StreamProvider<List<Cuisine>>((ref) => ref.watch(cuisineRepositoryProvider).watchAll());
+/// From one part of the world to another, so that every row shows several of them. Unknown cuisines come last.
+const _tour = [
+  'italie', 'vietnam', 'mexique', 'burkina', 'inde', 'liban', //
+  'quebec', 'senegal', 'maroc', 'haiti', 'cote-ivoire', 'cameroun',
+];
+
+final cuisinesProvider = StreamProvider<List<Cuisine>>((ref) {
+  int rank(Cuisine c) => _tour.contains(c.id) ? _tour.indexOf(c.id) : _tour.length;
+  return ref
+      .watch(cuisineRepositoryProvider)
+      .watchAll()
+      .map((all) => [...all]..sort((a, b) => rank(a) == rank(b) ? a.nom.compareTo(b.nom) : rank(a) - rank(b)));
+});
 
 /// A cuisine's flag, drawn on dishes that have no photo yet.
 final cuisineFlagProvider = Provider.family<String?, String>(

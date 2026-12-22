@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// The design system (see DESIGN.md): one green, mango only for what is urgent, red only for errors and expired food.
-/// Light only, warm like flour and linen: a kitchen is lit, and photos of food look best on warm ground.
+/// Light only, on a clean neutral ground: colour comes from the food. The first screens and the home block are night
+/// green, where the pot glows.
 /// Screens read the values with `context.palette`, never as constants.
 @immutable
 class Palette extends ThemeExtension<Palette> {
@@ -71,9 +72,9 @@ class Palette extends ThemeExtension<Palette> {
     onLeaf: Colors.white,
     leafDeep: Color(0xFF123D2E),
     leafSoft: Color(0xFFDCEBE3),
-    hero: Color(0xFF1E5B45),
+    hero: Color(0xFF0F2A20),
     onHero: Colors.white,
-    heroSub: Color(0xFFD5E6DD),
+    heroSub: Color(0xFFB7C8BF),
     mango: Color(0xFFF0A030),
     onMango: Color(0xFF17211D),
     mangoSoft: Color(0xFFFCEBCB),
@@ -83,9 +84,9 @@ class Palette extends ThemeExtension<Palette> {
     ink: Color(0xFF17211D),
     muted: Color(0xFF56645E),
     control: Color(0xFF76847E),
-    line: Color(0xFFE6DFD3),
-    ground: Color(0xFFFAF7F2),
-    sunken: Color(0xFFF2ECE2),
+    line: Color(0xFFE0E4DE),
+    ground: Color(0xFFF7F8F6),
+    sunken: Color(0xFFEDF0EB),
     card: Colors.white,
     zoneTints: [Color(0xFFDDEBF2), Color(0xFFE3E6F5), Color(0xFFF3E9D8), Color(0xFFF6E1D9)],
     zoneInks: [Color(0xFF1F4E66), Color(0xFF33407A), Color(0xFF6B4A12), Color(0xFF7D3420)],

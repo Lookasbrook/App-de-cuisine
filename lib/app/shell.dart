@@ -9,68 +9,105 @@ import 'l10n/lang.dart';
 import 'theme.dart';
 
 /// The five places of the app, one thumb away.
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
   static const _tabs = ['accueil', 'explorer', 'ribo', 'ma_cuisine', 'courses'];
 
+  /// The tabs seen before this one, each once: « back » walks through them, then leaves the app from the home.
+  final _before = <int>[];
+  bool _goingBack = false;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void didUpdateWidget(AppShell old) {
+    super.didUpdateWidget(old);
+    final from = old.shell.currentIndex, to = widget.shell.currentIndex;
+    if (from == to) return;
+    _before.remove(to);
+    if (to == 0) {
+      _before.clear();
+    } else if (!_goingBack) {
+      _before
+        ..remove(from)
+        ..add(from);
+    }
+    _goingBack = false;
+  }
+
+  void _back() {
+    _goingBack = true;
+    widget.shell.goBranch(_before.isEmpty ? 0 : _before.removeLast());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
     ref.watch(reminderSyncProvider);
     final toBuy = ref.watch(shoppingProvider).value?.values.where((i) => !i.done).length ?? 0;
     final p = context.palette;
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        backgroundColor: p.card,
-        indicatorColor: p.leafSoft,
-        onDestinationSelected: (index) {
-          ref.read(analyticsProvider).log('onglet_ouvert', {'onglet': _tabs[index]});
-          // A message about the previous tab must not cover the next one's buttons.
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          // Tapping the open tab again brings it back to its start.
-          shell.goBranch(index, initialLocation: index == shell.currentIndex);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: p.leaf),
-            label: context.t('Accueil', 'Home'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.public_outlined),
-            selectedIcon: Icon(Icons.public, color: p.leaf),
-            label: context.t('Explorer', 'Explore'),
-          ),
-          // Ribo in the middle, always coloured: the quickest way to anything in the app.
-          NavigationDestination(
-            icon: const _RiboIcon(),
-            selectedIcon: const _RiboIcon(selected: true),
-            label: 'Ribo',
-            tooltip: context.t('Discuter avec Ribo', 'Chat with Ribo'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.kitchen_outlined),
-            selectedIcon: Icon(Icons.kitchen, color: p.leaf),
-            label: context.t('Ma cuisine', 'Kitchen'),
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: toBuy > 0,
-              label: Text('$toBuy'),
-              child: const Icon(Icons.shopping_basket_outlined),
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _back();
+      },
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          backgroundColor: p.card,
+          indicatorColor: p.leafSoft,
+          onDestinationSelected: (index) {
+            ref.read(analyticsProvider).log('onglet_ouvert', {'onglet': _tabs[index]});
+            // A message about the previous tab must not cover the next one's buttons.
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            // Tapping the open tab again brings it back to its start.
+            shell.goBranch(index, initialLocation: index == shell.currentIndex);
+          },
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home, color: p.leaf),
+              label: context.t('Accueil', 'Home'),
             ),
-            selectedIcon: Badge(
-              isLabelVisible: toBuy > 0,
-              label: Text('$toBuy'),
-              child: Icon(Icons.shopping_basket, color: p.leaf),
+            NavigationDestination(
+              icon: const Icon(Icons.public_outlined),
+              selectedIcon: Icon(Icons.public, color: p.leaf),
+              label: context.t('Explorer', 'Explore'),
             ),
-            label: context.t('Courses', 'Shopping'),
-          ),
-        ],
+            // Ribo in the middle, always coloured: the quickest way to anything in the app.
+            NavigationDestination(
+              icon: const _RiboIcon(),
+              selectedIcon: const _RiboIcon(selected: true),
+              label: 'Ribo',
+              tooltip: context.t('Discuter avec Ribo', 'Chat with Ribo'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.kitchen_outlined),
+              selectedIcon: Icon(Icons.kitchen, color: p.leaf),
+              label: context.t('Ma cuisine', 'Kitchen'),
+            ),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: toBuy > 0,
+                label: Text('$toBuy'),
+                child: const Icon(Icons.shopping_basket_outlined),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: toBuy > 0,
+                label: Text('$toBuy'),
+                child: Icon(Icons.shopping_basket, color: p.leaf),
+              ),
+              label: context.t('Courses', 'Shopping'),
+            ),
+          ],
+        ),
       ),
     );
   }

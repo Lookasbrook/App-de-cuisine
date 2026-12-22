@@ -48,7 +48,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 final cuisines = all.where((c) => c.actif).toList()
                   ..sort((a, b) {
                     final fav = (favouriteCuisines.contains(b.id) ? 1 : 0) - (favouriteCuisines.contains(a.id) ? 1 : 0);
-                    return fav != 0 ? fav : a.nomIn(context.lang).compareTo(b.nomIn(context.lang));
+                    // Otherwise the order of the provider, around the world.
+                    return fav != 0 ? fav : all.indexOf(a) - all.indexOf(b);
                   });
                 return CustomScrollView(
                   slivers: [

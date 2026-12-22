@@ -62,12 +62,12 @@ class KitchenScene extends StatefulWidget {
   State<KitchenScene> createState() => _KitchenSceneState();
 }
 
-class _KitchenSceneState extends State<KitchenScene> with TickerProviderStateMixin {
+class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderStateMixin {
   static const _rest = 10.0;
   static const _last = kitchenFrames - 1.0;
 
-  /// Position on the ring of angles, moved by the finger, the intro and the turn towards a door.
-  late final AnimationController _turn = AnimationController(vsync: this, value: _rest, upperBound: _last);
+  /// Position on the ring of angles. Only a finger moves it: the room never turns by itself.
+  final _turn = ValueNotifier<double>(_rest);
   late final AnimationController _door = AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
   final _images = <String, ui.Image>{};
   bool _started = false;
@@ -82,11 +82,6 @@ class _KitchenSceneState extends State<KitchenScene> with TickerProviderStateMix
     if (_started) return;
     _started = true;
     unawaited(_loadAll());
-    // One orchestrated moment: the room settles into place, unless the person asked for less motion.
-    if (!MediaQuery.disableAnimationsOf(context)) {
-      _turn.value = 3;
-      _turn.animateTo(_rest, duration: const Duration(milliseconds: 1100), curve: Curves.easeOutCubic);
-    }
   }
 
   @override
@@ -140,30 +135,15 @@ class _KitchenSceneState extends State<KitchenScene> with TickerProviderStateMix
     }
   }
 
-  void _dragEnd(DragEndDetails details) {
-    if (MediaQuery.disableAnimationsOf(context)) return;
-    final target = (_turn.value - details.velocity.pixelsPerSecond.dx / 260).clamp(0.0, _last);
-    if ((target - _turn.value).abs() < 0.5) return;
-    _turn.animateTo(target, duration: const Duration(milliseconds: 520), curve: Curves.easeOutCubic);
-  }
-
-  /// The room turns to the furniture, its door opens, then the content shows. Straight to it with less motion.
+  /// The door opens, then the content shows. Seen from another angle than the resting one, where the open doors are
+  /// drawn, or with less motion: straight to the content.
   Future<void> _open(Zone zone) async {
     if (_opening != null) return;
-    if (MediaQuery.disableAnimationsOf(context)) return widget.onOpen(zone);
-    _opening = zone;
     unawaited(HapticFeedback.selectionClick());
-    final focus = kitchenFocus[zone.id]!.toDouble();
-    final distance = (focus - _turn.value).abs();
-    if (distance > 0.01) {
-      await _turn.animateTo(
-        focus,
-        duration: Duration(milliseconds: 140 + (distance * 28).round()),
-        curve: Curves.easeInOutCubic,
-      );
-    }
-    if (!mounted) return;
-    if (kitchenDoors.containsKey('porte_${zone.id}')) await _door.forward(from: 0);
+    final door = kitchenDoors.containsKey('porte_${zone.id}') && _frame == kitchenFocus[zone.id];
+    if (!door || MediaQuery.disableAnimationsOf(context)) return widget.onOpen(zone);
+    _opening = zone;
+    await _door.forward(from: 0);
     if (!mounted) return;
     widget.onOpen(zone);
     // Closes again behind the sheet, ready for the next visit.
@@ -181,11 +161,10 @@ class _KitchenSceneState extends State<KitchenScene> with TickerProviderStateMix
           final zone = _hit(Offset(p.dx / box.maxWidth, p.dy / box.maxHeight));
           if (zone != null) _open(zone);
         },
-        onHorizontalDragStart: (_) => _turn.stop(),
         onHorizontalDragUpdate: (details) {
-          if (_opening == null) _turn.value -= details.delta.dx / box.maxWidth * _last * 1.15;
+          if (_opening != null) return;
+          _turn.value = (_turn.value - details.delta.dx / box.maxWidth * _last * 1.15).clamp(0.0, _last);
         },
-        onHorizontalDragEnd: _dragEnd,
         child: AnimatedBuilder(
           animation: Listenable.merge([_turn, _door]),
           builder: (context, child) => CustomPaint(

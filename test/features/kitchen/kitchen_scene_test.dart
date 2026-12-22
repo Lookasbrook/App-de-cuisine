@@ -118,6 +118,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('la pièce ne bouge que sous le doigt', (tester) async {
+    await openWith(tester);
+    Offset fridge() => fridgeFront(tester);
+    final atRest = fridge();
+    await tester.pump(const Duration(seconds: 2));
+    expect(fridge(), atRest, reason: 'rien ne tourne à l’ouverture');
+
+    final finger = await tester.startGesture(tester.getCenter(find.byType(KitchenScene)));
+    for (var i = 0; i < 8; i++) {
+      await finger.moveBy(const Offset(-15, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final held = fridge();
+    expect(held, isNot(atRest));
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(fridge(), held, reason: 'la pièce s’arrête avec le doigt');
+
+    await tester.tapAt(held);
+    await tester.pumpAndSettle();
+    expect(find.text('Lait'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(fridge(), held, reason: 'ouvrir un meuble ne fait pas tourner la pièce');
+  });
+
   testWidgets('moins d’animations demandé : le contenu s’affiche tout de suite', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

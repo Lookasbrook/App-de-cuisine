@@ -140,19 +140,16 @@ void main() {
   Future<void> answer(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), 'Awa');
     await tester.pumpAndSettle();
-    expect(find.text('Content de te rencontrer, Awa.'), findsOneWidget);
+    await tapText(tester, '3 ou 4');
+    await tapText(tester, 'Je débute');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Sénégal');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Arachides');
-    await tapText(tester, 'Continuer');
     await tapText(tester, 'Champignon');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Végétarien');
     await tapText(tester, 'Prise de masse');
-    await tapText(tester, 'Continuer');
-    await tapText(tester, '3 ou 4');
-    await tapText(tester, 'Je débute');
     await tapText(tester, 'Continuer');
   }
 
@@ -173,7 +170,7 @@ void main() {
       ),
     );
     await open(tester, '/');
-    expect(find.text('Moi, c’est Ribo. Et toi ?'), findsOneWidget);
+    expect(find.text('On fait connaissance'), findsOneWidget);
     await answer(tester);
 
     // A vegetarian is not offered chicken.
@@ -204,7 +201,7 @@ void main() {
     expect(kitchen.articles['oeuf']!.peremption, '2027-01-05', reason: 'ce qui était déjà là ne change pas');
     expect(analytics.events, contains('bienvenue_fini'));
     expect(reminders.calls.any((c) => c.startsWith('daily 18:0')), isTrue);
-    expect(find.text('Qu’est-ce qu’on mange aujourd’hui ?'), findsOneWidget);
+    expect(find.text('On mange quoi, Awa\u00A0?'), findsOneWidget);
   });
 
   testWidgets('accueil : le retour du téléphone revient à la question d’avant, réponses gardées', (tester) async {
@@ -247,6 +244,6 @@ void main() {
     await open(tester, '/');
     await tapText(tester, 'Plus tard');
     expect(auth.currentProfile.food.completed, isTrue);
-    expect(find.text('Qu’est-ce qu’on mange aujourd’hui ?'), findsOneWidget);
+    expect(find.textContaining('On mange quoi'), findsOneWidget);
   });
 }
