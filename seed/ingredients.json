@@ -18,7 +18,9 @@
     "ingredientId": "oignon_vert",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "oignon_vert",
@@ -39,7 +41,9 @@
     "ingredientId": "oignon",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "echalote",
@@ -55,7 +59,9 @@
     "ingredientId": "oignon",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "ail",
@@ -66,7 +72,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "gingembre",
@@ -77,7 +85,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "carotte",
@@ -93,7 +103,9 @@
     "ingredientId": "patate_douce",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "pomme_de_terre",
@@ -109,7 +121,9 @@
     "ingredientId": "patate_douce",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "patate_douce",
@@ -127,7 +141,9 @@
     "ingredientId": "courge_butternut",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "navet",
@@ -148,7 +164,9 @@
     "ingredientId": "carotte",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "chou_vert",
@@ -165,7 +183,9 @@
     "ingredientId": "chou_fleur",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "chou_fleur",
@@ -179,7 +199,9 @@
     "ingredientId": "brocoli",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "brocoli",
@@ -193,7 +215,9 @@
     "ingredientId": "chou_fleur",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "poivron_rouge",
@@ -209,7 +233,9 @@
     "ingredientId": "poivron_vert",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "poivron_vert",
@@ -225,7 +251,9 @@
     "ingredientId": "poivron_rouge",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "tomate",
@@ -241,7 +269,9 @@
     "ingredientId": "tomates_conserve",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "concombre",
@@ -255,7 +285,9 @@
     "ingredientId": "courgette",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "courgette",
@@ -271,7 +303,9 @@
     "ingredientId": "aubergine",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "aubergine",
@@ -285,7 +319,9 @@
     "ingredientId": "courgette",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "epinard",
@@ -296,7 +332,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "laitue",
@@ -312,7 +350,9 @@
     "ingredientId": "epinard",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "celeri",
@@ -323,7 +363,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "poireau",
@@ -337,7 +379,9 @@
     "ingredientId": "oignon",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "champignon",
@@ -348,7 +392,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "mais_grains",
@@ -364,7 +410,9 @@
     "ingredientId": "mais_creme",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "mais_creme",
@@ -380,7 +428,9 @@
     "ingredientId": "mais_grains",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "petits_pois",
@@ -396,7 +446,9 @@
     "ingredientId": "haricots_verts",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "haricots_verts",
@@ -412,7 +464,9 @@
     "ingredientId": "petits_pois",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "courge_butternut",
@@ -428,7 +482,9 @@
     "ingredientId": "patate_douce",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "avocat",
@@ -437,7 +493,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "piment_frais",
@@ -454,7 +512,9 @@
     "ingredientId": "piment_seche",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "gombo",
@@ -465,7 +525,9 @@
   ],
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "manioc",
@@ -485,7 +547,9 @@
     "ingredientId": "pomme_de_terre",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "igname",
@@ -503,7 +567,9 @@
     "ingredientId": "pomme_de_terre",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "plantain",
@@ -515,7 +581,9 @@
   ],
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "aubergine_africaine",
@@ -532,7 +600,9 @@
     "ingredientId": "aubergine",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "feuilles_manioc",
@@ -549,7 +619,9 @@
     "ingredientId": "epinard",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "feuilles_oseille",
@@ -566,7 +638,9 @@
     "ingredientId": "epinard",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "citron",
@@ -584,7 +658,9 @@
     "ingredientId": "vinaigre_blanc",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "lime",
@@ -600,7 +676,9 @@
     "ingredientId": "citron",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "orange",
@@ -609,7 +687,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "pomme",
@@ -618,7 +698,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "banane",
@@ -627,7 +709,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "mangue",
@@ -636,7 +720,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "ananas",
@@ -645,7 +731,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "fraise",
@@ -661,7 +749,9 @@
     "ingredientId": "bleuet",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "bleuet",
@@ -678,7 +768,9 @@
     "ingredientId": "fraise",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "canneberge",
@@ -690,7 +782,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "congelateur",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "raisins_secs",
@@ -699,7 +793,11 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "sulfites"
+  ],
+  "animal": null
  },
  {
   "id": "tamarin",
@@ -716,7 +814,9 @@
     "ingredientId": "citron",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "persil",
@@ -730,7 +830,9 @@
     "ingredientId": "coriandre",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "coriandre",
@@ -746,7 +848,9 @@
     "ingredientId": "persil",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "ciboulette",
@@ -760,7 +864,9 @@
     "ingredientId": "oignon_vert",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "basilic",
@@ -769,7 +875,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "poulet_cuisses",
@@ -790,7 +898,9 @@
     "ingredientId": "poulet_poitrine",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "poulet_poitrine",
@@ -806,7 +916,9 @@
     "ingredientId": "poulet_cuisses",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "poulet_entier",
@@ -820,7 +932,9 @@
     "ingredientId": "poulet_cuisses",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "boeuf_hache",
@@ -840,7 +954,9 @@
     "ingredientId": "porc_hache",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "boeuf_ragout",
@@ -856,7 +972,9 @@
     "ingredientId": "agneau_ragout",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "porc_hache",
@@ -874,7 +992,9 @@
     "ingredientId": "dinde_hachee",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "porc_filet",
@@ -885,7 +1005,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "jambon",
@@ -896,7 +1018,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "jarret_jambon",
@@ -916,7 +1040,9 @@
     "ingredientId": "jambon",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "lard_sale",
@@ -932,7 +1058,9 @@
     "ingredientId": "bacon",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "bacon",
@@ -948,7 +1076,9 @@
     "ingredientId": "lard_sale",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "saucisse",
@@ -959,7 +1089,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": "porc"
  },
  {
   "id": "agneau_ragout",
@@ -976,7 +1108,9 @@
     "ingredientId": "boeuf_ragout",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "dinde_hachee",
@@ -994,7 +1128,9 @@
     "ingredientId": "porc_hache",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "poisson_blanc",
@@ -1012,7 +1148,11 @@
     "ingredientId": "poisson_entier",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "saumon",
@@ -1023,7 +1163,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "thon_conserve",
@@ -1037,7 +1181,11 @@
     "ingredientId": "sardines_conserve",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "sardines_conserve",
@@ -1051,7 +1199,11 @@
     "ingredientId": "thon_conserve",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "crevettes",
@@ -1060,7 +1212,11 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "congelateur",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "crustaces_mollusques"
+  ],
+  "animal": "fruits_de_mer"
  },
  {
   "id": "poisson_entier",
@@ -1078,7 +1234,11 @@
     "ingredientId": "poisson_blanc",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "poisson_seche",
@@ -1090,7 +1250,11 @@
   ],
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  },
  {
   "id": "crevettes_sechees",
@@ -1104,7 +1268,11 @@
     "ingredientId": "poisson_seche",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "crustaces_mollusques"
+  ],
+  "animal": "fruits_de_mer"
  },
  {
   "id": "yete",
@@ -1121,7 +1289,11 @@
     "ingredientId": "poisson_seche",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "crustaces_mollusques"
+  ],
+  "animal": "fruits_de_mer"
  },
  {
   "id": "oeuf",
@@ -1132,7 +1304,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "oeufs"
+  ],
+  "animal": null
  },
  {
   "id": "lait",
@@ -1152,7 +1328,11 @@
     "ingredientId": "lait_evapore",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "beurre",
@@ -1170,7 +1350,11 @@
     "ingredientId": "huile_vegetale",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "margarine",
@@ -1184,7 +1368,9 @@
     "ingredientId": "beurre",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "creme_cuisson",
@@ -1201,7 +1387,11 @@
     "ingredientId": "lait_evapore",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "creme_sure",
@@ -1217,7 +1407,11 @@
     "ingredientId": "yogourt_nature",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "yogourt_nature",
@@ -1233,7 +1427,11 @@
     "ingredientId": "creme_sure",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "fromage_cheddar",
@@ -1249,7 +1447,11 @@
     "ingredientId": "mozzarella",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "fromage_grains",
@@ -1269,7 +1471,11 @@
     "ingredientId": "fromage_cheddar",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "mozzarella",
@@ -1283,7 +1489,11 @@
     "ingredientId": "fromage_cheddar",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "parmesan",
@@ -1297,7 +1507,11 @@
     "ingredientId": "fromage_cheddar",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "lait_evapore",
@@ -1313,7 +1527,11 @@
     "ingredientId": "creme_cuisson",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "lait_concentre_sucre",
@@ -1322,7 +1540,11 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
  },
  {
   "id": "tofu",
@@ -1331,7 +1553,11 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "soja"
+  ],
+  "animal": null
  },
  {
   "id": "boisson_soya",
@@ -1347,7 +1573,11 @@
     "ingredientId": "lait",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [
+   "soja"
+  ],
+  "animal": null
  },
  {
   "id": "riz_long",
@@ -1367,7 +1597,9 @@
     "ingredientId": "riz_brise",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "riz_brise",
@@ -1387,7 +1619,9 @@
     "ingredientId": "riz_basmati",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "riz_basmati",
@@ -1408,7 +1642,9 @@
     "ingredientId": "riz_brise",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "pates",
@@ -1420,7 +1656,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "couscous",
@@ -1436,7 +1676,11 @@
     "ingredientId": "couscous_mil",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "fonio",
@@ -1450,7 +1694,9 @@
     "ingredientId": "couscous",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "couscous_mil",
@@ -1467,7 +1713,9 @@
     "ingredientId": "couscous",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "farine_ble",
@@ -1478,7 +1726,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "semoule_mais",
@@ -1490,7 +1742,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "fecule_mais",
@@ -1506,7 +1760,9 @@
     "ingredientId": "farine_ble",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "flocons_avoine",
@@ -1517,7 +1773,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "chapelure",
@@ -1531,7 +1789,11 @@
     "ingredientId": "flocons_avoine",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "pain",
@@ -1543,7 +1805,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "attieke",
@@ -1559,7 +1825,9 @@
     "ingredientId": "couscous",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "pate_tarte",
@@ -1570,7 +1838,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "congelateur",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "pois_jaunes",
@@ -1586,7 +1858,9 @@
     "ingredientId": "lentilles",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "lentilles",
@@ -1595,7 +1869,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "pois_chiches",
@@ -1609,7 +1885,9 @@
     "ingredientId": "haricots_blancs",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "haricots_rouges",
@@ -1625,7 +1903,9 @@
     "ingredientId": "haricots_blancs",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "haricots_blancs",
@@ -1641,7 +1921,9 @@
     "ingredientId": "haricots_rouges",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "niebe",
@@ -1658,7 +1940,9 @@
     "ingredientId": "haricots_blancs",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "arachides",
@@ -1669,7 +1953,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "arachides"
+  ],
+  "animal": null
  },
  {
   "id": "beurre_arachide",
@@ -1681,7 +1969,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "arachides"
+  ],
+  "animal": null
  },
  {
   "id": "tomates_conserve",
@@ -1697,7 +1989,9 @@
     "ingredientId": "tomate",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "concentre_tomate",
@@ -1713,7 +2007,9 @@
     "ingredientId": "tomates_conserve",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "lait_coco",
@@ -1727,7 +2023,9 @@
     "ingredientId": "creme_cuisson",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "bouillon_poulet",
@@ -1747,7 +2045,9 @@
     "ingredientId": "bouillon_legumes",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": "viande"
  },
  {
   "id": "bouillon_legumes",
@@ -1765,7 +2065,9 @@
     "ingredientId": "cube_bouillon",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "cube_bouillon",
@@ -1786,7 +2088,11 @@
     "ingredientId": "bouillon_legumes",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
  },
  {
   "id": "moutarde",
@@ -1797,7 +2103,11 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "moutarde"
+  ],
+  "animal": null
  },
  {
   "id": "ketchup",
@@ -1806,7 +2116,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "mayonnaise",
@@ -1815,7 +2127,12 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "moutarde",
+   "oeufs"
+  ],
+  "animal": null
  },
  {
   "id": "sauce_soya",
@@ -1826,7 +2143,12 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [
+   "ble",
+   "soja"
+  ],
+  "animal": null
  },
  {
   "id": "vinaigre_blanc",
@@ -1844,7 +2166,9 @@
     "ingredientId": "citron",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "vinaigre_cidre",
@@ -1858,7 +2182,9 @@
     "ingredientId": "vinaigre_blanc",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "olives_vertes",
@@ -1867,7 +2193,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "huile_vegetale",
@@ -1884,7 +2212,9 @@
     "ingredientId": "huile_olive",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "huile_olive",
@@ -1898,7 +2228,9 @@
     "ingredientId": "huile_vegetale",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "huile_palme",
@@ -1914,7 +2246,9 @@
     "ingredientId": "huile_vegetale",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "sucre",
@@ -1934,7 +2268,9 @@
     "ingredientId": "miel",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "cassonade",
@@ -1950,7 +2286,9 @@
     "ingredientId": "sucre",
     "niveau": "equivalent"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "sirop_erable",
@@ -1968,7 +2306,9 @@
     "ingredientId": "cassonade",
     "niveau": "depannage"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "miel",
@@ -1982,7 +2322,9 @@
     "ingredientId": "sirop_erable",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "sel",
@@ -1993,7 +2335,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "poivre_noir",
@@ -2004,7 +2348,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "paprika",
@@ -2013,7 +2359,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "cumin",
@@ -2022,7 +2370,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "curcuma",
@@ -2031,7 +2381,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "thym_seche",
@@ -2047,7 +2399,9 @@
     "ingredientId": "sarriette",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "laurier",
@@ -2058,7 +2412,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "sarriette",
@@ -2074,7 +2430,9 @@
     "ingredientId": "thym_seche",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "piment_seche",
@@ -2091,7 +2449,9 @@
     "ingredientId": "piment_frais",
     "niveau": "proche"
    }
-  ]
+  ],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "cannelle",
@@ -2100,7 +2460,9 @@
   "synonymes": [],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "muscade",
@@ -2111,7 +2473,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "clou_girofle",
@@ -2122,7 +2486,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "netetou",
@@ -2134,7 +2500,9 @@
   ],
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "hibiscus_seche",
@@ -2145,7 +2513,9 @@
   ],
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "levure_chimique",
@@ -2156,7 +2526,9 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "garde_manger",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  },
  {
   "id": "vanille",
@@ -2167,6 +2539,255 @@
   ],
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
-  "substituts": []
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "tortilla_mais",
+  "nom": "Tortillas de maïs",
+  "nom_en": "Corn tortillas",
+  "synonymes": [
+   "tortillas"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "haricots_noirs",
+  "nom": "Haricots noirs",
+  "nom_en": "Black beans",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "haricots_rouges",
+    "niveau": "proche"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "menthe",
+  "nom": "Menthe fraîche",
+  "nom_en": "Fresh mint",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "persil",
+    "niveau": "depannage"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "tahini",
+  "nom": "Tahini (crème de sésame)",
+  "nom_en": "Tahini",
+  "synonymes": [
+   "tahin"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [],
+  "allergenes": [
+   "sesame"
+  ],
+  "animal": null
+ },
+ {
+  "id": "graines_sesame",
+  "nom": "Graines de sésame",
+  "nom_en": "Sesame seeds",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "epices",
+  "substituts": [],
+  "allergenes": [
+   "sesame"
+  ],
+  "animal": null
+ },
+ {
+  "id": "garam_masala",
+  "nom": "Garam masala",
+  "nom_en": "Garam masala",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "cumin",
+    "niveau": "depannage"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "sauce_poisson",
+  "nom": "Sauce de poisson",
+  "nom_en": "Fish sauce",
+  "synonymes": [
+   "nuoc-mâm"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "sauce_soya",
+    "niveau": "proche"
+   }
+  ],
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
+ },
+ {
+  "id": "nouilles_riz",
+  "nom": "Nouilles de riz",
+  "nom_en": "Rice noodles",
+  "synonymes": [
+   "vermicelles de riz"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "pain_pita",
+  "nom": "Pain pita",
+  "nom_en": "Pita bread",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "pain",
+    "niveau": "proche"
+   }
+  ],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
+ },
+ {
+  "id": "feta",
+  "nom": "Feta",
+  "nom_en": "Feta",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "frigo",
+  "substituts": [],
+  "allergenes": [
+   "lait"
+  ],
+  "animal": null
+ },
+ {
+  "id": "noix_cajou",
+  "nom": "Noix de cajou",
+  "nom_en": "Cashews",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [],
+  "allergenes": [
+   "fruits_a_coque"
+  ],
+  "animal": null
+ },
+ {
+  "id": "boulgour",
+  "nom": "Boulgour",
+  "nom_en": "Bulgur",
+  "synonymes": [],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "couscous",
+    "niveau": "proche"
+   }
+  ],
+  "allergenes": [
+   "ble"
+  ],
+  "animal": null
+ },
+ {
+  "id": "riz_arborio",
+  "nom": "Riz arborio",
+  "nom_en": "Arborio rice",
+  "synonymes": [
+   "riz à risotto"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [
+   {
+    "ingredientId": "riz_long",
+    "niveau": "depannage"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "citronnelle",
+  "nom": "Citronnelle",
+  "nom_en": "Lemongrass",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "frigo",
+  "substituts": [
+   {
+    "ingredientId": "lime",
+    "niveau": "depannage"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "ras_el_hanout",
+  "nom": "Ras el hanout",
+  "nom_en": "Ras el hanout",
+  "synonymes": [],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "epices",
+  "substituts": [
+   {
+    "ingredientId": "cumin",
+    "niveau": "depannage"
+   }
+  ],
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "anis_etoile",
+  "nom": "Anis étoilé",
+  "nom_en": "Star anise",
+  "synonymes": [
+   "badiane"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "epices",
+  "substituts": [],
+  "allergenes": [],
+  "animal": null
  }
 ]

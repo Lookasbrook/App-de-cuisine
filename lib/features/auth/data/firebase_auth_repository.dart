@@ -9,6 +9,7 @@ import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
 import '../domain/auth_repository.dart';
 import '../domain/session.dart';
+import '../../profile/domain/food_profile.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this._config);
@@ -32,7 +33,13 @@ class FirebaseAuthRepository implements AuthRepository {
       }
       return const Profile();
     }
-    return Profile(nom: data['nom'] as String? ?? '', roles: Roles.fromMap(data['roles']));
+    final food = FoodProfile.fromMap(data['preferences']);
+    return Profile(
+      nom: data['nom'] as String? ?? '',
+      roles: Roles.fromMap(data['roles']),
+      food: food,
+      needsWelcome: !food.completed,
+    );
   });
 
   @override
@@ -72,6 +79,10 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> updateName(String uid, String name) => _user(uid).set({'nom': name.trim()}, SetOptions(merge: true));
+
+  @override
+  Future<void> updateFoodProfile(String uid, FoodProfile profile) =>
+      _user(uid).set({'preferences': profile.toMap()}, SetOptions(merge: true));
 
   @override
   Future<void> signOut() async {

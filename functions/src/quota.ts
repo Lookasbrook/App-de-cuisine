@@ -13,7 +13,8 @@ export async function consumeQuota(
     if (count >= DAILY_LIMITS[name]) {
       throw fail("quota_atteint", "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.");
     }
-    transaction.set(ref, { n: count + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) });
+    // Merge: the refund counter must survive each new call.
+    transaction.set(ref, { n: count + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
   });
 }
 

@@ -1,5 +1,6 @@
 import '../../../core/json.dart';
 import '../../../core/lang.dart';
+import '../../profile/domain/food_profile.dart';
 
 enum Aisle {
   supermarket('supermarche', 'Supermarché', 'Supermarket'),
@@ -63,6 +64,8 @@ class Ingredient {
     this.rayon = Aisle.supermarket,
     this.zone = Zone.pantry,
     this.substituts = const [],
+    this.allergenes = const {},
+    this.animal,
   });
 
   final String id;
@@ -76,6 +79,16 @@ class Ingredient {
   final Aisle rayon;
   final Zone zone;
   final List<Substitute> substituts;
+
+  /// Priority allergens it contains (Health Canada list).
+  final Set<Allergen> allergenes;
+
+  /// Meat, pork, fish or seafood, for diets; null otherwise.
+  final AnimalKind? animal;
+
+  /// Why this person should not eat it, if any.
+  bool unsafeFor(FoodProfile profile) =>
+      allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);
 
   factory Ingredient.fromMap(String id, Map<String, dynamic> map) => Ingredient(
     id: id,
@@ -94,6 +107,8 @@ class Ingredient {
           readEnum(SubstituteLevel.values, (l) => l.id, s['niveau'], SubstituteLevel.fallback),
         ),
     ],
+    allergenes: {...readStrings(map['allergenes']).map(Allergen.fromId).nonNulls},
+    animal: AnimalKind.fromId(map['animal']),
   );
 
   bool matches(String query) {

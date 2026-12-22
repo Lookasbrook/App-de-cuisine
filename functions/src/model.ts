@@ -22,6 +22,40 @@ export interface Ingredient {
   rayon: "supermarche" | "epicerie_specialisee";
   zoneParDefaut: Zone;
   substituts: { ingredientId: string; niveau: SubstituteLevel }[];
+  /** Health Canada priority allergens it contains. */
+  allergenes?: string[];
+  /** viande, porc, poisson or fruits_de_mer, for diets. */
+  animal?: string | null;
+}
+
+export type Diet = "tout" | "sans_porc" | "pescetarien" | "vegetarien";
+
+/** What the person said about how they eat (users/{uid}.preferences). */
+export interface EatingProfile {
+  allergies: Set<string>;
+  regime: Diet;
+  cuisines: Set<string>;
+}
+
+export function parseEatingProfile(value: unknown): EatingProfile {
+  const p = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  const regime = isOneOf(["tout", "sans_porc", "pescetarien", "vegetarien"] as const, p.regime) ? p.regime : "tout";
+  return { allergies: new Set(strings(p.allergies)), regime, cuisines: new Set(strings(p.cuisines)) };
+}
+
+export function dietExcludes(regime: Diet, animal: string | null | undefined): boolean {
+  switch (regime) {
+    case "tout": return false;
+    case "sans_porc": return animal === "porc";
+    case "pescetarien": return animal === "viande" || animal === "porc";
+    case "vegetarien": return animal != null;
+  }
+}
+
+/** True when this person must not eat it. */
+export function unsafeFor(ingredient: Ingredient | undefined, profile: EatingProfile): boolean {
+  if (!ingredient) return false;
+  return (ingredient.allergenes ?? []).some((a) => profile.allergies.has(a)) || dietExcludes(profile.regime, ingredient.animal);
 }
 
 export interface RecipeIngredient {

@@ -129,7 +129,10 @@ service cloud.firestore {
 
     match /users/{uid} {
       function validProfile(d) {
-        return text(d.get('nom', ''), 0, 80) && d.get('preferences', {}) is map && d.get('preferences', {}).size() <= 5;
+        let p = d.get('preferences', {});
+        return text(d.get('nom', ''), 0, 80) && p is map && p.size() <= 10
+          && p.get('allergies', []) is list && p.get('allergies', []).size() <= 15
+          && p.get('cuisines', []) is list && p.get('cuisines', []).size() <= 30;
       }
       allow read: if isSelf(uid) || isAdmin();
       allow create: if isSelf(uid)

@@ -22,5 +22,125 @@
   "ressourcesIds": [
    "seed-ressource-senegal"
   ]
+ },
+ {
+  "id": "burkina",
+  "photo": null,
+  "nom": "Burkina Faso",
+  "nom_en": "Burkina Faso",
+  "pays": "Burkina Faso",
+  "drapeau": "🇧🇫",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-burkina"
+  ]
+ },
+ {
+  "id": "cote-ivoire",
+  "photo": null,
+  "nom": "Côte d’Ivoire",
+  "nom_en": "Côte d’Ivoire",
+  "pays": "Côte d’Ivoire",
+  "drapeau": "🇨🇮",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-cote-ivoire"
+  ]
+ },
+ {
+  "id": "cameroun",
+  "photo": null,
+  "nom": "Cameroun",
+  "nom_en": "Cameroon",
+  "pays": "Cameroun",
+  "drapeau": "🇨🇲",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-cameroun"
+  ]
+ },
+ {
+  "id": "maroc",
+  "photo": null,
+  "nom": "Maroc",
+  "nom_en": "Morocco",
+  "pays": "Maroc",
+  "drapeau": "🇲🇦",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-maroc"
+  ]
+ },
+ {
+  "id": "haiti",
+  "photo": null,
+  "nom": "Haïti",
+  "nom_en": "Haiti",
+  "pays": "Haïti",
+  "drapeau": "🇭🇹",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-haiti"
+  ]
+ },
+ {
+  "id": "liban",
+  "photo": null,
+  "nom": "Liban",
+  "nom_en": "Lebanon",
+  "pays": "Liban",
+  "drapeau": "🇱🇧",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-liban"
+  ]
+ },
+ {
+  "id": "mexique",
+  "photo": null,
+  "nom": "Mexique",
+  "nom_en": "Mexico",
+  "pays": "Mexique",
+  "drapeau": "🇲🇽",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-mexique"
+  ]
+ },
+ {
+  "id": "italie",
+  "photo": null,
+  "nom": "Italie",
+  "nom_en": "Italy",
+  "pays": "Italie",
+  "drapeau": "🇮🇹",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-italie"
+  ]
+ },
+ {
+  "id": "inde",
+  "photo": null,
+  "nom": "Inde",
+  "nom_en": "India",
+  "pays": "Inde",
+  "drapeau": "🇮🇳",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-inde"
+  ]
+ },
+ {
+  "id": "vietnam",
+  "photo": null,
+  "nom": "Vietnam",
+  "nom_en": "Vietnam",
+  "pays": "Vietnam",
+  "drapeau": "🇻🇳",
+  "actif": true,
+  "ressourcesIds": [
+   "seed-ressource-vietnam"
+  ]
  }
 ]

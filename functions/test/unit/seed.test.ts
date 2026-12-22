@@ -7,11 +7,22 @@ const ingredients = seedIngredients();
 const ids = new Set(ingredients.map((i) => i.id));
 
 describe("données de départ", () => {
-  it("contient 150 ingrédients uniques, 2 cuisines et 5 recettes", () => {
-    expect(ingredients).toHaveLength(150);
-    expect(ids.size).toBe(150);
-    expect(seedCuisines()).toHaveLength(2);
-    expect(seedRecipes()).toHaveLength(5);
+  it("contient 166 ingrédients uniques, 12 cuisines et 36 recettes", () => {
+    expect(ingredients).toHaveLength(166);
+    expect(ids.size).toBe(166);
+    expect(seedCuisines()).toHaveLength(12);
+    expect(seedRecipes()).toHaveLength(36);
+  });
+
+  it("chaque recette a des ingrédients connus et chaque cuisine au moins 3 plats", () => {
+    for (const r of seedRecipes()) for (const i of r.ingredients) expect(ids.has(i.ingredientId), `${r.id} : ${i.ingredientId}`).toBe(true);
+    for (const c of seedCuisines()) expect(seedRecipes().filter((r) => r.cuisineId === c.id).length, c.id).toBeGreaterThanOrEqual(3);
+  });
+
+  it("les allergènes suivent la liste de Santé Canada", () => {
+    const known = ["arachides", "fruits_a_coque", "sesame", "lait", "oeufs", "poisson", "crustaces_mollusques", "soja", "ble", "moutarde", "sulfites"];
+    for (const i of ingredients) for (const a of i.allergenes ?? []) expect(known, i.id).toContain(a);
+    expect(ingredients.find((i) => i.id === "beurre_arachide")?.allergenes).toEqual(["arachides"]);
   });
 
   it("chaque ingrédient a une zone, un rayon et des substituts existants", () => {
@@ -47,10 +58,11 @@ describe("données de départ", () => {
 });
 
 describe("photo des plats", () => {
-  it("chaque recette de départ a une photo présente dans l'app", async () => {
+  it("chaque photo de recette annoncée existe dans l'app (sans photo : l'app dessine une vignette)", async () => {
     const { existsSync } = await import("node:fs");
     for (const r of seedRecipes()) {
       const photo = parseRecipe(r.id, { ...r })?.photo;
+      if (photo == null) continue;
       expect(photo, r.id).toMatch(/^assets\/photos\//);
       expect(existsSync(`../${photo}`), `${r.id} : ${photo}`).toBe(true);
     }

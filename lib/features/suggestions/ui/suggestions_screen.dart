@@ -87,7 +87,10 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                           Icon(Icons.info_outline, color: context.palette.mangoInk),
                           Expanded(
                             child: Text(
-                              "Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.",
+                              context.t(
+                                'Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.',
+                                'No checked recipe in this cuisine yet. Here is the closest one, from another cuisine.',
+                              ),
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                             ),
                           ),
@@ -108,6 +111,29 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                           });
                           context.push('/recette/${dish.recetteId}');
                         },
+                      ),
+                    ),
+                  if (suggestions.ecartes > 0)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          Icon(Icons.shield_outlined, size: 18, color: context.palette.leaf),
+                          Expanded(
+                            child: Text(
+                              context.t(
+                                suggestions.ecartes == 1
+                                    ? '1 plat écarté pour tes allergies ou ton régime.'
+                                    : '${suggestions.ecartes} plats écartés pour tes allergies ou ton régime.',
+                                suggestions.ecartes == 1
+                                    ? '1 dish left out for your allergies or diet.'
+                                    : '${suggestions.ecartes} dishes left out for your allergies or diet.',
+                              ),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   // The promise is "3 plats": when a cuisine has fewer validated recipes, say so instead of leaving a gap.
@@ -229,6 +255,15 @@ class _DishCard extends StatelessWidget {
                       text: context.t(
                         '${_name(context, value)} à la place de ${_name(context, key).toLowerCase()}',
                         '${_name(context, value)} instead of ${_name(context, key).toLowerCase()}',
+                      ),
+                    ),
+                  if (dish.aRetirer.isNotEmpty)
+                    _Line(
+                      icon: Icons.shield_outlined,
+                      color: context.palette.leaf,
+                      text: context.t(
+                        'Sans ${_list(context, dish.aRetirer).toLowerCase()}, pour toi',
+                        'Without ${_list(context, dish.aRetirer).toLowerCase()}, for you',
                       ),
                     ),
                   if (dish.fonctionsManquantes.isNotEmpty)

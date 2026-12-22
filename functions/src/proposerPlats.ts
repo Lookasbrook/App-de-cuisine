@@ -1,12 +1,14 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { REGION, asId, asObject, database, fail, montrealDay, requireUid } from "./common.js";
-import { loadAppliances, loadIngredients, parsePantry, parseRecipe, strings, type Appliance, type Recipe } from "./model.js";
+import { loadAppliances, loadIngredients, parseEatingProfile, parsePantry, parseRecipe, strings, unsafeFor, type Appliance, type Recipe } from "./model.js";
 import { rankRecipes, type ScoringContext, type Suggestion } from "./score.js";
 
 export interface SuggestionsResult {
-  plats: Suggestion[];
+  plats: (Suggestion & { aRetirer: string[] })[];
   aucuneRecettePourCuisine: boolean;
+  /** Dishes left out because of the person's allergies or diet. */
+  ecartes: number;
 }
 
 function ownedFunctions(config: FirebaseFirestore.DocumentSnapshot, catalogue: Appliance[]): Set<string> | null {
@@ -20,14 +22,16 @@ function ownedFunctions(config: FirebaseFirestore.DocumentSnapshot, catalogue: A
 export async function suggestDishes(
   db: Firestore, uid: string, cuisineId: string | null, now: Date = new Date(),
 ): Promise<SuggestionsResult> {
-  const [cuisines, validated, ingredients, catalogue, config, articles] = await Promise.all([
+  const [cuisines, validated, ingredients, catalogue, config, articles, user] = await Promise.all([
     db.collection("cuisines").where("actif", "==", true).get(),
     db.collection("recettes").where("statut", "==", "validee").get(),
     loadIngredients(db),
     loadAppliances(db),
     db.doc(`users/${uid}/cuisine/config`).get(),
     db.doc(`users/${uid}/cuisine/articles`).get(),
+    db.doc(`users/${uid}`).get(),
   ]);
+  const eating = parseEatingProfile(user.get("preferences"));
   const active = new Set(cuisines.docs.map((d) => d.id));
   if (cuisineId !== null && !active.has(cuisineId)) throw fail("introuvable", "Cette cuisine n'est pas disponible.");
 
@@ -37,13 +41,26 @@ export async function suggestDishes(
     functions: ownedFunctions(config, catalogue),
     today: montrealDay(now),
   };
-  const recipes = validated.docs
+  const all = validated.docs
     .map((d) => parseRecipe(d.id, d.data()))
     .filter((r): r is Recipe => r !== null && active.has(r.cuisineId));
-  const chosen = cuisineId === null ? recipes : recipes.filter((r) => r.cuisineId === cuisineId);
-  if (chosen.length > 0) return { plats: rankRecipes(chosen, context), aucuneRecettePourCuisine: false };
+  // A dish whose required ingredient is unsafe for this person is never offered; an optional one is left out of it.
+  const safe = (r: Recipe) => r.ingredients.every((i) => i.optionnel || !unsafeFor(ingredients.get(i.ingredientId), eating));
+  const recipes = all.filter(safe);
+  const byId = new Map(recipes.map((r) => [r.id, r]));
+  const withRemovals = (plats: Suggestion[]) => plats.map((s) => ({
+    ...s,
+    aRetirer: (byId.get(s.recetteId)?.ingredients ?? [])
+      .filter((i) => i.optionnel && unsafeFor(ingredients.get(i.ingredientId), eating)).map((i) => i.ingredientId),
+  }));
+  const inCuisine = (list: Recipe[]) => (cuisineId === null ? list : list.filter((r) => r.cuisineId === cuisineId));
+  const chosen = inCuisine(recipes);
+  const ecartes = inCuisine(all).length - chosen.length;
+  if (chosen.length > 0) {
+    return { plats: withRemovals(rankRecipes(chosen, context, 3, cuisineId === null ? eating.cuisines : new Set())), aucuneRecettePourCuisine: false, ecartes };
+  }
   // Never invent: say there is nothing, and offer the closest validated recipe.
-  return { plats: rankRecipes(recipes, context, 1), aucuneRecettePourCuisine: cuisineId !== null };
+  return { plats: withRemovals(rankRecipes(recipes, context, 1)), aucuneRecettePourCuisine: cuisineId !== null, ecartes };
 }
 
 export const proposerPlats = onCall({ region: REGION }, async (request) => {

@@ -497,5 +497,3080 @@
   "validee_par": "seed-ressource-senegal",
   "validee_par_nom": "Fiche de démonstration",
   "version": 1
+ },
+ {
+  "id": "riz-gras",
+  "titre": "Riz gras",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 0.25,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe la viande en morceaux, sale-la et fais-la dorer dans l'huile chaude à feu vif.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les oignons émincés et l'ail écrasé, puis les tomates coupées et le concentré. Laisse réduire à feu moyen.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Verse 1 litre d'eau, ajoute les carottes, le chou et le cube. Couvre et laisse mijoter jusqu'à ce que la viande soit tendre.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Rince le riz, verse-le dans la sauce et mélange. L'eau doit le couvrir d'un doigt : ajoutes-en au besoin.",
+    "minuteur": null
+   },
+   {
+    "texte": "Couvre et cuis à feu doux sans remuer jusqu'à ce que le riz ait tout absorbé. Goûte et rectifie le sel.",
+    "minuteur": 1200
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "to-sauce-gombo",
+  "titre": "Tô de maïs, sauce gombo",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "semoule_mais",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gombo",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_seche",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "netetou",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Sauce : fais revenir l'oignon dans l'huile, ajoute les tomates coupées, le soumbala et le poisson émietté.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les gombos coupés en rondelles et 500 ml d'eau. Laisse mijoter en remuant de temps en temps jusqu'à ce que la sauce file.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Tô : porte 1,5 litre d'eau salée à ébullition. Délaye un tiers de la semoule dans un peu d'eau froide et verse-le en remuant : c'est la bouillie.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Ajoute le reste de la semoule par petites quantités en tournant fort avec une spatule, jusqu'à une pâte ferme et lisse. Couvre 5 minutes à feu doux.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Mouille un bol, moule des boules de tô et sers avec la sauce gombo bien chaude.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poulet-braise-burkina",
+  "titre": "Poulet braisé et alloco",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 70,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "griller",
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "moutarde",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "plantain",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_seche",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Mixe l'oignon, l'ail, le gingembre avec la moutarde, le jus des limes, la moitié de l'huile, le sel et le piment.",
+    "minuteur": null
+   },
+   {
+    "texte": "Entaille le poulet, enrobe-le de cette marinade et laisse-le au frigo.",
+    "minuteur": 3600
+   },
+   {
+    "texte": "Grille le poulet en le retournant souvent, jusqu'à 74 °C à cœur : le jus doit couler clair.",
+    "minuteur": 2100
+   },
+   {
+    "texte": "Pendant ce temps, épluche les plantains bien mûrs, coupe-les en rondelles et fais-les dorer dans le reste de l'huile.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Sers le poulet avec l'alloco et des rondelles d'oignon cru.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "attieke-poisson",
+  "titre": "Attiéké et poisson braisé",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 45,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "griller"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "attieke",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_entier",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concombre",
+    "quantite": 0.5,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écaille et vide les poissons, entaille-les. Frotte-les avec l'ail écrasé, le jus d'une lime, le sel et l'huile.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Grille-les 8 à 10 minutes de chaque côté : la chair doit se détacher de l'arête.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Coupe tomates, oignon et concombre en petits dés. Arrose du jus de l'autre lime, sale, ajoute le piment.",
+    "minuteur": null
+   },
+   {
+    "texte": "Réchauffe l'attiéké à la vapeur ou au micro-ondes avec 2 cuillères d'eau, puis égrène-le à la fourchette.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Sers le poisson sur l'attiéké avec la garniture de légumes.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "kedjenou",
+  "titre": "Kedjenou de poulet",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 80,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "aubergine_africaine",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet en morceaux. Coupe les légumes en gros morceaux, écrase l'ail et le gingembre.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mets tout dans une cocotte avec le laurier, le thym et le sel, sans eau ni huile : le poulet cuit dans son jus.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ferme bien le couvercle et cuis à feu doux. Secoue la cocotte toutes les 10 minutes sans l'ouvrir.",
+    "minuteur": 3600
+   },
+   {
+    "texte": "Vérifie la cuisson : la viande se détache de l'os. Sers avec du riz ou de l'attiéké.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "alloco-oeuf",
+  "titre": "Alloco et œufs à la tomate",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 2,
+  "temps": 25,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "plantain",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oeuf",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 5,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Épluche les plantains mûrs, coupe-les en biseau et fais-les dorer dans l'huile chaude. Égoutte-les.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans un peu d'huile, fais revenir l'oignon puis les tomates coupées jusqu'à ce qu'elles fondent.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Casse les œufs dans la poêle, sale, et brouille doucement jusqu'à ce qu'ils soient pris.",
+    "minuteur": 180
+   },
+   {
+    "texte": "Sers les œufs avec l'alloco bien chaud.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poulet-dg",
+  "titre": "Poulet DG",
+  "photo": null,
+  "cuisineId": "cameroun",
+  "portionsDeBase": 4,
+  "temps": 70,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "plantain",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "haricots_verts",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 6,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet, sale-le et fais-le dorer dans 2 cuillères d'huile. Réserve.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Fais dorer les plantains coupés en rondelles dans 3 cuillères d'huile. Réserve.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans la même marmite, fais revenir oignon, ail et gingembre, puis ajoute les tomates mixées.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Remets le poulet, ajoute carottes, haricots et poivron coupés, et un verre d'eau. Couvre et laisse mijoter.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Ajoute les plantains, mélange délicatement et cuis encore 5 minutes à découvert.",
+    "minuteur": 300
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "koki",
+  "titre": "Koki de niébé",
+  "photo": null,
+  "cuisineId": "cameroun",
+  "portionsDeBase": 4,
+  "temps": 90,
+  "niveau": "difficile",
+  "fonctionsRequises": [
+   "mijoter",
+   "mixer"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "niebe",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_palme",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais tremper le niébé dans l'eau froide, puis frotte-le entre tes mains pour enlever les peaux. Rince.",
+    "minuteur": 7200
+   },
+   {
+    "texte": "Mixe-le avec un peu d'eau tiède jusqu'à une pâte lisse et mousseuse.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais tiédir l'huile de palme sans la faire fumer, puis incorpore-la à la pâte avec le sel, le cube et le piment.",
+    "minuteur": null
+   },
+   {
+    "texte": "Verse la pâte dans des papillotes de papier aluminium bien fermées (ou des feuilles de bananier si tu en as).",
+    "minuteur": null
+   },
+   {
+    "texte": "Cuis-les à la vapeur jusqu'à ce que la pâte soit ferme au toucher.",
+    "minuteur": 3600
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "sauce-arachide-cameroun",
+  "titre": "Sauce d'arachide au poisson",
+  "photo": null,
+  "cuisineId": "cameroun",
+  "portionsDeBase": 4,
+  "temps": 50,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poisson_blanc",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre_arachide",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "epinard",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais revenir l'oignon et l'ail dans l'huile, ajoute les tomates mixées et laisse réduire.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Délaye le beurre d'arachide dans 500 ml d'eau tiède et verse-le dans la marmite. Laisse mijoter en remuant : l'huile remonte en surface.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Ajoute le poisson coupé en morceaux et les épinards, sale, et cuis à feu doux sans trop remuer.",
+    "minuteur": 720
+   },
+   {
+    "texte": "Sers avec du riz, du plantain ou du manioc.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "tajine-poulet-olives",
+  "titre": "Tajine de poulet aux olives",
+  "photo": null,
+  "cuisineId": "maroc",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "curcuma",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "olives_vertes",
+    "quantite": 150,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Frotte le poulet avec l'ail écrasé, le gingembre, le curcuma, le sel, le poivre et l'huile.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais-le dorer dans le tajine ou une cocotte avec les oignons émincés.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute 250 ml d'eau, couvre et laisse mijoter à feu doux.",
+    "minuteur": 2400
+   },
+   {
+    "texte": "Ajoute les olives rincées et le citron coupé en quartiers. Laisse réduire la sauce à découvert.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Parsème de coriandre et de persil hachés au moment de servir.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-maroc",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "harira",
+  "titre": "Harira",
+  "photo": null,
+  "cuisineId": "maroc",
+  "portionsDeBase": 6,
+  "temps": 90,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "lentilles",
+    "quantite": 150,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pois_chiches",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomates_conserve",
+    "quantite": 800,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "agneau_ragout",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "celeri",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "farine_ble",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ras_el_hanout",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Dans une grande marmite, fais revenir dans l'huile l'oignon, le céleri haché et la viande en petits dés.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les tomates, les épices, la moitié des herbes et 2 litres d'eau. Porte à ébullition.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute les lentilles rincées et laisse mijoter à couvert.",
+    "minuteur": 2400
+   },
+   {
+    "texte": "Ajoute les pois chiches égouttés. Délaye la farine dans un verre d'eau froide et verse-la en remuant pour épaissir.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute le reste des herbes. Sers avec un quartier de citron.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-maroc",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "couscous-legumes",
+  "titre": "Couscous aux sept légumes",
+  "photo": null,
+  "cuisineId": "maroc",
+  "portionsDeBase": 6,
+  "temps": 80,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "couscous",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "navet",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "courgette",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "courge_butternut",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 0.25,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pois_chiches",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ras_el_hanout",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre",
+    "quantite": 30,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais revenir l'oignon dans l'huile avec les épices, ajoute les tomates râpées et 1,5 litre d'eau.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Ajoute les carottes, les navets et le chou. Laisse mijoter.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Ajoute la courge, les courgettes et les pois chiches, et cuis jusqu'à ce que tout soit tendre.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Verse sur le couscous autant d'eau bouillante salée que de graine, couvre 5 minutes, puis égrène avec le beurre.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Dresse le couscous en dôme, les légumes dessus, et arrose de bouillon.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-maroc",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "griot",
+  "titre": "Griot et pikliz",
+  "photo": null,
+  "cuisineId": "haiti",
+  "portionsDeBase": 4,
+  "temps": 120,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "mijoter",
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "porc_filet",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "orange",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 0.25,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "vinaigre_blanc",
+    "quantite": 250,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Pikliz : émince finement le chou, la carotte et un peu de piment, couvre de vinaigre salé et garde au frigo.",
+    "minuteur": null
+   },
+   {
+    "texte": "Coupe le porc en cubes. Mixe oignon, ail, persil, thym avec le jus des oranges et des limes : c'est l'épis. Fais mariner.",
+    "minuteur": 3600
+   },
+   {
+    "texte": "Mets le porc et sa marinade dans une marmite avec un verre d'eau. Couvre et laisse mijoter jusqu'à ce qu'il soit tendre.",
+    "minuteur": 2700
+   },
+   {
+    "texte": "Égoutte les morceaux et fais-les frire dans l'huile chaude jusqu'à ce qu'ils soient bien dorés.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Sers le griot avec le pikliz, du riz collé ou des bananes pesées.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-haiti",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-colle-pois",
+  "titre": "Riz collé aux pois",
+  "photo": null,
+  "cuisineId": "haiti",
+  "portionsDeBase": 6,
+  "temps": 70,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "haricots_rouges",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "clou_girofle",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lait_coco",
+    "quantite": 200,
+    "unite": "ml",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Égoutte les haricots en gardant leur jus. Fais-les revenir dans l'huile avec l'oignon et l'ail.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Mesure le jus des haricots, complète avec de l'eau (et le lait de coco) pour faire 1 litre. Ajoute thym, clous et sel. Porte à ébullition.",
+    "minuteur": null
+   },
+   {
+    "texte": "Verse le riz rincé, mélange une fois, et laisse cuire à feu moyen jusqu'à ce que le liquide affleure.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Couvre et cuis à feu très doux sans remuer.",
+    "minuteur": 1200
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-haiti",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "soup-joumou",
+  "titre": "Soup joumou",
+  "photo": null,
+  "cuisineId": "haiti",
+  "portionsDeBase": 8,
+  "temps": 150,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "courge_butternut",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pomme_de_terre",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 0.25,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "navet",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poireau",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pates",
+    "quantite": 150,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Frotte la viande avec le jus des limes, l'ail et le persil hachés. Laisse reposer.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Fais cuire la viande dans 3 litres d'eau. Écume.",
+    "minuteur": 2700
+   },
+   {
+    "texte": "Cuis la courge à part dans un peu d'eau, puis mixe-la et verse la purée dans la marmite.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute les pommes de terre, carottes, chou, navet et poireau coupés, le thym et le sel. Laisse mijoter.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Ajoute les pâtes et cuis jusqu'à ce qu'elles soient tendres.",
+    "minuteur": 600
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-haiti",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "houmous",
+  "titre": "Houmous",
+  "photo": null,
+  "cuisineId": "liban",
+  "portionsDeBase": 4,
+  "temps": 15,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mixer"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pois_chiches",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tahini",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cumin",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Égoutte les pois chiches en gardant un peu de leur eau.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mixe-les avec le tahini, le jus du citron, l'ail, le cumin et le sel.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute leur eau cuillère par cuillère jusqu'à une crème très lisse.",
+    "minuteur": null
+   },
+   {
+    "texte": "Étale dans une assiette, creuse un sillon, arrose d'huile d'olive et saupoudre de paprika.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-liban",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "taboule",
+  "titre": "Taboulé libanais",
+  "photo": null,
+  "cuisineId": "liban",
+  "portionsDeBase": 4,
+  "temps": 30,
+  "niveau": "facile",
+  "fonctionsRequises": [],
+  "ingredients": [
+   {
+    "ingredientId": "persil",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "menthe",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boulgour",
+    "quantite": 60,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon_vert",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Rince le boulgour et laisse-le gonfler dans le jus des citrons.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Hache très finement le persil et la menthe, sans les écraser : c'est le cœur du plat.",
+    "minuteur": null
+   },
+   {
+    "texte": "Coupe les tomates en petits dés et émince les oignons verts.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mélange le tout avec l'huile et le sel juste avant de servir.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-liban",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "fattouche",
+  "titre": "Fattouche",
+  "photo": null,
+  "cuisineId": "liban",
+  "portionsDeBase": 4,
+  "temps": 20,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_four"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pain_pita",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laitue",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concombre",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon_vert",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "menthe",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 5,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le pain pita en carrés, huile-les et fais-les griller au four jusqu'à ce qu'ils croustillent.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Coupe les légumes en morceaux, hache les herbes.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fouette le jus du citron, l'huile et le sel.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mélange légumes, herbes et vinaigrette, puis ajoute le pain grillé au dernier moment.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-liban",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "tacos-poulet",
+  "titre": "Tacos au poulet",
+  "photo": null,
+  "cuisineId": "mexique",
+  "portionsDeBase": 4,
+  "temps": 35,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "tortilla_mais",
+    "quantite": 12,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_poitrine",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "avocat",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cumin",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet en lanières, enrobe-le de cumin, paprika, sel et du jus d'une lime.",
+    "minuteur": null
+   },
+   {
+    "texte": "Saisis-le à feu vif dans l'huile jusqu'à ce qu'il ne soit plus rose au centre.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Hache l'oignon et la coriandre, coupe l'avocat en tranches.",
+    "minuteur": null
+   },
+   {
+    "texte": "Réchauffe les tortillas à sec dans une poêle, 30 secondes de chaque côté.",
+    "minuteur": null
+   },
+   {
+    "texte": "Garnis chaque tortilla de poulet, oignon, coriandre et avocat. Sers avec des quartiers de lime.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-mexique",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "huevos-rancheros",
+  "titre": "Huevos rancheros",
+  "photo": null,
+  "cuisineId": "mexique",
+  "portionsDeBase": 2,
+  "temps": 25,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "oeuf",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tortilla_mais",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomates_conserve",
+    "quantite": 400,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "haricots_noirs",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais revenir l'oignon et l'ail dans l'huile, ajoute les tomates et le piment, et laisse épaissir.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Réchauffe les haricots noirs écrasés à la fourchette avec un peu d'eau.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Fais cuire les œufs au plat.",
+    "minuteur": 240
+   },
+   {
+    "texte": "Sur chaque tortilla chaude, étale les haricots, pose un œuf, nappe de sauce et parsème de coriandre.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-mexique",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "guacamole",
+  "titre": "Guacamole",
+  "photo": null,
+  "cuisineId": "mexique",
+  "portionsDeBase": 4,
+  "temps": 10,
+  "niveau": "facile",
+  "fonctionsRequises": [],
+  "ingredients": [
+   {
+    "ingredientId": "avocat",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 0.5,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écrase la chair des avocats à la fourchette avec le jus de la lime et le sel.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute l'oignon, la tomate et le piment hachés fin, puis la coriandre.",
+    "minuteur": null
+   },
+   {
+    "texte": "Goûte et rectifie. Sers tout de suite avec des tortillas grillées.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-mexique",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "pates-tomate-basilic",
+  "titre": "Pâtes à la tomate et au basilic",
+  "photo": null,
+  "cuisineId": "italie",
+  "portionsDeBase": 4,
+  "temps": 25,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomates_conserve",
+    "quantite": 800,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "basilic",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "parmesan",
+    "quantite": 50,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais chauffer doucement l'huile avec l'ail écrasé, sans le laisser brunir.",
+    "minuteur": 120
+   },
+   {
+    "texte": "Ajoute les tomates écrasées et une pincée de sel. Laisse mijoter à feu moyen.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Cuis les pâtes dans une grande casserole d'eau bouillante salée selon le paquet. Garde une tasse d'eau de cuisson.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Mélange les pâtes à la sauce avec un peu d'eau de cuisson. Ajoute le basilic déchiré et le parmesan râpé.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-italie",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "risotto-champignons",
+  "titre": "Risotto aux champignons",
+  "photo": null,
+  "cuisineId": "italie",
+  "portionsDeBase": 4,
+  "temps": 40,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_arborio",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "champignon",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "bouillon_legumes",
+    "quantite": 1200,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre",
+    "quantite": 40,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "parmesan",
+    "quantite": 60,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Garde le bouillon chaud sur un feu doux.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais revenir les champignons émincés dans l'huile, sale, et réserve.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Fais fondre l'oignon haché dans la moitié du beurre, ajoute le riz et remue jusqu'à ce qu'il devienne nacré.",
+    "minuteur": 180
+   },
+   {
+    "texte": "Ajoute le bouillon louche par louche en remuant : attends qu'il soit absorbé avant d'en remettre.",
+    "minuteur": 1080
+   },
+   {
+    "texte": "Hors du feu, ajoute les champignons, le reste du beurre et le parmesan. Couvre une minute et sers.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-italie",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "frittata-courgette",
+  "titre": "Frittata aux courgettes",
+  "photo": null,
+  "cuisineId": "italie",
+  "portionsDeBase": 4,
+  "temps": 25,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "cuire_four"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "oeuf",
+    "quantite": 6,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "courgette",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "parmesan",
+    "quantite": 40,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "basilic",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais revenir l'oignon et les courgettes en fines rondelles dans l'huile, dans une poêle qui va au four.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Bats les œufs avec le parmesan, le sel, le poivre et le basilic.",
+    "minuteur": null
+   },
+   {
+    "texte": "Verse sur les légumes et laisse prendre à feu doux sans remuer.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Termine sous le gril du four jusqu'à ce que le dessus soit doré.",
+    "minuteur": 240
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-italie",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "dal-lentilles",
+  "titre": "Dal de lentilles",
+  "photo": null,
+  "cuisineId": "inde",
+  "portionsDeBase": 4,
+  "temps": 40,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "lentilles",
+    "quantite": 250,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "curcuma",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cumin",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "garam_masala",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Rince les lentilles et cuis-les dans 1 litre d'eau avec le curcuma jusqu'à ce qu'elles se défassent.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Dans une poêle, fais crépiter le cumin dans l'huile, puis ajoute l'oignon, l'ail et le gingembre.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Ajoute les tomates coupées et le garam masala, et laisse compoter.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Verse ce mélange sur les lentilles, sale, et laisse mijoter encore un peu. Parsème de coriandre.",
+    "minuteur": 300
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-inde",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poulet-beurre",
+  "titre": "Poulet au beurre",
+  "photo": null,
+  "cuisineId": "inde",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 800,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "yogourt_nature",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomates_conserve",
+    "quantite": 400,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre",
+    "quantite": 50,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "creme_cuisson",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "garam_masala",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet en morceaux et fais-le mariner avec le yogourt, la moitié des épices et le sel.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Fais-le dorer dans la moitié du beurre et réserve.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans le reste du beurre, fais fondre l'oignon, l'ail et le gingembre, puis ajoute les tomates et le reste des épices. Laisse réduire.",
+    "minuteur": 720
+   },
+   {
+    "texte": "Mixe la sauce si tu la veux lisse, remets le poulet et la crème, et laisse mijoter jusqu'à ce qu'il soit cuit.",
+    "minuteur": 900
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-inde",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "chana-masala",
+  "titre": "Chana masala",
+  "photo": null,
+  "cuisineId": "inde",
+  "portionsDeBase": 4,
+  "temps": 35,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pois_chiches",
+    "quantite": 800,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cumin",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "curcuma",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "garam_masala",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 0.5,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais revenir les oignons hachés dans l'huile jusqu'à ce qu'ils soient bien dorés.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute l'ail, le gingembre et les épices, remue une minute, puis les tomates coupées.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Ajoute les pois chiches égouttés et un verre d'eau. Laisse mijoter en écrasant quelques pois pour épaissir.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Termine avec le jus du citron et la coriandre.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-inde",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "pho-bo",
+  "titre": "Phở au bœuf",
+  "photo": null,
+  "cuisineId": "vietnam",
+  "portionsDeBase": 4,
+  "temps": 150,
+  "niveau": "difficile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "nouilles_riz",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "anis_etoile",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cannelle",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "clou_girofle",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sauce_poisson",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sucre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon_vert",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "basilic",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais griller à sec les oignons coupés en deux et le gingembre jusqu'à ce qu'ils noircissent un peu.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Mets la viande dans 3 litres d'eau, porte à ébullition et écume bien.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute oignons, gingembre, anis, cannelle et clous. Laisse frémir à petit feu.",
+    "minuteur": 7200
+   },
+   {
+    "texte": "Assaisonne le bouillon avec la sauce de poisson, le sucre et le sel. Retire la viande et coupe-la en tranches fines.",
+    "minuteur": null
+   },
+   {
+    "texte": "Trempe les nouilles dans l'eau chaude, répartis-les dans les bols avec la viande, verse le bouillon brûlant et garnis d'herbes et de lime.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-vietnam",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "com-chien",
+  "titre": "Riz frit aux œufs",
+  "photo": null,
+  "cuisineId": "vietnam",
+  "portionsDeBase": 2,
+  "temps": 20,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oeuf",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon_vert",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "petits_pois",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sauce_poisson",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sauce_soya",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Utilise du riz cuit la veille et bien froid : il ne collera pas.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais sauter l'ail, la carotte en petits dés et les petits pois dans l'huile très chaude.",
+    "minuteur": 180
+   },
+   {
+    "texte": "Pousse les légumes sur le côté, casse les œufs et brouille-les.",
+    "minuteur": 120
+   },
+   {
+    "texte": "Ajoute le riz et fais sauter en remuant sans arrêt. Assaisonne avec les sauces et ajoute l'oignon vert.",
+    "minuteur": 300
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-vietnam",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poulet-citronnelle",
+  "titre": "Poulet à la citronnelle",
+  "photo": null,
+  "cuisineId": "vietnam",
+  "portionsDeBase": 4,
+  "temps": 40,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 700,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citronnelle",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sauce_poisson",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sucre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Hache très finement la citronnelle et l'ail. Mélange avec la sauce de poisson et le sucre.",
+    "minuteur": null
+   },
+   {
+    "texte": "Coupe le poulet en morceaux et fais-le mariner dans ce mélange.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Saisis-le dans l'huile chaude, puis ajoute l'oignon émincé et le piment.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute 4 cuillères d'eau, couvre et cuis jusqu'à ce que la sauce caramélise légèrement.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Parsème de coriandre et sers avec du riz.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-vietnam",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "thieboudienne",
+  "titre": "Thiéboudienne",
+  "photo": null,
+  "cuisineId": "senegal",
+  "portionsDeBase": 6,
+  "temps": 120,
+  "niveau": "difficile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_brise",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_entier",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "manioc",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "aubergine_africaine",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "chou_vert",
+    "quantite": 0.25,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gombo",
+    "quantite": 6,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "yete",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Pile l'ail, le persil, le piment et un peu de sel : c'est le rof. Farcis-en le poisson entaillé.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais dorer le poisson dans l'huile chaude, puis réserve-le.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans la même huile, fais revenir les oignons, ajoute le concentré délayé dans un peu d'eau, et laisse frire en remuant.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Verse 2 litres d'eau, ajoute les légumes, le yet et le poisson. Laisse mijoter, et retire chaque légume dès qu'il est tendre.",
+    "minuteur": 2400
+   },
+   {
+    "texte": "Retire le poisson. Lave le riz, mets-le dans la sauce (elle doit le couvrir) et cuis à couvert à feu doux.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Sers le riz rouge avec le poisson et les légumes dessus. Gratte le fond : le xooñ croustillant se partage.",
+    "minuteur": null
+   }
+  ],
+  "statut": "validee",
+  "validee_par": "seed-ressource-senegal",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
  }
 ]

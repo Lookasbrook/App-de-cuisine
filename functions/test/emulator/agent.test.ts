@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { FakeProvider } from "../../src/ia/fake.js";
 import { rateAnswer } from "../../src/noterReponse.js";
-import { DAILY_LIMITS, consumeQuota } from "../../src/quota.js";
+import { DAILY_LIMITS, MAX_DAILY_REFUNDS, consumeQuota, refundQuota } from "../../src/quota.js";
 import { askQuestion } from "../../src/repondreQuestion.js";
 import { seedDatabase, seedDemoUsers } from "../../src/seed.js";
 import { deleteAccount } from "../../src/supprimerCompte.js";
@@ -63,6 +63,18 @@ describe("repondreQuestion", () => {
     const ai = new FakeProvider();
     await expect(ask("Combien de citrons ?", ai)).rejects.toMatchObject({ code: "resource-exhausted" });
     expect(ai.requests).toHaveLength(0);
+  });
+  it("rend une question si l'IA échoue, mais 5 fois par jour au plus", async () => {
+    const failing = new FakeProvider({ repondre_question: [new Error("panne")] });
+    for (let i = 0; i < MAX_DAILY_REFUNDS + 3; i++) {
+      await consumeQuota(db, USER, "repondreQuestion");
+      await refundQuota(db, USER, "repondreQuestion");
+    }
+    const quota = (await db.collection("quotas").where("rendus", ">=", 1).get()).docs[0];
+    expect(quota.get("rendus")).toBe(MAX_DAILY_REFUNDS);
+    expect(quota.get("n")).toBe(3);
+    await expect(ask("Panne ?", failing)).rejects.toBeTruthy();
+    expect((await quota.ref.get()).get("n")).toBe(4);
   });
 });
 

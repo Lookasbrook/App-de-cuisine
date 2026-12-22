@@ -87,9 +87,13 @@ export function scoreRecipe(recipe: Recipe, context: ScoringContext): Suggestion
   };
 }
 
-export function rankRecipes(recipes: Recipe[], context: ScoringContext, limit = 3): Suggestion[] {
+/** Small nudge for the cuisines the person loves: feasibility still decides. */
+const FAVOURITE_BONUS = 0.05;
+
+export function rankRecipes(recipes: Recipe[], context: ScoringContext, limit = 3, favourites: Set<string> = new Set()): Suggestion[] {
   return recipes
     .map((recipe) => scoreRecipe(recipe, context))
+    .map((s) => (favourites.has(s.cuisineId) ? { ...s, score: round(s.score + FAVOURITE_BONUS) } : s))
     .sort((a, b) =>
       b.score - a.score || a.manquants.length - b.manquants.length || a.temps - b.temps || a.recetteId.localeCompare(b.recetteId))
     .slice(0, limit);

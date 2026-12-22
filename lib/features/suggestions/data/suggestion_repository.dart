@@ -17,6 +17,7 @@ class FunctionsSuggestionRepository implements SuggestionRepository {
     return Suggestions(
       plats: [for (final p in readMaps(data['plats'])) DishSuggestion.fromMap(p)],
       aucuneRecettePourCuisine: data['aucuneRecettePourCuisine'] == true,
+      ecartes: readInt(data['ecartes']),
     );
   }
 }

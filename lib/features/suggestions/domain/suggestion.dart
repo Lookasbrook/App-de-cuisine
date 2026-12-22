@@ -13,6 +13,7 @@ class DishSuggestion {
     this.remplaces = const {},
     this.aUtiliserVite = const [],
     this.fonctionsManquantes = const [],
+    this.aRetirer = const [],
   });
 
   final String recetteId;
@@ -28,6 +29,9 @@ class DishSuggestion {
   final List<String> aUtiliserVite;
   final List<String> fonctionsManquantes;
 
+  /// Optional ingredients to leave out for this person's allergies or diet.
+  final List<String> aRetirer;
+
   factory DishSuggestion.fromMap(Map<String, dynamic> map) => DishSuggestion(
     recetteId: readString(map['recetteId']),
     cuisineId: readString(map['cuisineId']),
@@ -39,11 +43,15 @@ class DishSuggestion {
     remplaces: {for (final r in readMaps(map['remplaces'])) readString(r['ingredientId']): readString(r['par'])},
     aUtiliserVite: readStrings(map['aUtiliserVite']),
     fonctionsManquantes: readStrings(map['fonctionsManquantes']),
+    aRetirer: readStrings(map['aRetirer']),
   );
 }
 
 class Suggestions {
-  const Suggestions({required this.plats, this.aucuneRecettePourCuisine = false});
+  const Suggestions({required this.plats, this.aucuneRecettePourCuisine = false, this.ecartes = 0});
+
+  /// Dishes left out because of the person's allergies or diet.
+  final int ecartes;
 
   /// Best first, three at most.
   final List<DishSuggestion> plats;
