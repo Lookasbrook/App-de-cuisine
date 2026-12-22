@@ -110,7 +110,7 @@ enum Goal {
   static Goal fromId(Object? id) => values.where((g) => g.id == id).firstOrNull ?? Goal.balanced;
 }
 
-/// What Ribo knows about how this person eats. Stored in users/{uid}.preferences.
+/// What the app knows about how this person eats. Stored in users/{uid}.preferences.
 @immutable
 class FoodProfile {
   const FoodProfile({

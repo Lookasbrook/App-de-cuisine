@@ -268,11 +268,11 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                   )
                 : seen.isEmpty
                 ? context.t(
-                    'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.',
+                    'Aucun aliment reconnu sur la photo. Coche ce que tu as.',
                     'I didn’t recognize any food in the photo. Check what you have.',
                   )
                 : context.t(
-                    'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
+                    'Voici ce que l’IA a reconnu. Décoche ce qui est faux, coche ce qui manque.',
                     'Here’s what I saw. Uncheck what’s wrong, check what’s missing.',
                   ),
             style: Theme.of(context).textTheme.bodyMedium

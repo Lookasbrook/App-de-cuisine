@@ -244,10 +244,10 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                   ),
                   Text(
                     context.t(
-                      'Je réponds seulement avec la fiche${cook == null ? '' : ' de $cook'} et ses précisions. '
-                          'Tes questions, sans ton nom, sont relues par la cuisinière pour m’améliorer.',
-                      'I only answer from ${cook == null ? 'the recipe' : '$cook’s recipe'} and the cook’s notes. '
-                          'Your questions, without your name, are reviewed by the cook to improve me.',
+                      'Les réponses viennent seulement de la fiche${cook == null ? '' : ' de $cook'} et de ses précisions. '
+                          'Tes questions, sans ton nom, sont relues par la cuisinière pour améliorer l’app.',
+                      'Answers only come from ${cook == null ? 'the recipe' : '$cook’s recipe'} and the cook’s notes. '
+                          'Your questions, without your name, are reviewed by the cook to improve the app.',
                     ),
                     style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
                   ),
@@ -299,7 +299,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                       mine: true,
                       child: Text(pending, style: theme.textTheme.bodyLarge?.copyWith(color: p.onLeaf)),
                     ),
-                  if (_busy) ThinkingIndicator(label: context.t('Je relis la fiche…', 'Reading the recipe…')),
+                  if (_busy) ThinkingIndicator(label: context.t('Lecture de la fiche…', 'Reading the recipe…')),
                   if (_error case final error?)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),

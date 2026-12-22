@@ -730,7 +730,7 @@ class CookPainter extends CustomPainter {
     _phone(canvas, u);
   }
 
-  /// Ribo at work: the time runs on the phone, and it speaks.
+  /// The app at work: the time runs on the phone, and it speaks.
   void _phone(Canvas canvas, double u) {
     canvas
       ..save()

@@ -5,21 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/brand.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/voice.dart';
-import '../../../core/widgets/chat.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/chat.dart';
 import '../../capture/data/photo_repository.dart';
 import '../data/ribo_repository.dart';
 import '../domain/ribo_message.dart';
 import '../ribo_chat.dart';
 import 'ribo_cards.dart';
 
-/// Talk with Ribo: what to cook, with what, and let it prepare things in the app.
+/// Finding what to cook: from a photo, a list, a country, or a sentence. Not a character one chats with: a search
+/// whose answers are dishes and things to confirm.
 class RiboScreen extends ConsumerStatefulWidget {
   const RiboScreen({super.key});
 
@@ -142,13 +142,13 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: const BrandMark(size: 32),
+        title: Text(context.t('Cuisiner', 'Cook')),
         actions: [
           if (chat.messages.isNotEmpty)
             IconButton(
-              tooltip: context.t('Nouvelle discussion', 'New chat'),
+              tooltip: context.t('Nouvelle recherche', 'New search'),
               onPressed: chat.busy ? null : ref.read(riboChatProvider.notifier).clear,
-              icon: const Icon(Icons.edit_note_rounded),
+              icon: const Icon(Icons.restart_alt),
             ),
         ],
       ),
@@ -160,7 +160,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
             children: [
               Expanded(
                 child: chat.messages.isEmpty && error == null
-                    ? _Welcome(onAsk: _send)
+                    ? _Welcome(onAsk: _send, photo: ref.watch(photoEnabledProvider))
                     : ListView(
                         controller: _scroll,
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -169,9 +169,10 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                           for (final (index, message) in chat.messages.indexed)
                             _Message(key: ValueKey(index), message: message),
                           if (chat.busy)
-                            ThinkingIndicator(
-                              avatarIcon: Icons.ramen_dining,
-                              label: chat.looking ? context.t('Je regarde ta photo…', 'Looking at your photo…') : null,
+                            _Searching(
+                              chat.looking
+                                  ? context.t('Analyse de la photo…', 'Analysing the photo…')
+                                  : context.t('Recherche en cours…', 'Searching…'),
                             ),
                           if (error != null)
                             Padding(
@@ -215,9 +216,9 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                 maxLength: 500,
                 useSafeArea: false,
                 hintText: _listening
-                    ? context.t('Je t’écoute…', 'I’m listening…')
-                    : context.t('Dis-moi ce que tu as…', 'Tell me what you have…'),
-                sendTooltip: context.t('Envoyer', 'Send'),
+                    ? context.t('À toi de parler…', 'Go ahead, speak…')
+                    : context.t('Ingrédient, envie…', 'Food, craving…'),
+                sendTooltip: context.t('Chercher', 'Search'),
                 onSend: _send,
                 leading: ref.watch(photoEnabledProvider)
                     ? IconButton(
@@ -230,7 +231,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                 trailingExtra: IconButton(
                   tooltip: _listening
                       ? context.t('Arrêter la dictée', 'Stop dictation')
-                      : context.t('Parler à Ribo', 'Talk to Ribo'),
+                      : context.t('Dicter', 'Dictate'),
                   isSelected: _listening,
                   onPressed: chat.busy ? null : _listen,
                   style: IconButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: p.leaf),
@@ -254,34 +255,41 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final mine = message.reply == null;
     final photo = message.photo;
-    final bubble = ChatBubble(
-      mine: mine,
-      avatarIcon: Icons.ramen_dining,
-      child: photo != null
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.memory(
-                Uint8List.fromList(photo),
-                width: 220,
-                height: 220,
-                fit: BoxFit.cover,
-                cacheWidth: 660,
-                semanticLabel: context.t('Ta photo', 'Your photo'),
-                errorBuilder: (_, _, _) => const SizedBox.square(dimension: 80, child: Icon(Icons.image_outlined)),
+    final theme = Theme.of(context);
+    final said = photo != null
+        ? Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 16),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.memory(
+                  Uint8List.fromList(photo),
+                  width: 160,
+                  height: 160,
+                  fit: BoxFit.cover,
+                  cacheWidth: 480,
+                  semanticLabel: context.t('Ta photo', 'Your photo'),
+                  errorBuilder: (_, _, _) => const SizedBox.square(dimension: 80, child: Icon(Icons.image_outlined)),
+                ),
               ),
-            )
-          : Text(
-              message.text,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: mine ? context.palette.onLeaf : null, height: 1.4),
             ),
-    );
+          )
+        : Padding(
+            padding: EdgeInsets.only(top: mine ? 16 : 0, bottom: mine ? 6 : 14),
+            child: Text(
+              message.text,
+              style: mine
+                  ? theme.textTheme.headlineSmall
+                  : theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted, height: 1.4),
+            ),
+          );
     final reply = message.reply;
-    if (reply == null) return bubble;
+    if (reply == null) return said;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Entrance(index: 0, child: bubble),
+        Entrance(index: 0, child: said),
         if (reply.notice.isNotEmpty) _Notice(reply.notice),
         if (reply.dishes.isNotEmpty) Entrance(index: 2, child: RiboDishes(dishes: reply.dishes)),
         for (final (index, action) in reply.actions.indexed)
@@ -294,7 +302,7 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Something Ribo left out for the person's safety.
+/// Something left out for the person's safety.
 class _Notice extends StatelessWidget {
   const _Notice(this.text);
 
@@ -327,46 +335,84 @@ class _DemoNote extends StatelessWidget {
     decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(12)),
     child: Text(
       context.t(
-        'Mode démonstration : Ribo suit des règles simples en attendant sa vraie intelligence.',
-        'Demo mode: Ribo follows simple rules until its real intelligence is switched on.',
+        'Mode démonstration : l’IA n’est pas encore branchée, la recherche suit des règles simples.',
+        'Demo mode: the AI isn’t connected yet, search follows simple rules.',
       ),
       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.mangoInk),
     ),
   );
 }
 
-/// Before the first message: what Ribo can do, as things to tap rather than to read.
+class _Searching extends StatelessWidget {
+  const _Searching(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            minHeight: 5,
+            color: context.palette.leaf,
+            backgroundColor: context.palette.line,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Before the first search: the three ways in, then examples of what can be asked in a sentence.
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onAsk});
+  const _Welcome({required this.onAsk, required this.photo});
 
   final ValueChanged<String> onAsk;
+  final bool photo;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final theme = Theme.of(context);
+    final ways = [
+      if (photo)
+        (
+          Icons.photo_camera_outlined,
+          context.t('Photographier mon frigo', 'Photograph my fridge'),
+          context.t('L’IA reconnaît tes ingrédients, tu confirmes.', 'The AI spots your ingredients, you confirm.'),
+          () => context.push('/photo'),
+        ),
+      (
+        Icons.checklist,
+        context.t('Cocher mes ingrédients', 'Tick my ingredients'),
+        context.t('Puis tu choisis un pays et tu vois les plats.', 'Then pick a country and see the dishes.'),
+        () => context.push('/ingredients?suite=cuisines'),
+      ),
+      (
+        Icons.public,
+        context.t('Partir d’un pays', 'Start from a country'),
+        context.t('Sénégal, Québec, Vietnam, Italie…', 'Senegal, Québec, Vietnam, Italy…'),
+        () => context.go('/explorer'),
+      ),
+    ];
     final ideas = [
-      (Icons.kitchen_outlined, context.t('Que cuisiner avec ce que j’ai ?', 'What can I cook with what I have?')),
-      (Icons.bolt_outlined, context.t('Un plat rapide, moins de 30 minutes', 'Something quick, under 30 minutes')),
-      (Icons.fitness_center, context.t('Je veux prendre de la masse', 'I want to build muscle')),
-      (Icons.block, context.t('Je n’aime pas les champignons', 'I don’t like mushrooms')),
+      context.t('Un plat rapide', 'Something quick'),
+      context.t('J’ai du poulet et du riz', 'I have chicken and rice'),
+      context.t('Riche en protéines', 'High in protein'),
+      context.t('Sans porc', 'No pork'),
     ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
-        const LivingPhoto(photo: 'assets/photos/thieboudienne.jpg', steam: true, aspectRatio: 16 / 9, radius: 24),
-        const SizedBox(height: 20),
-        Text(context.t('On cuisine quoi ?', 'What are we cooking?'), style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text(
-          context.t(
-            'Écris, parle ou envoie une photo. Je trouve le plat, je remplis tes courses et ta cuisine. Tu confirmes toujours.',
-            'Type, talk or send a photo. I find the dish and fill your shopping list and kitchen. You always confirm.',
-          ),
-          style: theme.textTheme.bodyLarge?.copyWith(color: p.muted),
-        ),
+        Text(context.t('Qu’est-ce qu’on cuisine ?', 'What are we cooking?'), style: theme.textTheme.headlineMedium),
         const SizedBox(height: 16),
-        for (final (index, (icon, text)) in ideas.indexed)
+        for (final (index, (icon, title, line, open)) in ways.indexed)
           Entrance(
             index: index + 1,
             child: Padding(
@@ -374,19 +420,36 @@ class _Welcome extends StatelessWidget {
               child: Material(
                 color: p.card,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   side: BorderSide(color: p.line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: Icon(icon, color: p.leaf),
-                  title: Text(text, style: theme.textTheme.titleSmall),
-                  trailing: Icon(Icons.north_east, size: 18, color: p.muted),
-                  onTap: () => onAsk(text),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  leading: Icon(icon, color: p.leaf, size: 28),
+                  title: Text(title, style: theme.textTheme.titleMedium),
+                  subtitle: Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+                  trailing: Icon(Icons.chevron_right, color: p.muted),
+                  onTap: open,
                 ),
               ),
             ),
           ),
+        SectionTitle(context.t('Ou écris ce que tu cherches', 'Or type what you’re after')),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final idea in ideas)
+              ActionChip(
+                label: Text(idea),
+                onPressed: () => onAsk(idea),
+                side: BorderSide(color: p.leaf),
+                backgroundColor: p.card,
+                labelStyle: TextStyle(color: p.leafDeep, fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
       ],
     );
   }

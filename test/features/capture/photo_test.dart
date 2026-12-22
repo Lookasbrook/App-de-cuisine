@@ -84,7 +84,7 @@ void main() {
 
   testWidgets('aucun aliment reconnu : la liste prend le relais', (tester) async {
     await start(tester, (p) => p.detection = const Detection(ingredientIds: []));
-    expect(find.textContaining('Je n’ai reconnu aucun aliment'), findsOneWidget);
+    expect(find.textContaining('Aucun aliment reconnu'), findsOneWidget);
   });
 
   testWidgets('panne de l’IA : message et liste à cocher', (tester) async {

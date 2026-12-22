@@ -47,11 +47,7 @@ class FunctionsPhotoRepository implements PhotoRepository {
           reason: 'acces_refuse',
         );
       }
-      throw const Failure(
-        'Je n’arrive pas à ouvrir l’appareil photo.',
-        en: 'I can’t open the camera.',
-        reason: 'appareil',
-      );
+      throw const Failure('L’appareil photo ne s’ouvre pas.', en: 'I can’t open the camera.', reason: 'appareil');
     }
   }
 

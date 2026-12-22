@@ -3,17 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../app/l10n/lang.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
-import '../../../app/brand.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../onboarding/ui/widgets/cook_scene.dart';
-import '../../onboarding/ui/widgets/table_page.dart';
+import '../arrival.dart';
 import '../auth_providers.dart';
 import '../domain/auth_repository.dart';
+import 'entry_page.dart';
+import 'provider_buttons.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -26,7 +27,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _creating = false;
   bool _hidePassword = true;
   bool _busy = false;
   String? _error;
@@ -38,17 +38,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
-  Future<void> _run(String method, Future<void> Function(AuthRepository auth) action, {bool signUp = false}) async {
+  Future<void> _run(String method, Future<void> Function(AuthRepository auth) action) async {
     setState(() {
       _busy = true;
       _error = null;
     });
+    // Google and Apple may open a new account from here: its welcome is the same.
+    final arrival = ref.read(arrivalProvider.notifier)..expect('');
     try {
       await action(ref.read(authRepositoryProvider));
-      ref.read(analyticsProvider).log(signUp ? 'inscription_reussie' : 'connexion_reussie', {'methode': method});
+      ref.read(analyticsProvider).log('connexion_reussie', {'methode': method});
     } on SignInCancelled {
       // The user closed the window: nothing to report.
+      arrival.forget();
     } catch (error) {
+      arrival.forget();
       if (mounted) setState(() => _error = failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -58,17 +62,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   void _submit() {
     if (!_form.currentState!.validate()) return;
     final (email, password) = (_email.text.trim(), _password.text);
-    _run(
-      'courriel',
-      (auth) => _creating ? auth.signUp(email, password) : auth.signIn(email, password),
-      signUp: _creating,
-    );
+    _run('courriel', (auth) => auth.signIn(email, password));
   }
 
-  void _toggleMode() => setState(() {
-    _creating = !_creating;
-    _error = null;
-  });
+  void _create() {
+    final uri = GoRouterState.of(context).uri;
+    context.go(uri.replace(path: '/creer-compte').toString());
+  }
 
   Future<void> _reset() async {
     final email = _email.text.trim();
@@ -99,12 +99,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final config = ref.watch(appConfigProvider);
-    return TablePage(
-      share: 0.29,
-      sheet: true,
-      stage: const CookScene(act: CookAct.toss, loops: 4),
-      over: Text(appName, style: theme.textTheme.headlineSmall?.copyWith(color: context.palette.onHero)),
+    return EntryPage(
+      title: context.t('Content de te revoir', 'Good to see you again'),
+      line: context.t('Ta cuisine t’attend.', 'Your kitchen is waiting.'),
       child: Form(
         key: _form,
         // After a failed submit, an error clears as soon as the field is fixed.
@@ -113,23 +110,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                _creating
-                    ? context.t('Crée ton compte', 'Create your account')
-                    : context.t('Content de te revoir', 'Good to see you again'),
-                style: theme.textTheme.displaySmall,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _creating
-                    ? context.t(
-                        'Ta cuisine, tes allergies et tes plats préférés te suivent partout.',
-                        'Your kitchen, your allergies and your favourite dishes follow you.',
-                      )
-                    : context.t('Ta cuisine t’attend.', 'Your kitchen is waiting.'),
-                style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
-              ),
-              const SizedBox(height: 24),
+              if (ref.watch(appConfigProvider).quickSignIn) ...[
+                ProviderButtons(onChosen: _busy ? null : _run),
+                const OrLine(),
+              ],
               TextFormField(
                 controller: _email,
                 enabled: !_busy,
@@ -148,10 +132,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 controller: _password,
                 enabled: !_busy,
                 obscureText: _hidePassword,
-                autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
+                autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(
                   labelText: context.t('Mot de passe', 'Password'),
-                  helperText: _creating ? context.t('8 caractères ou plus.', '8 characters or more.') : null,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: _hidePassword
@@ -162,11 +145,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
                 onFieldSubmitted: (_) => _submit(),
-                validator: (value) => (value ?? '').isEmpty
-                    ? context.t('Écris ton mot de passe.', 'Enter your password.')
-                    : (_creating && value!.length < 8
-                          ? context.t('8 caractères ou plus.', '8 characters or more.')
-                          : null),
+                validator: (value) =>
+                    (value ?? '').isEmpty ? context.t('Écris ton mot de passe.', 'Enter your password.') : null,
               ),
               if (_error != null)
                 Padding(
@@ -184,58 +164,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2.5, color: context.palette.onLeaf),
                       )
-                    : Text(
-                        _creating
-                            ? context.t('Créer mon compte', 'Create my account')
-                            : context.t('Me connecter', 'Sign in'),
-                      ),
+                    : Text(context.t('Me connecter', 'Sign in')),
               ),
               TextButton(
-                onPressed: _busy ? null : _toggleMode,
-                child: Text(
-                  _creating
-                      ? context.t('J’ai déjà un compte', 'I already have an account')
-                      : context.t('Créer un compte', 'Create an account'),
-                ),
+                onPressed: _busy ? null : _reset,
+                child: Text(context.t('Mot de passe oublié', 'Forgot password')),
               ),
-              if (!_creating)
-                TextButton(
-                  onPressed: _busy ? null : _reset,
-                  child: Text(context.t('Mot de passe oublié', 'Forgot password')),
-                ),
-              if (config.googleSignIn || config.appleSignIn) ...[
-                const SizedBox(height: 16),
-                Row(
-                  spacing: 12,
-                  children: [
-                    const Expanded(child: Divider()),
-                    Text(context.t('ou', 'or'), style: theme.textTheme.bodySmall),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (config.googleSignIn)
-                  // Google's light button: white, grey outline, the official G unaltered (assets/brand/README.md).
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF1F1F1F),
-                      side: const BorderSide(color: Color(0xFF747775)),
-                    ),
-                    onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),
-                    icon: Image.asset('assets/brand/google-g.png', width: 20, height: 20, excludeFromSemantics: true),
-                    label: Text(context.t('Continuer avec Google', 'Continue with Google')),
-                  ),
-                if (config.googleSignIn && config.appleSignIn) const SizedBox(height: 12),
-                // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
-                if (config.appleSignIn)
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
-                    onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
-                    icon: const Icon(Icons.apple, size: 22),
-                    label: Text(context.t('Continuer avec Apple', 'Continue with Apple')),
-                  ),
-              ],
+              OutlinedButton(
+                onPressed: _busy ? null : _create,
+                child: Text(context.t('Créer un compte', 'Create an account')),
+              ),
             ],
           ),
         ),

@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
 
-/// Ribo prepares, the person confirms: nothing changes in the app before a tap.
+/// The app prepares, the person confirms: nothing changes in the app before a tap.
 void main() {
   late FakeRibo ribo;
   late FakeKitchen kitchen;
@@ -51,7 +51,7 @@ void main() {
   Future<void> say(WidgetTester tester, String text, RiboReply reply) async {
     ribo.next = reply;
     await tester.enterText(find.byType(TextField), text);
-    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.tap(find.byTooltip('Chercher'));
     await tester.pumpAndSettle();
   }
 
@@ -116,7 +116,7 @@ void main() {
     expect(ribo.asked.last.history, 2, reason: 'la discussion suit');
   });
 
-  testWidgets('ce que Ribo écarte pour une allergie se voit, sans repartir avec la discussion', (tester) async {
+  testWidgets('ce qui est écarté pour une allergie se voit, sans repartir avec la discussion', (tester) async {
     await show(tester);
     await say(
       tester,
@@ -160,13 +160,13 @@ void main() {
     expect(ribo.asked.last.history, 0);
   });
 
-  testWidgets('mode démonstration annoncé ; nouvelle discussion vide tout', (tester) async {
+  testWidgets('mode démonstration annoncé ; nouvelle recherche vide tout', (tester) async {
     await show(tester);
     await say(tester, 'Bonjour', const RiboReply(message: 'Salut !', demo: true));
     expect(find.textContaining('Mode démonstration'), findsOneWidget);
-    await tester.tap(find.byTooltip('Nouvelle discussion'));
+    await tester.tap(find.byTooltip('Nouvelle recherche'));
     await tester.pumpAndSettle();
-    expect(find.text('On cuisine quoi ?'), findsOneWidget);
+    expect(find.text('Qu’est-ce qu’on cuisine ?'), findsOneWidget);
   });
 
   test('un profil illisible ne remplace jamais le profil enregistré', () async {

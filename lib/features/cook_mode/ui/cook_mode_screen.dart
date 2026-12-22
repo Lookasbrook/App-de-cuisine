@@ -489,7 +489,7 @@ class _FinishedState extends ConsumerState<_Finished> {
                 Text(
                   context.t(
                     'Coche ce que tu as fini : je le retire de ta cuisine.',
-                    'Check what you used up: I’ll remove it from your kitchen.',
+                    'Check what you used up: it leaves your kitchen.',
                   ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),

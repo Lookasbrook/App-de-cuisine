@@ -47,7 +47,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 
 - Chaque recette et chaque cuisine peut avoir une `photo` : un fichier de l'app (`assets/photos/…`) ou une image `https`. Rien d'autre n'est accepté, ni par le serveur (`parsePhoto`) ni par les règles Firestore.
 - `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, un fond dégradé feuille-mangue avec une icône la remplace. Jamais d'image cassée.
-- Où : en tête des cartes de plats (4:3 pour le plus faisable, 16:9 pour les autres), en tête de la fiche, sur la page d'un pays, dans les réponses de Ribo.
+- Où : en tête des cartes de plats (4:3 pour le plus faisable, 16:9 pour les autres), en tête de la fiche, sur la page d'un pays, dans les résultats de « Cuisiner ».
 - `LivingPhoto` : la photo s'approche lentement une seule fois et les plats chauds fument. Rien ne bouge si le téléphone demande moins d'animations.
 - Toutes les photos passent par `tool/dish_photos.py` : même cadrage 4:3, même lumière, un peu plus chaude. La liste choisie à l'œil est dans `tool/dish_photos.json`. Un plat sans photo juste garde le fond dégradé : mieux vaut pas de photo qu'un autre plat.
 - Les photos de démo viennent de Wikimedia Commons, sous licence libre ; auteur et licence dans `assets/photos/CREDITS.md` et dans l'app (Profil, « Crédits des photos »). Chaque photo est regardée avant d'être ajoutée, et elle montre le plat annoncé (un yassa au poulet, pas au mouton). Avant la sortie, chaque cuisine pourra les remplacer par les photos de sa cuisinière.
@@ -111,3 +111,10 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 ## Premiers écrans : la scène de cuisine
 
 Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) : elle fait sauter des légumes (langue, connexion, fin des questions, accueil), coupe une carotte (présentation 1), remue pendant que le téléphone compte (présentation 3). Tout est dessiné par le code. Quelques boucles, puis repos ; un toucher la relance ; image fixe si le téléphone demande moins d'animations. La marmite 3D a été retirée : elle faisait « généré par IA » (Guy, 22 décembre 2026). Les photos de plats montrent toujours la nourriture seule. Les pays apparaissent mélangés d'un continent à l'autre, jamais par ordre alphabétique.
+
+## Logo, connexion et ton (22 décembre 2026)
+
+- **Logo** : un bol crème et une forme mangue qui en sort, sur le vert de la marque. Deux formes, deux couleurs, lisible à 24 px. `lib/app/mark.dart` et `tool/make_icon.py` partagent les mêmes nombres ; le script écrit toutes les tailles.
+- **Connexion et création de compte** (`entry_page.dart`) : fond clair, logo, titre, boutons. **Aucune image derrière** (demande de Guy). Google et Apple d'abord, le courriel ensuite.
+- **Présentation** : ce qu'est l'app sur de vrais plats, puis trois étapes (montrer ce qu'on a, choisir un pays, cuisiner pas à pas).
+- **Ribo est le nom de l'app, pas un personnage** : pas de « je », pas de bulles, pas d'avatar. On écrit « l'app » ou « l'IA ». L'onglet du milieu est une recherche de plats.

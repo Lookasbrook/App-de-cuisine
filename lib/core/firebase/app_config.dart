@@ -26,6 +26,8 @@ class AppConfig {
   /// Sign in with Apple is native on iPhone only; Android and the web would need an Apple Services ID.
   bool get appleSignIn => isEmulator || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
+  bool get quickSignIn => googleSignIn || appleSignIn;
+
   static const _values = {
     'APP_ENV': String.fromEnvironment('APP_ENV'),
     'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),

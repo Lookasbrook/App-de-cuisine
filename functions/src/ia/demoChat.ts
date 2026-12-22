@@ -96,8 +96,8 @@ export function demoChat(data: ChatContent): Answer {
 
   if (says(/ (maigrir|minceur|perdre du poid|perdre du ventre|lose weight|slim|weight loss) /)) {
     return answer(
-      t("Je ne fais pas de régime pour maigrir : parles-en à un professionnel de la santé. Je peux par contre te trouver un bon plat maison.",
-        "I don’t do weight-loss diets: a health professional is the right person. I can still find you a good homemade dish."),
+      t("Pas de régime pour maigrir ici : parles-en à un professionnel de la santé. Pour un bon plat maison, il y a le choix.",
+        "No weight-loss diets here: a health professional is the right person. For a good homemade dish, there is plenty."),
       { suggestions: ideas },
     );
   }
@@ -111,8 +111,8 @@ export function demoChat(data: ChatContent): Answer {
       );
     }
     return answer(
-      t("C’est important. Je peux l’ajouter à tes allergies : aucun plat qui en contient ne te sera proposé. Vérifie quand même les étiquettes.",
-        "That matters. I can add it to your allergies: no dish containing it will be suggested. Still check the labels."),
+      t("À ajouter à tes allergies ? Aucun plat qui en contient ne te sera proposé. Vérifie quand même les étiquettes.",
+        "Add it to your allergies? No dish containing it will be suggested. Still check the labels."),
       { actions: [{ type: "allergie", ids: allergies }] },
     );
   }
@@ -120,7 +120,7 @@ export function demoChat(data: ChatContent): Answer {
     : says(/ (san porc|halal|no pork|sans porc|pa de porc|pas de porc) /) ? "sans_porc" : null;
   if (diet) {
     return answer(
-      t("Je peux régler ton alimentation pour que tous les plats la respectent.", "I can set your diet so that every dish respects it."),
+      t("Confirme, et tous les plats respecteront ton alimentation.", "Confirm, and every dish will respect your diet."),
       { actions: [{ type: "regime", valeur: diet }] },
     );
   }
@@ -131,21 +131,21 @@ export function demoChat(data: ChatContent): Answer {
       first
         ? t(`Voici les plats les plus riches en protéines. ${first.titre} : environ ${first.proteines} g par portion, c’est une estimation.`,
           `Here are the dishes highest in protein. ${first.titre}: about ${first.proteines} g per serving, as an estimate.`)
-        : t("Je n’ai pas encore de plat validé qui te convienne.", "I don’t have a checked dish that suits you yet."),
+        : t("Pas encore de plat validé qui te convienne.", "No checked dish suits you yet."),
       { plats: top(rich), actions: data.objectif === "prise_de_masse" ? [] : [{ type: "objectif", valeur: "prise_de_masse" }] },
     );
   }
   if (ids.length > 0) {
     if (says(/ (n ai plu|plu de|fini|termine|out of|ran out|no more|jete) /)) {
-      return answer(t(`Je peux retirer de ta cuisine : ${names(ids)}. Et l’ajouter à tes courses.`, `I can take out of your kitchen: ${names(ids)}. And add it to your shopping list.`),
+      return answer(t(`À retirer de ta cuisine : ${names(ids)}. À ajouter à tes courses aussi ?`, `To take out of your kitchen: ${names(ids)}. Add it to your shopping list too?`),
         { actions: [{ type: "retirer_cuisine", ids }, { type: "ajouter_courses", ids }] });
     }
     if (says(/ (n aime pa|n aime pas|mange pa|mange pas|deteste|evite|don t like|don t eat|hate|avoid) /)) {
-      return answer(t(`Compris. Je peux écarter tous les plats avec : ${saidNames}.`, `Got it. I can leave out every dish with: ${saidNames}.`),
+      return answer(t(`À écarter : tous les plats avec : ${saidNames}.`, `To leave out: every dish with: ${saidNames}.`),
         { actions: [{ type: "exclure", ids: [...new Set([...groups.flat(), ...carrying(mentions)])] }] });
     }
     if (says(/ (achete\w*|acheter|course|liste|buy|shopping|grocer\w*) /)) {
-      return answer(t(`Je peux ajouter à tes courses : ${names(ids)}.`, `I can add to your shopping list: ${names(ids)}.`), { actions: [{ type: "ajouter_courses", ids }] });
+      return answer(t(`À ajouter à tes courses : ${names(ids)}.`, `To add to your shopping list: ${names(ids)}.`), { actions: [{ type: "ajouter_courses", ids }] });
     }
     const using = data.plats.map((p) => ({ p, hits: groups.filter((g) => g.some((id) => p.ingredients.includes(id))).length }))
       .filter((x) => x.hits > 0).sort((a, b) => b.hits - a.hits).map((x) => x.p);
@@ -153,12 +153,12 @@ export function demoChat(data: ChatContent): Answer {
     return answer(
       using.length > 0
         ? t(`Voici des idées de plats avec : ${saidNames}.`, `Here are dish ideas with: ${saidNames}.`)
-        : t(`Je n’ai pas encore de recette validée avec : ${saidNames}. Je préfère te le dire que d’en inventer une.`, `I don’t have a checked recipe with ${saidNames} yet. I’d rather tell you than make one up.`),
+        : t(`Pas encore de recette validée avec : ${saidNames}. L’app n’en invente pas.`, `No checked recipe with ${saidNames} yet. The app doesn’t make them up.`),
       { plats: top(using), actions: owns ? [{ type: "ajouter_cuisine", ids }] : [], suggestions: using.length > 0 ? [] : ideas },
     );
   }
   if (says(/ (photo|camera|picture|scanne\w*|scan) /)) {
-    return answer(t("Prends ton frigo ou tes courses en photo : je reconnais les ingrédients et tu confirmes.", "Take a photo of your fridge or groceries: I spot the ingredients and you confirm."),
+    return answer(t("Prends ton frigo ou tes courses en photo : l’IA reconnaît les ingrédients et tu confirmes.", "Take a photo of your fridge or groceries: the AI spots the ingredients and you confirm."),
       { actions: [{ type: "ouvrir", valeur: "photo" }] });
   }
   const country = named(data.message, data.cuisines)[0];
@@ -166,13 +166,13 @@ export function demoChat(data: ChatContent): Answer {
     const dishes = data.plats.filter((p) => p.cuisineId === country);
     return answer(
       dishes.length > 0 ? t("Bon choix ! Voici par quoi commencer.", "Good choice! Here is where to start.")
-        : t("Je n’ai pas encore de plat validé pour toi dans cette cuisine, mais tu peux voir ses spécialités.", "I don’t have a checked dish for you in this cuisine yet, but you can see its specialities."),
+        : t("Pas encore de plat validé pour toi dans cette cuisine, mais tu peux voir ses spécialités.", "No checked dish for you in this cuisine yet, but you can see its specialities."),
       { plats: top(dishes), actions: [{ type: "ouvrir", valeur: `pays:${country}` }] },
     );
   }
   if (says(/ (course|shopping) /)) return answer(t("Voici ta liste de courses.", "Here is your shopping list."), { actions: [{ type: "ouvrir", valeur: "courses" }] });
   if (data.plats.length === 0) {
-    return answer(t("Je n’ai pas encore de plat validé qui te convienne. Regarde les cuisines : de nouveaux plats arrivent.", "I don’t have a checked dish that suits you yet. Have a look at the cuisines: new dishes are coming."),
+    return answer(t("Pas encore de plat validé qui te convienne. Regarde les cuisines : de nouveaux plats arrivent.", "No checked dish suits you yet. Have a look at the cuisines: new dishes are coming."),
       { actions: [{ type: "ouvrir", valeur: "explorer" }] });
   }
   if (says(/ (rapide|vite|presse|quick|fast|hurry|minute|min) /)) {
@@ -186,13 +186,13 @@ export function demoChat(data: ChatContent): Answer {
     );
   }
   if (says(/ (bonjour|salut|bonsoir|allo|hello|hi|hey) /) && said.trim().split(" ").length <= 3) {
-    return answer(t("Bonjour ! Dis-moi ce que tu as, ce dont tu as envie, ou le temps que tu as.", "Hi! Tell me what you have, what you feel like, or how much time you have."), { suggestions: ideas });
+    return answer(t("Écris un ingrédient, une envie, ou le temps que tu as.", "Type an ingredient, a craving, or how much time you have."), { suggestions: ideas });
   }
   if (says(/ (manger|mange|cuisiner|cuisine|plat|recette|repa|diner|souper|dejeuner|faim|envie|idee|frigo|j ai|eat|cook|dish|recipe|dinner|lunch|hungry|idea|fridge|have) /)) {
     const best = data.plats[0]!;
     return answer(
       data.frigo.length === 0
-        ? t("Ta cuisine est encore vide, alors voici des valeurs sûres. Une photo de ton frigo et je serai plus précis.", "Your kitchen is still empty, so here are safe bets. One photo of your fridge and I’ll be more precise.")
+        ? t("Ta cuisine est encore vide, alors voici des valeurs sûres. Une photo de ton frigo, et ce sera plus précis.", "Your kitchen is still empty, so here are safe bets. One photo of your fridge makes it more precise.")
         : best.manquants.length === 0
           ? t(`${best.titre} : tu as tout ce qu’il faut.`, `${best.titre}: you have everything you need.`)
           : t(`Le plus proche de ce que tu as : ${best.titre}. Il te manque : ${names(best.manquants.slice(0, 3))}.`, `Closest to what you have: ${best.titre}. You’re missing ${names(best.manquants.slice(0, 3))}.`),
@@ -203,5 +203,5 @@ export function demoChat(data: ChatContent): Answer {
       },
     );
   }
-  return answer(t("Je n’ai pas bien compris. Je parle surtout de cuisine : un ingrédient, un pays, une envie ?", "I didn’t quite get that. I mostly talk about cooking: an ingredient, a country, a craving?"), { suggestions: ideas });
+  return answer(t("Rien trouvé. Essaie un ingrédient, un pays ou une envie.", "Nothing found. Try an ingredient, a country or a craving."), { suggestions: ideas });
 }

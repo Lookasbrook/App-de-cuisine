@@ -27,8 +27,8 @@ class FunctionsRiboRepository implements RiboRepository {
     final reply = RiboReply.fromMap(Map<String, dynamic>.from(result.data! as Map));
     if (reply.message.trim().isEmpty) {
       throw const Failure(
-        'Ribo ne répond pas en ce moment. Réessaie dans un instant.',
-        en: 'Ribo isn’t answering right now. Try again in a moment.',
+        'La recherche ne répond pas en ce moment. Réessaie dans un instant.',
+        en: 'Search isn’t answering right now. Try again in a moment.',
         reason: 'ia_indisponible',
       );
     }

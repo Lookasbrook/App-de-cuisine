@@ -21,7 +21,7 @@ import '../domain/food_profile.dart';
 import '../reminder_planner.dart';
 import 'food_choices.dart';
 
-/// Everything about the person: how they eat, when Ribo checks in, language and account.
+/// Everything about the person: how they eat, when it reminds them, language and account.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -200,7 +200,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       profile.nom.isEmpty ? context.t('Ajouter mon prénom', 'Add my first name') : profile.nom,
                       style: theme.textTheme.titleMedium,
                     ),
-                    subtitle: Text(food.level?.labelIn(lang) ?? context.t('Cuisinier·ère Ribo', 'Ribo cook')),
+                    subtitle: Text(food.level?.labelIn(lang) ?? context.t('Cuisine à la maison', 'Home cook')),
                     trailing: Icon(Icons.edit_outlined, color: p.muted),
                     onTap: () => _editName(profile, session.uid),
                   ),
@@ -218,8 +218,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onTap: () => _edit<Set<Allergen>>(
                         title: context.t('Mes allergies', 'My allergies'),
                         subtitle: context.t(
-                          'Ribo ne te proposera jamais un plat qui en contient.',
-                          'Ribo will never suggest a dish that contains them.',
+                          'Les plats qui en contiennent sont écartés.',
+                          'Dishes that contain them are left out.',
                         ),
                         initial: food.allergies,
                         builder: (value, set) => AllergyPicker(selected: value, onChanged: set),
@@ -373,7 +373,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     _Row(
                       icon: Icons.play_circle_outline,
                       title: context.t('Revoir la présentation', 'Watch the intro again'),
-                      value: context.t('Ce que Ribo fait pour toi', 'What Ribo does for you'),
+                      value: context.t('Comment ça marche', 'How it works'),
                       onTap: () => context.push('/decouvrir?revoir=1'),
                     ),
                     _Row(
@@ -468,10 +468,10 @@ class _LanguageSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Text(context.t('Langue de Ribo', 'Ribo’s language'), style: theme.textTheme.headlineSmall),
+            Text(context.t('Langue de l’app', 'App language'), style: theme.textTheme.headlineSmall),
             for (final (lang, line) in [
-              (Lang.fr, 'Les recettes, Ribo et les rappels en français'),
-              (Lang.en, 'Recipes, Ribo and reminders in English'),
+              (Lang.fr, 'L’app et les rappels en français'),
+              (Lang.en, 'The app and reminders in English'),
             ])
               Material(
                 color: lang == current ? p.leafSoft : p.card,

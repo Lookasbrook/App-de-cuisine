@@ -27,8 +27,8 @@ class ReminderPlanner {
       'With what’s left in your fridge, here’s what you could eat.',
     ),
     [final one] => lang.t(
-      '$one est à utiliser vite : Ribo a un plat pour ça.',
-      '$one should be used soon: Ribo has a dish for it.',
+      '$one est à utiliser vite : un plat t’attend.',
+      '$one should be used soon: a dish is waiting.',
     ),
     [final a, final b, ...] => lang.t(
       '$a et $b sont à utiliser vite : voici ce que tu pourrais manger.',
@@ -50,7 +50,7 @@ class ReminderPlanner {
           id: 0, // numbered below, once sorted: never two alerts on one id
           at: at,
           title: lang.t('À utiliser demain : $name', 'Use tomorrow: $name'),
-          body: lang.t('Ouvre Ribo pour un plat qui l’utilise.', 'Open Ribo for a dish that uses it.'),
+          body: lang.t('Ouvre l’app pour un plat qui l’utilise.', 'Open the app for a dish that uses it.'),
         ),
       );
     }

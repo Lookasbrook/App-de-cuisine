@@ -81,12 +81,12 @@ class _AppShellState extends ConsumerState<AppShell> {
               selectedIcon: Icon(Icons.public, color: p.leaf),
               label: context.t('Explorer', 'Explore'),
             ),
-            // Ribo in the middle, always coloured: the quickest way to anything in the app.
+            // In the middle, always coloured: from an ingredient or a craving to a dish.
             NavigationDestination(
-              icon: const _RiboIcon(),
-              selectedIcon: const _RiboIcon(selected: true),
-              label: 'Ribo',
-              tooltip: context.t('Discuter avec Ribo', 'Chat with Ribo'),
+              icon: const _CookIcon(),
+              selectedIcon: const _CookIcon(selected: true),
+              label: context.t('Cuisiner', 'Cook'),
+              tooltip: context.t('Trouver quoi cuisiner', 'Find what to cook'),
             ),
             NavigationDestination(
               icon: const Icon(Icons.kitchen_outlined),
@@ -113,8 +113,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-class _RiboIcon extends StatelessWidget {
-  const _RiboIcon({this.selected = false});
+class _CookIcon extends StatelessWidget {
+  const _CookIcon({this.selected = false});
 
   final bool selected;
 
@@ -125,7 +125,7 @@ class _RiboIcon extends StatelessWidget {
       decoration: BoxDecoration(color: selected ? p.leaf : p.mango, shape: BoxShape.circle),
       child: Padding(
         padding: const EdgeInsets.all(5),
-        child: Icon(Icons.ramen_dining, size: 20, color: selected ? p.onLeaf : p.onMango),
+        child: Icon(Icons.soup_kitchen_outlined, size: 20, color: selected ? p.onLeaf : p.onMango),
       ),
     );
   }

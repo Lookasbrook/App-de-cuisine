@@ -29,7 +29,7 @@ class Profile {
   final Roles roles;
   final FoodProfile food;
 
-  /// A new account that has not told Ribo how it eats yet: the welcome conversation comes first.
+  /// A new account that has not said how it eats yet: the questions come first.
   final bool needsWelcome;
 
   Profile copyWith({String? nom, FoodProfile? food, bool? needsWelcome}) => Profile(

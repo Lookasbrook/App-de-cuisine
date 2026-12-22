@@ -27,9 +27,12 @@ class FirebaseAuthRepository implements AuthRepository {
   Stream<Profile> watchProfile(String uid) => _user(uid).snapshots().asyncMap((snapshot) async {
     final data = snapshot.data();
     if (data == null) {
-      // First sign-in, whatever the method. Merge: the server may be writing roles.
+      // First sign-in, whatever the method; Google and Apple already know the name. Merge: the server may be writing roles.
       if (!snapshot.metadata.isFromCache) {
-        await _user(uid).set({'nom': '', 'preferences': <String, Object>{}}, SetOptions(merge: true));
+        await _user(uid).set({
+          'nom': (_auth.currentUser?.displayName ?? '').trim().split(' ').first,
+          'preferences': <String, Object>{},
+        }, SetOptions(merge: true));
       }
       return missingProfile(fromCache: snapshot.metadata.isFromCache);
     }
@@ -49,7 +52,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithApple() => _guard(() {
-    final provider = AppleAuthProvider()..addScope('email');
+    final provider = AppleAuthProvider()
+      ..addScope('email')
+      ..addScope('name');
     return kIsWeb ? _auth.signInWithPopup(provider) : _auth.signInWithProvider(provider);
   });
 

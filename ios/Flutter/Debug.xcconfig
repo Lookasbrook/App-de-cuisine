@@ -1,2 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+// Where Google sign-in comes back to. The real value is local: ios/Flutter/Google.xcconfig, git-ignored.
+GOOGLE_REVERSED_CLIENT_ID=com.example.appcuisine
+#include? "Google.xcconfig"

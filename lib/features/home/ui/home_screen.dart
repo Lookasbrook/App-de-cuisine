@@ -150,8 +150,8 @@ class _Hero extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               context.t(
-                'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.',
-                'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
+                'Montre ce que tu as : 3 plats faisables, validés par de vraies cuisinières.',
+                'Show what you have: 3 dishes you can make, checked by real home cooks.',
               ),
               style: theme.textTheme.bodyLarge?.copyWith(color: p.heroSub),
             ),
@@ -262,8 +262,8 @@ class _KitchenSummary extends ConsumerWidget {
               Text(
                 count == 0
                     ? context.t(
-                        'Ta cuisine est vide. Dis-moi ce que tu as.',
-                        'Your kitchen is empty. Tell me what you have.',
+                        'Ta cuisine est vide. Ajoute ce que tu as.',
+                        'Your kitchen is empty. Add what you have.',
                       )
                     : context.t('$count ingrédient${count > 1 ? 's' : ''}', '$count ingredient${count > 1 ? 's' : ''}'),
                 style: count == 0 ? theme.textTheme.bodyLarge : theme.textTheme.titleMedium,

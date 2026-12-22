@@ -180,7 +180,7 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
         Icons.block,
         context.t('Tu n’en manges pas', 'You don’t eat it'),
         context.t('Ne plus m’en proposer', 'Stop suggesting it'),
-        context.t('Je ne t’en proposerai plus', 'I won’t suggest it again'),
+        context.t('Ces plats seront écartés', 'These dishes will be left out'),
       ),
       RiboActionKind.allergy => (
         Icons.health_and_safety_outlined,

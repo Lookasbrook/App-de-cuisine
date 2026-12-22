@@ -19,15 +19,16 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Éditeur | `/ressource/recette/:id` (`nouvelle` pour créer) | ressource, admin |
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
-| Bienvenue (conversation avec Ribo) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
+| Créer un compte ➕ | `/creer-compte` | public ; Google, Apple (iPhone) ou courriel en 3 étapes, puis « Ton compte est prêt » |
+| Bienvenue (six questions) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
 | Explorer ➕ | `/explorer` (onglet) | compte |
 | Courses ➕ | `/courses` (onglet) | compte |
-| Ribo ➕ | `/ribo` (onglet du milieu) | compte |
+| Cuisiner ➕ | `/ribo` (onglet du milieu) | compte |
 | Un pays et ses plats ➕ | `/cuisine/:id` | compte |
 | Profil ➕ | `/profil` (avatar de l'accueil) | compte |
 | Crédits des photos ➕ | `/credits` | compte |
 
-Barre d'onglets ➕ : Accueil, Explorer, Ribo, Ma cuisine, Courses (pastille du nombre à acheter). `/bienvenue?refaire=1` relance la conversation d'accueil depuis le Profil. Toucher l'onglet ouvert le ramène à son début.
+Barre d'onglets ➕ : Accueil, Explorer, Cuisiner, Ma cuisine, Courses (pastille du nombre à acheter). `/bienvenue?refaire=1` relance les questions d'accueil depuis le Profil. Toucher l'onglet ouvert le ramène à son début.
 
 Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le chargement des rôles, un écran d'attente s'affiche : ni l'écran protégé, ni une redirection trop tôt.
 
@@ -40,7 +41,7 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Installation | bulle d'attente | première question | « Je n'arrive pas à répondre », réessayer ou remplir à la main | `installation_commencee`, `installation_etape` (etape), `installation_confirmee`, `appareil_ajoute` (perso) |
 | Ma cuisine | indicateur | par zone : « Rien ici » ; aucune config : proposer l'installation | réessayer | `ma_cuisine_vue` (articles), `article_retire`, `equipement_modifie` |
 | Photo (l'appareil s'ouvre tout de suite) | aperçu balayé par une lumière et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, ignores), `photo_echouee` (raison) |
-| Ribo | « Ribo réfléchit », « Je regarde ta photo… » | quatre idées à toucher | message gardé et « Réessayer » | `ribo_message` (longueur), `ribo_reponse` (plats, actions), `ribo_action` (type, nb), `ribo_echec` (raison) |
+| Cuisiner | « Recherche en cours… », « Analyse de la photo… » | trois façons de commencer et quatre idées | message gardé et « Réessayer » | `ribo_message` (longueur), `ribo_reponse` (plats, actions), `ribo_action` (type, nb), `ribo_echec` (raison) |
 | Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) |
 | Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
 | Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang) |

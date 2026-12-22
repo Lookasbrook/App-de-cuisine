@@ -155,7 +155,7 @@ void main() {
       ),
     );
     await open(tester, '/plats?cuisine=senegal');
-    expect(find.textContaining('d’en inventer une'), findsOneWidget);
+    expect(find.textContaining('L’app n’en invente pas'), findsOneWidget);
 
     await open(tester, '/');
     suggestions

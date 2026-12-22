@@ -55,7 +55,7 @@ describe("Ribo, moteur de démonstration", () => {
     expect(say("Un plat du Sénégal").actions).toEqual([{ type: "ouvrir", valeur: "pays:senegal" }]);
     expect(say("What can I eat tonight?", "en").plats).toHaveLength(3);
     expect(say("Quelle est la capitale du Pérou")).toMatchObject({ plats: [], actions: [] });
-    expect(say("Que cuisiner ?", "fr", { plats: [] }).message).toContain("pas encore");
+    expect(say("Que cuisiner ?", "fr", { plats: [] }).message).toContain("Pas encore");
   });
 });
 

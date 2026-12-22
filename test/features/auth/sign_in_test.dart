@@ -32,7 +32,7 @@ void main() {
     expect(analytics.events, contains('connexion_reussie'));
   });
 
-  testWidgets('formulaire invalide et mot de passe trop court : rien n’est envoyé', (tester) async {
+  testWidgets('formulaire invalide : rien n’est envoyé', (tester) async {
     final auth = FakeAuth();
     await tester.pumpWidget(testApp(auth: auth));
     await tester.pumpAndSettle();
@@ -43,12 +43,6 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Courriel'), 'a@b.ca');
     await tester.pump();
     expect(find.text('Écris ton courriel.'), findsNothing);
-    await tapText(tester, 'Créer un compte');
-    await tester.pump();
-    await fill(tester, 'a@b.ca', 'court');
-    await tapText(tester, 'Créer mon compte');
-    await tester.pump();
-    expect(find.text('8 caractères ou plus.'), findsOneWidget);
     expect(auth.calls, isEmpty);
   });
 

@@ -393,8 +393,8 @@ class PendingDishSheet extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     context.t(
-                      'La recette est en attente : une cuisinière doit encore l’écrire et la valider. Je n’en invente pas.',
-                      'The recipe is on its way: a cook still has to write and check it. I don’t make recipes up.',
+                      'La recette est en attente : une cuisinière doit encore l’écrire et la valider. L’app n’en invente pas.',
+                      'The recipe is on its way: a cook still has to write and check it. The app never makes recipes up.',
                     ),
                     style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                   ),

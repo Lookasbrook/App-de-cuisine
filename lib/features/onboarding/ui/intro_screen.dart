@@ -5,14 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/brand.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../data/intro_store.dart';
 import 'widgets/cook_scene.dart';
+import 'widgets/photo_wall.dart';
 import 'widgets/plate_stage.dart';
 
-/// The presentation, before any account: someone cooks, a plate travels, the phone keeps the time. Three pages say what Ribo does.
+/// The presentation, before any account: what the app is, then how it works in three steps.
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key, this.next = '/'});
 
@@ -26,11 +28,13 @@ class IntroScreen extends ConsumerStatefulWidget {
 class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProviderStateMixin {
   static const _tables = [
     (photo: 'assets/photos/pho-bo.jpg', flag: '🇻🇳', name: 'Phở'),
-    (photo: 'assets/photos/pates-tomate-basilic.jpg', flag: '🇮🇹', name: 'Pasta'),
+    (photo: 'assets/photos/poutine.jpg', flag: '🇨🇦', name: 'Poutine'),
     (photo: 'assets/photos/thiou.jpg', flag: '🇸🇳', name: 'Thiou'),
     (photo: 'assets/photos/tacos-poulet.jpg', flag: '🇲🇽', name: 'Tacos'),
     (photo: 'assets/photos/masala-dosa.jpg', flag: '🇮🇳', name: 'Masala dosa'),
   ];
+
+  static const _last = 3;
 
   final _pages = PageController();
   late final AnimationController _timer = AnimationController(vsync: this, duration: const Duration(seconds: 7));
@@ -58,7 +62,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
     setState(() => _page = page);
     _tour?.cancel();
     final still = MediaQuery.disableAnimationsOf(context);
-    if (page == 1 && !still) {
+    if (page == 2 && !still) {
       // One trip around the table, then it rests.
       var left = _tables.length;
       _tour = Timer.periodic(const Duration(milliseconds: 1900), (timer) {
@@ -66,30 +70,32 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
         setState(() => _table = (_table + 1) % _tables.length);
       });
     }
-    if (page == 2) still ? _timer.value = 1 : _timer.forward(from: 0);
+    if (page == 3) still ? _timer.value = 1 : _timer.forward(from: 0);
   }
 
   void _turn(int by) {
     final to = _page + by;
-    if (to < 0 || to > 2) return;
+    if (to < 0 || to > _last) return;
     if (MediaQuery.disableAnimationsOf(context)) return _pages.jumpToPage(to);
     unawaited(_pages.animateToPage(to, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic));
   }
 
-  Future<void> _next() async {
-    if (_page == 2) {
-      ref.read(analyticsProvider).log('presentation_finie');
-      return _leave();
-    }
-    _turn(1);
+  void _next() {
+    if (_page < _last) return _turn(1);
+    ref.read(analyticsProvider).log('presentation_finie');
+    unawaited(_leave(create: true));
   }
 
-  Future<void> _leave() async {
+  Future<void> _leave({bool create = false}) async {
     final router = GoRouter.of(context);
     // Watched again from the profile: back to it.
     if (router.canPop()) return router.pop();
     await ref.read(introSeenProvider.notifier).done();
-    router.go(widget.next);
+    router.go(
+      create
+          ? Uri(path: '/creer-compte', queryParameters: widget.next == '/' ? null : {'de': widget.next}).toString()
+          : widget.next,
+    );
   }
 
   @override
@@ -99,27 +105,37 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
     final table = _tables[_table];
     final words = [
       (
-        title: context.t('Cuisine avec ce que tu as', 'Cook with what you have'),
+        title: context.t('Que cuisiner avec ce que tu as ?', 'What can you cook with what you have?'),
         body: context.t(
-          'Montre ton frigo ou coche tes ingrédients. Ribo trouve le plat qui va avec.',
-          'Show your fridge or tick your ingredients. Ribo finds the dish that goes with them.',
+          '$appName, c’est la cuisine assistée par l’IA : des plats faisables chez toi, d’Afrique de l’Ouest, du Québec et d’ailleurs.',
+          '$appName is AI-assisted cooking: dishes you can make at home, from West Africa, Québec and beyond.',
         ),
       ),
       (
-        title: context.t('Mange comme là-bas', 'Eat the way they do'),
+        title: context.t('D’abord, montre ce que tu as', 'First, show what you have'),
         body: context.t(
-          'Des plats de vrais pays, relus par des cuisinières de chez eux. Ribo n’invente aucune recette.',
-          'Dishes from real places, checked by cooks who grew up with them. Ribo never makes a recipe up.',
+          'Photographie ton frigo ou coche tes ingrédients. L’IA les reconnaît, tu corriges.',
+          'Photograph your fridge or tick your ingredients. The AI spots them, you correct.',
         ),
       ),
       (
-        title: context.t('Ribo reste à côté de toi', 'Ribo stays by your side'),
+        title: context.t('Ensuite, choisis un pays', 'Next, pick a country'),
         body: context.t(
-          'Il lit les étapes à voix haute, lance les minuteurs et écarte ce que tu ne peux pas manger.',
-          'It reads the steps aloud, starts the timers and leaves out what you can’t eat.',
+          'Tu vois les plats possibles avec ce que tu as, et ce qu’il manque. Aucune recette n’est inventée par l’IA.',
+          'See the dishes you can make, and what’s missing. The AI never makes a recipe up.',
+        ),
+      ),
+      (
+        title: context.t('Puis cuisine pas à pas', 'Then cook step by step'),
+        body: context.t(
+          'Les étapes sont lues à voix haute, les minuteurs sont prêts, et tes allergies sont prises en compte.',
+          'Steps are read aloud, timers are ready, and your allergies are taken into account.',
         ),
       ),
     ];
+    // Watched again from the profile, by someone who has an account.
+    final again = GoRouter.of(context).canPop();
+    final last = _page == _last;
     return PopScope(
       canPop: _page == 0,
       onPopInvokedWithResult: (popped, _) {
@@ -143,14 +159,20 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          top: 36,
+                          top: _page == 0 ? 0 : 36,
                           child: AnimatedSwitcher(
                             duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 420),
                             switchInCurve: Curves.easeOutCubic,
                             switchOutCurve: Curves.easeInCubic,
                             child: switch (_page) {
-                              0 => const CookScene(key: ValueKey('chop'), act: CookAct.chop),
-                              1 => Semantics(
+                              0 => Semantics(
+                                key: const ValueKey('wall'),
+                                label: context.t('Des plats du monde entier', 'Dishes from around the world'),
+                                image: true,
+                                child: PhotoWall(fade: p.hero),
+                              ),
+                              1 => const CookScene(key: ValueKey('chop'), act: CookAct.chop),
+                              2 => Semantics(
                                 key: const ValueKey('plate'),
                                 label: context.t('Une assiette servie', 'A dish on its plate'),
                                 image: true,
@@ -163,14 +185,14 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                             },
                           ),
                         ),
-                        if (_page == 1)
+                        if (_page == 2)
                           Positioned(
                             left: 16,
                             right: 16,
                             bottom: 14,
                             child: Center(child: _Tag('${table.flag}  ${table.name}')),
                           ),
-                        if (_page == 2) ...[
+                        if (_page == 3) ...[
                           PositionedDirectional(
                             start: 20,
                             top: 48,
@@ -199,7 +221,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                             style: TextButton.styleFrom(foregroundColor: p.onHero),
                             onPressed: () {
                               ref.read(analyticsProvider).log('presentation_passee', {'etape': _page + 1});
-                              _leave();
+                              _leave(create: true);
                             },
                             child: Text(context.t('Passer', 'Skip')),
                           ),
@@ -249,7 +271,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                            padding: EdgeInsets.fromLTRB(24, 12, 24, again ? 20 : 4),
                             child: SizedBox(
                               width: double.infinity,
                               child: Wrap(
@@ -258,12 +280,15 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                                 runSpacing: 14,
                                 children: [
                                   Semantics(
-                                    label: context.t('Page ${_page + 1} sur 3', 'Page ${_page + 1} of 3'),
+                                    label: context.t(
+                                      'Page ${_page + 1} sur ${_last + 1}',
+                                      'Page ${_page + 1} of ${_last + 1}',
+                                    ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       spacing: 7,
                                       children: [
-                                        for (var i = 0; i < 3; i++)
+                                        for (var i = 0; i <= _last; i++)
                                           AnimatedContainer(
                                             duration: const Duration(milliseconds: 240),
                                             curve: Curves.easeOutCubic,
@@ -283,13 +308,29 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                                     iconAlignment: IconAlignment.end,
                                     icon: const Icon(Icons.arrow_forward),
                                     label: Text(
-                                      _page == 2 ? context.t('Commencer', 'Get cooking') : context.t('Suivant', 'Next'),
+                                      !last
+                                          ? context.t('Suivant', 'Next')
+                                          : again
+                                          ? context.t('Terminer', 'Done')
+                                          : context.t('Créer mon compte', 'Create my account'),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
+                          if (!again)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: TextButton(
+                                style: TextButton.styleFrom(foregroundColor: p.onHero),
+                                onPressed: () {
+                                  ref.read(analyticsProvider).log('presentation_deja_membre', {'etape': _page + 1});
+                                  _leave();
+                                },
+                                child: Text(context.t('J’ai déjà un compte', 'I already have an account')),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -321,7 +362,7 @@ class _Tag extends StatelessWidget {
   );
 }
 
-/// Something Ribo says around the plate, popping in at its moment of the clock.
+/// Something the app does while one cooks, popping in at its moment of the clock.
 class _Say extends StatelessWidget {
   const _Say({required this.delay, required this.clock, required this.icon, required this.text});
 

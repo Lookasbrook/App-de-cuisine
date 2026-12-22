@@ -89,17 +89,17 @@ class RiboChat extends Notifier<RiboChatState> {
               demo: detection.demo,
               message: detection.demo
                   ? lang.t(
-                      'Voici un exemple : en mode démonstration, je ne lis pas encore ta photo. Retire ce que tu n’as pas.',
-                      'Here’s an example: in demo mode I can’t read your photo yet. Remove what you don’t have.',
+                      'Voici un exemple : en mode démonstration, ta photo n’est pas encore lue. Retire ce que tu n’as pas.',
+                      'Here’s an example: in demo mode your photo isn’t read yet. Remove what you don’t have.',
                     )
                   : found.isEmpty
                   ? lang.t(
-                      'Je n’ai reconnu aucun aliment. Rapproche-toi un peu, ou dis-moi ce que tu as.',
-                      'I didn’t recognize any food. Get a bit closer, or tell me what you have.',
+                      'Aucun aliment reconnu. Rapproche-toi un peu, ou écris ce que tu as.',
+                      'No food recognised. Get a bit closer, or type what you have.',
                     )
                   : lang.t(
-                      'Voilà ce que je vois. Retire ce qui est faux, puis confirme.',
-                      'Here’s what I see. Remove what’s wrong, then confirm.',
+                      'Voici ce que l’IA a reconnu. Retire ce qui est faux, puis confirme.',
+                      'Here’s what the AI spotted. Remove what’s wrong, then confirm.',
                     ),
               actions: [if (found.isNotEmpty) RiboAction(RiboActionKind.stock, ids: found)],
               suggestions: [if (found.isNotEmpty) lang.t('Que cuisiner avec ça ?', 'What can I cook with this?')],

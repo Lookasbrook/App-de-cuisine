@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#FAF7F2",
     "theme_color": "#1E5B45",
-    "description": "Ribo : ce que tu peux cuisiner avec ce que tu as, en recettes validées par de vraies cuisinières.",
+    "description": "Ribo : la cuisine assistée par l’IA. Des plats d’Afrique de l’Ouest, du Québec et d’ailleurs, avec ce que tu as chez toi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

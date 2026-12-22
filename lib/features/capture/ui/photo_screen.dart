@@ -99,7 +99,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(24),
-              child: LoadingView(label: context.t('Je regarde ta photo…', 'Looking at your photo…')),
+              child: LoadingView(label: context.t('Analyse de la photo…', 'Analysing the photo…')),
             ),
           ],
         ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'mark.dart';
 import 'theme.dart';
 
-/// Provisional name chosen by Guy: « ribo » means food in Mooré. Not the final name (CLAUDE.md §9).
+/// The name of the app, never of a character in it: the screens speak plainly and say « the app » or « the AI ».
+/// Provisional, chosen by Guy: « ribo » means food in Mooré. Not the final name (CLAUDE.md §9).
 const appName = 'Ribo';
 
 /// The app icon beside the wordmark, as on the phone's home screen.
@@ -25,16 +27,7 @@ class BrandMark extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(size * 0.24),
-          child: Image.asset(
-            'assets/brand/ribo-mark.png',
-            width: size,
-            height: size,
-            cacheWidth: (size * 3).round(),
-            errorBuilder: (_, _, _) => SizedBox.square(
-              dimension: size,
-              child: ColoredBox(color: context.palette.leaf),
-            ),
-          ),
+          child: CustomPaint(size: Size.square(size), painter: const MarkPainter(tile: true)),
         ),
         if (showName)
           Text(

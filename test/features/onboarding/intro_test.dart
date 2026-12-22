@@ -6,17 +6,20 @@ import '../../helpers/fakes.dart';
 
 /// The presentation plays once, before any account, and can always be skipped or watched again.
 void main() {
-  testWidgets('trois pages, puis la connexion', (tester) async {
+  testWidgets('ce qu’est l’app, comment ça marche en trois temps, puis la création du compte', (tester) async {
     final analytics = FakeAnalytics();
     await tester.pumpWidget(testApp(auth: FakeAuth(), analytics: analytics, introSeen: false));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine avec ce que tu as'), findsOneWidget);
+    expect(find.text('Que cuisiner avec ce que tu as ?'), findsOneWidget);
+    expect(find.textContaining('assistée par l’IA'), findsOneWidget);
     await tapText(tester, 'Suivant');
-    expect(find.text('Mange comme là-bas'), findsOneWidget);
+    expect(find.text('D’abord, montre ce que tu as'), findsOneWidget);
     await tapText(tester, 'Suivant');
-    expect(find.text('Ribo reste à côté de toi'), findsOneWidget);
-    await tapText(tester, 'Commencer');
-    expect(find.text('Continuer avec Google'), findsOneWidget);
+    expect(find.text('Ensuite, choisis un pays'), findsOneWidget);
+    await tapText(tester, 'Suivant');
+    expect(find.text('Puis cuisine pas à pas'), findsOneWidget);
+    await tapText(tester, 'Créer mon compte');
+    expect(find.text('Crée ton compte'), findsOneWidget);
     expect(analytics.events, containsAll(['presentation_commence', 'presentation_etape', 'presentation_finie']));
   });
 
@@ -55,6 +58,11 @@ void main() {
     expect(find.text('English').hitTestable(), findsOneWidget);
     await tapText(tester, 'Français');
     await tapText(tester, 'Passer');
+    expect(find.text('Continuer avec Google').hitTestable(), findsOneWidget);
+    expect(find.text('Continuer avec Apple').hitTestable(), findsOneWidget);
+    expect(find.text('Continuer avec un courriel').hitTestable(), findsOneWidget);
+    expect(find.text('J’ai déjà un compte').hitTestable(), findsOneWidget);
+    await tapText(tester, 'J’ai déjà un compte');
     expect(find.text('Me connecter').hitTestable(), findsOneWidget);
     expect(find.text('Créer un compte').hitTestable(), findsOneWidget);
   });
@@ -68,12 +76,28 @@ void main() {
       ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(testApp(auth: FakeAuth(), introSeen: false));
+    await tester.pumpWidget(testApp(auth: FakeAuth(profile: const Profile(needsWelcome: true)), introSeen: false));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Suivant');
-    await tapText(tester, 'Suivant');
-    await tapText(tester, 'Commencer');
-    expect(find.byType(TextFormField), findsNWidgets(2));
+    for (var i = 0; i < 3; i++) {
+      await tapText(tester, 'Suivant');
+    }
+    await tapText(tester, 'Créer mon compte');
+    await tester.scrollUntilVisible(
+      find.text('Continuer avec un courriel'),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapText(tester, 'Continuer avec un courriel');
+    await tapText(tester, 'Continuer sans prénom');
+    await tester.scrollUntilVisible(find.byType(TextField), 80, scrollable: find.byType(Scrollable).first);
+    await tester.enterText(find.byType(TextField), 'a@b.ca');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Continuer');
+    await tester.scrollUntilVisible(find.byType(TextField), 80, scrollable: find.byType(Scrollable).first);
+    await tester.enterText(find.byType(TextField), 'motdepasse');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Créer mon compte');
+    expect(find.text('Personnaliser mes plats'), findsOneWidget);
   });
 
   testWidgets('petit écran, texte très grand : les questions tiennent aussi', (tester) async {

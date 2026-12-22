@@ -7,6 +7,7 @@ import '../features/admin/ui/admin_screen.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
+import '../features/auth/ui/sign_up_screen.dart';
 import '../features/capture/ui/photo_screen.dart';
 import '../features/contribute/ui/contribute_screen.dart';
 import '../features/cook_mode/ui/cook_mode_screen.dart';
@@ -69,8 +70,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/decouvrir',
         builder: (_, state) => IntroScreen(next: state.uri.queryParameters['de'] ?? '/'),
       ),
-      GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
-      GoRoute(path: '/bienvenue', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/connexion', pageBuilder: (context, state) => _fade(context, state, const SignInScreen())),
+      GoRoute(
+        path: '/creer-compte',
+        pageBuilder: (context, state) =>
+            _fade(context, state, SignUpScreen(next: state.uri.queryParameters['de'] ?? '/')),
+      ),
+      GoRoute(path: '/bienvenue', pageBuilder: (context, state) => _fade(context, state, const WelcomeScreen())),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -151,3 +157,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(intro.dispose);
   return router;
 });
+
+/// The pages of the arrival melt into each other: they share the same night green.
+Page<void> _fade(BuildContext context, GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  transitionDuration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 360),
+  transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+  child: child,
+);

@@ -12,7 +12,9 @@ import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/reminders.dart';
+import '../../../core/widgets/question_page.dart';
 import '../../../core/widgets/ui.dart';
+import '../../auth/arrival.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
@@ -25,12 +27,13 @@ import '../../suggestions/data/suggestion_repository.dart';
 import '../domain/food_profile.dart';
 import '../profile_providers.dart';
 import '../reminder_planner.dart';
+import 'arrival_view.dart';
 import 'food_choices.dart';
 
 enum _Step { you, cuisines, avoid, eating, staples, reminder, ready }
 
-/// Ribo gets to know the person: one question a page, answered by tapping pictures. What it learns makes every
-/// suggestion safe and personal. Nothing is saved, nor put in the kitchen, before the last button.
+/// How the person eats: one question a page, answered by tapping pictures. The answers make every suggestion safe and
+/// personal. Nothing is saved, nor put in the kitchen, before the last button.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -45,7 +48,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     'lait', 'pates', 'citron', 'farine_ble', 'concentre_tomate', 'piment_frais',
   ];
 
+  /// Just came in: « your account is ready » comes before the questions.
+  /// Not for someone who answers again from their profile.
+  late var _arriving =
+      ref.read(arrivalProvider) != null &&
+      switch (ref.read(sessionProvider)) {
+        SignedIn(:final profile) => profile.needsWelcome,
+        _ => true,
+      };
   final _name = TextEditingController();
+  late final bool _named;
   var _step = _Step.you;
   var _forward = true;
   var _saving = false;
@@ -59,9 +71,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   void initState() {
     super.initState();
     _name.text = switch (ref.read(sessionProvider)) {
-      SignedIn(:final profile) => profile.nom,
-      _ => '',
+      SignedIn(:final profile) when profile.nom.isNotEmpty => profile.nom,
+      _ => ref.read(arrivalProvider) ?? '',
     };
+    _named = _arriving && _name.text.isNotEmpty;
     _name.addListener(() => setState(() {}));
   }
 
@@ -125,6 +138,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       final profile = _profile.copyWith(completed: true);
       await auth.updateFoodProfile(session.uid, profile);
       if (!mounted) return;
+      ref.read(arrivalProvider.notifier).forget();
       ref.invalidate(suggestionsProvider);
       ref.read(analyticsProvider).log('bienvenue_fini', {
         'allergies': profile.allergies.length,
@@ -173,6 +187,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final p = context.palette;
     final first = _step == _Step.you;
     final ready = _step == _Step.ready;
+    if (_arriving) {
+      return Scaffold(
+        body: ArrivalView(
+          name: _name.text.trim(),
+          onStart: () {
+            unawaited(HapticFeedback.selectionClick());
+            ref.read(analyticsProvider).log('bienvenue_commence');
+            setState(() => _arriving = false);
+          },
+        ),
+      );
+    }
     return PopScope(
       canPop: first,
       onPopInvokedWithResult: (popped, _) {
@@ -204,7 +230,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                             ),
                           const SizedBox(width: 4),
                           Expanded(
-                            child: _Progress(step: _step.index, total: _Step.values.length - 1),
+                            child: StepBar(step: _step.index, total: _Step.values.length - 1),
                           ),
                           const SizedBox(width: 4),
                           TextButton(
@@ -259,26 +285,28 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final go = context.t('Continuer', 'Continue');
     switch (_step) {
       case _Step.you:
-        return _Question(
+        return QuestionPage(
           title: context.t('On fait connaissance', 'Let’s get to know each other'),
           line: context.t(
             'Six questions, et chaque plat proposé te ressemble.',
-            'Six questions, and every dish I suggest will suit you.',
+            'Six questions, and every suggested dish suits you.',
           ),
           action: name.isEmpty ? context.t('Continuer sans prénom', 'Continue without a name') : go,
           onDone: _next,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                controller: _name,
-                maxLength: 40,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                style: Theme.of(context).textTheme.headlineSmall,
-                decoration: InputDecoration(labelText: context.t('Ton prénom', 'Your first name'), counterText: ''),
-                onSubmitted: (_) => _next(),
-              ),
+              // Just given when the account was created: not asked twice.
+              if (!_named)
+                TextField(
+                  controller: _name,
+                  maxLength: 40,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  decoration: InputDecoration(labelText: context.t('Ton prénom', 'Your first name'), counterText: ''),
+                  onSubmitted: (_) => _next(),
+                ),
               SectionTitle(context.t('Tu cuisines pour combien ?', 'How many do you cook for?')),
               TileGrid(
                 columns: 4,
@@ -329,7 +357,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           ),
         );
       case _Step.cuisines:
-        return _Question(
+        return QuestionPage(
           title: context.t('Qu’est-ce qui te fait envie ?', 'What are you hungry for?'),
           line: context.t('Tes préférées passeront en premier.', 'Your favourites will come first.'),
           action: _profile.cuisines.isEmpty ? context.t('Surprends-moi', 'Surprise me') : go,
@@ -342,12 +370,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         );
       case _Step.avoid:
         final nothing = _profile.allergies.isEmpty && _profile.excluded.isEmpty;
-        return _Question(
-          title: context.t('Qu’est-ce que j’évite ?', 'What should I avoid?'),
-          line: context.t(
-            'Je ne te proposerai jamais un plat qui en contient.',
-            'I will never suggest a dish that contains it.',
-          ),
+        return QuestionPage(
+          title: context.t('Qu’est-ce qu’on évite ?', 'What should we avoid?'),
+          line: context.t('Les plats qui en contiennent sont écartés.', 'Dishes that contain it are left out.'),
           action: nothing ? context.t('Je mange de tout', 'I eat everything') : go,
           onDone: _next,
           child: Column(
@@ -367,7 +392,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           ),
         );
       case _Step.eating:
-        return _Question(
+        return QuestionPage(
           title: context.t('Comment tu manges ?', 'How do you eat?'),
           action: go,
           onDone: _next,
@@ -394,11 +419,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             if (byId[id] case final i? when !i.unsafeFor(_profile)) i,
         ];
         final count = _safeStaples().length;
-        return _Question(
+        return QuestionPage(
           title: context.t('Il y a quoi chez toi ?', 'What’s in your kitchen?'),
           line: context.t(
-            'Touche ce que tu as là, maintenant. Ça me suffit pour trouver un premier plat.',
-            'Tap what you have right now. It’s enough for me to find a first dish.',
+            'Touche ce que tu as là, maintenant. Ça suffit pour trouver un premier plat.',
+            'Tap what you have right now. It’s enough to find a first dish.',
           ),
           action: count == 0
               ? context.t('Je verrai plus tard', 'I’ll do it later')
@@ -422,8 +447,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 ),
         );
       case _Step.reminder:
-        return _Question(
-          title: context.t('Je te fais signe quand ?', 'When should I check in?'),
+        return QuestionPage(
+          title: context.t('Un rappel à quelle heure ?', 'When should we remind you?'),
           line: context.t(
             'Un message par jour, avec un plat pour ce que tu as chez toi.',
             'One message a day, with a dish for what you have at home.',
@@ -448,92 +473,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           onDone: () => _finish(withStaples: true),
         );
     }
-  }
-}
-
-/// The frame of a question: what Ribo asks, the answers, and one button under the thumb.
-class _Question extends StatelessWidget {
-  const _Question({required this.title, required this.child, this.line, this.action, this.onDone});
-
-  final String title;
-  final String? line;
-  final Widget child;
-  final String? action;
-  final VoidCallback? onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-                children: [
-                  Semantics(header: true, child: Text(title, style: theme.textTheme.displaySmall)),
-                  if (line case final line?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(line, style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted)),
-                    ),
-                  const SizedBox(height: 22),
-                  child,
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (action case final action?)
-          SafeArea(
-            top: false,
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: onDone,
-                      child: Text(action, textAlign: TextAlign.center),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// How far the person is.
-class _Progress extends StatelessWidget {
-  const _Progress({required this.step, required this.total});
-
-  final int step;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Semantics(
-      label: context.t('Question ${step + 1} sur $total', 'Question ${step + 1} of $total'),
-      child: TweenAnimationBuilder(
-        tween: Tween(end: (step + 1) / total),
-        duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 520),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, _) => ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: LinearProgressIndicator(value: value, minHeight: 5, color: p.leaf, backgroundColor: p.line),
-        ),
-      ),
-    );
   }
 }
 
@@ -568,8 +507,8 @@ class _NotificationPreview extends StatelessWidget {
                 ),
                 Text(
                   context.t(
-                    'Tes tomates sont à utiliser vite. J’ai une idée.',
-                    'Your tomatoes should be used soon. I have an idea.',
+                    'Tes tomates sont à utiliser vite. Une idée de plat t’attend.',
+                    'Your tomatoes should be used soon. A dish idea is waiting.',
                   ),
                   style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
                 ),

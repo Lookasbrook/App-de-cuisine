@@ -113,7 +113,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
   const message = asText(input.message, "message", 1, 500);
   const langue = input.langue === "en" ? "en" as const : "fr" as const;
   const [table, config] = await Promise.all([loadTable(deps.db, uid), deps.db.doc("config/app").get()]);
-  if (config.get("agentActif") === false) throw fail("agent_coupe", "Ribo fait une pause. Tu peux toujours explorer les plats.");
+  if (config.get("agentActif") === false) throw fail("agent_coupe", "La recherche fait une pause. Tu peux toujours explorer les plats.");
   const ranked = withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
   const safe = (id: string) => !table.context.unsafe?.has(id);
   const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
