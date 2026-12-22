@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
-import '../../core/lang.dart';
 import '../../core/reminders.dart';
 import '../ingredients/data/ingredient_repository.dart';
 import '../ingredients/domain/ingredient.dart';
 import '../kitchen/data/kitchen_repository.dart';
 import '../kitchen/domain/kitchen.dart';
+import '../../app/l10n/lang.dart';
 import 'domain/food_profile.dart';
+import 'profile_providers.dart';
 
 /// Turns the food profile and the kitchen into the phone's notifications: one daily nudge, and a warning the
 /// morning before something goes off. Rescheduled whenever the app opens or the kitchen changes.
@@ -82,3 +83,15 @@ class ReminderPlanner {
 }
 
 final reminderPlannerProvider = Provider<ReminderPlanner>(ReminderPlanner.new);
+
+/// Keeps the phone's reminders in step with the profile and the kitchen (watched by the tab shell).
+final reminderSyncProvider = Provider<void>((ref) {
+  final food = ref.watch(foodProfileProvider);
+  final kitchen = ref.watch(kitchenProvider).value;
+  final names = ref.watch(ingredientsByIdProvider).value;
+  final lang = ref.watch(languageProvider) ?? Lang.fr;
+  // Nothing is scheduled before the person has said what they want.
+  if (!food.completed || kitchen == null || names == null) return;
+  Future.microtask(() => ref.read(reminderPlannerProvider).applyProfile(food, lang))
+      .catchError((Object error) => debugPrint('[rappels] $error'));
+});

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/analytics/analytics.dart';
 import '../features/lists/data/lists_repository.dart';
+import '../features/profile/reminder_planner.dart';
 import 'l10n/lang.dart';
 import 'theme.dart';
 
@@ -17,6 +18,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(reminderSyncProvider);
     final toBuy = ref.watch(shoppingProvider).value?.values.where((i) => !i.done).length ?? 0;
     final p = context.palette;
     return Scaffold(
