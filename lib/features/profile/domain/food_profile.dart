@@ -237,13 +237,16 @@ class FoodProfile {
     final excluded = value['exclus'];
     final minutes = value['rappel'];
     final household = value['foyer'];
-    if (allergies != null && (allergies is! List || allergies.any((a) => Allergen.fromId(a) == null)) ||
-        excluded != null && excluded is! List) {
-      return const FoodProfile.unknown();
-    }
-    return FoodProfile(
+    final diet = value['regime'];
+    // One part that can't be read makes the whole unverified; the parts that can still count.
+    final readable =
+        (allergies == null || allergies is List && allergies.every((a) => Allergen.fromId(a) != null)) &&
+        (diet == null || Diet.values.any((d) => d.id == diet)) &&
+        (excluded == null || excluded is List && excluded.every((e) => e is String));
+    return FoodProfile._(
+      known: readable,
       allergies: {if (allergies is List) ...allergies.map(Allergen.fromId).nonNulls},
-      diet: Diet.fromId(value['regime']),
+      diet: Diet.fromId(diet),
       cuisines: {if (cuisines is List) ...cuisines.whereType<String>()},
       excluded: {if (excluded is List) ...excluded.whereType<String>()},
       goal: Goal.fromId(value['objectif']),

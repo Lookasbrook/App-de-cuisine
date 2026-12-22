@@ -94,6 +94,8 @@ class Ingredient {
   /// could not be read is never offered to someone with an allergy or a diet.
   bool unsafeFor(FoodProfile profile) {
     if (profile.excluded.contains(id)) return true;
+    // Allergies that could not be read are not « no allergies ».
+    if (!profile.known) return true;
     if (!profile.restricted) return false;
     if (!tagged) return true;
     return allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);

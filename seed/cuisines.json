@@ -123,7 +123,7 @@
  },
  {
   "id": "senegal",
-  "photo": "assets/photos/thieboudienne.jpg",
+  "photo": "assets/photos/yassa-poulet.jpg",
   "nom": "Sénégal",
   "nom_en": "Senegal",
   "pays": "Sénégal",
@@ -245,7 +245,7 @@
  },
  {
   "id": "burkina",
-  "photo": "assets/photos/riz-gras.jpg",
+  "photo": "assets/photos/babenda.jpg",
   "nom": "Burkina Faso",
   "nom_en": "Burkina Faso",
   "pays": "Burkina Faso",

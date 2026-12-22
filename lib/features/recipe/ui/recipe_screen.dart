@@ -134,7 +134,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         list[id] ?? Ingredient(id: id, nom: capitalize(id.replaceAll('_', ' ')), tagged: false);
     final risky = [
       for (final i in recipe.ingredients)
-        if (known(i.ingredientId).unsafeFor(food)) (ingredient: known(i.ingredientId), optional: i.optionnel),
+        if (food.known && known(i.ingredientId).unsafeFor(food))
+          (ingredient: known(i.ingredientId), optional: i.optionnel),
     ];
     final unsafeIds = {for (final r in risky) r.ingredient.id};
     final factor = servings / recipe.portionsDeBase;
@@ -177,6 +178,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         ),
                       ],
                     ),
+                    if (!food.known)
+                      _SafetyBanner(
+                        danger: true,
+                        text: context.t(
+                          'Tes allergies n’ont pas pu être chargées. Vérifie chaque ingrédient toi-même avant de cuisiner.',
+                          'Your allergies couldn’t be loaded. Check every ingredient yourself before cooking.',
+                        ),
+                      ),
                     if (risky.any((r) => !r.optional))
                       _SafetyBanner(
                         danger: true,
@@ -339,7 +348,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       groups.specialty,
                       factor,
                     ),
-                    if (toBuy > 0)
+                    if (toBuy > 0 && food.known)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: _AddToShopping(

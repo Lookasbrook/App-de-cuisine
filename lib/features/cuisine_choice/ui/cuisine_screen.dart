@@ -235,8 +235,10 @@ class _DishCard extends ConsumerWidget {
     final food = ref.watch(foodProfileProvider);
     final names = ref.watch(ingredientsByIdProvider).value;
     // Same rule as the recipe page: an unknown ingredient is unsafe for anyone with a restriction.
+    final unverified = recipe != null && !food.known;
     final unsafe =
         recipe != null &&
+        food.known &&
         names != null &&
         recipe.ingredients.any(
           (i) =>
@@ -280,7 +282,9 @@ class _DishCard extends ConsumerWidget {
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
                     ),
                     Text(
-                      unsafe
+                      unverified
+                          ? context.t('Allergies à vérifier', 'Allergies not checked')
+                          : unsafe
                           ? context.t('Contient ce que tu évites', 'Contains what you avoid')
                           : recipe != null
                           ? '${formatMinutes(recipe.temps)} · ${recipe.niveau.labelIn(context.lang)}'
@@ -288,7 +292,7 @@ class _DishCard extends ConsumerWidget {
                           ? context.t('Bientôt · tu la veux', 'Soon · on your wish list')
                           : context.t('Bientôt', 'Soon'),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: unsafe ? const Color(0xFFFFD9A0) : const Color(0xE6FFFFFF),
+                        color: unsafe || unverified ? const Color(0xFFFFD9A0) : const Color(0xE6FFFFFF),
                       ),
                     ),
                   ],
@@ -300,7 +304,7 @@ class _DishCard extends ConsumerWidget {
                   end: 10,
                   child: _RoundBadge(icon: wanted ? Icons.favorite : Icons.hourglass_top_rounded),
                 )
-              else if (unsafe)
+              else if (unsafe || unverified)
                 const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.shield_outlined)),
               Material(
                 type: MaterialType.transparency,

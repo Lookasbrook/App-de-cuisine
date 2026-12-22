@@ -106,6 +106,29 @@ void main() {
     }
   });
 
+  test('profil en partie illisible : ce qui se lit compte encore, et rien n’est donné pour sûr', () {
+    final partial = FoodProfile.fromMap({
+      'allergies': ['lupin', 'sesame'],
+      'regime': 'vegetarien',
+    });
+    expect(partial.known, isFalse);
+    expect(partial.allergies, {Allergen.sesame});
+    expect(partial.diet, Diet.vegetarian);
+    expect(ingredients['oignon']!.unsafeFor(partial), isTrue);
+    expect(FoodProfile.fromMap({'regime': 'fruitarien'}).known, isFalse);
+  });
+
+  testWidgets('allergies illisibles : la fiche le dit, sans accuser chaque ingrédient', (tester) async {
+    final auth = FakeAuth(
+      uid: 'u1',
+      profile: const Profile(food: FoodProfile.unknown()),
+    );
+    await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/recette/crepes');
+    expect(find.textContaining('Tes allergies n’ont pas pu être chargées'), findsOneWidget);
+    expect(find.textContaining('que tu ne manges pas'), findsNothing);
+  });
+
   test('un compte absent du seul cache du téléphone n’est pas un compte neuf', () {
     final offline = missingProfile(fromCache: true);
     expect(offline.food.known, isFalse);

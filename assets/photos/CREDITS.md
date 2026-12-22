@@ -27,8 +27,6 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | com-chien.jpg | [Arròs fregit - Shibishi.jpg](https://commons.wikimedia.org/wiki/File:Arr%C3%B2s_fregit_-_Shibishi.jpg) | Francesc Fort | CC BY-SA 4.0 |
 | couscous-legumes.jpg | [Couscous of Fes.JPG](https://commons.wikimedia.org/wiki/File:Couscous_of_Fes.JPG) | Beata Gorecka | CC BY-SA 3.0 |
 | crepes.jpg | [SimplyCrepesPittsfordMapleCrepes.jpg](https://commons.wikimedia.org/wiki/File:SimplyCrepesPittsfordMapleCrepes.jpg) | DanielPenfield | CC BY-SA 4.0 |
-| cuisine-quebec.jpg | [20181014 - 20 - Montreal (Little Italy) - "Veggie Feast".jpg](https://commons.wikimedia.org/wiki/File:20181014_-_20_-_Montreal_(Little_Italy)_-_%22Veggie_Feast%22.jpg) | Andre Carrotflower | CC BY-SA 4.0 |
-| cuisine-senegal.jpg | ["African Eggplant" at the market in Kedougou, Senegal (West Africa) (535274253).jpg](https://commons.wikimedia.org/wiki/File:%22African_Eggplant%22_at_the_market_in_Kedougou,_Senegal_(West_Africa)_(535274253).jpg) | John Atherton | CC BY-SA 2.0 |
 | dal-lentilles.jpg | [Dal curry 20230930.jpg](https://commons.wikimedia.org/wiki/File:Dal_curry_20230930.jpg) | Vis M | CC BY-SA 4.0 |
 | degue.jpg | [Bouilli de petit mil au yaourt.jpg](https://commons.wikimedia.org/wiki/File:Bouilli_de_petit_mil_au_yaourt.jpg) | Vineke | CC BY-SA 4.0 |
 | enchiladas-verdes.jpg | [Enchiladas verdes con pollo.jpg](https://commons.wikimedia.org/wiki/File:Enchiladas_verdes_con_pollo.jpg) | Wotancito | CC BY-SA 4.0 |

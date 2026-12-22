@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Download, crop and grade the dish photos listed in tool/dish_photos.json (Wikimedia Commons, free licences only).
 
-Each entry was chosen by eye. `crop` is optional: [centre x, centre y, zoom], fractions of the picture.
+Only the food: never a person, not even a hand (Guy's rule, 22 Dec 2026). Each entry was chosen by eye. `crop` is optional: [centre x, centre y, zoom], fractions of the picture;
+`recrop` crops that result once more.
 Writes assets/photos/<id>.jpg (4:3, 960 x 720) and assets/photos/credits.json, which the app shows.
 Existing pictures are kept: pass ids to rebuild some of them. Then run tool/seed_dishes.py.
 """
@@ -64,7 +65,10 @@ def main():
         if e.get('kept') or (dish not in only if only else out.exists()):
             continue
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(fetch(e['titre'])))).convert('RGB')
-        grade(frame(im, e.get('crop'))).save(out, quality=80, optimize=True, progressive=True)
+        im = frame(im, e.get('crop'))
+        if e.get('recrop'):
+            im = frame(im, e['recrop'])
+        grade(im).save(out, quality=80, optimize=True, progressive=True)
         print(dish, out.stat().st_size // 1024, 'kB', flush=True)
         time.sleep(2)
     credits = [
