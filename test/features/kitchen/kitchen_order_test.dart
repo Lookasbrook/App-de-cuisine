@@ -23,6 +23,8 @@ void main() {
       ),
     );
     await open(tester, '/ma-cuisine');
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     final y = [
       for (final name in ['Lait', 'Beurre', 'Citron']) tester.getTopLeft(find.text(name)).dy,
     ];

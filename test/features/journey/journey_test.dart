@@ -255,6 +255,8 @@ void main() {
       ),
     );
     await open(tester, '/ma-cuisine');
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('périmé depuis'), findsOneWidget);
     expect(find.text('Rien ici.'), findsNWidgets(2));
     await tester.tap(find.byTooltip('Retirer Lait'));

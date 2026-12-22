@@ -14,6 +14,7 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../data/kitchen_repository.dart';
 import '../domain/kitchen.dart';
+import 'kitchen_scene.dart';
 
 class KitchenScreen extends ConsumerStatefulWidget {
   const KitchenScreen({super.key});
@@ -24,6 +25,78 @@ class KitchenScreen extends ConsumerStatefulWidget {
 
 class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   bool _logged = false;
+
+  /// The room in perspective first; the plain list stays one tap away.
+  bool _scene = true;
+
+  void _setScene(bool scene) {
+    setState(() => _scene = scene);
+    ref.read(analyticsProvider).log('ma_cuisine_mode', {'mode': scene ? '3d' : 'liste'});
+  }
+
+  void _openZone(Zone zone) {
+    ref.read(analyticsProvider).log('ma_cuisine_meuble', {'zone': zone.id});
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final kitchen = ref.watch(kitchenProvider).value;
+          final names = ref.watch(ingredientsByIdProvider).value;
+          if (kitchen == null || names == null) {
+            return const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: _zone(kitchen, zone, names, inSheet: true),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _sceneCard(Kitchen kitchen) {
+    final today = ref.read(clockProvider)();
+    final zones = [
+      for (final zone in Zone.values.where(kitchen.zones.contains))
+        SceneZone(
+          zone: zone,
+          count: kitchen.inZone(zone).length,
+          urgent: kitchen
+              .inZone(zone)
+              .values
+              .where((i) => (i.daysLeft(today) ?? useSoonDays + 1) <= useSoonDays)
+              .length,
+        ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+          child: Column(
+            children: [
+              KitchenScene(zones: zones, onOpen: _openZone),
+              Text(
+                'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _write(Future<void> Function(KitchenRepository repository, String uid) action) async {
     try {
@@ -75,7 +148,22 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       ),
                   ],
                 ),
-                for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, icon: Icon(Icons.view_in_ar_outlined), label: Text('Vue 3D')),
+                      ButtonSegment(value: false, icon: Icon(Icons.view_list_outlined), label: Text('Liste')),
+                    ],
+                    selected: {_scene},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (value) => _setScene(value.first),
+                  ),
+                ),
+                if (_scene)
+                  _sceneCard(kitchen)
+                else
+                  for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
                 const SectionTitle('Mes appareils'),
                 _equipment(kitchen),
                 const SizedBox(height: 12),
@@ -95,7 +183,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     ),
   );
 
-  Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names) {
+  Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names, {bool inSheet = false}) {
     // What spoils first comes first (expired at the top), then the rest by name.
     final items = kitchen.inZone(zone).entries.toList()
       ..sort((a, b) {
@@ -107,10 +195,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
         }
         return (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key);
       });
-    final today = ref.watch(clockProvider)();
+    final today = ref.read(clockProvider)();
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: EdgeInsets.only(top: inSheet ? 0 : 16),
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: Column(
