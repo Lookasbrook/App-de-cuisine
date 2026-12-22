@@ -16,9 +16,8 @@ class App extends ConsumerWidget {
     title: 'app-cuisine',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
-    // Follows the phone's appearance setting (HIG: support both, no in-app switch).
-    darkTheme: buildTheme(Brightness.dark),
-    themeMode: ThemeMode.system,
+    // Light only, even when the phone is dark: decided with Guy (DESIGN.md, « Pas de mode sombre »).
+    themeMode: ThemeMode.light,
     routerConfig: ref.watch(routerProvider),
     // Launch market is Québec: system widgets speak French (screen readers said "Back", "Dismiss").
     locale: const Locale('fr', 'CA'),

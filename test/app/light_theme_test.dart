@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
 
-/// The app follows the phone's appearance, and a missing photo never shows a broken image.
+/// Light only, even on a phone set to dark (decided with Guy); a missing photo never shows a broken image.
 void main() {
-  testWidgets('le téléphone en mode sombre : l’app passe en sombre, sans débordement', (tester) async {
+  testWidgets('le téléphone en mode sombre : l’app reste claire et chaude', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(
@@ -19,23 +19,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final context = tester.element(find.byType(Scaffold).first);
-    expect(Theme.of(context).brightness, Brightness.dark);
-    expect(context.palette.ground, Palette.dark.ground);
-    expect(Theme.of(context).scaffoldBackgroundColor, Palette.dark.ground);
-  });
-
-  testWidgets('le téléphone en mode clair : l’app reste claire', (tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await tester.pumpWidget(
-      testApp(
-        auth: FakeAuth(uid: 'u1'),
-        recipes: FakeRecipes(seedRecipes()),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final context = tester.element(find.byType(Scaffold).first);
-    expect(context.palette.ground, Palette.light.ground);
+    expect(Theme.of(context).brightness, Brightness.light);
+    expect(Theme.of(context).scaffoldBackgroundColor, Palette.light.ground);
+    expect(Palette.light.ground, const Color(0xFFFAF7F2));
   });
 
   for (final photo in [null, 'assets/photos/absente.jpg', 'ftp://exemple/plat.jpg']) {

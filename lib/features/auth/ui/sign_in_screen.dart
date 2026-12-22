@@ -21,6 +21,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _creating = false;
+  bool _hidePassword = true;
   bool _busy = false;
   String? _error;
 
@@ -124,9 +125,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               TextFormField(
                 controller: _password,
                 enabled: !_busy,
-                obscureText: true,
+                obscureText: _hidePassword,
                 autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
-                decoration: const InputDecoration(labelText: 'Mot de passe', prefixIcon: Icon(Icons.lock_outline)),
+                decoration: InputDecoration(
+                  labelText: 'Mot de passe',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip: _hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
+                    onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                    icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  ),
+                ),
                 onFieldSubmitted: (_) => _submit(),
                 validator: (value) => (value ?? '').isEmpty
                     ? 'Écris ton mot de passe.'
@@ -172,10 +181,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 12),
               // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
               FilledButton.icon(
-                // Apple's button: black on a light screen, white on a dark one.
-                style: Theme.of(context).brightness == Brightness.dark
-                    ? FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black)
-                    : FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
                 onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
                 icon: const Icon(Icons.apple, size: 22),
                 label: const Text('Continuer avec Apple'),

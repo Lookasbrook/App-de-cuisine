@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// The design system (see DESIGN.md): one green, mango only for what is urgent, red only for errors and expired food.
-/// Two sets of values, light and dark; screens read them with `context.palette`, never as constants.
+/// Light only, warm like flour and linen: a kitchen is lit, and photos of food look best on warm ground.
+/// Screens read the values with `context.palette`, never as constants.
 @immutable
 class Palette extends ThemeExtension<Palette> {
   const Palette({
@@ -82,38 +83,12 @@ class Palette extends ThemeExtension<Palette> {
     ink: Color(0xFF17211D),
     muted: Color(0xFF56645E),
     control: Color(0xFF76847E),
-    line: Color(0xFFDDE4DF),
-    ground: Color(0xFFF4F6F3),
-    sunken: Color(0xFFEAEFEB),
+    line: Color(0xFFE6DFD3),
+    ground: Color(0xFFFAF7F2),
+    sunken: Color(0xFFF2ECE2),
     card: Colors.white,
     zoneTints: [Color(0xFFDDEBF2), Color(0xFFE3E6F5), Color(0xFFF3E9D8), Color(0xFFF6E1D9)],
     zoneInks: [Color(0xFF1F4E66), Color(0xFF33407A), Color(0xFF6B4A12), Color(0xFF7D3420)],
-  );
-
-  /// Night kitchen: a green-black ground, off-white text, the green lightened so it still reads as a link.
-  static const dark = Palette(
-    leaf: Color(0xFF7FC8A6),
-    onLeaf: Color(0xFF0B2A1F),
-    leafDeep: Color(0xFFB2E0C9),
-    leafSoft: Color(0xFF1E382D),
-    hero: Color(0xFF173A2D),
-    onHero: Color(0xFFEFF5F1),
-    heroSub: Color(0xFFB9D3C6),
-    mango: Color(0xFFF0A030),
-    onMango: Color(0xFF17211D),
-    mangoSoft: Color(0xFF3A2A12),
-    mangoInk: Color(0xFFF4C67E),
-    chili: Color(0xFFFF8F80),
-    chiliSoft: Color(0xFF3F1F1A),
-    ink: Color(0xFFE6ECE8),
-    muted: Color(0xFFA4B2AB),
-    control: Color(0xFF82918A),
-    line: Color(0xFF2D3934),
-    ground: Color(0xFF0E1412),
-    sunken: Color(0xFF1E2723),
-    card: Color(0xFF161E1B),
-    zoneTints: [Color(0xFF17303D), Color(0xFF232849), Color(0xFF352A16), Color(0xFF3A221A)],
-    zoneInks: [Color(0xFFA2D2EA), Color(0xFFBCC3F2), Color(0xFFE8CA92), Color(0xFFF2B29C)],
   );
 
   @override
@@ -132,9 +107,9 @@ abstract final class Fonts {
   static const text = 'DMSans';
 }
 
-ThemeData buildTheme([Brightness brightness = Brightness.light]) {
-  final p = brightness == Brightness.dark ? Palette.dark : Palette.light;
-  final scheme = ColorScheme.fromSeed(seedColor: Palette.light.leaf, brightness: brightness).copyWith(
+ThemeData buildTheme() {
+  const p = Palette.light;
+  final scheme = ColorScheme.fromSeed(seedColor: p.leaf).copyWith(
     primary: p.leaf,
     onPrimary: p.onLeaf,
     primaryContainer: p.leafSoft,
@@ -185,7 +160,6 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
   const buttonText = TextStyle(fontFamily: Fonts.text, fontSize: 16, fontWeight: FontWeight.w600);
 
   return ThemeData(
-    brightness: brightness,
     colorScheme: scheme,
     extensions: [p],
     fontFamily: Fonts.text,
