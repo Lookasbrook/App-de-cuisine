@@ -66,6 +66,7 @@ class Ingredient {
     this.substituts = const [],
     this.allergenes = const {},
     this.animal,
+    this.tagged = true,
   });
 
   final String id;
@@ -86,8 +87,16 @@ class Ingredient {
   /// Meat, pork, fish or seafood, for diets; null otherwise.
   final AnimalKind? animal;
 
-  /// Why this person should not eat it, if any.
-  bool unsafeFor(FoodProfile profile) => allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);
+  /// False when its allergen or animal tags are missing or unknown to this version of the app.
+  final bool tagged;
+
+  /// True when this person must not eat it. Fails closed, like the server: an ingredient whose tags
+  /// could not be read is never offered to someone with an allergy or a diet.
+  bool unsafeFor(FoodProfile profile) {
+    if (!profile.restricted) return false;
+    if (!tagged) return true;
+    return allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);
+  }
 
   factory Ingredient.fromMap(String id, Map<String, dynamic> map) => Ingredient(
     id: id,
@@ -108,7 +117,17 @@ class Ingredient {
     ],
     allergenes: {...readStrings(map['allergenes']).map(Allergen.fromId).nonNulls},
     animal: AnimalKind.fromId(map['animal']),
+    tagged: _tagsReadable(map),
   );
+
+  static bool _tagsReadable(Map<String, dynamic> map) {
+    final allergens = map['allergenes'];
+    final animal = map['animal'];
+    return allergens is List &&
+        allergens.every((a) => Allergen.fromId(a) != null) &&
+        map.containsKey('animal') &&
+        (animal == null || AnimalKind.fromId(animal) != null);
+  }
 
   bool matches(String query) {
     final wanted = fold(query.trim());

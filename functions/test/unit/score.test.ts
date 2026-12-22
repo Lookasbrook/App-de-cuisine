@@ -117,3 +117,28 @@ describe("allergies et régimes", async () => {
     expect(unsafeFor(ingredients.get("oeuf"), veg)).toBe(false);
   });
 });
+
+describe("profil illisible : on filtre au plus strict", () => {
+  it("allergies qui ne sont pas une liste : toutes les allergies", async () => {
+    const { parseEatingProfile, ALLERGENS } = await import("../../src/model.js");
+    const p = parseEatingProfile({ allergies: "arachides" });
+    expect(p.malformed).toBe(true);
+    expect([...p.allergies].sort()).toEqual([...ALLERGENS].sort());
+  });
+  it("allergie inconnue ou régime inconnu : jamais « aucune restriction »", async () => {
+    const { parseEatingProfile } = await import("../../src/model.js");
+    expect(parseEatingProfile({ allergies: ["arachides", 3] }).allergies.size).toBe(11);
+    const p = parseEatingProfile({ regime: "vegetalien" });
+    expect(p.regime).toBe("vegetarien");
+    expect(p.malformed).toBe(true);
+  });
+  it("profil vide ou absent : aucune restriction, pas d'alerte", async () => {
+    const { parseEatingProfile } = await import("../../src/model.js");
+    for (const v of [undefined, {}, { allergies: [], regime: "tout" }]) {
+      const p = parseEatingProfile(v);
+      expect(p.malformed).toBe(false);
+      expect(p.allergies.size).toBe(0);
+      expect(p.regime).toBe("tout");
+    }
+  });
+});

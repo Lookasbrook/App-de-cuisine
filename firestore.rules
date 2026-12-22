@@ -130,9 +130,21 @@ service cloud.firestore {
     match /users/{uid} {
       function validProfile(d) {
         let p = d.get('preferences', {});
+        let al = p.get('allergies', []);
+        let cu = p.get('cuisines', []);
+        let rappel = p.get('rappel', null);
+        // Types are checked so the server's allergy filter always reads what the app wrote.
         return text(d.get('nom', ''), 0, 80) && p is map && p.size() <= 10
-          && p.get('allergies', []) is list && p.get('allergies', []).size() <= 15
-          && p.get('cuisines', []) is list && p.get('cuisines', []).size() <= 30;
+          && al is list && al.size() <= 15
+          && al.hasOnly(['arachides', 'fruits_a_coque', 'sesame', 'lait', 'oeufs', 'poisson',
+               'crustaces_mollusques', 'soja', 'ble', 'moutarde', 'sulfites'])
+          && cu is list && cu.size() <= 30
+          && p.get('regime', 'tout') in ['tout', 'sans_porc', 'pescetarien', 'vegetarien']
+          && whole(p.get('foyer', 2), 1, 12)
+          && p.get('niveau', null) in [null, 'debutant', 'aise', 'passionne']
+          && (rappel == null || whole(rappel, 0, 1439))
+          && p.get('alertesPeremption', true) is bool
+          && p.get('complet', false) is bool;
       }
       allow read: if isSelf(uid) || isAdmin();
       allow create: if isSelf(uid)
@@ -165,7 +177,7 @@ service cloud.firestore {
           && request.resource.data.articles is map && request.resource.data.articles.size() <= 150;
       }
       match /cuisine/favoris {
-        allow read: if isSelf(uid);
+        allow read, delete: if isSelf(uid);
         allow create, update: if isSelf(uid)
           && request.resource.data.keys().hasOnly(['recettes'])
           && request.resource.data.recettes is list && request.resource.data.recettes.size() <= 300;

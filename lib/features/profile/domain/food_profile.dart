@@ -128,6 +128,9 @@ class FoodProfile {
     completed: completed ?? this.completed,
   );
 
+  /// Has an allergy or a diet that excludes something.
+  bool get restricted => allergies.isNotEmpty || diet != Diet.everything;
+
   Map<String, Object?> toMap() => {
     'allergies': [for (final a in allergies) a.id],
     'regime': diet.id,

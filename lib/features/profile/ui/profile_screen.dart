@@ -123,6 +123,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await _save(food.copyWith(reminder: () => time), 'rappel');
   }
 
+  Future<void> _setExpiryAlerts(FoodProfile food, bool on) async {
+    if (on && !await ref.read(remindersProvider).requestPermission()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.t(
+              'Les notifications sont refusées. Active-les dans les réglages du téléphone, puis réessaie.',
+              'Notifications are off. Turn them on in the phone settings, then try again.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    await _save(food.copyWith(expiryAlerts: on), 'alertes');
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -138,7 +156,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         if (food.cuisines.contains(c.id)) '${c.drapeau} ${c.nomIn(lang)}',
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(context.t('Profil', 'Profile'))),
+      appBar: AppBar(titleSpacing: 16, title: Text(context.t('Profil', 'Profile'))),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -277,7 +295,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       value: food.expiryAlerts,
-                      onChanged: (on) => _save(food.copyWith(expiryAlerts: on), 'alertes'),
+                      onChanged: (on) => _setExpiryAlerts(food, on),
                     ),
                   ],
                 ),
@@ -508,9 +526,17 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
       ],
     ),
   );
-  if (yes != true) return;
+  if (yes != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final lang = context.lang;
   final reminders = ref.read(remindersProvider);
+  try {
+    await ref.read(authRepositoryProvider).signOut();
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
+    return;
+  }
+  // Only once signed out: a failed sign-out keeps the person's reminders.
   await reminders.cancelDaily();
   await reminders.scheduleExpiry(const []);
-  await ref.read(authRepositoryProvider).signOut();
 }

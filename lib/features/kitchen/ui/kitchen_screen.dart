@@ -179,7 +179,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Ma cuisine', 'My kitchen'))),
+    appBar: AppBar(titleSpacing: 16, title: Text(context.t('Ma cuisine', 'My kitchen'))),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(kitchenProvider),

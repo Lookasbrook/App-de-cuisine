@@ -45,26 +45,26 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
       );
 
   Future<void> _storeBought(Map<String, ShoppingItem> list, Map<String, Ingredient> names) async {
+    // Only catalogue ingredients can go in the kitchen; the others stay on the list, ticked.
     final bought = [
       for (final MapEntry(:key, :value) in list.entries)
-        if (value.done) key,
+        if (value.done && names.containsKey(key)) key,
     ];
     if (bought.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final lang = context.lang;
-    final zones = ref.read(kitchenProvider).value?.zones ?? const KitchenConfig().zones;
+    final kitchen = ref.read(kitchenProvider).value;
+    final zones = kitchen?.zones ?? const KitchenConfig().zones;
+    final stocked = kitchen?.articles ?? const <String, PantryItem>{};
     setState(() => _busy = true);
     try {
       final uid = ref.read(currentUidProvider);
-      await ref
-          .read(kitchenRepositoryProvider)
-          .updateArticles(
-            uid,
-            set: {
-              for (final id in bought)
-                if (names[id] case final ingredient?) id: PantryItem(zone: ingredient.zone.within(zones)),
-            },
-          );
+      // An ingredient already in the kitchen keeps its zone, quantity and expiry date: never overwritten.
+      final fresh = {
+        for (final id in bought)
+          if (!stocked.containsKey(id)) id: PantryItem(zone: names[id]!.zone.within(zones)),
+      };
+      if (fresh.isNotEmpty) await ref.read(kitchenRepositoryProvider).updateArticles(uid, set: fresh);
       await ref.read(listsRepositoryProvider).updateShopping(uid, remove: bought);
       ref.read(analyticsProvider).log('courses_rangees', {'nb': bought.length});
       messenger.showSnackBar(
@@ -86,7 +86,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Courses', 'Shopping'))),
+    appBar: AppBar(titleSpacing: 16, title: Text(context.t('Courses', 'Shopping'))),
     body: SafeArea(
       child: Align(
         alignment: Alignment.topCenter,
@@ -151,7 +151,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         return done != 0 ? done : name(a).compareTo(name(b));
       });
     }
-    final bought = list.values.where((i) => i.done).length;
+    final bought = [
+      for (final MapEntry(:key, :value) in list.entries)
+        if (value.done && names.containsKey(key)) key,
+    ].length;
     return Column(
       children: [
         Expanded(

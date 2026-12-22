@@ -160,6 +160,42 @@ describe("données communes et profils (F8 à F10, F14)", () => {
       await assertFails(setDoc(doc(as(uid), path), { articles: {} }));
     }
   });
+  it("F15 le profil alimentaire : complet accepté, types et tailles vérifiés", async () => {
+    const me = doc(as(USER), "users", USER);
+    const full = {
+      allergies: ["arachides", "lait"], regime: "vegetarien", cuisines: ["senegal"], foyer: 2,
+      niveau: "aise", rappel: 1080, alertesPeremption: true, complet: true,
+    };
+    await assertSucceeds(setDoc(me, { preferences: full }, { merge: true }));
+    await assertSucceeds(setDoc(me, { preferences: { ...full, rappel: null, niveau: null } }, { merge: true }));
+    for (const bad of [
+      { allergies: ["inconnue"] }, { allergies: Array(16).fill("lait") }, { allergies: "arachides" },
+      { regime: "carnivore" }, { foyer: 0 }, { foyer: "2" }, { rappel: 1440 }, { niveau: "chef" },
+      { complet: "oui" }, { cuisines: Array(31).fill("x") },
+    ]) {
+      await assertFails(setDoc(me, { preferences: { ...full, ...bad } }, { merge: true }));
+    }
+    const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`k${i}`, true]));
+    await assertFails(setDoc(doc(as("autre"), "users/autre"), { nom: "A", preferences: many }));
+  });
+  it("F16 courses et favoris : privés et bornés", async () => {
+    const courses = `users/${USER}/cuisine/courses`;
+    const favoris = `users/${USER}/cuisine/favoris`;
+    await assertSucceeds(setDoc(doc(as(USER), courses), { articles: { oignon: { fait: false, recetteId: null } } }));
+    await assertSucceeds(setDoc(doc(as(USER), favoris), { recettes: ["publiee"] }));
+    const tooMany = Object.fromEntries(Array.from({ length: 151 }, (_, i) => [`i${i}`, { fait: false }]));
+    await assertFails(setDoc(doc(as(USER), courses), { articles: tooMany }));
+    await assertFails(setDoc(doc(as(USER), favoris), { recettes: Array(301).fill("r") }));
+    await assertFails(setDoc(doc(as(USER), courses), { articles: {}, x: 1 }));
+    for (const uid of [SENEGAL, ADMIN]) {
+      for (const path of [courses, favoris]) {
+        await assertFails(getDoc(doc(as(uid), path)));
+        await assertFails(deleteDoc(doc(as(uid), path)));
+      }
+      await assertFails(setDoc(doc(as(uid), favoris), { recettes: [] }));
+    }
+    await assertSucceeds(deleteDoc(doc(as(USER), favoris)));
+  });
   it("F14 quotas et collections inconnues : refusés", async () => {
     await assertFails(getDoc(doc(as(USER), "quotas/user_x")));
     await assertFails(setDoc(doc(as(USER), "quotas/user_x"), { n: 0 }));

@@ -1,6 +1,7 @@
 import 'package:app_cuisine/core/lang.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
 import 'package:app_cuisine/features/profile/domain/food_profile.dart';
 import 'package:app_cuisine/features/profile/reminder_planner.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +53,33 @@ void main() {
     expect(ingredients['oeuf']!.unsafeFor(veg), isFalse);
     expect(Diet.noPork.excludes(AnimalKind.meat), isFalse);
     expect(Diet.pescatarian.excludes(AnimalKind.fish), isFalse);
+  });
+
+  test('étiquettes illisibles : écarté pour qui a une restriction, comme sur le serveur', () {
+    const peanuts = FoodProfile(allergies: {Allergen.peanuts});
+    final untagged = Ingredient.fromMap('mystere', {'nom': 'Mystère'});
+    final unknown = Ingredient.fromMap('futur', {
+      'nom': 'Futur',
+      'allergenes': ['lupin'],
+      'animal': null,
+    });
+    final clean = Ingredient.fromMap('riz', {'nom': 'Riz', 'allergenes': <String>[], 'animal': null});
+    expect(untagged.unsafeFor(peanuts), isTrue);
+    expect(unknown.unsafeFor(peanuts), isTrue);
+    expect(clean.unsafeFor(peanuts), isFalse);
+    expect(untagged.unsafeFor(const FoodProfile()), isFalse, reason: 'sans restriction, rien à écarter');
+  });
+
+  test('alertes de péremption : un identifiant différent par alerte', () {
+    final kitchen = Kitchen(
+      articles: {
+        for (var i = 0; i < 40; i++)
+          'item$i': PantryItem(zone: Zone.fridge, peremption: '2027-01-${(i % 20 + 5).toString().padLeft(2, '0')}'),
+      },
+    );
+    final alerts = ReminderPlanner.expiryAlerts(kitchen, const {}, DateTime(2027, 1, 1), Lang.fr);
+    expect(alerts, hasLength(30));
+    expect(alerts.map((a) => a.id).toSet(), hasLength(30));
   });
 
   test('le rappel du jour nomme ce qui est à utiliser vite', () {

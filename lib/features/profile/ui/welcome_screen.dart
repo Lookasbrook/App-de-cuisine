@@ -302,14 +302,29 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           onChosen: (time) async {
             final granted = time == null || await ref.read(remindersProvider).requestPermission();
             if (!mounted) return;
-            setState(() => _profile = _profile.copyWith(reminder: () => granted ? time : null));
+            // « No thanks », or notifications refused: no notification at all, expiry alerts included.
+            setState(
+              () => _profile = _profile.copyWith(
+                reminder: () => granted ? time : null,
+                expiryAlerts: time != null && granted,
+              ),
+            );
             _answer(time == null ? this.context.t('Non merci', 'No thanks') : formatTime(this.context, time), _Step.done, [
               if (time != null && !granted)
                 (
                   fr: 'Les notifications sont refusées : tu pourras les activer plus tard dans ton profil.',
                   en: 'Notifications are off: you can turn them on later in your profile.',
                 ),
-              if (time != null && granted) (fr: 'Promis, un seul message par jour.', en: 'Promise: one message a day.'),
+              if (time != null && granted)
+                (
+                  fr: 'Promis, un message par jour, et un mot la veille si un ingrédient va se perdre.',
+                  en: 'Promise: one message a day, and a heads-up the day before something goes off.',
+                ),
+              if (time == null)
+                (
+                  fr: 'Pas de notification, alors. Tu peux activer les rappels dans ton profil.',
+                  en: 'No notifications, then. You can turn reminders on in your profile.',
+                ),
               (
                 fr: 'C’est noté, ${_name.text.trim().isEmpty ? '' : '${_name.text.trim()}, '}tout est prêt. Tu peux tout changer dans ton profil.',
                 en: 'All set${_name.text.trim().isEmpty ? '' : ', ${_name.text.trim()}'}. You can change everything in your profile.',

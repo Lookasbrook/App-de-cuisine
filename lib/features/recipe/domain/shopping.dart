@@ -27,7 +27,7 @@ class IngredientGroups {
       [...supermarket, ...specialty].where((n) => !n.item.optionnel && !n.substitutes.any((s) => s.owned)).length;
 }
 
-/// [profile]: an owned item or a substitute this person must not eat is never offered.
+/// [profile]: a substitute this person must not eat is never offered (what they already own is theirs to judge).
 IngredientGroups groupIngredients(
   Recipe recipe,
   Map<String, Ingredient> list,

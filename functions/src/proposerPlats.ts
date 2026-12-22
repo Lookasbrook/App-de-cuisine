@@ -1,4 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
+import { logger } from "firebase-functions";
 import { onCall } from "firebase-functions/v2/https";
 import { REGION, asId, asObject, database, fail, montrealDay, requireUid } from "./common.js";
 import { loadAppliances, loadIngredients, parseEatingProfile, parsePantry, parseRecipe, strings, unsafeFor, type Appliance, type Recipe } from "./model.js";
@@ -32,6 +33,7 @@ export async function suggestDishes(
     db.doc(`users/${uid}`).get(),
   ]);
   const eating = parseEatingProfile(user.get("preferences"));
+  if (eating.malformed) logger.warn("proposerPlats: préférences illisibles, filtrage le plus strict appliqué", { uid });
   const active = new Set(cuisines.docs.map((d) => d.id));
   if (cuisineId !== null && !active.has(cuisineId)) throw fail("introuvable", "Cette cuisine n'est pas disponible.");
 

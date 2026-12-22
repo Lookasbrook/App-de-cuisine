@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'firebase/crash_reporter.dart';
+
 /// One notification at a given moment, for food that is about to go off.
 class ExpiryAlert {
   const ExpiryAlert({required this.id, required this.at, required this.title, required this.body});
@@ -28,6 +30,11 @@ abstract interface class Reminders {
 
 /// Native code in MainActivity.kt (AlarmManager) and AppDelegate.swift (UNUserNotificationCenter).
 class DeviceReminders implements Reminders {
+  DeviceReminders([this._report]);
+
+  /// Where a scheduling failure goes: a reminder that silently never fires is a bug we want to see.
+  final void Function(Object error, StackTrace stack)? _report;
+
   static const _channel = MethodChannel('ribo/reminders');
 
   bool get _supported =>
@@ -37,10 +44,13 @@ class DeviceReminders implements Reminders {
     if (!_supported) return null;
     try {
       return await _channel.invokeMethod<T>(method, arguments);
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stack) {
       debugPrint('[rappels] $method ${error.code} ${error.message}');
+      _report?.call(error, stack);
       return null;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error, stack) {
+      // The native side is part of the app: missing means a broken build, not an old phone.
+      _report?.call(error, stack);
       return null;
     }
   }
@@ -61,4 +71,6 @@ class DeviceReminders implements Reminders {
   ]);
 }
 
-final remindersProvider = Provider<Reminders>((ref) => DeviceReminders());
+final remindersProvider = Provider<Reminders>(
+  (ref) => DeviceReminders((error, stack) => ref.read(crashReporterProvider).record(error, stack)),
+);

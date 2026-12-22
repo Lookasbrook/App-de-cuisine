@@ -30,9 +30,13 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "scheduleExpiry" -> {
-                    @Suppress("UNCHECKED_CAST")
-                    RiboReminders.scheduleExpiry(this, (call.arguments as? List<Map<*, *>>) ?: emptyList())
-                    result.success(null)
+                    try {
+                        @Suppress("UNCHECKED_CAST")
+                        RiboReminders.scheduleExpiry(this, (call.arguments as? List<Map<*, *>>) ?: emptyList())
+                        result.success(null)
+                    } catch (e: RuntimeException) {
+                        result.error("rappels", e.message, null)
+                    }
                 }
                 else -> result.notImplemented()
             }
@@ -56,6 +60,16 @@ class MainActivity : FlutterActivity() {
         if (requestCode != NOTIFICATIONS_REQUEST) return
         permissionResult?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
         permissionResult = null
+    }
+
+    override fun onDestroy() {
+        // A recreated activity never gets the answer: settle the pending call with what is true now.
+        permissionResult?.success(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+        )
+        permissionResult = null
+        super.onDestroy()
     }
 
     companion object {

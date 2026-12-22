@@ -47,7 +47,7 @@ class ReminderPlanner {
       final name = names[key]?.nomIn(lang) ?? key;
       alerts.add(
         ExpiryAlert(
-          id: 1000 + key.hashCode.abs() % 100000,
+          id: 0, // numbered below, once sorted: never two alerts on one id
           at: at,
           title: lang.t('À utiliser demain : $name', 'Use tomorrow: $name'),
           body: lang.t('Ouvre Ribo pour un plat qui l’utilise.', 'Open Ribo for a dish that uses it.'),
@@ -56,22 +56,23 @@ class ReminderPlanner {
     }
     alerts.sort((a, b) => a.at.compareTo(b.at));
     // iOS keeps at most 64 pending notifications: the nearest ones matter.
-    return alerts.take(30).toList();
+    return [
+      for (final (i, alert) in alerts.take(30).indexed)
+        ExpiryAlert(id: 1000 + i, at: alert.at, title: alert.title, body: alert.body),
+    ];
   }
 
   Future<void> applyProfile(FoodProfile profile, Lang lang) async {
     final now = _ref.read(clockProvider)();
     final kitchen = _ref.read(kitchenProvider).value;
     final names = _ref.read(ingredientsByIdProvider).value ?? const <String, Ingredient>{};
-    final soon = [
-      for (final entry in kitchen?.useSoon(now) ?? const <MapEntry<String, PantryItem>>[])
-        if (!entry.value.isExpired(now)) names[entry.key]?.nomIn(lang) ?? entry.key,
-    ];
     if (profile.reminder case final TimeOfDay time?) {
+      // The daily notification repeats with the same text: it never names an ingredient that may be gone by then.
+      // Ingredients about to go off get their own dated alert below.
       await _reminders.scheduleDaily(
         time: time,
         title: lang.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?'),
-        body: dailyBody(lang, soon),
+        body: dailyBody(lang, const []),
       );
     } else {
       await _reminders.cancelDaily();

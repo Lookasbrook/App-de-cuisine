@@ -34,7 +34,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final theme = Theme.of(context);
     final favouriteCuisines = ref.watch(foodProfileProvider).cuisines;
     return Scaffold(
-      appBar: AppBar(title: Text(context.t('Explorer', 'Explore'))),
+      appBar: AppBar(titleSpacing: 16, title: Text(context.t('Explorer', 'Explore'))),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

@@ -76,15 +76,16 @@ object RiboReminders {
     }
 
     fun scheduleExpiry(context: Context, alerts: List<Map<*, *>>) {
-        val old = JSONArray(prefs(context).getString("expiry", "[]"))
-        for (i in 0 until old.length()) cancel(context, old.getJSONObject(i).getInt("id"))
+        // Parse everything first: a bad entry throws here, before any armed alert is cancelled.
         val kept = JSONArray()
         for (a in alerts) {
-            val id = (a["id"] as Number).toInt()
-            val time = (a["at"] as Number).toLong()
+            val id = (a["id"] as? Number)?.toInt() ?: throw IllegalArgumentException("id")
+            val time = (a["at"] as? Number)?.toLong() ?: throw IllegalArgumentException("at")
             if (id == DAILY_ID || time <= System.currentTimeMillis()) continue
             kept.put(JSONObject().put("id", id).put("at", time).put("title", a["title"]).put("body", a["body"]))
         }
+        val old = JSONArray(prefs(context).getString("expiry", "[]"))
+        for (i in 0 until old.length()) cancel(context, old.getJSONObject(i).getInt("id"))
         prefs(context).edit().putString("expiry", kept.toString()).apply()
         armExpiry(context)
     }

@@ -105,10 +105,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       for (final i in recipe.ingredients)
         if (!i.optionnel) ...?list[i.ingredientId]?.allergenes,
     };
+    // An ingredient missing from the catalogue has no tags: unsafe for anyone with a restriction (fails closed).
+    Ingredient known(String id) =>
+        list[id] ?? Ingredient(id: id, nom: capitalize(id.replaceAll('_', ' ')), tagged: false);
     final risky = [
       for (final i in recipe.ingredients)
-        if (list[i.ingredientId] case final ing? when ing.unsafeFor(food)) (ingredient: ing, optional: i.optionnel),
+        if (list.isNotEmpty && known(i.ingredientId).unsafeFor(food))
+          (ingredient: known(i.ingredientId), optional: i.optionnel),
     ];
+    final unsafeIds = {for (final r in risky) r.ingredient.id};
     final factor = servings / recipe.portionsDeBase;
     final toBuy = groups.toBuy;
     return Column(
@@ -306,7 +311,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     recipeId: recipe.id,
                     ids: [
                       for (final n in [...groups.supermarket, ...groups.specialty])
-                        if (!n.item.optionnel && !n.substitutes.any((s) => s.owned)) n.item.ingredientId,
+                        // Never put on the list something this person must not eat.
+                        if (!n.item.optionnel &&
+                            !n.substitutes.any((s) => s.owned) &&
+                            !unsafeIds.contains(n.item.ingredientId))
+                          n.item.ingredientId,
                     ],
                   ),
                 ),

@@ -37,10 +37,37 @@ export interface EatingProfile {
   cuisines: Set<string>;
 }
 
-export function parseEatingProfile(value: unknown): EatingProfile {
+/** The allergens the app lets people pick (Health Canada's priority allergens). */
+export const ALLERGENS = [
+  "arachides", "fruits_a_coque", "sesame", "lait", "oeufs", "poisson",
+  "crustaces_mollusques", "soja", "ble", "moutarde", "sulfites",
+] as const;
+
+/**
+ * Fails closed: a field that is present but unreadable is treated as the strictest answer
+ * (every allergen, vegetarian), never as "no restriction". `malformed` says it happened, for the logs.
+ */
+export function parseEatingProfile(value: unknown): EatingProfile & { malformed: boolean } {
   const p = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  const regime = isOneOf(["tout", "sans_porc", "pescetarien", "vegetarien"] as const, p.regime) ? p.regime : "tout";
-  return { allergies: new Set(strings(p.allergies)), regime, cuisines: new Set(strings(p.cuisines)) };
+  let malformed = false;
+  let allergies: Set<string>;
+  if (p.allergies === undefined || p.allergies === null) {
+    allergies = new Set();
+  } else if (Array.isArray(p.allergies) && p.allergies.every((a) => isOneOf(ALLERGENS, a))) {
+    allergies = new Set(p.allergies as string[]);
+  } else {
+    malformed = true;
+    allergies = new Set(ALLERGENS);
+  }
+  let regime: Diet = "tout";
+  if (p.regime !== undefined && p.regime !== null) {
+    if (isOneOf(["tout", "sans_porc", "pescetarien", "vegetarien"] as const, p.regime)) regime = p.regime;
+    else {
+      malformed = true;
+      regime = "vegetarien";
+    }
+  }
+  return { allergies, regime, cuisines: new Set(strings(p.cuisines)), malformed };
 }
 
 export function dietExcludes(regime: Diet, animal: string | null | undefined): boolean {
