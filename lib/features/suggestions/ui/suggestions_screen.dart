@@ -72,7 +72,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                           const Icon(Icons.info_outline, color: Palette.mangoInk),
                           Expanded(
                             child: Text(
-                              "Aucune recette validée dans cette cuisine pour l'instant. Voici la plus proche, venue d'une autre.",
+                              "Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.",
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.mangoInk),
                             ),
                           ),
@@ -93,6 +93,20 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                           });
                           context.push('/recette/${dish.recetteId}');
                         },
+                      ),
+                    ),
+                  // The promise is "3 plats": when a cuisine has fewer validated recipes, say so instead of leaving a gap.
+                  if (widget.cuisineId != null &&
+                      !suggestions.aucuneRecettePourCuisine &&
+                      suggestions.plats.isNotEmpty &&
+                      suggestions.plats.length < 3)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                      child: Text(
+                        suggestions.plats.length == 1
+                            ? 'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.'
+                            : 'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.muted),
                       ),
                     ),
                 ],
