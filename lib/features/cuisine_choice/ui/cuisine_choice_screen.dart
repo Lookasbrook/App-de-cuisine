@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,18 +31,27 @@ class CuisineChoiceScreen extends ConsumerWidget {
           builder: (all) {
             final cuisines = all.where((c) => c.actif).toList();
             if (cuisines.isEmpty) {
-              return const MessageView(
+              return MessageView(
                 icon: Icons.public,
-                message: 'Aucune cuisine n’est prête pour l’instant. Reviens bientôt.',
+                message: context.t(
+                  'Aucune cuisine n’est prête pour l’instant. Reviens bientôt.',
+                  'No cuisine is ready yet. Come back soon.',
+                ),
               );
             }
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: [
-                Text('Tu as envie de quoi ?', style: theme.textTheme.headlineMedium),
+                Text(
+                  context.t('Tu as envie de quoi ?', 'What are you in the mood for?'),
+                  style: theme.textTheme.headlineMedium,
+                ),
                 const SizedBox(height: 6),
                 Text(
-                  'Choisis une cuisine. Je te montre les 3 plats les plus faisables avec ce que tu as.',
+                  context.t(
+                    'Choisis une cuisine. Je te montre les 3 plats les plus faisables avec ce que tu as.',
+                    'Choose a cuisine. I’ll show you the 3 dishes you can most easily make with what you have.',
+                  ),
                   style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                 ),
                 const SizedBox(height: 24),
@@ -49,7 +61,7 @@ class CuisineChoiceScreen extends ConsumerWidget {
                     child: _CuisineTile(
                       photo: cuisine.photo,
                       flag: cuisine.drapeau,
-                      label: cuisine.nom,
+                      label: cuisine.nomIn(context.lang),
                       onTap: () => choose(cuisine.id),
                     ),
                   ),
@@ -131,9 +143,9 @@ class _SurpriseTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  Text('Surprends-moi', style: Theme.of(context).textTheme.headlineSmall),
+                  Text(context.t('Surprends-moi', 'Surprise me'), style: Theme.of(context).textTheme.headlineSmall),
                   Text(
-                    'Toutes les cuisines, le plus faisable d’abord',
+                    context.t('Toutes les cuisines, le plus faisable d’abord', 'All cuisines, easiest first'),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                   ),
                 ],

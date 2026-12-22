@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,7 +19,7 @@ class ContributeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Ajoute les recettes de ton pays')),
+    appBar: AppBar(title: Text(context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'))),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(myApplicationProvider),
@@ -24,8 +27,16 @@ class ContributeScreen extends ConsumerWidget {
         builder: (mine) => switch (mine?.status) {
           ApplicationStatus.pending => MessageView(
             icon: Icons.hourglass_empty,
-            message: 'Ta candidature pour la cuisine « ${mine!.cuisine} » est arrivée. On te répond bientôt.',
-            actions: [FilledButton(onPressed: () => context.go('/'), child: const Text('Retour à l’accueil'))],
+            message: context.t(
+              'Ta candidature pour la cuisine « ${mine!.cuisine} » est arrivée. On te répond bientôt.',
+              'Your application for the “${mine.cuisine}” cuisine has arrived. We’ll get back to you soon.',
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => context.go('/'),
+                child: Text(context.t('Retour à l’accueil', 'Back to home')),
+              ),
+            ],
           ),
           final status => _Form(previous: status),
         },
@@ -80,7 +91,7 @@ class _FormState extends ConsumerState<_Form> {
           );
       ref.read(analyticsProvider).log('candidature_envoyee');
     } catch (error) {
-      if (mounted) setState(() => _error = Failure.from(error).message);
+      if (mounted) setState(() => _error = failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -111,25 +122,40 @@ class _FormState extends ConsumerState<_Form> {
                         foreground: context.palette.onMango,
                         size: 48,
                       ),
-                      Text('Partage la cuisine de ton pays', style: theme.textTheme.headlineSmall),
+                      Text(
+                        context.t('Partage la cuisine de ton pays', 'Share your country’s cuisine'),
+                        style: theme.textTheme.headlineSmall,
+                      ),
                       Text(switch (widget.previous) {
-                        ApplicationStatus.accepted =>
+                        ApplicationStatus.accepted => context.t(
                           'Ta candidature est acceptée. Tu peux en proposer une pour une autre cuisine.',
-                        ApplicationStatus.refused =>
+                          'Your application was accepted. You can apply for another cuisine.',
+                        ),
+                        ApplicationStatus.refused => context.t(
                           'Ta dernière candidature n’a pas été retenue. Tu peux en envoyer une autre.',
-                        _ => 'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
+                          'Your last application wasn’t accepted. You can send another one.',
+                        ),
+                        _ => context.t(
+                          'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
+                          'Do you cook your country’s dishes? Volunteer to share them. Each recipe will carry your name.',
+                        ),
                       }, style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.mangoInk)),
                     ],
                   ),
                 ),
-                const SectionTitle('Toi'),
-                _field(_name, 'Ton nom', 80, icon: Icons.person_outline),
+                SectionTitle(context.t('Toi', 'You')),
+                _field(_name, context.t('Ton nom', 'Your name'), 80, icon: Icons.person_outline),
                 const SizedBox(height: 12),
-                _field(_country, 'Ton pays', 80, icon: Icons.flag_outlined),
-                const SectionTitle('Ta cuisine'),
-                _field(_cuisine, 'La cuisine que tu connais', 80, icon: Icons.restaurant_menu),
+                _field(_country, context.t('Ton pays', 'Your country'), 80, icon: Icons.flag_outlined),
+                SectionTitle(context.t('Ta cuisine', 'Your cuisine')),
+                _field(
+                  _cuisine,
+                  context.t('La cuisine que tu connais', 'The cuisine you know'),
+                  80,
+                  icon: Icons.restaurant_menu,
+                ),
                 const SizedBox(height: 12),
-                _field(_dish, 'Un plat que tu fais, et comment', 1000, lines: 5),
+                _field(_dish, context.t('Un plat que tu fais, et comment', 'A dish you make, and how'), 1000, lines: 5),
               ],
             ),
           ),
@@ -142,7 +168,9 @@ class _FormState extends ConsumerState<_Form> {
                   ),
             child: FilledButton(
               onPressed: _busy ? null : _send,
-              child: Text(_busy ? 'Envoi…' : 'Envoyer ma candidature'),
+              child: Text(
+                _busy ? context.t('Envoi…', 'Sending…') : context.t('Envoyer ma candidature', 'Send my application'),
+              ),
             ),
           ),
         ],
@@ -163,6 +191,6 @@ class _FormState extends ConsumerState<_Form> {
           alignLabelWithHint: lines > 1,
           prefixIcon: icon == null ? null : Icon(icon),
         ),
-        validator: (value) => (value ?? '').trim().isEmpty ? 'À remplir.' : null,
+        validator: (value) => (value ?? '').trim().isEmpty ? context.t('À remplir.', 'Required.') : null,
       );
 }

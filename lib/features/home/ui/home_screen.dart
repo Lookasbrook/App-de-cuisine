@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -44,8 +47,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleSpacing: 20,
         title: Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
         actions: [
+          // The language chosen at first launch can change here, in one tap: each name is written in its own language.
+          TextButton(
+            onPressed: () {
+              final other = context.lang == Lang.fr ? Lang.en : Lang.fr;
+              ref.read(analyticsProvider).log('langue_changee', {'langue': other.code});
+              ref.read(languageProvider.notifier).choose(other);
+            },
+            child: Text(
+              context.lang == Lang.fr ? 'English' : 'Français',
+              semanticsLabel: context.t('Passer en anglais', 'Switch to French'),
+            ),
+          ),
           IconButton(
-            tooltip: 'Me déconnecter',
+            tooltip: context.t('Me déconnecter', 'Sign out'),
             onPressed: () => _confirmSignOut(context, ref),
             icon: const Icon(Icons.logout),
           ),
@@ -66,8 +81,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   _SetupBanner(onTap: () => context.push('/installation')),
                 ],
                 SectionTitle(
-                  'Ma cuisine',
-                  trailing: TextButton(onPressed: () => context.push('/ma-cuisine'), child: const Text('Tout voir')),
+                  context.t('Ma cuisine', 'My kitchen'),
+                  trailing: TextButton(
+                    onPressed: () => context.push('/ma-cuisine'),
+                    child: Text(context.t('Tout voir', 'See all')),
+                  ),
                 ),
                 switch (kitchen) {
                   AsyncValue(hasValue: true, :final value!) => _KitchenSummary(kitchen: value),
@@ -76,27 +94,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   _ => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
                 },
-                const SectionTitle('Partager'),
+                SectionTitle(context.t('Partager', 'Share')),
                 _LinkGroup(
                   children: [
                     _LinkRow(
                       icon: Icons.public,
-                      title: 'Ajoute les recettes de ton pays',
-                      subtitle: 'Propose-toi comme cuisinière ou cuisinier',
+                      title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
+                      subtitle: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
                       onTap: () => context.push('/contribuer'),
                     ),
                     if (roles.canOpenRessource)
                       _LinkRow(
                         icon: Icons.menu_book_outlined,
-                        title: 'Mes recettes à valider',
-                        subtitle: 'Écrire, corriger, publier',
+                        title: context.t('Mes recettes à valider', 'My recipes to review'),
+                        subtitle: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
                         onTap: () => context.push('/ressource'),
                       ),
                     if (roles.admin)
                       _LinkRow(
                         icon: Icons.admin_panel_settings_outlined,
-                        title: 'Tableau de bord',
-                        subtitle: 'Candidatures en attente',
+                        title: context.t('Tableau de bord', 'Dashboard'),
+                        subtitle: context.t('Candidatures en attente', 'Pending applications'),
                         onTap: () => context.push('/admin'),
                       ),
                   ],
@@ -136,14 +154,20 @@ class _Hero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Qu’est-ce qu’on cuisine ?',
+            context.t('Qu’est-ce qu’on cuisine ?', 'What are we cooking?'),
             style: theme.textTheme.headlineMedium?.copyWith(color: context.palette.onHero),
           ),
           const SizedBox(height: 8),
           Text(
             empty
-                ? 'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.'
-                : 'Trois plats faisables avec ce que tu as, validés par de vraies cuisinières.',
+                ? context.t(
+                    'Dis-moi ce que tu as. Je te propose 3 plats validés par de vraies cuisinières.',
+                    'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
+                  )
+                : context.t(
+                    'Trois plats faisables avec ce que tu as, validés par de vraies cuisinières.',
+                    'Three dishes you can make with what you have, checked by real home cooks.',
+                  ),
             style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.heroSub),
           ),
           const SizedBox(height: 20),
@@ -154,7 +178,7 @@ class _Hero extends StatelessWidget {
               foregroundColor: context.palette.onMango,
             ),
             icon: const Icon(Icons.restaurant_menu),
-            label: const Text('Trouver un plat'),
+            label: Text(context.t('Trouver un plat', 'Find a dish')),
           ),
           if (photo) ...[
             const SizedBox(height: 10),
@@ -166,7 +190,7 @@ class _Hero extends StatelessWidget {
                 side: const BorderSide(color: Color(0x66FFFFFF), width: 1.5),
               ),
               icon: const Icon(Icons.photo_camera_outlined),
-              label: const Text('Photographier ce que j’ai'),
+              label: Text(context.t('Photographier ce que j’ai', 'Take a photo of what I have')),
             ),
           ],
         ],
@@ -202,9 +226,15 @@ class _SetupBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  Text('Installer ma cuisine avec l’assistant', style: Theme.of(context).textTheme.titleMedium),
                   Text(
-                    'Tes appareils et tes rangements, en 1 minute.',
+                    context.t('Installer ma cuisine avec l’assistant', 'Set up my kitchen with the assistant'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    context.t(
+                      'Tes appareils et tes rangements, en 1 minute.',
+                      'Your appliances and storage, in 1 minute.',
+                    ),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                   ),
                 ],
@@ -240,7 +270,12 @@ class _KitchenSummary extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                count == 0 ? 'Ta cuisine est vide. Dis-moi ce que tu as.' : '$count ingrédient${count > 1 ? 's' : ''}',
+                count == 0
+                    ? context.t(
+                        'Ta cuisine est vide. Dis-moi ce que tu as.',
+                        'Your kitchen is empty. Tell me what you have.',
+                      )
+                    : context.t('$count ingrédient${count > 1 ? 's' : ''}', '$count ingredient${count > 1 ? 's' : ''}'),
                 style: count == 0 ? theme.textTheme.bodyLarge : theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 14),
@@ -266,7 +301,10 @@ class _KitchenSummary extends ConsumerWidget {
               // Wait for the names: never show a technical id such as "poulet_cuisses".
               if (soon.isNotEmpty && names.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Text('À utiliser vite', style: theme.textTheme.labelMedium?.copyWith(color: context.palette.mangoInk)),
+                Text(
+                  context.t('À utiliser vite', 'Use soon'),
+                  style: theme.textTheme.labelMedium?.copyWith(color: context.palette.mangoInk),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -277,14 +315,15 @@ class _KitchenSummary extends ConsumerWidget {
                         MetaPill(
                           icon: Icons.delete_outline,
                           tone: PillTone.alert,
-                          label: '${names[key]?.nom ?? capitalize(key.replaceAll('_', ' '))} · périmé',
+                          label:
+                              '${names[key]?.nomIn(context.lang) ?? capitalize(key.replaceAll('_', ' '))} · ${context.t('périmé', 'expired')}',
                         )
                       else
                         MetaPill(
                           icon: Icons.schedule,
                           tone: PillTone.urgent,
                           label:
-                              '${names[key]?.nom ?? capitalize(key.replaceAll('_', ' '))} · ${_when(value.daysLeft(today)!)}',
+                              '${names[key]?.nomIn(context.lang) ?? capitalize(key.replaceAll('_', ' '))} · ${_when(context, value.daysLeft(today)!)}',
                         ),
                   ],
                 ),
@@ -296,10 +335,10 @@ class _KitchenSummary extends ConsumerWidget {
     );
   }
 
-  String _when(int days) => switch (days) {
-    0 => 'aujourd’hui',
-    1 => 'demain',
-    _ => 'dans $days j',
+  String _when(BuildContext context, int days) => switch (days) {
+    0 => context.t('aujourd’hui', 'today'),
+    1 => context.t('demain', 'tomorrow'),
+    _ => context.t('dans $days j', 'in $days days'),
   };
 }
 
@@ -311,7 +350,7 @@ class _ZoneCount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${zone.label} : $count',
+    label: '${zone.labelIn(context.lang)} : $count',
     excludeSemantics: true,
     child: Container(
       constraints: const BoxConstraints(minHeight: 56),
@@ -331,7 +370,10 @@ class _ZoneCount extends StatelessWidget {
               ),
             ],
           ),
-          Text(zone.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.inkOf(context))),
+          Text(
+            zone.labelIn(context.lang),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.inkOf(context)),
+          ),
         ],
       ),
     ),
@@ -379,11 +421,16 @@ Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
   final yes = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Te déconnecter ?'),
-      content: const Text('Ta cuisine reste enregistrée. Tu pourras te reconnecter quand tu veux.'),
+      title: Text(context.t('Te déconnecter ?', 'Sign out?')),
+      content: Text(
+        context.t(
+          'Ta cuisine reste enregistrée. Tu pourras te reconnecter quand tu veux.',
+          'Your kitchen stays saved. You can sign back in anytime.',
+        ),
+      ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Me déconnecter')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.t('Me déconnecter', 'Sign out'))),
       ],
     ),
   );

@@ -34,10 +34,15 @@ class FirebasePhotoRepository implements PhotoRepository {
       if (error.code.contains('denied')) {
         throw const Failure(
           'L’accès aux photos est refusé. Tu peux le changer dans les réglages.',
+          en: 'Photo access is denied. You can change this in Settings.',
           reason: 'acces_refuse',
         );
       }
-      throw const Failure('Je n’arrive pas à ouvrir l’appareil photo.', reason: 'appareil');
+      throw const Failure(
+        'Je n’arrive pas à ouvrir l’appareil photo.',
+        en: 'I can’t open the camera.',
+        reason: 'appareil',
+      );
     }
   }
 

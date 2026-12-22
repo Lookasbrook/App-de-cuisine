@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../failure.dart';
@@ -30,7 +33,7 @@ class LoadingView extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircularProgressIndicator(semanticsLabel: 'Chargement'),
+        CircularProgressIndicator(semanticsLabel: context.t('Chargement', 'Loading')),
         if (label != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(label!)),
       ],
     ),
@@ -47,9 +50,9 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MessageView(
     icon: Icons.cloud_off_outlined,
-    message: Failure.from(error).message,
+    message: failureText(context, error),
     actions: [
-      if (onRetry != null) FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+      if (onRetry != null) FilledButton(onPressed: onRetry, child: Text(context.t('Réessayer', 'Try again'))),
       ?other,
     ],
   );

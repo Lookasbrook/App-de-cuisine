@@ -226,7 +226,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       });
       showMessage(context, publish ? 'Publiée. Elle est visible dans l’app.' : 'Brouillon enregistré.');
     } catch (error) {
-      if (mounted) setState(() => _problems = [Failure.from(error).message]);
+      if (mounted) setState(() => _problems = [failureText(context, error)]);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -249,7 +249,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _notices = result.notices;
       });
     } catch (error) {
-      if (mounted) setState(() => _notices = [Failure.from(error).message]);
+      if (mounted) setState(() => _notices = [failureText(context, error)]);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

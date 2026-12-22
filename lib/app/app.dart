@@ -5,6 +5,7 @@ import '../core/widgets/ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'l10n/lang.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -19,10 +20,13 @@ class App extends ConsumerWidget {
     // Light only, even when the phone is dark: decided with Guy (DESIGN.md, « Pas de mode sombre »).
     themeMode: ThemeMode.light,
     routerConfig: ref.watch(routerProvider),
-    // Launch market is Québec: system widgets speak French (screen readers said "Back", "Dismiss").
-    locale: const Locale('fr', 'CA'),
-    supportedLocales: const [Locale('fr', 'CA'), Locale('fr')],
+    // System widgets and screen readers speak the chosen language; French until one is chosen (launch market: Québec).
+    locale: (ref.watch(languageProvider) ?? Lang.fr).locale,
+    supportedLocales: [for (final lang in Lang.values) lang.locale],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    builder: (context, child) => ScaledIcons(child: child!),
+    builder: (context, child) => LangScope(
+      lang: ref.watch(languageProvider) ?? Lang.fr,
+      child: ScaledIcons(child: child!),
+    ),
   );
 }

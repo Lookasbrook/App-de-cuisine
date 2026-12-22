@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter/semantics.dart';
 
 import '../../../app/theme.dart';
@@ -20,11 +23,12 @@ class SceneZone {
 
   int get urgent => soon + expired;
 
-  String get semanticLabel {
-    final items = count == 0 ? 'vide' : '$count ingrédient${count > 1 ? 's' : ''}';
-    final late = expired == 0 ? '' : ', $expired périmé${expired > 1 ? 's' : ''}';
-    final close = soon == 0 ? '' : ', $soon à utiliser vite';
-    return '${zone.label} : $items$late$close';
+  String semanticLabel([Lang lang = Lang.fr]) {
+    final s = count > 1 ? 's' : '';
+    final items = count == 0 ? lang.t('vide', 'empty') : lang.t('$count ingrédient$s', '$count ingredient$s');
+    final late = expired == 0 ? '' : lang.t(', $expired périmé${expired > 1 ? 's' : ''}', ', $expired expired');
+    final close = soon == 0 ? '' : lang.t(', $soon à utiliser vite', ', $soon to use soon');
+    return '${zone.labelIn(lang)}${lang.t(' : ', ': ')}$items$late$close';
   }
 
   @override
@@ -112,6 +116,7 @@ class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderSt
             textScaler: MediaQuery.textScalerOf(context),
             onFrame: (frame) => _lastFrame = frame,
             onOpen: widget.onOpen,
+            lang: context.lang,
           ),
           child: const SizedBox.expand(),
         ),
@@ -231,7 +236,10 @@ class _ScenePainter extends CustomPainter {
     required this.textScaler,
     required this.onFrame,
     required this.onOpen,
+    this.lang = Lang.fr,
   });
+
+  final Lang lang;
 
   final List<SceneZone> zones;
   final double yaw;
@@ -476,7 +484,11 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.yaw != yaw || old.palette != palette || !_same(old.zones, zones) || old.textStyle != textStyle;
+      old.yaw != yaw ||
+      old.palette != palette ||
+      !_same(old.zones, zones) ||
+      old.textStyle != textStyle ||
+      old.lang != lang;
 
   bool _same(List<SceneZone> a, List<SceneZone> b) =>
       a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((s) => s);
@@ -497,8 +509,8 @@ class _ScenePainter extends CustomPainter {
           key: ValueKey(z.zone),
           rect: frame.boundsOf(z.zone),
           properties: SemanticsProperties(
-            label: z.semanticLabel,
-            hint: 'Ouvrir',
+            label: z.semanticLabel(lang),
+            hint: lang.t('Ouvrir', 'Open'),
             button: true,
             textDirection: TextDirection.ltr,
             onTap: () => onOpen(z.zone),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
@@ -20,7 +23,7 @@ class SetupScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Installer ma cuisine')),
+    appBar: AppBar(title: Text(context.t('Installer ma cuisine', 'Set up my kitchen'))),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(kitchenProvider),
@@ -130,11 +133,11 @@ class _ChatState extends ConsumerState<_Chat> {
       if (photo == null || !mounted) return;
       setState(() => _busy = true);
       final path = await repository.upload(ref.read(currentUidProvider), photo);
-      if (mounted) await _answer(AssistantAnswer(photoPath: path), 'Photo envoyée');
+      if (mounted) await _answer(AssistantAnswer(photoPath: path), context.t('Photo envoyée', 'Photo sent'));
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
-      showMessage(context, Failure.from(error).message);
+      showMessage(context, failureText(context, error));
     }
   }
 
@@ -191,17 +194,24 @@ class _ChatState extends ConsumerState<_Chat> {
                       child: TextField(
                         controller: _text,
                         maxLength: 200,
-                        decoration: const InputDecoration(labelText: 'Ou écris ta réponse', counterText: ''),
+                        decoration: InputDecoration(
+                          labelText: context.t('Ou écris ta réponse', 'Or type your answer'),
+                          counterText: '',
+                        ),
                         onSubmitted: (_) => _sendText(),
                       ),
                     ),
                     if (question.allowsPhoto && ref.watch(photoEnabledProvider))
                       IconButton(
-                        tooltip: 'Prendre l’appareil en photo',
+                        tooltip: context.t('Prendre l’appareil en photo', 'Take a photo of the appliance'),
                         onPressed: _sendPhoto,
                         icon: const Icon(Icons.photo_camera_outlined),
                       ),
-                    IconButton(tooltip: 'Envoyer', onPressed: _sendText, icon: const Icon(Icons.send)),
+                    IconButton(
+                      tooltip: context.t('Envoyer', 'Send'),
+                      onPressed: _sendText,
+                      icon: const Icon(Icons.send),
+                    ),
                   ],
                 ),
               ),
@@ -216,8 +226,11 @@ class _ChatState extends ConsumerState<_Chat> {
     spacing: 8,
     children: [
       _Bubble(failure.message, mine: false),
-      FilledButton(onPressed: () => _retry(), child: const Text('Réessayer')),
-      OutlinedButton(onPressed: () => context.goFromHome('/ma-cuisine'), child: const Text('Remplir à la main')),
+      FilledButton(onPressed: () => _retry(), child: Text(context.t('Réessayer', 'Try again'))),
+      OutlinedButton(
+        onPressed: () => context.goFromHome('/ma-cuisine'),
+        child: Text(context.t('Remplir à la main', 'Fill in by hand')),
+      ),
     ],
   );
 
@@ -261,7 +274,7 @@ class _ChatState extends ConsumerState<_Chat> {
                       if (_selected.contains(c.id)) c.label,
                   ].join(', '),
                 ),
-          child: const Text('Continuer'),
+          child: Text(context.t('Continuer', 'Continue')),
         ),
       ],
     );

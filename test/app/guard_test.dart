@@ -21,6 +21,16 @@ void main() {
     expect(go(admin, '/admin'), isNull);
   });
 
+  test('premier lancement : la langue d’abord, puis la connexion, puis la page voulue', () {
+    String? first(Session session, String location) => guard(session, Uri.parse(location), languageChosen: false);
+    expect(first(const SignedOut(), '/'), '/langue');
+    expect(first(const SessionLoading(), '/plats?cuisine=senegal'), '/langue?de=%2Fplats%3Fcuisine%3Dsenegal');
+    expect(first(user, '/langue'), isNull);
+    expect(go(const SignedOut(), '/langue?de=%2Fplats'), '/connexion?de=%2Fplats');
+    expect(go(user, '/langue?de=%2Fplats'), '/plats');
+    expect(go(user, '/connexion?de=%2Flangue'), '/');
+  });
+
   test('un visiteur va à la connexion, puis revient où il voulait', () {
     expect(go(const SignedOut(), '/plats?cuisine=senegal'), '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal');
     expect(go(user, '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal'), '/plats?cuisine=senegal');

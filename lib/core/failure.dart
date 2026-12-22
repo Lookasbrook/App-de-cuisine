@@ -1,12 +1,18 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../app/l10n/lang.dart';
 
 /// An error whose message can be shown to the user as is.
 class Failure implements Exception {
-  const Failure(this.message, {this.reason = 'inconnue'});
+  const Failure(this.message, {this.reason = 'inconnue', this.en});
 
+  /// In French; [en] is the English version (null for messages written by the server, still French only).
   final String message;
+  final String? en;
+
+  String messageIn(Lang lang) => lang == Lang.en ? (en ?? message) : message;
 
   /// Stable code, safe for Analytics.
   final String reason;
@@ -20,22 +26,36 @@ class Failure implements Exception {
       final reason = details is Map ? details['raison'] as String? : null;
       // Our functions always send a reason with a readable message; anything else is technical.
       if (reason != null) return Failure(error.message ?? _generic, reason: reason);
-      return const Failure('Le service ne répond pas. Vérifie ta connexion et réessaie.', reason: 'service');
+      return const Failure(
+        'Le service ne répond pas. Vérifie ta connexion et réessaie.',
+        en: 'The service isn’t responding. Check your connection and try again.',
+        reason: 'service',
+      );
     }
     if (error is FirebaseException) {
       return switch (error.code) {
-        'permission-denied' || 'unauthorized' => const Failure('Tu n’as pas accès à ce contenu.', reason: 'acces'),
-        'unavailable' ||
-        'network-request-failed' ||
-        'retry-limit-exceeded' => const Failure('Pas de connexion. Vérifie ton réseau et réessaie.', reason: 'reseau'),
-        _ => const Failure(_generic),
+        'permission-denied' || 'unauthorized' => const Failure(
+          'Tu n’as pas accès à ce contenu.',
+          en: 'You don’t have access to this content.',
+          reason: 'acces',
+        ),
+        'unavailable' || 'network-request-failed' || 'retry-limit-exceeded' => const Failure(
+          'Pas de connexion. Vérifie ton réseau et réessaie.',
+          en: 'No connection. Check your network and try again.',
+          reason: 'reseau',
+        ),
+        _ => const Failure(_generic, en: _genericEn),
       };
     }
-    return const Failure(_generic);
+    return const Failure(_generic, en: _genericEn);
   }
 
   static const _generic = 'Quelque chose n’a pas marché. Réessaie.';
+  static const _genericEn = 'Something went wrong. Try again.';
 
   @override
   String toString() => 'Failure($reason): $message';
 }
+
+/// The sentence to show for [error], in the person's language.
+String failureText(BuildContext context, Object error) => Failure.from(error).messageIn(context.lang);

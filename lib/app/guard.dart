@@ -1,12 +1,15 @@
 import '../features/auth/domain/session.dart';
 
 /// Decides where a session may go. Comfort only: the security rules protect the data.
-String? guard(Session session, Uri uri) {
+String? guard(Session session, Uri uri, {bool languageChosen = true}) {
   final path = uri.path;
-  final waiting = path == '/chargement' || path == '/connexion';
+  final waiting = path == '/chargement' || path == '/connexion' || path == '/langue';
   final wanted = waiting ? _safeTarget(uri.queryParameters['de']) : uri.toString();
   String withTarget(String page) => Uri(path: page, queryParameters: wanted == '/' ? null : {'de': wanted}).toString();
 
+  // The language comes first: every following screen speaks it.
+  if (!languageChosen) return path == '/langue' ? null : withTarget('/langue');
+  if (path == '/langue') return session is SignedIn ? wanted : withTarget('/connexion');
   switch (session) {
     case SessionLoading():
       return path == '/chargement' ? null : withTarget('/chargement');
@@ -26,5 +29,5 @@ bool _isUnder(String path, String root) => path == root || path.startsWith('$roo
 String _safeTarget(String? target) {
   final uri = Uri.tryParse(target ?? '');
   final valid = uri != null && !uri.hasScheme && !uri.hasAuthority && uri.path.startsWith('/');
-  return valid && uri.path != '/chargement' && uri.path != '/connexion' ? target! : '/';
+  return valid && !const {'/chargement', '/connexion', '/langue'}.contains(uri.path) ? target! : '/';
 }

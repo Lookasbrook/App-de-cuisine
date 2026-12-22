@@ -19,6 +19,12 @@ void main() {
       }
     }
     expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(150));
+    // Every ingredient has an English name (shown when the person chose English).
+    final noEnglish = [
+      for (final i in seed('ingredients'))
+        if (Ingredient.fromMap(i['id'] as String, i).nomEn == null) i['id'],
+    ];
+    expect(noEnglish, isEmpty);
   });
 
   test('quantités lisibles', () {

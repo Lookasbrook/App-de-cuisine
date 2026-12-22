@@ -2,6 +2,7 @@
  {
   "id": "four",
   "nom": "Four",
+  "nom_en": "Oven",
   "type": "cuisson",
   "fonctions": [
    "cuire_four"
@@ -10,6 +11,7 @@
  {
   "id": "plaque",
   "nom": "Plaque de cuisson",
+  "nom_en": "Stovetop",
   "type": "cuisson",
   "fonctions": [
    "cuire_plaque",
@@ -19,6 +21,7 @@
  {
   "id": "micro_ondes",
   "nom": "Micro-ondes",
+  "nom_en": "Microwave",
   "type": "cuisson",
   "fonctions": [
    "rechauffer"
@@ -27,6 +30,7 @@
  {
   "id": "air_fryer",
   "nom": "Air fryer",
+  "nom_en": "Air fryer",
   "type": "cuisson",
   "fonctions": [
    "frire_air"
@@ -35,6 +39,7 @@
  {
   "id": "mijoteuse",
   "nom": "Mijoteuse",
+  "nom_en": "Slow cooker",
   "type": "cuisson",
   "fonctions": [
    "mijoter"
@@ -43,6 +48,7 @@
  {
   "id": "autocuiseur",
   "nom": "Autocuiseur",
+  "nom_en": "Pressure cooker",
   "type": "cuisson",
   "fonctions": [
    "mijoter",
@@ -52,6 +58,7 @@
  {
   "id": "riz_cuiseur",
   "nom": "Riz-cuiseur",
+  "nom_en": "Rice cooker",
   "type": "cuisson",
   "fonctions": [
    "cuire_riz"
@@ -60,6 +67,7 @@
  {
   "id": "mixeur",
   "nom": "Mixeur",
+  "nom_en": "Blender",
   "type": "preparation",
   "fonctions": [
    "mixer"
@@ -68,6 +76,7 @@
  {
   "id": "robot",
   "nom": "Robot culinaire",
+  "nom_en": "Food processor",
   "type": "preparation",
   "fonctions": [
    "mixer",
@@ -77,6 +86,7 @@
  {
   "id": "grille_pain",
   "nom": "Grille-pain",
+  "nom_en": "Toaster",
   "type": "cuisson",
   "fonctions": [
    "griller"

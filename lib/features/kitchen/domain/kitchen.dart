@@ -1,11 +1,15 @@
 import '../../../core/json.dart';
+import '../../../core/lang.dart';
 import '../../ingredients/domain/ingredient.dart';
 
 class Appliance {
-  const Appliance({required this.id, required this.nom, this.type = 'cuisson', this.fonctions = const []});
+  const Appliance({required this.id, required this.nom, this.type = 'cuisson', this.fonctions = const [], this.nomEn});
 
   final String id;
   final String nom;
+  final String? nomEn;
+
+  String nomIn(Lang lang) => lang == Lang.en ? (nomEn ?? nom) : nom;
   final String type;
   final List<String> fonctions;
 
@@ -14,6 +18,7 @@ class Appliance {
     nom: readString(map['nom'], id),
     type: readString(map['type'], 'cuisson'),
     fonctions: readStrings(map['fonctions']),
+    nomEn: map['nom_en'] is String ? map['nom_en'] as String : null,
   );
 
   Map<String, Object> toMap() => {'id': id, 'nom': nom, 'type': type, 'fonctions': fonctions};
@@ -124,24 +129,25 @@ class Kitchen {
 }
 
 const _months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const _monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/// "AAAA-MM-JJ" as people say it: "21 déc." (the year only when it is not this year).
-String formatShortDay(String day, DateTime today) {
+/// "AAAA-MM-JJ" as people say it: "21 déc." / "Dec 21" (the year only when it is not this year).
+String formatShortDay(String day, DateTime today, [Lang lang = Lang.fr]) {
   final date = DateTime.tryParse(day);
   if (date == null) return day;
-  final text = '${date.day} ${_months[date.month - 1]}';
-  return date.year == today.year ? text : '$text ${date.year}';
+  final text = lang == Lang.en ? '${_monthsEn[date.month - 1]} ${date.day}' : '${date.day} ${_months[date.month - 1]}';
+  return date.year == today.year ? text : (lang == Lang.en ? '$text, ${date.year}' : '$text ${date.year}');
 }
 
 /// What an expiry date means today, in words.
-String describeExpiry(PantryItem item, DateTime today) {
+String describeExpiry(PantryItem item, DateTime today, [Lang lang = Lang.fr]) {
   final days = item.daysLeft(today);
   if (days == null) return '';
-  final date = formatShortDay(item.peremption!, today);
+  final date = formatShortDay(item.peremption!, today, lang);
   return switch (days) {
-    < 0 => 'périmé depuis le $date',
-    0 => 'à utiliser aujourd’hui',
-    1 => 'à utiliser demain',
-    _ => 'à utiliser avant le $date',
+    < 0 => lang.t('périmé depuis le $date', 'expired on $date'),
+    0 => lang.t('à utiliser aujourd’hui', 'use today'),
+    1 => lang.t('à utiliser demain', 'use by tomorrow'),
+    _ => lang.t('à utiliser avant le $date', 'use by $date'),
   };
 }

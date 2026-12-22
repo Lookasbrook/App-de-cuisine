@@ -1,0 +1,64 @@
+import 'package:app_cuisine/app/l10n/lang.dart';
+import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:app_cuisine/features/recipe/domain/recipe.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+
+/// In English, the screens, the catalog and the quantities speak English; recipes stay in their cook's words.
+void main() {
+  testWidgets('en anglais : accueil, plats, fiche, quantités', (tester) async {
+    final kitchen = FakeKitchen(
+      config: const KitchenConfig(),
+      articles: {
+        'oeuf': const PantryItem(zone: Zone.fridge),
+        'farine_ble': const PantryItem(zone: Zone.pantry),
+      },
+    );
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        lang: Lang.en,
+        kitchen: kitchen,
+        recipes: FakeRecipes(seedRecipes()),
+      ),
+    );
+    await open(tester, '/');
+    expect(find.text('What are we cooking?'), findsOneWidget);
+    expect(find.text('My kitchen'), findsOneWidget);
+    expect(find.text('Fridge'), findsOneWidget);
+
+    await open(tester, '/recette/crepes?portions=8');
+    expect(find.textContaining('This recipe is in French'), findsOneWidget);
+    expect(find.text('Egg'), findsOneWidget);
+    expect(find.text('Easy'), findsOneWidget);
+    expect(find.text('Start cooking'), findsOneWidget);
+  });
+
+  testWidgets('la langue se change depuis l’accueil, en un toucher', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        recipes: FakeRecipes(seedRecipes()),
+      ),
+    );
+    await open(tester, '/');
+    expect(find.text('Qu’est-ce qu’on cuisine ?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'English'));
+    await tester.pumpAndSettle();
+    expect(find.text('What are we cooking?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Français'));
+    await tester.pumpAndSettle();
+    expect(find.text('Qu’est-ce qu’on cuisine ?'), findsOneWidget);
+  });
+
+  test('quantités et dates en anglais', () {
+    expect(formatQuantity(1250, Unit.gram, Lang.en), '1.25 kg');
+    expect(formatQuantity(2, Unit.tablespoon, Lang.en), '2 tbsp');
+    expect(formatQuantity(2, Unit.pinch, Lang.en), '2 pinches');
+    expect(formatShortDay('2026-12-30', DateTime(2026, 12, 21), Lang.en), 'Dec 30');
+    expect(formatShortDay('2027-01-02', DateTime(2026, 12, 21), Lang.en), 'Jan 2, 2027');
+  });
+}

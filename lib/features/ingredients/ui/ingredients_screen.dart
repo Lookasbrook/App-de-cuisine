@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics.dart';
+import '../../../core/json.dart';
 import '../../../core/failure.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
@@ -23,7 +27,7 @@ class IngredientsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Qu’est-ce que tu as ?')),
+    appBar: AppBar(title: Text(context.t('Qu’est-ce que tu as ?', 'What do you have?'))),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(ingredientsProvider),
@@ -32,7 +36,13 @@ class IngredientsScreen extends ConsumerWidget {
           value: ref.watch(kitchenProvider),
           onRetry: ref.retryKitchen,
           builder: (kitchen) => all.isEmpty
-              ? const MessageView(icon: Icons.list_alt, message: 'La liste des ingrédients est vide pour l’instant.')
+              ? MessageView(
+                  icon: Icons.list_alt,
+                  message: context.t(
+                    'La liste des ingrédients est vide pour l’instant.',
+                    'The ingredient list is empty for now.',
+                  ),
+                )
               : _Checklist(all: all, kitchen: kitchen, zone: zone, thenChooseCuisine: thenChooseCuisine),
         ),
       ),
@@ -66,11 +76,12 @@ class _ChecklistState extends ConsumerState<_Checklist> {
 
   String get _buttonLabel {
     final (added, removed) = (_added.length, _removed.length);
-    if (added == 0 && removed == 0) return 'Continuer';
+    if (added == 0 && removed == 0) return context.t('Continuer', 'Continue');
     return [
-      if (added > 0) 'Ajouter $added',
-      if (removed > 0) '${added > 0 ? 'retirer' : 'Retirer'} $removed',
-    ].join(' et ');
+      if (added > 0) context.t('Ajouter $added', 'Add $added'),
+      if (removed > 0)
+        added > 0 ? context.t('retirer $removed', 'remove $removed') : context.t('Retirer $removed', 'Remove $removed'),
+    ].join(context.t(' et ', ' and '));
   }
 
   Future<void> _confirm() async {
@@ -102,7 +113,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       ref.read(detectionProvider.notifier).set(null);
       if (mounted) context.goFromHome(widget.thenChooseCuisine ? '/cuisines' : '/ma-cuisine');
     } catch (error) {
-      if (mounted) setState(() => _error = Failure.from(error).message);
+      if (mounted) setState(() => _error = failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -113,12 +124,14 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     final theme = Theme.of(context);
     final seen = _detection?.ingredientIds.toSet() ?? const <String>{};
     final visible = widget.all.where((i) => i.matches(_query) && (_zone == null || i.zone == _zone)).toList();
+    // The catalog comes sorted by its French name; in English, sort by what the person reads.
+    if (context.lang == Lang.en) visible.sort((a, b) => fold(a.nomIn(Lang.en)).compareTo(fold(b.nomIn(Lang.en))));
     // Grouped by zone while browsing everything; a flat list once the user searches or filters.
     final grouped = _zone == null && _query.trim().isEmpty;
     final rows = <Widget>[
       if (_detection != null) _photoSummary(context, seen),
       for (final i in visible)
-        if (seen.contains(i.id)) _tile(i, subtitle: 'Vu sur la photo'),
+        if (seen.contains(i.id)) _tile(i, subtitle: context.t('Vu sur la photo', 'Seen in the photo')),
       if (grouped)
         for (final zone in Zone.values) ...[
           if (visible.any((i) => i.zone == zone && !seen.contains(i.id))) _zoneHeader(zone, visible),
@@ -135,7 +148,10 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: TextField(
-            decoration: const InputDecoration(labelText: 'Chercher', prefixIcon: Icon(Icons.search)),
+            decoration: InputDecoration(
+              labelText: context.t('Chercher', 'Search'),
+              prefixIcon: const Icon(Icons.search),
+            ),
             textInputAction: TextInputAction.search,
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -159,7 +175,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                     child: ChoiceChip(
                       showCheckmark: false,
                       avatar: zone == null ? null : Icon(zone.icon, size: 18, color: zone.inkOf(context)),
-                      label: Text(zone?.label ?? 'Tout'),
+                      label: Text(zone?.label ?? context.t('Tout', 'All')),
                       selected: _zone == zone,
                       onSelected: (_) => setState(() => _zone = zone),
                     ),
@@ -171,9 +187,12 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         const SizedBox(height: 4),
         Expanded(
           child: visible.isEmpty
-              ? const MessageView(
+              ? MessageView(
                   icon: Icons.search_off,
-                  message: 'Aucun ingrédient ne correspond. Il n’est peut-être pas encore dans la liste.',
+                  message: context.t(
+                    'Aucun ingrédient ne correspond. Il n’est peut-être pas encore dans la liste.',
+                    'No ingredient matches. It may not be on the list yet.',
+                  ),
                 )
               : ListView.builder(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -188,8 +207,11 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                   child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
                 )
               : Text(
-                  '${_checked.length} coché${_checked.length > 1 ? 's' : ''}'
-                  '${added + removed == 0 ? ', rien de changé' : ''}',
+                  context.t(
+                    '${_checked.length} coché${_checked.length > 1 ? 's' : ''}'
+                        '${added + removed == 0 ? ', rien de changé' : ''}',
+                    '${_checked.length} checked${added + removed == 0 ? ', nothing changed' : ''}',
+                  ),
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -216,7 +238,10 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         children: [
           IconBadge(icon: zone.icon, background: zone.tintOf(context), foreground: zone.inkOf(context), size: 32),
           Expanded(
-            child: Semantics(header: true, child: Text(zone.label, style: Theme.of(context).textTheme.titleLarge)),
+            child: Semantics(
+              header: true,
+              child: Text(zone.labelIn(context.lang), style: Theme.of(context).textTheme.titleLarge),
+            ),
           ),
           if (checked > 0) MetaPill(icon: Icons.check, label: '$checked', tone: PillTone.good),
         ],
@@ -236,8 +261,14 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         Expanded(
           child: Text(
             seen.isEmpty
-                ? 'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.'
-                : 'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
+                ? context.t(
+                    'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.',
+                    'I didn’t recognize any food in the photo. Check what you have.',
+                  )
+                : context.t(
+                    'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
+                    'Here’s what I saw. Uncheck what’s wrong, check what’s missing.',
+                  ),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: context.palette.leafDeep, fontWeight: FontWeight.w500),
           ),

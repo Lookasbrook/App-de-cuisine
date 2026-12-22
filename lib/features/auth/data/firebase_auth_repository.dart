@@ -54,7 +54,11 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> signInWithGoogle() => _guard(() async {
     if (kIsWeb) return _auth.signInWithPopup(GoogleAuthProvider());
     if (_config.googleClientIdWeb == null) {
-      throw const Failure('La connexion Google n’est pas encore configurée.', reason: 'google_config');
+      throw const Failure(
+        'La connexion Google n’est pas encore configurée.',
+        en: 'Google sign-in isn’t set up yet.',
+        reason: 'google_config',
+      );
     }
     await (_googleReady ??= GoogleSignIn.instance.initialize(
       clientId: defaultTargetPlatform == TargetPlatform.iOS ? _config.googleClientIdIos : null,
@@ -78,7 +82,11 @@ class FirebaseAuthRepository implements AuthRepository {
       await action();
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) throw const SignInCancelled();
-      throw const Failure('La connexion Google a échoué. Réessaie.', reason: 'google');
+      throw const Failure(
+        'La connexion Google a échoué. Réessaie.',
+        en: 'Google sign-in failed. Try again.',
+        reason: 'google',
+      );
     } on FirebaseAuthException catch (error) {
       throw authError(error.code);
     }
@@ -92,18 +100,37 @@ Exception authError(String code) => switch (code) {
   'popup-closed-by-user' ||
   'cancelled-popup-request' => const SignInCancelled(),
   // Same message for both: never reveal whether an account exists.
-  'invalid-credential' ||
-  'wrong-password' ||
-  'user-not-found' => const Failure('Courriel ou mot de passe incorrect.', reason: 'identifiants'),
-  'invalid-email' => const Failure('Ce courriel n’est pas valide.', reason: 'courriel'),
-  'email-already-in-use' => const Failure('Un compte existe déjà avec ce courriel. Connecte-toi.', reason: 'existe'),
-  'weak-password' => const Failure('Choisis un mot de passe plus long (8 caractères ou plus).', reason: 'mot_de_passe'),
-  'too-many-requests' => const Failure('Trop d’essais. Attends quelques minutes.', reason: 'trop_essais'),
-  'network-request-failed' => const Failure('Pas de connexion. Vérifie ton réseau et réessaie.', reason: 'reseau'),
+  'invalid-credential' || 'wrong-password' || 'user-not-found' => const Failure(
+    'Courriel ou mot de passe incorrect.',
+    en: 'Wrong email or password.',
+    reason: 'identifiants',
+  ),
+  'invalid-email' => const Failure('Ce courriel n’est pas valide.', en: 'This email isn’t valid.', reason: 'courriel'),
+  'email-already-in-use' => const Failure(
+    'Un compte existe déjà avec ce courriel. Connecte-toi.',
+    en: 'An account already exists with this email. Sign in.',
+    reason: 'existe',
+  ),
+  'weak-password' => const Failure(
+    'Choisis un mot de passe plus long (8 caractères ou plus).',
+    en: 'Choose a longer password (8 characters or more).',
+    reason: 'mot_de_passe',
+  ),
+  'too-many-requests' => const Failure(
+    'Trop d’essais. Attends quelques minutes.',
+    en: 'Too many attempts. Wait a few minutes.',
+    reason: 'trop_essais',
+  ),
+  'network-request-failed' => const Failure(
+    'Pas de connexion. Vérifie ton réseau et réessaie.',
+    en: 'No connection. Check your network and try again.',
+    reason: 'reseau',
+  ),
   'account-exists-with-different-credential' => const Failure(
     'Ce courriel est lié à une autre méthode de connexion.',
+    en: 'This email is linked to another sign-in method.',
     reason: 'autre_methode',
   ),
-  'user-disabled' => const Failure('Ce compte est désactivé.', reason: 'desactive'),
-  _ => const Failure('La connexion a échoué. Réessaie.', reason: 'connexion'),
+  'user-disabled' => const Failure('Ce compte est désactivé.', en: 'This account is disabled.', reason: 'desactive'),
+  _ => const Failure('La connexion a échoué. Réessaie.', en: 'Sign-in failed. Try again.', reason: 'connexion'),
 };

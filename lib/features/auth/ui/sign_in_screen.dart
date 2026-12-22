@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics.dart';
@@ -43,7 +46,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     } on SignInCancelled {
       // The user closed the window: nothing to report.
     } catch (error) {
-      if (mounted) setState(() => _error = Failure.from(error).message);
+      if (mounted) setState(() => _error = failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -66,7 +69,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   Future<void> _reset() async {
     final email = _email.text.trim();
-    if (!email.contains('@')) return setState(() => _error = 'Écris ton courriel, puis réessaie.');
+    if (!email.contains('@')) {
+      return setState(
+        () => _error = context.t('Écris ton courriel, puis réessaie.', 'Enter your email, then try again.'),
+      );
+    }
     setState(() => _error = null);
     try {
       await ref.read(authRepositoryProvider).sendPasswordReset(email);
@@ -78,7 +85,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         return;
       }
     }
-    if (mounted) showMessage(context, 'Si un compte existe, un courriel vient de partir.');
+    if (mounted) {
+      showMessage(
+        context,
+        context.t('Si un compte existe, un courriel vient de partir.', 'If an account exists, an email is on its way.'),
+      );
+    }
   }
 
   @override
@@ -105,10 +117,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
               ),
               const SizedBox(height: 32),
-              Text(_creating ? 'Crée ton compte' : 'Cuisine avec\nce que tu as', style: theme.textTheme.displaySmall),
+              Text(
+                _creating
+                    ? context.t('Crée ton compte', 'Create your account')
+                    : context.t('Cuisine avec\nce que tu as', 'Cook with\nwhat you have'),
+                style: theme.textTheme.displaySmall,
+              ),
               const SizedBox(height: 10),
               Text(
-                'Des recettes validées par de vraies cuisinières.',
+                context.t('Des recettes validées par de vraies cuisinières.', 'Recipes checked by real home cooks.'),
                 style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
               ),
               const SizedBox(height: 32),
@@ -118,8 +135,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: [AutofillHints.email],
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Courriel', prefixIcon: Icon(Icons.mail_outline)),
-                validator: (value) => (value ?? '').contains('@') ? null : 'Écris ton courriel.',
+                decoration: InputDecoration(
+                  labelText: context.t('Courriel', 'Email'),
+                  prefixIcon: const Icon(Icons.mail_outline),
+                ),
+                validator: (value) =>
+                    (value ?? '').contains('@') ? null : context.t('Écris ton courriel.', 'Enter your email.'),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -128,18 +149,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 obscureText: _hidePassword,
                 autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
                 decoration: InputDecoration(
-                  labelText: 'Mot de passe',
+                  labelText: context.t('Mot de passe', 'Password'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    tooltip: _hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
+                    tooltip: _hidePassword
+                        ? context.t('Afficher le mot de passe', 'Show password')
+                        : context.t('Masquer le mot de passe', 'Hide password'),
                     onPressed: () => setState(() => _hidePassword = !_hidePassword),
                     icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                   ),
                 ),
                 onFieldSubmitted: (_) => _submit(),
                 validator: (value) => (value ?? '').isEmpty
-                    ? 'Écris ton mot de passe.'
-                    : (_creating && value!.length < 8 ? '8 caractères ou plus.' : null),
+                    ? context.t('Écris ton mot de passe.', 'Enter your password.')
+                    : (_creating && value!.length < 8
+                          ? context.t('8 caractères ou plus.', '8 characters or more.')
+                          : null),
               ),
               if (_error != null)
                 Padding(
@@ -157,19 +182,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2.5, color: context.palette.onLeaf),
                       )
-                    : Text(_creating ? 'Créer mon compte' : 'Me connecter'),
+                    : Text(
+                        _creating
+                            ? context.t('Créer mon compte', 'Create my account')
+                            : context.t('Me connecter', 'Sign in'),
+                      ),
               ),
               TextButton(
                 onPressed: _busy ? null : _toggleMode,
-                child: Text(_creating ? 'J’ai déjà un compte' : 'Créer un compte'),
+                child: Text(
+                  _creating
+                      ? context.t('J’ai déjà un compte', 'I already have an account')
+                      : context.t('Créer un compte', 'Create an account'),
+                ),
               ),
-              if (!_creating) TextButton(onPressed: _busy ? null : _reset, child: const Text('Mot de passe oublié')),
+              if (!_creating)
+                TextButton(
+                  onPressed: _busy ? null : _reset,
+                  child: Text(context.t('Mot de passe oublié', 'Forgot password')),
+                ),
               const SizedBox(height: 16),
               Row(
                 spacing: 12,
                 children: [
                   const Expanded(child: Divider()),
-                  Text('ou', style: theme.textTheme.bodySmall),
+                  Text(context.t('ou', 'or'), style: theme.textTheme.bodySmall),
                   const Expanded(child: Divider()),
                 ],
               ),
@@ -183,7 +220,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),
                 icon: Image.asset('assets/brand/google-g.png', width: 20, height: 20, excludeFromSemantics: true),
-                label: const Text('Continuer avec Google'),
+                label: Text(context.t('Continuer avec Google', 'Continue with Google')),
               ),
               const SizedBox(height: 12),
               // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
@@ -191,7 +228,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
                 onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
                 icon: const Icon(Icons.apple, size: 22),
-                label: const Text('Continuer avec Apple'),
+                label: Text(context.t('Continuer avec Apple', 'Continue with Apple')),
               ),
             ],
           ),

@@ -117,7 +117,7 @@ class _ReportCard extends ConsumerWidget {
                       await ref.read(reportRepositoryProvider).setResolved(report.id, resolved: !done);
                       if (!done) ref.read(analyticsProvider).log('signalement_resolu');
                     } catch (error) {
-                      if (context.mounted) showMessage(context, Failure.from(error).message);
+                      if (context.mounted) showMessage(context, failureText(context, error));
                     }
                   },
                   icon: Icon(done ? Icons.undo : Icons.check_circle_outline),

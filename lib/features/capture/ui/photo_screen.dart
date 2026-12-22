@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,7 +62,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Photo')),
+    appBar: AppBar(title: Text(context.t('Photo', 'Photo'))),
     body: PageBody(
       child: switch ((_photo, _failure)) {
         (final photo?, _) => Column(
@@ -72,15 +75,15 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                   child: Image.memory(
                     photo.bytes,
                     fit: BoxFit.contain,
-                    semanticLabel: 'Ta photo',
+                    semanticLabel: context.t('Ta photo', 'Your photo'),
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: LoadingView(label: 'Je regarde ta photo…'),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: LoadingView(label: context.t('Je regarde ta photo…', 'Looking at your photo…')),
             ),
           ],
         ),
@@ -88,20 +91,29 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
           icon: Icons.no_photography_outlined,
           message: failure.message,
           actions: [
-            FilledButton(onPressed: _useList, child: const Text('Utiliser la liste')),
-            OutlinedButton(onPressed: () => setState(() => _failure = null), child: const Text('Reprendre une photo')),
+            FilledButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
+            OutlinedButton(
+              onPressed: () => setState(() => _failure = null),
+              child: Text(context.t('Reprendre une photo', 'Retake the photo')),
+            ),
           ],
         ),
         _ => MessageView(
           icon: Icons.photo_camera_outlined,
-          message: 'Photographie ton frigo ou tes courses. La photo est supprimée après l’analyse.',
+          message: context.t(
+            'Photographie ton frigo ou tes courses. La photo est supprimée après l’analyse.',
+            'Take a photo of your fridge or groceries. The photo is deleted after it’s analyzed.',
+          ),
           actions: [
-            FilledButton(onPressed: _busy ? null : () => _take(camera: true), child: const Text('Prendre une photo')),
+            FilledButton(
+              onPressed: _busy ? null : () => _take(camera: true),
+              child: Text(context.t('Prendre une photo', 'Take a photo')),
+            ),
             OutlinedButton(
               onPressed: _busy ? null : () => _take(camera: false),
-              child: const Text('Choisir une photo'),
+              child: Text(context.t('Choisir une photo', 'Choose a photo')),
             ),
-            TextButton(onPressed: _useList, child: const Text('Utiliser la liste')),
+            TextButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
           ],
         ),
       },

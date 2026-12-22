@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
@@ -25,10 +28,12 @@ class ReportButton extends StatelessWidget {
         showDragHandle: true,
         builder: (_) => _ReportSheet(recipe: recipe, etape: etape),
       );
-      if (sent == true && context.mounted) showMessage(context, 'Merci. La cuisinière va regarder.');
+      if (sent == true && context.mounted) {
+        showMessage(context, context.t('Merci. La cuisinière va regarder.', 'Thank you. The cook will take a look.'));
+      }
     },
     icon: const Icon(Icons.flag_outlined),
-    label: const Text('Signaler une erreur'),
+    label: Text(context.t('Signaler une erreur', 'Report a mistake')),
   );
 }
 
@@ -65,7 +70,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       ref.read(analyticsProvider).log('signalement_envoye', {'recette': widget.recipe.id});
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
-      if (mounted) setState(() => _error = Failure.from(error).message);
+      if (mounted) setState(() => _error = failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -91,15 +96,21 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             Expanded(
               child: Text(
                 widget.etape == null
-                    ? 'Une erreur dans cette recette ?'
-                    : 'Une erreur à l’étape ${widget.etape! + 1} ?',
+                    ? context.t('Une erreur dans cette recette ?', 'A mistake in this recipe?')
+                    : context.t(
+                        'Une erreur à l’étape ${widget.etape! + 1} ?',
+                        'A mistake in step ${widget.etape! + 1}?',
+                      ),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
           ],
         ),
         Text(
-          'La personne qui s’occupe de cette cuisine lira ton message.',
+          context.t(
+            'La personne qui s’occupe de cette cuisine lira ton message.',
+            'The person in charge of this cuisine will read your message.',
+          ),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
         ),
         TextField(
@@ -109,7 +120,10 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           maxLines: 6,
           maxLength: 1000,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Dis ce qui ne va pas', alignLabelWithHint: true),
+          decoration: InputDecoration(
+            labelText: context.t('Dis ce qui ne va pas', 'Say what’s wrong'),
+            alignLabelWithHint: true,
+          ),
           onChanged: (_) => setState(() {}),
         ),
         if (_error != null)
@@ -119,7 +133,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           ),
         FilledButton(
           onPressed: _busy || _message.text.trim().isEmpty ? null : _send,
-          child: Text(_busy ? 'Envoi…' : 'Envoyer'),
+          child: Text(_busy ? context.t('Envoi…', 'Sending…') : context.t('Envoyer', 'Send')),
         ),
       ],
     ),

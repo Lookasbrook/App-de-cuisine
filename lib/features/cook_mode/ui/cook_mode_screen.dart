@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +51,7 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
           // Checking a quantity must not mean leaving: going back would drop the running timers.
           if (recipe != null && recipe.ingredients.isNotEmpty)
             IconButton(
-              tooltip: 'Ingrédients',
+              tooltip: context.t('Ingrédients', 'Ingredients'),
               icon: const Icon(Icons.list_alt),
               onPressed: () => _showIngredients(recipe),
             ),
@@ -86,9 +89,12 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               children: [
-                Text('Ingrédients', style: theme.textTheme.titleLarge),
+                Text(context.t('Ingrédients', 'Ingredients'), style: theme.textTheme.titleLarge),
                 Text(
-                  'Pour $servings portion${servings > 1 ? 's' : ''}',
+                  context.t(
+                    'Pour $servings portion${servings > 1 ? 's' : ''}',
+                    'For $servings serving${servings > 1 ? 's' : ''}',
+                  ),
                   style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                 ),
                 const SizedBox(height: 8),
@@ -100,13 +106,13 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${capitalize(names[item.ingredientId]?.nom ?? item.ingredientId.replaceAll('_', ' '))}'
-                            '${item.optionnel ? ' (optionnel)' : ''}',
+                            '${capitalize(names[item.ingredientId]?.nomIn(context.lang) ?? item.ingredientId.replaceAll('_', ' '))}'
+                            '${item.optionnel ? context.t(' (optionnel)', ' (optional)') : ''}',
                             style: theme.textTheme.bodyLarge,
                           ),
                         ),
                         Text(
-                          formatQuantity(item.quantite * factor, item.unite),
+                          formatQuantity(item.quantite * factor, item.unite, context.lang),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: context.palette.leaf,
                             fontWeight: FontWeight.w600,
@@ -220,8 +226,11 @@ class _CookingState extends ConsumerState<_Cooking> {
               tween: Tween(end: (_index + 1) / steps.length),
               duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
-              builder: (_, value, _) =>
-                  LinearProgressIndicator(value: value, minHeight: 6, semanticsLabel: 'Avancement'),
+              builder: (_, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 6,
+                semanticsLabel: context.t('Avancement', 'Progress'),
+              ),
             ),
           ),
         ),
@@ -254,7 +263,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                   spacing: 20,
                   children: [
                     Text(
-                      'Étape ${_index + 1} sur ${steps.length}',
+                      context.t('Étape ${_index + 1} sur ${steps.length}', 'Step ${_index + 1} of ${steps.length}'),
                       style: theme.textTheme.labelLarge?.copyWith(color: context.palette.leaf),
                     ),
                     Text(
@@ -274,7 +283,12 @@ class _CookingState extends ConsumerState<_Cooking> {
                         ),
                         onPressed: () => _start(_index, seconds),
                         icon: const Icon(Icons.timer_outlined),
-                        label: Text('Lancer ${formatCountdown(Duration(seconds: seconds))}'),
+                        label: Text(
+                          context.t(
+                            'Lancer ${formatCountdown(Duration(seconds: seconds))}',
+                            'Start ${formatCountdown(Duration(seconds: seconds))}',
+                          ),
+                        ),
                       ),
                     ReportButton(recipe: widget.recipe, etape: _index),
                   ],
@@ -287,7 +301,8 @@ class _CookingState extends ConsumerState<_Cooking> {
           child: Row(
             spacing: 12,
             children: [
-              if (_index > 0) OutlinedButton(onPressed: () => _go(_index - 1), child: const Text('Retour')),
+              if (_index > 0)
+                OutlinedButton(onPressed: () => _go(_index - 1), child: Text(context.t('Retour', 'Back'))),
               Expanded(
                 child: FilledButton(
                   onPressed: () => _go(_index + 1),
@@ -297,7 +312,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                           foregroundColor: context.palette.onMango,
                         )
                       : null,
-                  child: Text(last ? 'C’est prêt' : 'Étape suivante'),
+                  child: Text(last ? context.t('C’est prêt', 'It’s ready') : context.t('Étape suivante', 'Next step')),
                 ),
               ),
             ],
@@ -329,8 +344,11 @@ class _CookingState extends ConsumerState<_Cooking> {
               liveRegion: done,
               child: Text(
                 done
-                    ? 'Étape ${timer.step + 1} : c’est l’heure !'
-                    : 'Étape ${timer.step + 1} : ${formatCountdown(left)}',
+                    ? context.t('Étape ${timer.step + 1} : c’est l’heure !', 'Step ${timer.step + 1}: time’s up!')
+                    : context.t(
+                        'Étape ${timer.step + 1} : ${formatCountdown(left)}',
+                        'Step ${timer.step + 1}: ${formatCountdown(left)}',
+                      ),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: done ? context.palette.onMango : context.palette.onHero,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -339,7 +357,10 @@ class _CookingState extends ConsumerState<_Cooking> {
             ),
           ),
           IconButton(
-            tooltip: 'Arrêter le minuteur de l’étape ${timer.step + 1}',
+            tooltip: context.t(
+              'Arrêter le minuteur de l’étape ${timer.step + 1}',
+              'Stop the step ${timer.step + 1} timer',
+            ),
             color: done ? context.palette.onMango : context.palette.onHero,
             onPressed: () => setState(() => _timers.remove(timer)),
             icon: const Icon(Icons.close),
@@ -383,7 +404,7 @@ class _FinishedState extends ConsumerState<_Finished> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
-      showMessage(context, Failure.from(error).message);
+      showMessage(context, failureText(context, error));
     }
   }
 
@@ -409,11 +430,18 @@ class _FinishedState extends ConsumerState<_Finished> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Bon appétit !', textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
+              Text(
+                context.t('Bon appétit !', 'Enjoy your meal!'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium,
+              ),
               if (items.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Coche ce que tu as fini : je le retire de ta cuisine.',
+                  context.t(
+                    'Coche ce que tu as fini : je le retire de ta cuisine.',
+                    'Check what you used up: I’ll remove it from your kitchen.',
+                  ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                 ),
@@ -425,7 +453,7 @@ class _FinishedState extends ConsumerState<_Finished> {
                       for (final (index, id) in items.indexed) ...[
                         if (index > 0) const Divider(indent: 16),
                         CheckboxListTile(
-                          title: Text(names[id]?.nom ?? id),
+                          title: Text(names[id]?.nomIn(context.lang) ?? id),
                           value: _used.contains(id),
                           onChanged: (on) => setState(() => on! ? _used.add(id) : _used.remove(id)),
                         ),
@@ -438,7 +466,7 @@ class _FinishedState extends ConsumerState<_Finished> {
           ),
         ),
         BottomAction(
-          child: FilledButton(onPressed: _busy ? null : _done, child: const Text('Terminer')),
+          child: FilledButton(onPressed: _busy ? null : _done, child: Text(context.t('Terminer', 'Done'))),
         ),
       ],
     );

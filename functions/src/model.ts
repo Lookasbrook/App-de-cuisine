@@ -16,6 +16,8 @@ export const COOKING_FUNCTIONS = [
 export interface Ingredient {
   id: string;
   nom: string;
+  /** English name, shown when the person chose English (translation to be checked by a person). */
+  nom_en?: string;
   synonymes: string[];
   rayon: "supermarche" | "epicerie_specialisee";
   zoneParDefaut: Zone;
@@ -44,6 +46,7 @@ export interface Recipe {
 export interface Appliance {
   id: string;
   nom: string;
+  nom_en?: string;
   type: "cuisson" | "preparation";
   fonctions: string[];
 }

@@ -1,34 +1,44 @@
 import '../../../core/json.dart';
+import '../../../core/lang.dart';
 
 enum Aisle {
-  supermarket('supermarche', 'Supermarché'),
-  specialty('epicerie_specialisee', 'Épicerie spécialisée');
+  supermarket('supermarche', 'Supermarché', 'Supermarket'),
+  specialty('epicerie_specialisee', 'Épicerie spécialisée', 'Specialty grocery');
 
-  const Aisle(this.id, this.label);
+  const Aisle(this.id, this.label, this.labelEn);
   final String id;
   final String label;
+  final String labelEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
 }
 
 enum SubstituteLevel {
-  equivalent('equivalent', 'même résultat'),
-  close('proche', 'un peu différent'),
-  fallback('depannage', 'pour dépanner');
+  equivalent('equivalent', 'même résultat', 'same result'),
+  close('proche', 'un peu différent', 'a little different'),
+  fallback('depannage', 'pour dépanner', 'in a pinch');
 
-  const SubstituteLevel(this.id, this.label);
+  const SubstituteLevel(this.id, this.label, this.labelEn);
   final String id;
   final String label;
+  final String labelEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
 }
 
 /// The four fixed zones of the MVP.
 enum Zone {
-  fridge('frigo', 'Frigo'),
-  freezer('congelateur', 'Congélateur'),
-  pantry('garde_manger', 'Garde-manger'),
-  spices('epices', 'Épices');
+  fridge('frigo', 'Frigo', 'Fridge'),
+  freezer('congelateur', 'Congélateur', 'Freezer'),
+  pantry('garde_manger', 'Garde-manger', 'Pantry'),
+  spices('epices', 'Épices', 'Spices');
 
-  const Zone(this.id, this.label);
+  const Zone(this.id, this.label, this.labelEn);
   final String id;
   final String label;
+  final String labelEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
 
   static Zone parse(Object? value) => readEnum(values, (z) => z.id, value, Zone.pantry);
 
@@ -48,6 +58,7 @@ class Ingredient {
   const Ingredient({
     required this.id,
     required this.nom,
+    this.nomEn,
     this.synonymes = const [],
     this.rayon = Aisle.supermarket,
     this.zone = Zone.pantry,
@@ -56,7 +67,12 @@ class Ingredient {
 
   final String id;
   final String nom;
+
+  /// English name; the French one is shown when it is missing.
+  final String? nomEn;
   final List<String> synonymes;
+
+  String nomIn(Lang lang) => lang == Lang.en ? (nomEn ?? nom) : nom;
   final Aisle rayon;
   final Zone zone;
   final List<Substitute> substituts;
@@ -64,6 +80,10 @@ class Ingredient {
   factory Ingredient.fromMap(String id, Map<String, dynamic> map) => Ingredient(
     id: id,
     nom: readString(map['nom'], id),
+    nomEn: switch (map['nom_en']) {
+      final String name when name.isNotEmpty => name,
+      _ => null,
+    },
     synonymes: readStrings(map['synonymes']),
     rayon: readEnum(Aisle.values, (a) => a.id, map['rayon'], Aisle.supermarket),
     zone: Zone.parse(map['zoneParDefaut']),
@@ -78,6 +98,6 @@ class Ingredient {
 
   bool matches(String query) {
     final wanted = fold(query.trim());
-    return wanted.isEmpty || [nom, ...synonymes].any((name) => fold(name).contains(wanted));
+    return wanted.isEmpty || [nom, ?nomEn, ...synonymes].any((name) => fold(name).contains(wanted));
   }
 }

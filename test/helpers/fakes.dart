@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:app_cuisine/app/app.dart';
 import 'package:app_cuisine/core/analytics/analytics.dart';
 import 'package:app_cuisine/core/screen_awake.dart';
+import 'package:app_cuisine/app/l10n/lang.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
@@ -105,6 +106,7 @@ Widget testApp({
   FakeReports? reports,
   FakeApplications? applications,
   FakeScreenAwake? screenAwake,
+  Lang? lang = Lang.fr,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -119,6 +121,7 @@ Widget testApp({
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
     screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
+    languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     ...overrides,
   ],
   child: const App(),

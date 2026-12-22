@@ -1,52 +1,60 @@
 import '../../../core/json.dart';
+import '../../../core/lang.dart';
 
 enum Difficulty {
-  easy('facile', 'Facile'),
-  medium('moyen', 'Moyen'),
-  hard('difficile', 'Difficile');
+  easy('facile', 'Facile', 'Easy'),
+  medium('moyen', 'Moyen', 'Medium'),
+  hard('difficile', 'Difficile', 'Hard');
 
-  const Difficulty(this.id, this.label);
+  const Difficulty(this.id, this.label, this.labelEn);
   final String id;
   final String label;
+  final String labelEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
 
   static Difficulty parse(Object? value) => readEnum(values, (d) => d.id, value, Difficulty.medium);
 }
 
 enum Unit {
-  gram('g', 'g', 'g'),
-  milliliter('ml', 'ml', 'ml'),
-  piece('unite', '', ''),
-  tablespoon('c_a_soupe', 'c. à soupe', 'c. à soupe'),
-  teaspoon('c_a_the', 'c. à thé', 'c. à thé'),
-  pinch('pincee', 'pincée', 'pincées');
+  gram('g', 'g', 'g', 'g', 'g'),
+  milliliter('ml', 'ml', 'ml', 'ml', 'ml'),
+  piece('unite', '', '', '', ''),
+  tablespoon('c_a_soupe', 'c. à soupe', 'c. à soupe', 'tbsp', 'tbsp'),
+  teaspoon('c_a_the', 'c. à thé', 'c. à thé', 'tsp', 'tsp'),
+  pinch('pincee', 'pincée', 'pincées', 'pinch', 'pinches');
 
-  const Unit(this.id, this.singular, this.plural);
+  const Unit(this.id, this.singular, this.plural, this.singularEn, this.pluralEn);
   final String id;
   final String singular;
   final String plural;
+  final String singularEn;
+  final String pluralEn;
 
   String get label => this == Unit.piece ? 'unité' : singular;
+  String labelIn(Lang lang) => this == Unit.piece ? lang.t('unité', 'unit') : lang.t(singular, singularEn);
 }
 
 enum CookingFunction {
-  oven('cuire_four', 'four'),
-  stove('cuire_plaque', 'plaque de cuisson'),
-  simmer('mijoter', 'de quoi mijoter'),
-  reheat('rechauffer', 'de quoi réchauffer'),
-  airFry('frire_air', 'air fryer'),
-  pressure('cuire_pression', 'autocuiseur'),
-  rice('cuire_riz', 'riz-cuiseur'),
-  blend('mixer', 'mixeur'),
-  chop('hacher', 'hachoir'),
-  toast('griller', 'de quoi griller');
+  oven('cuire_four', 'four', 'an oven'),
+  stove('cuire_plaque', 'plaque de cuisson', 'a stovetop'),
+  simmer('mijoter', 'de quoi mijoter', 'something to simmer in'),
+  reheat('rechauffer', 'de quoi réchauffer', 'something to reheat with'),
+  airFry('frire_air', 'air fryer', 'an air fryer'),
+  pressure('cuire_pression', 'autocuiseur', 'a pressure cooker'),
+  rice('cuire_riz', 'riz-cuiseur', 'a rice cooker'),
+  blend('mixer', 'mixeur', 'a blender'),
+  chop('hacher', 'hachoir', 'a chopper'),
+  toast('griller', 'de quoi griller', 'something to toast with');
 
-  const CookingFunction(this.id, this.label);
+  const CookingFunction(this.id, this.label, this.labelEn);
   final String id;
   final String label;
+  final String labelEn;
 
-  static String labelOf(String id) {
+  static String labelOf(String id, [Lang lang = Lang.fr]) {
     for (final f in values) {
-      if (f.id == id) return f.label;
+      if (f.id == id) return lang.t(f.label, f.labelEn);
     }
     return id;
   }
@@ -158,23 +166,27 @@ class Recipe {
   };
 }
 
-/// "1 ¼", "350 g", "2 c. à soupe": rounded to what a cook can measure.
-String formatQuantity(double quantity, Unit unit) {
+/// "1 ¼", "350 g", "2 c. à soupe": rounded to what a cook can measure. English: "1.25 kg", "2 tbsp".
+String formatQuantity(double quantity, Unit unit, [Lang lang = Lang.fr]) {
   if (unit == Unit.gram || unit == Unit.milliliter) {
     final step = quantity >= 100 ? 10 : (quantity >= 20 ? 5 : 1);
     final rounded = (quantity / step).round() * step;
     // 1 000 g and more read as kilos, 1 000 ml as litres: « 1,25 kg », « 1 L ».
     if (rounded >= 1000) {
-      final big = (rounded / 1000).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+      final big = (rounded / 1000)
+          .toStringAsFixed(2)
+          .replaceFirst(RegExp(r'\.?0+$'), '')
+          .replaceAll('.', lang == Lang.fr ? ',' : '.');
       return '$big ${unit == Unit.gram ? 'kg' : 'L'}';
     }
     return '${rounded == 0 ? 1 : rounded} ${unit.singular}';
   }
+  final en = lang == Lang.en;
   final quarters = (quantity * 4).round().clamp(1, 1 << 30);
   final whole = quarters ~/ 4;
   final part = const ['', '¼', '½', '¾'][quarters % 4];
   final number = [if (whole > 0) '$whole', if (part.isNotEmpty) part].join(' ');
-  final label = quarters >= 8 ? unit.plural : unit.singular;
+  final label = quarters >= 8 ? (en ? unit.pluralEn : unit.plural) : (en ? unit.singularEn : unit.singular);
   return label.isEmpty ? number : '$number $label';
 }
 

@@ -60,7 +60,7 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
       await action(ref.read(applicationRepositoryProvider));
       ref.read(analyticsProvider).log('candidature_traitee', {'decision': decision});
     } catch (error) {
-      if (mounted) showMessage(context, Failure.from(error).message);
+      if (mounted) showMessage(context, failureText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

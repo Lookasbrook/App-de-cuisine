@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/l10n/lang.dart';
+
 import '../domain/ingredient.dart';
 
 /// Picks one ingredient of the closed list. There is no way to type a new one.
@@ -39,17 +41,24 @@ class _IngredientPickerState extends State<_IngredientPicker> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Chercher un ingrédient', prefixIcon: Icon(Icons.search)),
+                decoration: InputDecoration(
+                  labelText: context.t('Chercher un ingrédient', 'Search for an ingredient'),
+                  prefixIcon: const Icon(Icons.search),
+                ),
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
             Expanded(
               child: results.isEmpty
-                  ? const Center(child: Text('Cet ingrédient n’est pas dans la liste.'))
+                  ? Center(
+                      child: Text(
+                        context.t('Cet ingrédient n’est pas dans la liste.', 'This ingredient isn’t on the list.'),
+                      ),
+                    )
                   : ListView.builder(
                       itemCount: results.length,
                       itemBuilder: (context, index) => ListTile(
-                        title: Text(results[index].nom),
+                        title: Text(results[index].nomIn(context.lang)),
                         onTap: () => Navigator.pop(context, results[index]),
                       ),
                     ),

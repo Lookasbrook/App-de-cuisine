@@ -22,24 +22,34 @@ import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
 import '../features/suggestions/ui/suggestions_screen.dart';
 import 'guard.dart';
+import 'l10n/lang.dart';
+import '../features/onboarding/ui/language_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<Session>(ref.read(sessionProvider));
   ref.listen(sessionProvider, (_, next) => session.value = next);
+  final language = ValueNotifier<Lang?>(ref.read(languageProvider));
+  ref.listen(languageProvider, (_, next) => language.value = next);
   final router = GoRouter(
-    refreshListenable: session,
-    redirect: (_, state) => guard(session.value, state.uri),
+    refreshListenable: Listenable.merge([session, language]),
+    redirect: (_, state) => guard(session.value, state.uri, languageChosen: language.value != null),
     errorBuilder: (context, _) => Scaffold(
       body: MessageView(
         icon: Icons.search_off,
-        message: 'Cette page n’existe pas.',
-        actions: [FilledButton(onPressed: () => context.go('/'), child: const Text('Retour à l’accueil'))],
+        message: context.t('Cette page n’existe pas.', 'This page doesn’t exist.'),
+        actions: [
+          FilledButton(onPressed: () => context.go('/'), child: Text(context.t('Retour à l’accueil', 'Back to home'))),
+        ],
       ),
     ),
     routes: [
       GoRoute(
         path: '/chargement',
         builder: (_, _) => const Scaffold(body: LoadingView()),
+      ),
+      GoRoute(
+        path: '/langue',
+        builder: (_, state) => LanguageScreen(next: state.uri.queryParameters['de'] ?? '/'),
       ),
       GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/', builder: (_, _) => const HomeScreen()),

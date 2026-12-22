@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -81,7 +84,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               children: [
                 Icon(z.zone.icon, size: context.iconSize(18), color: ink),
                 Text(
-                  '${z.zone.label} ${z.count}',
+                  '${z.zone.labelIn(context.lang)} ${z.count}',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
                 ),
                 if (z.urgent > 0)
@@ -128,7 +131,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                   child: Text(
-                    'Tes meubles sont vides. Coche ce que tu as : chaque ingrédient va à sa place.',
+                    context.t(
+                      'Tes meubles sont vides. Coche ce que tu as : chaque ingrédient va à sa place.',
+                      'Your cupboards are empty. Check what you have: each ingredient goes in its place.',
+                    ),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge,
                   ),
@@ -145,7 +151,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
+                context.t(
+                  'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
+                  'Swipe to turn the room. Tap a cupboard to open it.',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
               ),
@@ -162,14 +171,14 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
       await action(ref.read(kitchenRepositoryProvider), ref.read(currentUidProvider));
       return true;
     } catch (error) {
-      if (mounted) showMessage(context, Failure.from(error).message);
+      if (mounted) showMessage(context, failureText(context, error));
       return false;
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Ma cuisine')),
+    appBar: AppBar(title: Text(context.t('Ma cuisine', 'My kitchen'))),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(kitchenProvider),
@@ -192,12 +201,12 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       child: FilledButton.icon(
                         onPressed: () => context.push('/ingredients'),
                         icon: const Icon(Icons.checklist),
-                        label: const Text('Cocher ce que j’ai'),
+                        label: Text(context.t('Cocher ce que j’ai', 'Check what I have')),
                       ),
                     ),
                     if (ref.watch(photoEnabledProvider))
                       IconButton.outlined(
-                        tooltip: 'Photographier ce que j’ai',
+                        tooltip: context.t('Photographier ce que j’ai', 'Take a photo of what I have'),
                         style: IconButton.styleFrom(
                           minimumSize: const Size(54, 54),
                           side: BorderSide(color: context.palette.line, width: 1.5),
@@ -221,9 +230,17 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       foregroundColor: context.palette.muted,
                       minimumSize: const Size(0, 48),
                     ),
-                    segments: const [
-                      ButtonSegment(value: true, icon: Icon(Icons.view_in_ar_outlined), label: Text('Vue 3D')),
-                      ButtonSegment(value: false, icon: Icon(Icons.view_list_outlined), label: Text('Liste')),
+                    segments: [
+                      ButtonSegment(
+                        value: true,
+                        icon: const Icon(Icons.view_in_ar_outlined),
+                        label: Text(context.t('Vue 3D', '3D view')),
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        icon: const Icon(Icons.view_list_outlined),
+                        label: Text(context.t('Liste', 'List')),
+                      ),
                     ],
                     selected: {_scene},
                     showSelectedIcon: false,
@@ -234,7 +251,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                   _sceneCard(kitchen)
                 else
                   for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
-                const SectionTitle('Mes appareils'),
+                SectionTitle(context.t('Mes appareils', 'My appliances')),
                 _equipment(kitchen),
                 const SizedBox(height: 12),
                 Align(
@@ -242,7 +259,11 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                   child: TextButton.icon(
                     onPressed: () => context.push('/installation'),
                     icon: const Icon(Icons.chat_bubble_outline),
-                    label: Text(kitchen.config == null ? 'Installer avec l’assistant' : 'Refaire l’installation'),
+                    label: Text(
+                      kitchen.config == null
+                          ? context.t('Installer avec l’assistant', 'Set up with the assistant')
+                          : context.t('Refaire l’installation', 'Redo the setup'),
+                    ),
                   ),
                 ),
               ],
@@ -263,7 +284,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
           if (db == null) return -1;
           return da.compareTo(db);
         }
-        return (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key);
+        return (names[a.key]?.nomIn(context.lang) ?? a.key).compareTo(names[b.key]?.nomIn(context.lang) ?? b.key);
       });
     final today = ref.read(clockProvider)();
     final theme = Theme.of(context);
@@ -286,12 +307,18 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                     size: 40,
                   ),
                   Expanded(
-                    child: Semantics(header: true, child: Text(zone.label, style: theme.textTheme.titleLarge)),
+                    child: Semantics(
+                      header: true,
+                      child: Text(zone.labelIn(context.lang), style: theme.textTheme.titleLarge),
+                    ),
                   ),
                   if (items.isNotEmpty)
                     Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
                   IconButton(
-                    tooltip: 'Remplir : ${zone.label}',
+                    tooltip: context.t(
+                      'Remplir : ${zone.labelIn(context.lang)}',
+                      'Fill: ${zone.labelIn(context.lang)}',
+                    ),
                     onPressed: () => context.push('/ingredients?zone=${zone.id}'),
                     icon: Icon(Icons.add_circle_outline, color: context.palette.leaf),
                   ),
@@ -301,11 +328,14 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(68, 0, 16, 16),
-                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
+                child: Text(
+                  context.t('Rien ici.', 'Nothing here.'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                ),
               ),
             for (final MapEntry(key: id, value: item) in items) ...[
               const Divider(indent: 16),
-              _itemRow(id, names[id]?.nom ?? id, item, kitchen.zones, today),
+              _itemRow(id, names[id]?.nomIn(context.lang) ?? id, item, kitchen.zones, today),
             ],
           ],
         ),
@@ -316,7 +346,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   Widget _itemRow(String id, String name, PantryItem item, Set<Zone> zones, DateTime today) {
     final theme = Theme.of(context);
     final days = item.daysLeft(today);
-    final expiry = describeExpiry(item, today);
+    final expiry = describeExpiry(item, today, context.lang);
     final details = [?item.quantite, if (expiry.isNotEmpty) expiry].join(' · ');
     final color = switch (days) {
       final d? when d < 0 => context.palette.chili,
@@ -347,20 +377,24 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Retirer $name',
+              tooltip: context.t('Retirer $name', 'Remove $name'),
               icon: Icon(Icons.close, size: context.iconSize(20), color: context.palette.muted),
               onPressed: () async {
                 ref.read(analyticsProvider).log('article_retire');
                 // A wet finger or a scroll can hit the cross: removing is undoable for a few seconds.
                 final messenger = ScaffoldMessenger.of(context);
+                final (removed, undo) = (
+                  context.t('$name retiré de ta cuisine', '$name removed from your kitchen'),
+                  context.t('Annuler', 'Undo'),
+                );
                 if (!await _write((repository, uid) => repository.updateArticles(uid, remove: [id]))) return;
                 messenger
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
                     SnackBar(
-                      content: Text('$name retiré de ta cuisine'),
+                      content: Text(removed),
                       action: SnackBarAction(
-                        label: 'Annuler',
+                        label: undo,
                         onPressed: () {
                           ref.read(analyticsProvider).log('article_retire_annule');
                           _write((repository, uid) => repository.updateArticles(uid, set: {id: item}));
@@ -397,7 +431,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
         children: [
           for (final appliance in [...catalogue, ...config.appareilsPerso])
             FilterChip(
-              label: Text(appliance.nom),
+              label: Text(appliance.nomIn(context.lang)),
               selected: config.equipement.contains(appliance.id),
               onSelected: (on) {
                 ref.read(analyticsProvider).log('equipement_modifie');
@@ -458,18 +492,23 @@ class _ItemSheetState extends State<_ItemSheet> {
         TextField(
           controller: _quantity,
           maxLength: 40,
-          decoration: const InputDecoration(labelText: 'Quantité (facultatif)'),
+          decoration: InputDecoration(labelText: context.t('Quantité (facultatif)', 'Quantity (optional)')),
         ),
         Row(
           children: [
             Expanded(
               child: Text(
-                _expiry == null ? 'Pas de date' : 'À utiliser avant le ${formatShortDay(_expiry!, widget.today)}',
+                _expiry == null
+                    ? context.t('Pas de date', 'No date')
+                    : context.t(
+                        'À utiliser avant le ${formatShortDay(_expiry!, widget.today)}',
+                        'Use by ${formatShortDay(_expiry!, widget.today, Lang.en)}',
+                      ),
               ),
             ),
             if (_expiry != null)
-              TextButton(onPressed: () => setState(() => _expiry = null), child: const Text('Effacer')),
-            TextButton(onPressed: _pickDate, child: const Text('Choisir une date')),
+              TextButton(onPressed: () => setState(() => _expiry = null), child: Text(context.t('Effacer', 'Clear'))),
+            TextButton(onPressed: _pickDate, child: Text(context.t('Choisir une date', 'Choose a date'))),
           ],
         ),
         Wrap(
@@ -477,7 +516,7 @@ class _ItemSheetState extends State<_ItemSheet> {
           children: [
             for (final zone in Zone.values.where(widget.zones.contains))
               ChoiceChip(
-                label: Text(zone.label),
+                label: Text(zone.labelIn(context.lang)),
                 selected: _zone == zone,
                 onSelected: (_) => setState(() => _zone = zone),
               ),
@@ -491,7 +530,7 @@ class _ItemSheetState extends State<_ItemSheet> {
               PantryItem(zone: _zone, quantite: quantity.isEmpty ? null : quantity, peremption: _expiry),
             );
           },
-          child: const Text('Enregistrer'),
+          child: Text(context.t('Enregistrer', 'Save')),
         ),
       ],
     ),

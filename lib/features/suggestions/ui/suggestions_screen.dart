@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/l10n/lang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,21 +38,30 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
       }
     });
     return Scaffold(
-      appBar: AppBar(title: Text(widget.cuisineId == null ? 'Toutes les cuisines' : 'Voici tes plats')),
+      appBar: AppBar(
+        title: Text(
+          widget.cuisineId == null
+              ? context.t('Toutes les cuisines', 'All cuisines')
+              : context.t('Voici tes plats', 'Here are your dishes'),
+        ),
+      ),
       body: PageBody(
         child: AsyncView(
           value: ref.watch(provider),
-          loadingLabel: 'Je compare les recettes à ta cuisine…',
+          loadingLabel: context.t('Je compare les recettes à ta cuisine…', 'Comparing recipes with your kitchen…'),
           onRetry: () => ref.invalidate(provider),
           builder: (suggestions) {
             if (suggestions.plats.isEmpty) {
               return MessageView(
                 icon: Icons.menu_book_outlined,
-                message: 'Aucune recette validée pour l’instant. Je préfère te le dire que d’en inventer une.',
+                message: context.t(
+                  'Aucune recette validée pour l’instant. Je préfère te le dire que d’en inventer une.',
+                  'No checked recipe yet. I’d rather tell you than make one up.',
+                ),
                 actions: [
                   FilledButton(
                     onPressed: () => context.goFromHome('/cuisines'),
-                    child: const Text('Choisir une autre cuisine'),
+                    child: Text(context.t('Choisir une autre cuisine', 'Choose another cuisine')),
                   ),
                 ],
               );
@@ -107,8 +119,14 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                       padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                       child: Text(
                         suggestions.plats.length == 1
-                            ? 'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.'
-                            : 'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
+                            ? context.t(
+                                'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.',
+                                'This is the only checked recipe in this cuisine for now. More are coming.',
+                              )
+                            : context.t(
+                                'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
+                                'These are the ${suggestions.plats.length} checked recipes in this cuisine for now. More are coming.',
+                              ),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                       ),
                     ),
@@ -130,8 +148,9 @@ class _DishCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool best;
 
-  String _name(String id) => names[id]?.nom ?? id;
-  String _list(Iterable<String> ids) => ids.map((id) => _name(id).toLowerCase()).join(', ');
+  String _name(BuildContext context, String id) => names[id]?.nomIn(context.lang) ?? id;
+  String _list(BuildContext context, Iterable<String> ids) =>
+      ids.map((id) => _name(context, id).toLowerCase()).join(', ');
 
   @override
   Widget build(BuildContext context) {
@@ -156,10 +175,14 @@ class _DishCard extends StatelessWidget {
               children: [
                 DishPhoto(photo: dish.photo, aspectRatio: best ? 16 / 9 : 21 / 9, radius: 0),
                 if (best)
-                  const Positioned(
+                  Positioned(
                     left: 14,
                     top: 14,
-                    child: MetaPill(icon: Icons.emoji_events_outlined, label: 'Le plus faisable', tone: PillTone.good),
+                    child: MetaPill(
+                      icon: Icons.emoji_events_outlined,
+                      label: context.t('Le plus faisable', 'Easiest to make'),
+                      tone: PillTone.good,
+                    ),
                   ),
               ],
             ),
@@ -184,7 +207,7 @@ class _DishCard extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
-                      MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.label),
+                      MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.labelIn(context.lang)),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -192,21 +215,30 @@ class _DishCard extends StatelessWidget {
                     icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
                     color: complete ? context.palette.leaf : context.palette.ink,
                     text: complete
-                        ? 'Tu as tout ce qu’il faut'
-                        : 'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(missing)}',
+                        ? context.t('Tu as tout ce qu’il faut', 'You have everything you need')
+                        : context.t(
+                            'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(context, missing)}',
+                            'Missing ${missing.length} ingredient${missing.length > 1 ? 's' : ''}: ${_list(context, missing)}',
+                          ),
                     strong: complete,
                   ),
                   for (final MapEntry(:key, :value) in dish.remplaces.entries)
                     _Line(
                       icon: Icons.swap_horiz,
                       color: context.palette.leaf,
-                      text: '${_name(value)} à la place de ${_name(key).toLowerCase()}',
+                      text: context.t(
+                        '${_name(context, value)} à la place de ${_name(context, key).toLowerCase()}',
+                        '${_name(context, value)} instead of ${_name(context, key).toLowerCase()}',
+                      ),
                     ),
                   if (dish.fonctionsManquantes.isNotEmpty)
                     _Line(
                       icon: Icons.info_outline,
                       color: context.palette.mangoInk,
-                      text: 'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
+                      text: context.t(
+                        'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
+                        'You would need ${dish.fonctionsManquantes.map((id) => CookingFunction.labelOf(id, Lang.en)).join(', ')}',
+                      ),
                     ),
                   if (dish.aUtiliserVite.isNotEmpty)
                     Padding(
@@ -214,7 +246,10 @@ class _DishCard extends StatelessWidget {
                       child: MetaPill(
                         icon: Icons.schedule,
                         tone: PillTone.urgent,
-                        label: 'À utiliser vite : ${_list(dish.aUtiliserVite)}',
+                        label: context.t(
+                          'À utiliser vite : ${_list(context, dish.aUtiliserVite)}',
+                          'Use soon: ${_list(context, dish.aUtiliserVite)}',
+                        ),
                       ),
                     ),
                 ],
