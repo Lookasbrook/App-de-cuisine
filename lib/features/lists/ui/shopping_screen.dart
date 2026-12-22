@@ -221,7 +221,12 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.kitchen_outlined),
               label: Text(
-                context.t('Ranger les $bought achetés dans ma cuisine', 'Put the $bought bought items in my kitchen'),
+                bought == 1
+                    ? context.t('Ranger l’article acheté dans ma cuisine', 'Put the bought item in my kitchen')
+                    : context.t(
+                        'Ranger les $bought achetés dans ma cuisine',
+                        'Put the $bought bought items in my kitchen',
+                      ),
               ),
             ),
           ),

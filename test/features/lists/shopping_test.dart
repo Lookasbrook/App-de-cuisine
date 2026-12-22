@@ -37,7 +37,7 @@ void main() {
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
     expect(kitchen.articles, isEmpty, reason: 'cocher ne range rien sans confirmation');
-    await tapText(tester, 'Ranger les 1 achetés dans ma cuisine');
+    await tapText(tester, 'Ranger l’article acheté dans ma cuisine');
     expect(kitchen.articles.keys, hasLength(1));
     final stored = kitchen.articles.keys.single;
     expect(lists.shopping.keys, isNot(contains(stored)), reason: 'rangé, donc retiré de la liste');
