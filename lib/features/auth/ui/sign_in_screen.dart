@@ -174,9 +174,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              OutlinedButton(
+              // Google's light button: white, grey outline, the official G unaltered (assets/brand/README.md).
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF1F1F1F),
+                  side: const BorderSide(color: Color(0xFF747775)),
+                ),
                 onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),
-                child: const Text('Continuer avec Google'),
+                icon: Image.asset('assets/brand/google-g.png', width: 20, height: 20, excludeFromSemantics: true),
+                label: const Text('Continuer avec Google'),
               ),
               const SizedBox(height: 12),
               // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
