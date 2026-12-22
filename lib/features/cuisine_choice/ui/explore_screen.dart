@@ -69,7 +69,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                               style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                             ),
                             const _Favourites(),
-                            SectionTitle(context.t('Toutes les cuisines', 'All cuisines')),
+                            if (ref.watch(favouritesProvider).value?.isNotEmpty ?? false)
+                              SectionTitle(context.t('Toutes les cuisines', 'All cuisines'))
+                            else
+                              const SizedBox(height: 16),
                           ],
                         ),
                       ),

@@ -31,19 +31,22 @@ class CuisinePhotoCard extends StatelessWidget {
             ),
           const DecoratedBox(decoration: BoxDecoration(gradient: photoShade)),
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (favourite)
                   Align(
                     alignment: AlignmentDirectional.topEnd,
-                    child: Icon(
-                      Icons.favorite,
-                      size: 20,
-                      color: Colors.white,
-                      shadows: const [Shadow(color: Color(0x99000000), blurRadius: 6)],
-                      semanticLabel: context.t('Cuisine préférée', 'Favourite cuisine'),
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: const BoxDecoration(color: Color(0x73000000), shape: BoxShape.circle),
+                      child: Icon(
+                        Icons.favorite,
+                        size: 16,
+                        color: Colors.white,
+                        semanticLabel: context.t('Cuisine préférée', 'Favourite cuisine'),
+                      ),
                     ),
                   ),
                 const Spacer(),

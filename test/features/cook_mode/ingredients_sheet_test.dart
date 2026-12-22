@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -19,8 +19,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pour 8 portions'), findsOneWidget);
     // 500 ml of milk for 4, doubled: written in litres.
-    expect(find.text('1 L'), findsOneWidget);
-    expect(find.text('500 g'), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('1 L')), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('500 g')), findsOneWidget);
     expect(analytics.events, contains('cuisson_ingredients_vus'));
     // Closing the sheet leaves the cook exactly where they were.
     await tester.tapAt(const Offset(200, 40));
@@ -39,7 +39,7 @@ void main() {
     await tester.tap(find.byTooltip('Ingrédients'));
     await tester.pumpAndSettle();
     expect(find.text('Pour 4 portions'), findsOneWidget);
-    expect(find.text('500 ml'), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('500 ml')), findsOneWidget);
   });
   testWidgets('mode cuisine : l’écran reste allumé, puis redevient normal en sortant', (tester) async {
     final awake = FakeScreenAwake();

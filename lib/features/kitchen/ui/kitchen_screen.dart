@@ -135,14 +135,16 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
           KitchenScene(zones: zones, onOpen: _openZone, appliances: kitchen.config?.equipement ?? const []),
           // The same zones as chips: a sure target for anyone who does not think of touching the furniture.
-          ExcludeSemantics(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final z in zones) _zoneChip(z)],
+          // Empty, they would only repeat the names on the furniture.
+          if (kitchen.articles.isNotEmpty)
+            ExcludeSemantics(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [for (final z in zones) _zoneChip(z)],
+              ),
             ),
-          ),
           const SizedBox(height: 10),
           Text(
             context.t(
@@ -232,8 +234,14 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                 ),
                 if (_scene)
                   _sceneCard(kitchen)
-                else
-                  for (final zone in Zone.values.where(kitchen.zones.contains)) _zone(kitchen, zone, names),
+                else ...[
+                  for (final zone in Zone.values.where(kitchen.zones.contains))
+                    if (kitchen.inZone(zone).isNotEmpty) _zone(kitchen, zone, names),
+                  _emptyZones([
+                    for (final zone in Zone.values.where(kitchen.zones.contains))
+                      if (kitchen.inZone(zone).isEmpty) zone,
+                  ]),
+                ],
                 SectionTitle(context.t('Mes appareils', 'My appliances')),
                 _equipment(kitchen),
                 const SizedBox(height: 12),
@@ -257,6 +265,33 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     ),
   );
 
+  /// The places with nothing in them, together: one card and one line each.
+  Widget _emptyZones(List<Zone> zones) => zones.isEmpty
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, zone) in zones.indexed) ...[
+                  if (index > 0) const Divider(indent: 56),
+                  ListTile(
+                    minTileHeight: 60,
+                    leading: LeadIcon(icon: zone.icon, color: zone.inkOf(context)),
+                    title: Text(zone.labelIn(context.lang)),
+                    trailing: Text(
+                      context.t('Remplir', 'Fill'),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.palette.leaf),
+                    ),
+                    onTap: () => context.push('/ingredients?zone=${zone.id}'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+
   Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names, {bool inSheet = false}) {
     // What spoils first comes first (expired at the top), then the rest by name.
     final items = kitchen.inZone(zone).entries.toList()
@@ -272,7 +307,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     final today = ref.read(clockProvider)();
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: inSheet ? 0 : 16),
+      padding: EdgeInsets.only(top: inSheet ? 0 : 10),
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: Column(

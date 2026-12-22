@@ -16,6 +16,7 @@ import '../../capture/data/photo_repository.dart';
 import '../data/ribo_repository.dart';
 import '../domain/ribo_message.dart';
 import '../ribo_chat.dart';
+import '../../suggestions/ui/today_dishes.dart';
 import 'ribo_cards.dart';
 
 /// Finding what to cook: from a photo, a list, a country, or a sentence. Not a character one chats with: a search
@@ -214,7 +215,8 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                     : context.t('Ingrédient, envie…', 'Food, craving…'),
                 sendTooltip: context.t('Chercher', 'Search'),
                 onSend: _send,
-                leading: ref.watch(photoEnabledProvider)
+                // On the first view the photo is already the first choice of the page.
+                leading: ref.watch(photoEnabledProvider) && chat.messages.isNotEmpty
                     ? IconButton(
                         tooltip: context.t('Envoyer une photo', 'Send a photo'),
                         onPressed: chat.busy ? null : _photo,
@@ -447,6 +449,8 @@ class _Welcome extends StatelessWidget {
               ActionChip(label: Text(idea), onPressed: () => onAsk(idea), side: BorderSide.none),
           ],
         ),
+        SectionTitle(context.t('Des idées pour ce soir', 'Ideas for tonight')),
+        const TodayDishes(),
       ],
     );
   }

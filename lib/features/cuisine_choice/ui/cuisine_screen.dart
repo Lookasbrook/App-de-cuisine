@@ -88,13 +88,8 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
       );
     }
     final found = dishesOf(cuisine, recipes.value!);
-    final dishes = [
-      ...found.where((d) => d.recipe != null),
-      ...found.where((d) => d.recipe == null && d.dish.photo != null),
-      ...found.where((d) => d.recipe == null && d.dish.photo == null),
-    ];
+    final dishes = found;
     final ready = found.where((d) => d.recipe != null).length;
-    final pictured = found.where((d) => d.recipe != null || d.dish.photo != null).length;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -141,10 +136,9 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
               _grid(cuisine, dishes, 0, ready),
             ],
             if (ready < dishes.length) ...[
-              if (ready > 0) _heading(context.t('Bientôt à table', 'Coming to the table')),
-              // A dish with its photo is worth a card; without one, its name says more than an empty square.
-              if (pictured > ready) _grid(cuisine, dishes, ready, pictured),
-              if (pictured < dishes.length) _names(cuisine, dishes.sublist(pictured), pictured),
+              if (ready > 0) _heading(context.t('À venir', 'Coming soon')),
+              // Smaller than the dishes one can cook tonight: the page must not look two thirds closed.
+              _coming(dishes.sublist(ready), ready),
             ],
           ],
           SliverPadding(padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom)),
@@ -153,26 +147,31 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
     );
   }
 
-  /// Not the dish shown right below it, when there is another one to show.
+  /// A dish one can cook, but not the one shown right below when there is another.
   String? _headerPhoto(Cuisine cuisine, List<CuisineDish> dishes) {
-    String? of(CuisineDish d) => d.recipe?.photo ?? d.dish.photo;
-    final first = dishes.isEmpty ? null : of(dishes.first);
-    final photos = [cuisine.photo, ...dishes.reversed.map(of)].nonNulls;
-    return photos.where((p) => p != first).firstOrNull ?? photos.firstOrNull;
+    final ready = [for (final d in dishes) ?d.recipe?.photo];
+    return ready.skip(1).firstOrNull ?? cuisine.photo ?? [for (final d in dishes) ?d.dish.photo].firstOrNull;
   }
 
-  Widget _names(Cuisine cuisine, List<CuisineDish> dishes, int from) => SliverToBoxAdapter(
+  Widget _coming(List<CuisineDish> dishes, int from) => SliverToBoxAdapter(
     child: _Centered(
       child: Column(
         children: [
           for (final (i, entry) in dishes.indexed) ...[
-            if (i > 0) const Divider(indent: 16, endIndent: 16),
+            if (i > 0) const Divider(indent: 88, endIndent: 16),
             ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: SizedBox(width: 56, child: DishPhoto(photo: entry.dish.photo, aspectRatio: 1, radius: 10)),
               title: Text(entry.dish.nomIn(context.lang)),
-              trailing: Text(
-                context.t('Bientôt', 'Soon'),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+              trailing: Consumer(
+                builder: (context, ref, _) => ref.watch(wishesProvider).value?.contains(entry.dish.id) ?? false
+                    ? Icon(
+                        Icons.favorite,
+                        size: 20,
+                        color: context.palette.leaf,
+                        semanticLabel: context.t('Dans tes envies', 'On your wish list'),
+                      )
+                    : const SizedBox.shrink(),
               ),
               onTap: () => openCuisineDish(context, ref, entry, from + i),
             ),
@@ -233,11 +232,11 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
             'No checked recipe yet: I’d rather tell you than make one up.',
           )
         : context.t(
-            '$ready plat${ready > 1 ? 's' : ''} à cuisiner dès maintenant.',
+            '$ready plat${ready > 1 ? 's' : ''} à cuisiner.',
             '$ready dish${ready > 1 ? 'es' : ''} ready to cook.',
           );
     if (soon == 0) return now;
-    return '$now ${context.t('$soon autre${soon > 1 ? 's' : ''} en préparation avec nos cuisinières.', '$soon more in the works with our cooks.')}';
+    return '$now ${context.t('$soon autre${soon > 1 ? 's' : ''} à venir.', '$soon more to come.')}';
   }
 }
 

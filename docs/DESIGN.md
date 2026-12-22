@@ -134,3 +134,10 @@ Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) 
 - **Connexion et création de compte** (`entry_page.dart`) : fond clair, logo, titre, boutons. **Aucune image derrière** (demande de Guy). Google et Apple d'abord, le courriel ensuite.
 - **Présentation** : ce qu'est l'app sur de vrais plats, puis trois étapes (montrer ce qu'on a, choisir un pays, cuisiner pas à pas).
 - **Ribo est le nom de l'app, pas un personnage** : pas de « je », pas de bulles, pas d'avatar. On écrit « l'app » ou « l'IA ». L'onglet du milieu est une recherche de plats.
+
+## Après la deuxième critique externe
+
+- L'accueil et « Cuisiner » montrent de vrais plats à faire ce soir, même quand la cuisine est vide. Sans ingrédient noté, on donne le temps, pas « 7 à acheter ».
+- Page pays : les plats cuisinables en grand, les autres en lignes sous « À venir ». On ne dit plus « en préparation avec nos cuisinières » : ce n'est pas vérifiable.
+- Mode cuisson : sous l'étape, les ingrédients que son texte nomme. Quantité affichée seulement si l'ingrédient ne sert qu'à une étape. Une étape qui dit « les légumes » ou « les épices » n'a pas de liste : elle serait incomplète.
+- Une information une seule fois : pas de deuxième appareil photo, pas de noms de meubles répétés sous la vue 3D vide, une seule carte pour les rangements vides.

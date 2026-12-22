@@ -67,7 +67,8 @@ void main() {
     expect(find.byType(BackButton), findsOneWidget);
     await tapText(tester, 'Québec');
     await tapText(tester, 'Avec ce que j’ai chez moi');
-    expect(suggestions.asked, ['quebec']);
+    // The home screen asks too, for every cuisine: the choice made here must reach the search.
+    expect(suggestions.asked.nonNulls, ['quebec']);
     expect(find.textContaining('Il manque 1 ingrédient : lait'), findsOneWidget);
     expect(find.text('Margarine à la place de beurre'), findsOneWidget);
     expect(find.text('À utiliser vite : œuf'), findsOneWidget);
@@ -157,7 +158,7 @@ void main() {
     suggestions
       ..result = const Suggestions(plats: [_crepes], aucuneRecettePourCuisine: true)
       ..nextError = Exception('panne');
-    await open(tester, '/plats');
+    await open(tester, '/plats?cuisine=quebec');
     await tapText(tester, 'Réessayer');
     expect(find.textContaining('Voici la plus proche'), findsOneWidget);
     expect(find.text('Crêpes'), findsOneWidget);
@@ -275,7 +276,7 @@ void main() {
     await tester.tap(find.text('Liste'));
     await tester.pumpAndSettle();
     expect(find.textContaining('périmé depuis'), findsOneWidget);
-    expect(find.text('Rien ici.'), findsNWidgets(2));
+    expect(find.text('Rien ici.'), findsNothing, reason: 'une place vide se passe de phrase');
     await tester.tap(find.byTooltip('Retirer Lait'));
     await tester.pumpAndSettle();
     expect(kitchen.articles.keys, {'sel'});

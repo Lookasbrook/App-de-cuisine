@@ -116,13 +116,16 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        // What a full basket looks like.
-        Row(
-          spacing: 8,
-          children: [
-            for (final id in ['tomate', 'oignon', 'citron', 'riz_long'])
-              Expanded(child: FittedBox(child: IngredientImage(id, size: 80))),
-          ],
+        // What a full basket looks like, faded: they are not on the list.
+        Opacity(
+          opacity: 0.38,
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final id in ['tomate', 'oignon', 'citron', 'riz_long'])
+                Expanded(child: FittedBox(child: IngredientImage(id, size: 80))),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
         Text(context.t('Ta liste est vide', 'Your list is empty'), style: Theme.of(context).textTheme.headlineSmall),

@@ -48,17 +48,16 @@ void main() {
     return (lists, analytics);
   }
 
-  testWidgets('les plats prêts d’abord, les autres annoncés « Bientôt »', (tester) async {
+  testWidgets('les plats prêts d’abord, les autres annoncés « À venir »', (tester) async {
     await show(tester);
-    expect(find.textContaining('1 plat à cuisiner dès maintenant'), findsOneWidget);
-    expect(find.textContaining('2 autres en préparation'), findsOneWidget);
-    // A draft never shows its content: only the dish's name and « Bientôt ».
+    expect(find.textContaining('1 plat à cuisiner'), findsOneWidget);
+    expect(find.textContaining('2 autres à venir'), findsOneWidget);
+    // A draft never shows its content: only the dish's name, under « À venir ».
     expect(find.text('Tourtière brouillon'), findsNothing);
-    expect(find.text('Bientôt'), findsNWidgets(2));
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('À cuisiner maintenant'), lessThan(top('Pâté chinois')));
-    expect(top('Pâté chinois'), lessThan(top('Bientôt à table')));
-    expect(top('Bientôt à table'), lessThan(top('Poutine')));
+    expect(top('Pâté chinois'), lessThan(top('À venir')));
+    expect(top('À venir'), lessThan(top('Poutine')));
   });
 
   testWidgets('un plat en attente se demande, sans recette inventée', (tester) async {

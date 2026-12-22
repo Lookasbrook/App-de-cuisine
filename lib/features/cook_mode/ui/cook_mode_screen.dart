@@ -21,6 +21,9 @@ import '../../../core/widgets/ui.dart';
 import '../../agent/ui/ask_agent_sheet.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
+import '../../ingredients/ui/ingredient_image.dart';
+import '../../profile/profile_providers.dart';
+import '../domain/step_ingredients.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../recipe/data/recipe_repository.dart';
 import '../../recipe/domain/recipe.dart';
@@ -133,6 +136,62 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
   }
 }
 
+/// What to have at hand for this step, seen at a glance with busy hands.
+class _StepIngredients extends ConsumerWidget {
+  const _StepIngredients({required this.recipe, required this.step, required this.factor});
+
+  final Recipe recipe;
+  final int step;
+  final double factor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(ingredientsByIdProvider).value;
+    if (names == null) return const SizedBox.shrink();
+    final uses = stepIngredients(recipe, names);
+    final food = ref.watch(foodProfileProvider);
+    // An optional ingredient this person must leave out is not one to have at hand.
+    final here = [
+      for (final item in uses[step])
+        if (!names[item.ingredientId]!.unsafeFor(food)) item,
+    ];
+    if (here.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        for (final (index, item) in here.indexed) ...[
+          if (index > 0) const Divider(indent: 60),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              spacing: 14,
+              children: [
+                IngredientImage(item.ingredientId, size: 46),
+                Expanded(
+                  // The quantity goes under the name when the text is large.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 12,
+                    children: [
+                      Text(names[item.ingredientId]!.nomIn(context.lang), style: theme.textTheme.titleMedium),
+                      // Split between several steps, the total would be wrong for this one.
+                      if (uses.where((s) => s.contains(item)).length == 1)
+                        Text(
+                          formatQuantity(item.quantite * factor, item.unite, context.lang),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Stores when it ends, not how much is left: stays right when the app was in the background.
 class _RunningTimer {
   _RunningTimer(this.step, this.end);
@@ -184,6 +243,8 @@ class _CookingState extends ConsumerState<_Cooking> {
     _speaker.stop();
     super.dispose();
   }
+
+  double get _factor => (widget.servings ?? widget.recipe.portionsDeBase).clamp(1, 50) / widget.recipe.portionsDeBase;
 
   DateTime get _now => ref.read(clockProvider)();
 
@@ -317,6 +378,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                           ),
                         ),
                       ),
+                    _StepIngredients(recipe: widget.recipe, step: _index, factor: _factor),
                     ReportButton(recipe: widget.recipe, etape: _index),
                   ],
                 ),
