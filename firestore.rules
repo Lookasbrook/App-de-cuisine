@@ -127,6 +127,10 @@ service cloud.firestore {
       allow update: if isSelf(uid) && resource.data.statut != 'nouvelle' && validApplication(request.resource.data);
     }
 
+    match /{path=**}/usage/{day} {
+      allow read: if isAdmin();
+    }
+
     match /users/{uid} {
       function validProfile(d) {
         let p = d.get('preferences', {});
@@ -146,6 +150,7 @@ service cloud.firestore {
           && p.get('niveau', null) in [null, 'debutant', 'aise', 'passionne']
           && (rappel == null || whole(rappel, 0, 1439))
           && p.get('alertesPeremption', true) is bool
+          && p.get('mesureUsage', true) is bool
           && p.get('complet', false) is bool;
       }
       allow read: if isSelf(uid) || isAdmin();
@@ -170,6 +175,18 @@ service cloud.firestore {
         allow create, update: if isSelf(uid)
           && request.resource.data.keys().hasOnly(['articles'])
           && request.resource.data.articles is map && request.resource.data.articles.size() <= 200;
+      }
+      // Seconds and visits per section of the app, one document a day. The owner reads them for everyone (below).
+      match /usage/{day} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['jour', 'expireLe', 'sections'])
+          && request.resource.data.jour == day
+          && request.resource.data.expireLe is timestamp
+          && request.resource.data.sections is map
+          && request.resource.data.sections.keys().hasOnly(['accueil', 'explorer', 'pays', 'cuisiner', 'plats',
+               'recette', 'cuisson', 'ma_cuisine', 'ingredients', 'photo', 'courses', 'questions', 'profil']);
       }
       // Shopping list: ingredientId -> {fait, recetteId}. Favourites: recipe ids, and
       // wished dishes that have no recipe yet. Private to the person.

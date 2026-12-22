@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/async_view.dart';
 import '../features/admin/ui/admin_screen.dart';
+import '../features/usage/ui/usage_screen.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/ui/sign_in_screen.dart';
@@ -149,7 +150,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/contribuer', builder: (_, _) => const ContributeScreen()),
-      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
+      GoRoute(
+        path: '/admin',
+        builder: (_, _) => const AdminScreen(),
+        routes: [GoRoute(path: 'temps', builder: (_, _) => const UsageScreen())],
+      ),
     ],
   );
   ref.onDispose(router.dispose);

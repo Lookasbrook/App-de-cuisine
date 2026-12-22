@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
+  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, increment, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
 } from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
@@ -159,6 +159,22 @@ describe("données communes et profils (F8 à F10, F14)", () => {
       await assertFails(getDoc(doc(as(uid), path)));
       await assertFails(setDoc(doc(as(uid), path), { articles: {} }));
     }
+  });
+  it("F16 temps par section : écrit par soi, lu par soi et l'admin, rien d'autre que des sections connues", async () => {
+    const day = "2026-12-22";
+    const mine = (uid: string, id = day) => doc(as(uid), "users", USER, "usage", id);
+    const use = (extra: object = {}) => ({ jour: day, expireLe: new Date(), sections: { recette: { s: increment(40), v: increment(1) } }, ...extra });
+    await assertSucceeds(setDoc(mine(USER), use(), { merge: true }));
+    await assertSucceeds(setDoc(mine(USER), use(), { merge: true }));
+    for (const uid of [SENEGAL, ADMIN]) await assertFails(setDoc(mine(uid), use(), { merge: true }));
+    await assertFails(setDoc(mine(USER, "hier"), use({ jour: "hier" })));
+    await assertFails(setDoc(mine(USER), use({ sections: { "recette/yassa": { s: 1 } } })));
+    await assertFails(setDoc(mine(USER), use({ plat: "yassa" })));
+    await assertSucceeds(getDoc(mine(USER)));
+    const everyone = (uid: string) => getDocs(query(collectionGroup(as(uid), "usage"), where("jour", ">=", day), orderBy("jour", "desc")));
+    await assertSucceeds(everyone(ADMIN));
+    for (const uid of [USER, SENEGAL]) await assertFails(everyone(uid));
+    await assertSucceeds(deleteDoc(mine(USER)));
   });
   it("F15 le profil alimentaire : complet accepté, types et tailles vérifiés", async () => {
     const me = doc(as(USER), "users", USER);

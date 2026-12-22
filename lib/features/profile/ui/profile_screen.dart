@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../usage/data/usage_repository.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
@@ -97,6 +98,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final lang = context.lang;
     try {
       await ref.read(authRepositoryProvider).updateName(uid, name.trim());
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
+    }
+  }
+
+  Future<void> _setUsageStats(FoodProfile food, bool on) async {
+    await _save(food.copyWith(usageStats: on), 'mesure');
+    final session = ref.read(sessionProvider);
+    if (on || session is! SignedIn || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = context.lang;
+    try {
+      // Saying no also erases what was counted before.
+      await ref.read(usageRepositoryProvider).forget(session.uid);
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
     }
@@ -384,6 +399,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
+                SectionTitle(context.t('Confidentialité', 'Privacy')),
+                _Group(
+                  children: [
+                    SwitchListTile(
+                      title: Text(context.t('Statistiques d’utilisation', 'Usage statistics')),
+                      subtitle: Text(
+                        context.t(
+                          'Le temps passé dans chaque section, pour améliorer l’app. Jamais ce que tu écris. Désactiver efface tout.',
+                          'Time spent in each section, to improve the app. Never what you write. Turning it off erases it all.',
+                        ),
+                      ),
+                      value: food.usageStats,
+                      onChanged: (on) => _setUsageStats(food, on),
+                    ),
+                  ],
+                ),
                 SectionTitle(context.t('Partager', 'Share')),
                 _Group(
                   children: [
@@ -399,6 +430,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         title: context.t('Mes recettes à valider', 'My recipes to review'),
                         value: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
                         onTap: () => context.push('/ressource'),
+                      ),
+                    if (profile.roles.admin)
+                      _Row(
+                        icon: Icons.timer_outlined,
+                        title: context.t('Temps par section', 'Time per section'),
+                        value: context.t('Où les gens passent leur temps', 'Where people spend their time'),
+                        onTap: () => context.push('/admin/temps'),
                       ),
                     if (profile.roles.admin)
                       _Row(

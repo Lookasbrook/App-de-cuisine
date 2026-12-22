@@ -5,6 +5,9 @@ import 'package:app_cuisine/features/lists/data/lists_repository.dart';
 import 'package:app_cuisine/features/lists/domain/shopping_item.dart';
 import 'package:app_cuisine/features/profile/domain/food_profile.dart';
 
+import 'package:app_cuisine/features/usage/data/usage_repository.dart';
+import 'package:app_cuisine/features/usage/domain/usage.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -48,6 +51,19 @@ class FakeAnalytics implements Analytics {
     events.add(event);
     this.parameters[event] = parameters;
   }
+}
+
+class FakeUsage implements UsageRepository {
+  final added = <Map<Section, SectionUse>>[];
+  List<DayUse> days = [];
+  final forgotten = <String>[];
+
+  @override
+  Future<void> add(String uid, DateTime day, Map<Section, SectionUse> uses) async => added.add(uses);
+  @override
+  Future<List<DayUse>> since(DateTime day) async => days;
+  @override
+  Future<void> forget(String uid) async => forgotten.add(uid);
 }
 
 class FakeAuth implements AuthRepository {
@@ -141,6 +157,7 @@ Widget testApp({
   FakeDictation? dictation,
   FakeLists? lists,
   FakeReminders? reminders,
+  FakeUsage? usage,
   Lang? lang = Lang.fr,
   bool introSeen = true,
   List<Override> overrides = const [],
@@ -163,6 +180,7 @@ Widget testApp({
     dictationProvider.overrideWithValue(dictation ?? FakeDictation()),
     listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
+    usageRepositoryProvider.overrideWithValue(usage ?? FakeUsage()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     introStoreProvider.overrideWithValue(MemoryIntroStore(seen: introSeen)),
     ...overrides,

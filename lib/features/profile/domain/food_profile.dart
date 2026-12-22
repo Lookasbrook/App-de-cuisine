@@ -123,6 +123,7 @@ class FoodProfile {
     this.level,
     this.reminder,
     this.expiryAlerts = true,
+    this.usageStats = true,
     this.completed = false,
   }) : known = true;
 
@@ -136,6 +137,7 @@ class FoodProfile {
     required this.level,
     required this.reminder,
     required this.expiryAlerts,
+    required this.usageStats,
     required this.completed,
     required this.known,
   });
@@ -152,6 +154,7 @@ class FoodProfile {
         level: null,
         reminder: null,
         expiryAlerts: true,
+        usageStats: true,
         completed: false,
         known: false,
       );
@@ -176,6 +179,9 @@ class FoodProfile {
 
   /// Warn the day before something in the kitchen goes off.
   final bool expiryAlerts;
+
+  /// Time spent per section may be counted (« Statistiques d’utilisation »).
+  final bool usageStats;
   final bool completed;
 
   FoodProfile copyWith({
@@ -188,6 +194,7 @@ class FoodProfile {
     CookingLevel? level,
     TimeOfDay? Function()? reminder,
     bool? expiryAlerts,
+    bool? usageStats,
     bool? completed,
   }) => FoodProfile._(
     known: known,
@@ -200,6 +207,7 @@ class FoodProfile {
     level: level ?? this.level,
     reminder: reminder != null ? reminder() : this.reminder,
     expiryAlerts: expiryAlerts ?? this.expiryAlerts,
+    usageStats: usageStats ?? this.usageStats,
     completed: completed ?? this.completed,
   );
 
@@ -225,6 +233,7 @@ class FoodProfile {
     'niveau': level?.id,
     'rappel': reminder == null ? null : reminder!.hour * 60 + reminder!.minute,
     'alertesPeremption': expiryAlerts,
+    'mesureUsage': usageStats,
     'complet': completed,
   };
 
@@ -254,6 +263,7 @@ class FoodProfile {
       level: CookingLevel.fromId(value['niveau']),
       reminder: minutes is num ? TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes.toInt() % 60) : null,
       expiryAlerts: value['alertesPeremption'] != false,
+      usageStats: value['mesureUsage'] != false,
       completed: value['complet'] == true,
     );
   }
@@ -271,6 +281,7 @@ class FoodProfile {
       other.level == level &&
       other.reminder == reminder &&
       other.expiryAlerts == expiryAlerts &&
+      other.usageStats == usageStats &&
       other.completed == completed;
 
   @override
@@ -284,6 +295,7 @@ class FoodProfile {
     level,
     reminder,
     expiryAlerts,
+    usageStats,
     completed,
     known,
   );

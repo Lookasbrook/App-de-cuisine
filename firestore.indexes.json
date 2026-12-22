@@ -11,6 +11,10 @@
       { "fieldPath": "creeLe", "order": "DESCENDING" }] }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "usage", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
+    { "collectionGroup": "usage", "fieldPath": "jour", "indexes": [
+      { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" },
+      { "order": "DESCENDING", "queryScope": "COLLECTION_GROUP" }] },
     { "collectionGroup": "quotas", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
     { "collectionGroup": "questionsAgent", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
     { "collectionGroup": "notes", "fieldPath": "auteurId", "indexes": [
