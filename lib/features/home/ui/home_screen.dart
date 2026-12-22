@@ -13,6 +13,7 @@ import '../../../core/clock.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
@@ -483,55 +484,57 @@ class _TodayDish extends ConsumerWidget {
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
       height: 190 * scale,
-      child: Material(
-        color: const Color(0x1AFFFFFF),
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            LayoutBuilder(
-              builder: (context, box) => LivingPhoto(
-                photo: dish.photo,
-                aspectRatio: box.maxWidth / box.maxHeight,
-                steam: ref.watch(servedHotProvider(dish.recetteId)),
-                flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
-                shade: true,
-                delay: Duration(milliseconds: 250 * (rank - 1)),
+      child: Pressable(
+        child: Material(
+          color: const Color(0x1AFFFFFF),
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              LayoutBuilder(
+                builder: (context, box) => LivingPhoto(
+                  photo: dish.photo,
+                  aspectRatio: box.maxWidth / box.maxHeight,
+                  steam: ref.watch(servedHotProvider(dish.recetteId)),
+                  flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
+                  shade: true,
+                  delay: Duration(milliseconds: 250 * (rank - 1)),
+                ),
               ),
-            ),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 11,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 3,
-                children: [
-                  Text(
-                    dish.titre,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
-                  ),
-                  Text(
-                    '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('il manque $missing', '$missing missing')}',
-                    maxLines: 2,
-                    style: theme.textTheme.labelMedium?.copyWith(color: const Color(0xE6FFFFFF)),
-                  ),
-                ],
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 11,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 3,
+                  children: [
+                    Text(
+                      dish.titre,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
+                    ),
+                    Text(
+                      '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('il manque $missing', '$missing missing')}',
+                      maxLines: 2,
+                      style: theme.textTheme.labelMedium?.copyWith(color: const Color(0xE6FFFFFF)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: () {
-                  ref.read(analyticsProvider).log('plat_du_jour_choisi', {'recette': dish.recetteId, 'rang': rank});
-                  context.push('/recette/${dish.recetteId}');
-                },
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: () {
+                    ref.read(analyticsProvider).log('plat_du_jour_choisi', {'recette': dish.recetteId, 'rang': rank});
+                    context.push('/recette/${dish.recetteId}');
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

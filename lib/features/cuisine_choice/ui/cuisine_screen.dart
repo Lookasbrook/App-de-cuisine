@@ -10,6 +10,7 @@ import '../../../core/failure.dart';
 import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../lists/data/lists_repository.dart';
@@ -255,56 +256,58 @@ class _DishCard extends ConsumerWidget {
     );
     return Semantics(
       button: true,
-      child: Material(
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        color: context.palette.sunken,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            recipe == null ? photo : Hero(tag: dishHeroTag(recipe.id), child: photo),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 3,
-                children: [
-                  Text(
-                    dish.nomIn(context.lang),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
-                  ),
-                  Text(
-                    unsafe
-                        ? context.t('Contient ce que tu évites', 'Contains what you avoid')
-                        : recipe != null
-                        ? '${formatMinutes(recipe.temps)} · ${recipe.niveau.labelIn(context.lang)}'
-                        : wanted
-                        ? context.t('Bientôt · tu la veux', 'Soon · on your wish list')
-                        : context.t('Bientôt', 'Soon'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: unsafe ? const Color(0xFFFFD9A0) : const Color(0xE6FFFFFF),
+      child: Pressable(
+        child: Material(
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          color: context.palette.sunken,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              recipe == null ? photo : Hero(tag: dishHeroTag(recipe.id), child: photo),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 3,
+                  children: [
+                    Text(
+                      dish.nomIn(context.lang),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
                     ),
-                  ),
-                ],
+                    Text(
+                      unsafe
+                          ? context.t('Contient ce que tu évites', 'Contains what you avoid')
+                          : recipe != null
+                          ? '${formatMinutes(recipe.temps)} · ${recipe.niveau.labelIn(context.lang)}'
+                          : wanted
+                          ? context.t('Bientôt · tu la veux', 'Soon · on your wish list')
+                          : context.t('Bientôt', 'Soon'),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: unsafe ? const Color(0xFFFFD9A0) : const Color(0xE6FFFFFF),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (recipe == null)
-              PositionedDirectional(
-                top: 10,
-                end: 10,
-                child: _RoundBadge(icon: wanted ? Icons.favorite : Icons.hourglass_top_rounded),
-              )
-            else if (unsafe)
-              const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.shield_outlined)),
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(onTap: () => _open(context, ref)),
-            ),
-          ],
+              if (recipe == null)
+                PositionedDirectional(
+                  top: 10,
+                  end: 10,
+                  child: _RoundBadge(icon: wanted ? Icons.favorite : Icons.hourglass_top_rounded),
+                )
+              else if (unsafe)
+                const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.shield_outlined)),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: () => _open(context, ref)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -312,6 +315,7 @@ class _DishCard extends ConsumerWidget {
 
   void _open(BuildContext context, WidgetRef ref) {
     final recipe = entry.recipe;
+    HapticFeedback.lightImpact();
     ref.read(analyticsProvider).log(recipe == null ? 'plat_en_attente_vu' : 'plat_choisi', {
       if (recipe == null) 'plat': entry.dish.id else 'recette': recipe.id,
       'rang': index + 1,
@@ -359,11 +363,15 @@ class PendingDishSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LivingPhoto(photo: dish.photo, steam: dish.chaud, flag: flag),
+          LivingPhoto(photo: dish.photo, steam: dish.chaud, flag: flag, aspectRatio: 4 / 3, radius: 24),
           const SizedBox(height: 16),
           Text(dish.nomIn(context.lang), style: theme.textTheme.headlineSmall),
-          const SizedBox(height: 4),
-          Text(dish.ligneIn(context.lang), style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 6),
+          Text(dish.envieIn(context.lang), style: theme.textTheme.titleLarge?.copyWith(height: 1.3)),
+          if (dish.envieIn(context.lang) != dish.ligneIn(context.lang)) ...[
+            const SizedBox(height: 6),
+            Text(dish.ligneIn(context.lang), style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted)),
+          ],
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),

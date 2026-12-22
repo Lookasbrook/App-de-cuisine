@@ -229,12 +229,18 @@ class FoodProfile {
   };
 
   factory FoodProfile.fromMap(Object? value) {
-    if (value is! Map) return const FoodProfile();
+    if (value == null) return const FoodProfile();
+    // Present but unreadable: never mistaken for « no allergy », never written over.
+    if (value is! Map) return const FoodProfile.unknown();
     final allergies = value['allergies'];
     final cuisines = value['cuisines'];
     final excluded = value['exclus'];
     final minutes = value['rappel'];
     final household = value['foyer'];
+    if (allergies != null && (allergies is! List || allergies.any((a) => Allergen.fromId(a) == null)) ||
+        excluded != null && excluded is! List) {
+      return const FoodProfile.unknown();
+    }
     return FoodProfile(
       allergies: {if (allergies is List) ...allergies.map(Allergen.fromId).nonNulls},
       diet: Diet.fromId(value['regime']),

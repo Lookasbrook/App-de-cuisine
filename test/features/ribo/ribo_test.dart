@@ -116,6 +116,17 @@ void main() {
     expect(ribo.asked.last.history, 2, reason: 'la discussion suit');
   });
 
+  testWidgets('ce que Ribo écarte pour une allergie se voit, sans repartir avec la discussion', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'du lait',
+      const RiboReply(message: 'Il n’y a rien à ajouter ici.', notice: 'J’ai laissé le lait.'),
+    );
+    expect(find.text('J’ai laissé le lait.'), findsOneWidget);
+    expect(find.text('Il n’y a rien à ajouter ici.'), findsOneWidget, reason: 'l’avis reste hors du message');
+  });
+
   testWidgets('un plat proposé ouvre sa fiche', (tester) async {
     await show(tester);
     await say(

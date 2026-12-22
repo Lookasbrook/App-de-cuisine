@@ -36,6 +36,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_cuisine/app/router.dart';
+import 'package:app_cuisine/features/onboarding/data/intro_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FakeAnalytics implements Analytics {
@@ -141,6 +142,7 @@ Widget testApp({
   FakeLists? lists,
   FakeReminders? reminders,
   Lang? lang = Lang.fr,
+  bool introSeen = true,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -162,6 +164,7 @@ Widget testApp({
     listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
+    introStoreProvider.overrideWithValue(MemoryIntroStore(seen: introSeen)),
     ...overrides,
   ],
   child: const App(),

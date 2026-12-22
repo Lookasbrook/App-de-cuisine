@@ -11,6 +11,7 @@ import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/ui.dart';
 import '../../profile/domain/food_profile.dart';
 import '../../profile/profile_providers.dart';
@@ -193,128 +194,131 @@ class _DishCard extends ConsumerWidget {
     final muscle = ref.watch(foodProfileProvider).goal == Goal.muscle;
     final missing = dish.manquants;
     final complete = missing.isEmpty;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: best
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: context.palette.leaf, width: 2),
-            )
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The dish first: people choose what to cook with their eyes.
-            Stack(
-              children: [
-                Hero(
-                  tag: dishHeroTag(dish.recetteId),
-                  child: LivingPhoto(
-                    photo: dish.photo,
-                    aspectRatio: best ? 4 / 3 : 16 / 9,
-                    radius: 0,
-                    steam: ref.watch(servedHotProvider(dish.recetteId)),
-                    flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
-                  ),
-                ),
-                if (best)
-                  Positioned(
-                    left: 14,
-                    top: 14,
-                    child: MetaPill(
-                      icon: Icons.emoji_events_outlined,
-                      label: context.t('Le plus faisable', 'Easiest to make'),
-                      tone: PillTone.good,
-                    ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Pressable(
+      scale: 0.98,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: best
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: context.palette.leaf, width: 2),
+              )
+            : null,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The dish first: people choose what to cook with their eyes.
+              Stack(
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8, top: 4),
-                        child: Icon(Icons.arrow_forward, color: context.palette.leaf),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
-                      MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.labelIn(context.lang)),
-                      if (muscle && dish.proteines > 0)
-                        MetaPill(
-                          icon: Icons.fitness_center,
-                          label: context.t('≈ ${dish.proteines} g de protéines', '≈ ${dish.proteines} g protein'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  _Line(
-                    icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
-                    color: complete ? context.palette.leaf : context.palette.ink,
-                    text: complete
-                        ? context.t('Tu as tout ce qu’il faut', 'You have everything you need')
-                        : context.t(
-                            'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(context, missing)}',
-                            'Missing ${missing.length} ingredient${missing.length > 1 ? 's' : ''}: ${_list(context, missing)}',
-                          ),
-                    strong: complete,
-                  ),
-                  for (final MapEntry(:key, :value) in dish.remplaces.entries)
-                    _Line(
-                      icon: Icons.swap_horiz,
-                      color: context.palette.leaf,
-                      text: context.t(
-                        '${_name(context, value)} à la place de ${_name(context, key).toLowerCase()}',
-                        '${_name(context, value)} instead of ${_name(context, key).toLowerCase()}',
-                      ),
+                  Hero(
+                    tag: dishHeroTag(dish.recetteId),
+                    child: LivingPhoto(
+                      photo: dish.photo,
+                      aspectRatio: best ? 4 / 3 : 16 / 9,
+                      radius: 0,
+                      steam: ref.watch(servedHotProvider(dish.recetteId)),
+                      flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
                     ),
-                  if (dish.aRetirer.isNotEmpty)
-                    _Line(
-                      icon: Icons.shield_outlined,
-                      color: context.palette.leaf,
-                      text: context.t(
-                        'Sans ${_list(context, dish.aRetirer).toLowerCase()}, pour toi',
-                        'Without ${_list(context, dish.aRetirer).toLowerCase()}, for you',
-                      ),
-                    ),
-                  if (dish.fonctionsManquantes.isNotEmpty)
-                    _Line(
-                      icon: Icons.info_outline,
-                      color: context.palette.mangoInk,
-                      text: context.t(
-                        'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
-                        'You would need ${dish.fonctionsManquantes.map((id) => CookingFunction.labelOf(id, Lang.en)).join(', ')}',
-                      ),
-                    ),
-                  if (dish.aUtiliserVite.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                  ),
+                  if (best)
+                    Positioned(
+                      left: 14,
+                      top: 14,
                       child: MetaPill(
-                        icon: Icons.schedule,
-                        tone: PillTone.urgent,
-                        label: context.t(
-                          'À utiliser vite : ${_list(context, dish.aUtiliserVite)}',
-                          'Use soon: ${_list(context, dish.aUtiliserVite)}',
-                        ),
+                        icon: Icons.emoji_events_outlined,
+                        label: context.t('Le plus faisable', 'Easiest to make'),
+                        tone: PillTone.good,
                       ),
                     ),
                 ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8, top: 4),
+                          child: Icon(Icons.arrow_forward, color: context.palette.leaf),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
+                        MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.labelIn(context.lang)),
+                        if (muscle && dish.proteines > 0)
+                          MetaPill(
+                            icon: Icons.fitness_center,
+                            label: context.t('≈ ${dish.proteines} g de protéines', '≈ ${dish.proteines} g protein'),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _Line(
+                      icon: complete ? Icons.check_circle : Icons.shopping_basket_outlined,
+                      color: complete ? context.palette.leaf : context.palette.ink,
+                      text: complete
+                          ? context.t('Tu as tout ce qu’il faut', 'You have everything you need')
+                          : context.t(
+                              'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(context, missing)}',
+                              'Missing ${missing.length} ingredient${missing.length > 1 ? 's' : ''}: ${_list(context, missing)}',
+                            ),
+                      strong: complete,
+                    ),
+                    for (final MapEntry(:key, :value) in dish.remplaces.entries)
+                      _Line(
+                        icon: Icons.swap_horiz,
+                        color: context.palette.leaf,
+                        text: context.t(
+                          '${_name(context, value)} à la place de ${_name(context, key).toLowerCase()}',
+                          '${_name(context, value)} instead of ${_name(context, key).toLowerCase()}',
+                        ),
+                      ),
+                    if (dish.aRetirer.isNotEmpty)
+                      _Line(
+                        icon: Icons.shield_outlined,
+                        color: context.palette.leaf,
+                        text: context.t(
+                          'Sans ${_list(context, dish.aRetirer).toLowerCase()}, pour toi',
+                          'Without ${_list(context, dish.aRetirer).toLowerCase()}, for you',
+                        ),
+                      ),
+                    if (dish.fonctionsManquantes.isNotEmpty)
+                      _Line(
+                        icon: Icons.info_outline,
+                        color: context.palette.mangoInk,
+                        text: context.t(
+                          'Il te faudrait : ${dish.fonctionsManquantes.map(CookingFunction.labelOf).join(', ')}',
+                          'You would need ${dish.fonctionsManquantes.map((id) => CookingFunction.labelOf(id, Lang.en)).join(', ')}',
+                        ),
+                      ),
+                    if (dish.aUtiliserVite.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: MetaPill(
+                          icon: Icons.schedule,
+                          tone: PillTone.urgent,
+                          label: context.t(
+                            'À utiliser vite : ${_list(context, dish.aUtiliserVite)}',
+                            'Use soon: ${_list(context, dish.aUtiliserVite)}',
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

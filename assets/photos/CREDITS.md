@@ -78,7 +78,7 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | rfissa.jpg | [ERrfisa.jpg](https://commons.wikimedia.org/wiki/File:ERrfisa.jpg) | مصطفى ملو | CC BY-SA 4.0 |
 | risotto-champignons.jpg | [Mushroom and Leek Risotto (49535206656).jpg](https://commons.wikimedia.org/wiki/File:Mushroom_and_Leek_Risotto_(49535206656).jpg) | spurekar | CC BY 2.0 |
 | riz-colle-pois.jpg | [Rizcolléavecpoulet.jpg](https://commons.wikimedia.org/wiki/File:Rizcoll%C3%A9avecpoulet.jpg) | Elischa Joseph | CC BY-SA 4.0 |
-| riz-gras.jpg | [Jollof (Jollof- Rice).jpg](https://commons.wikimedia.org/wiki/File:Jollof_(Jollof-_Rice).jpg) | DromoTetteh | CC BY-SA 4.0 |
+| riz-gras.jpg | [Du riz gras à la guineenne.JPG](https://commons.wikimedia.org/wiki/File:Du_riz_gras_%C3%A0_la_guineenne.JPG) | Lamahks88 | CC BY-SA 4.0 |
 | samosa.jpg | [Samosa and Pakauda.jpg](https://commons.wikimedia.org/wiki/File:Samosa_and_Pakauda.jpg) | Gaurav Dhwaj Khadka | CC BY-SA 3.0 |
 | sauce-arachide-cameroun.jpg | [Sauce d'Arachide 03.jpg](https://commons.wikimedia.org/wiki/File:Sauce_d%27Arachide_03.jpg) | Akouete | CC BY-SA 4.0 |
 | soupe-aux-pois.jpg | [Andersens Pea Soup.jpg](https://commons.wikimedia.org/wiki/File:Andersens_Pea_Soup.jpg) | Eric Polk | CC BY-SA 4.0 |

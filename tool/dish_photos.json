@@ -462,10 +462,15 @@
   "page": "https://commons.wikimedia.org/wiki/File:Rizcoll%C3%A9avecpoulet.jpg"
  },
  "riz-gras": {
-  "titre": "File:Jollof (Jollof- Rice).jpg",
-  "auteur": "DromoTetteh",
+  "titre": "File:Du riz gras à la guineenne.JPG",
+  "auteur": "Lamahks88",
   "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Jollof_(Jollof-_Rice).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Du_riz_gras_%C3%A0_la_guineenne.JPG",
+  "crop": [
+   0.5,
+   0.5,
+   1.2
+  ]
  },
  "samosa": {
   "titre": "File:Samosa and Pakauda.jpg",

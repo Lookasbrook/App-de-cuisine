@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme.dart';
 
 const _folder = 'assets/ingredients/';
 
@@ -42,4 +44,32 @@ class IngredientImage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// An ingredient in a small white bowl.
+class IngredientBowl extends StatelessWidget {
+  const IngredientBowl({super.key, required this.id, required this.size});
+
+  final String id;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    padding: EdgeInsets.all(size * 0.05),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, 7))],
+    ),
+    child: ClipOval(
+      child: Image.asset(
+        'assets/ingredients/$id.webp',
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => ColoredBox(color: context.palette.sunken),
+      ),
+    ),
+  );
 }

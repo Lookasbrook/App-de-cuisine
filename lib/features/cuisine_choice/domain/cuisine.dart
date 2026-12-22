@@ -50,6 +50,8 @@ class Specialty {
     this.photo,
     this.chaud = true,
     this.recetteId,
+    this.envie = '',
+    this.envieEn,
   });
 
   final String id;
@@ -63,8 +65,18 @@ class Specialty {
   final bool chaud;
   final String? recetteId;
 
+  /// What makes the mouth water: a sentence about taste, smell and sound. Never an instruction.
+  final String envie;
+  final String? envieEn;
+
   String nomIn(Lang lang) => lang == Lang.en ? (nomEn ?? nom) : nom;
   String ligneIn(Lang lang) => lang == Lang.en ? (ligneEn ?? ligne) : ligne;
+
+  /// Falls back to the plain description.
+  String envieIn(Lang lang) => switch (lang == Lang.en ? (envieEn ?? envie) : envie) {
+    '' => ligneIn(lang),
+    final text => text,
+  };
 
   factory Specialty.fromMap(Map<String, dynamic> map) => Specialty(
     id: readString(map['id']),
@@ -75,5 +87,7 @@ class Specialty {
     photo: map['photo'] is String ? map['photo'] as String : null,
     chaud: map['chaud'] != false,
     recetteId: map['recetteId'] is String ? map['recetteId'] as String : null,
+    envie: readString(map['envie']),
+    envieEn: map['envie_en'] is String ? map['envie_en'] as String : null,
   );
 }

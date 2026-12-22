@@ -22,6 +22,8 @@ export type ChatAction =
 
 export interface ChatReply {
   message: string;
+  /** What was left out because of the profile. Shown to the person, never part of the history sent to the model. */
+  avis: string;
   plats: SafeSuggestion[];
   actions: ChatAction[];
   suggestions: string[];
@@ -93,7 +95,8 @@ export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[
   const byId = new Map(ranked.map((s) => [s.recetteId, s]));
   return {
     // With nothing left to confirm, the original sentence would promise something that is not there.
-    message: notice === "" ? message.slice(0, 700) : actions.length === 0 ? notice : `${message.slice(0, 700)} ${notice}`,
+    message: notice === "" || actions.length > 0 ? message.slice(0, 700) : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
+    avis: notice,
     plats: [...new Set(strings(raw.plats))].map((id) => byId.get(id)).filter((s): s is SafeSuggestion => s !== undefined).slice(0, 3),
     actions,
     suggestions: strings(raw.suggestions).map((s) => s.trim()).filter((s) => s && s.length <= 60).slice(0, 3),
@@ -145,7 +148,7 @@ export const discuterAvecRibo = onCall(
   { region: REGION, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
   async (request) => {
     const uid = requireUid(request);
-    if (asObject(request.data).reveil === true) return { message: "", plats: [], actions: [], suggestions: [], demo: usesDemoAi() };
+    if (asObject(request.data).reveil === true) return { message: "", avis: "", plats: [], actions: [], suggestions: [], demo: usesDemoAi() };
     return { ...(await chat({ db: database(), ai: aiProvider }, uid, request.data)), demo: usesDemoAi() };
   },
 );

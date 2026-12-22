@@ -366,9 +366,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     _Row(
                       icon: Icons.replay,
-                      title: context.t('Refaire la conversation d’accueil', 'Redo the welcome chat'),
+                      title: context.t('Refaire les questions d’accueil', 'Redo the welcome questions'),
                       value: context.t('Allergies, goûts, objectif, rappels', 'Allergies, tastes, goal, reminders'),
                       onTap: () => context.push('/bienvenue?refaire=1'),
+                    ),
+                    _Row(
+                      icon: Icons.play_circle_outline,
+                      title: context.t('Revoir la présentation', 'Watch the intro again'),
+                      value: context.t('Ce que Ribo fait pour toi', 'What Ribo does for you'),
+                      onTap: () => context.push('/decouvrir?revoir=1'),
                     ),
                     _Row(
                       icon: Icons.photo_library_outlined,

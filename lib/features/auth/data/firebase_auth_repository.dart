@@ -31,15 +31,9 @@ class FirebaseAuthRepository implements AuthRepository {
       if (!snapshot.metadata.isFromCache) {
         await _user(uid).set({'nom': '', 'preferences': <String, Object>{}}, SetOptions(merge: true));
       }
-      return const Profile();
+      return missingProfile(fromCache: snapshot.metadata.isFromCache);
     }
-    final food = FoodProfile.fromMap(data['preferences']);
-    return Profile(
-      nom: data['nom'] as String? ?? '',
-      roles: Roles.fromMap(data['roles']),
-      food: food,
-      needsWelcome: !food.completed,
-    );
+    return profileOf(data);
   });
 
   @override
@@ -114,6 +108,24 @@ class FirebaseAuthRepository implements AuthRepository {
       throw authError(error.code);
     }
   }
+}
+
+/// A document missing from the cache says nothing about the account: its allergies may be on the server.
+@visibleForTesting
+Profile missingProfile({required bool fromCache}) =>
+    fromCache ? const Profile(food: FoodProfile.unknown()) : const Profile();
+
+@visibleForTesting
+Profile profileOf(Map<String, dynamic> data) {
+  final food = FoodProfile.fromMap(data['preferences']);
+  final nom = data['nom'];
+  return Profile(
+    nom: nom is String ? nom : '',
+    roles: Roles.fromMap(data['roles']),
+    food: food,
+    // An unreadable profile is not a new account: asking again could not be saved.
+    needsWelcome: food.known && !food.completed,
+  );
 }
 
 @visibleForTesting

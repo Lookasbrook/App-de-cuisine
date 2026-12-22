@@ -40,6 +40,7 @@ class RiboAction {
 class RiboReply {
   const RiboReply({
     required this.message,
+    this.notice = '',
     this.dishes = const [],
     this.actions = const [],
     this.suggestions = const [],
@@ -47,6 +48,9 @@ class RiboReply {
   });
 
   final String message;
+
+  /// What was left out because of the person's profile. Only shown: the history sent back never carries it.
+  final String notice;
   final List<DishSuggestion> dishes;
   final List<RiboAction> actions;
   final List<String> suggestions;
@@ -56,6 +60,7 @@ class RiboReply {
 
   factory RiboReply.fromMap(Map<String, dynamic> map) => RiboReply(
     message: readString(map['message']),
+    notice: readString(map['avis']),
     dishes: [for (final d in readMaps(map['plats'])) DishSuggestion.fromMap(d)],
     actions: [for (final a in readMaps(map['actions'])) ?RiboAction.fromMap(a)],
     suggestions: readStrings(map['suggestions']),

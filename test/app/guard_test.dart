@@ -31,6 +31,17 @@ void main() {
     expect(go(user, '/connexion?de=%2Flangue'), '/');
   });
 
+  test('présentation : une fois, avant la connexion ; jamais pour le bureau des cuisinières', () {
+    String? first(Session session, String location) => guard(session, Uri.parse(location), introSeen: false);
+    expect(first(const SignedOut(), '/plats'), '/decouvrir?de=%2Fplats');
+    expect(first(const SignedOut(), '/connexion?de=%2Fplats'), '/decouvrir?de=%2Fplats');
+    expect(first(const SignedOut(), '/decouvrir'), isNull);
+    expect(first(const SignedOut(), '/ressource'), '/connexion?de=%2Fressource');
+    expect(go(const SignedOut(), '/decouvrir?de=%2Fplats'), '/connexion?de=%2Fplats');
+    expect(go(user, '/decouvrir'), '/');
+    expect(go(user, '/decouvrir?revoir=1'), isNull);
+  });
+
   test('un visiteur va à la connexion, puis revient où il voulait', () {
     expect(go(const SignedOut(), '/plats?cuisine=senegal'), '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal');
     expect(go(user, '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal'), '/plats?cuisine=senegal');

@@ -7,10 +7,13 @@ const appName = 'Ribo';
 
 /// The app icon beside the wordmark, as on the phone's home screen.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 36, this.showName = true});
+  const BrandMark({super.key, this.size = 36, this.showName = true, this.color});
 
   final double size;
   final bool showName;
+
+  /// Of the wordmark; the brand green by default.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -37,7 +40,7 @@ class BrandMark extends StatelessWidget {
           Text(
             appName,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: context.palette.leaf,
+              color: color ?? context.palette.leaf,
               fontSize: size * 0.68,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,

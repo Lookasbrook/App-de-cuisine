@@ -32,6 +32,8 @@ import '../features/ribo/ui/ribo_screen.dart';
 import 'guard.dart';
 import 'shell.dart';
 import 'l10n/lang.dart';
+import '../features/onboarding/data/intro_store.dart';
+import '../features/onboarding/ui/intro_screen.dart';
 import '../features/onboarding/ui/language_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -39,9 +41,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider, (_, next) => session.value = next);
   final language = ValueNotifier<Lang?>(ref.read(languageProvider));
   ref.listen(languageProvider, (_, next) => language.value = next);
+  final intro = ValueNotifier<bool>(ref.read(introSeenProvider));
+  ref.listen(introSeenProvider, (_, next) => intro.value = next);
   final router = GoRouter(
-    refreshListenable: Listenable.merge([session, language]),
-    redirect: (_, state) => guard(session.value, state.uri, languageChosen: language.value != null),
+    refreshListenable: Listenable.merge([session, language, intro]),
+    redirect: (_, state) =>
+        guard(session.value, state.uri, languageChosen: language.value != null, introSeen: intro.value),
     errorBuilder: (context, _) => Scaffold(
       body: MessageView(
         icon: Icons.search_off,
@@ -59,6 +64,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/langue',
         builder: (_, state) => LanguageScreen(next: state.uri.queryParameters['de'] ?? '/'),
+      ),
+      GoRoute(
+        path: '/decouvrir',
+        builder: (_, state) => IntroScreen(next: state.uri.queryParameters['de'] ?? '/'),
       ),
       GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/bienvenue', builder: (_, _) => const WelcomeScreen()),
@@ -139,5 +148,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(router.dispose);
   ref.onDispose(session.dispose);
+  ref.onDispose(intro.dispose);
   return router;
 });

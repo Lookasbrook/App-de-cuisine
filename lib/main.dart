@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'dev/demo_tour.dart';
 import 'app/l10n/lang.dart';
 import 'features/ingredients/ui/ingredient_image.dart';
+import 'features/onboarding/data/intro_store.dart';
 import 'core/analytics/analytics.dart';
 import 'core/firebase/app_config.dart';
 import 'core/firebase/crash_reporter.dart';
@@ -29,6 +30,14 @@ Future<void> main() async {
     await reporter.record(error, stack);
     languages = MemoryLanguageStore();
   }
+  IntroStore intro;
+  try {
+    intro = await DeviceIntroStore.open();
+  } on Object catch (error, stack) {
+    // The presentation just plays again.
+    await reporter.record(error, stack);
+    intro = MemoryIntroStore();
+  }
   final container = ProviderContainer(
     // Screens show their own error with a retry button.
     retry: (_, _) => null,
@@ -38,6 +47,7 @@ Future<void> main() async {
       agentEnabledProvider.overrideWithValue(flags.agent),
       crashReporterProvider.overrideWithValue(reporter),
       languageStoreProvider.overrideWithValue(languages),
+      introStoreProvider.overrideWithValue(intro),
       ingredientImagesProvider.overrideWithValue(ingredientImages),
       analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
     ],

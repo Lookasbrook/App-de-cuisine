@@ -68,7 +68,7 @@ describe("réponse du modèle", () => {
         { type: "ouvrir", valeur: "pays:atlantide" }, { type: "allergie", ids: ["licorne"] },
       ],
     }, table(), []);
-    expect(reply).toEqual({ message: "Voilà", plats: [], suggestions: ["ok"], actions: [{ type: "ajouter_courses", ids: ["oignon"] }] });
+    expect(reply).toEqual({ message: "Voilà", avis: "", plats: [], suggestions: ["ok"], actions: [{ type: "ajouter_courses", ids: ["oignon"] }] });
     expect(() => parseReply({ message: "" }, table(), [])).toThrow();
   });
   it("n'ajoute jamais aux courses ce que la personne ne peut pas manger, et le dit", () => {
@@ -77,10 +77,13 @@ describe("réponse du modèle", () => {
     const buy = (ids: string[]) => parseReply({ message: "Je les ajoute.", plats: [], suggestions: [], actions: [{ type: "ajouter_courses", ids }] }, t, []);
     const mixed = buy(["beurre_arachide", "oignon"]);
     expect(mixed.actions).toEqual([{ type: "ajouter_courses", ids: ["oignon"] }]);
-    expect(mixed.message).toContain("à cause de ton profil : beurre d");
+    expect(mixed.message).toBe("Je les ajoute.");
+    expect(mixed.avis).toContain("à cause de ton profil : beurre d");
     const alone = buy(["beurre_arachide"]);
     expect(alone.actions).toEqual([]);
-    expect(alone.message).not.toContain("Je les ajoute");
+    // The message comes back in the history: it never names what the profile forbids.
+    expect(alone.message).toBe("Il n’y a rien à ajouter ici.");
+    expect(alone.avis).toContain("beurre d");
   });
   it("une action sans effet disparaît", () => {
     const t = table({ allergies: ["lait"], regime: "vegetarien", exclus: ["ail"], objectif: "prise_de_masse" }, { oignon: { zone: "frigo" } });

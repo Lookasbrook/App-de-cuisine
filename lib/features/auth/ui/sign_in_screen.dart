@@ -10,6 +10,7 @@ import '../../../core/firebase/app_config.dart';
 import '../../../app/brand.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../onboarding/ui/widgets/table_page.dart';
 import '../auth_providers.dart';
 import '../domain/auth_repository.dart';
 
@@ -98,30 +99,38 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final config = ref.watch(appConfigProvider);
-    return Scaffold(
-      body: PageBody(
-        maxWidth: 420,
-        child: Form(
-          key: _form,
-          // After a failed submit, an error clears as soon as the field is fixed.
-          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
+    return TablePage(
+      photo: _creating ? 'assets/photos/pho-bo.jpg' : 'assets/photos/yassa-poulet.jpg',
+      share: 0.3,
+      over: const Align(
+        alignment: Alignment.centerLeft,
+        child: BrandMark(size: 40, color: Colors.white),
+      ),
+      child: Form(
+        key: _form,
+        // After a failed submit, an error clears as soon as the field is fixed.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 44)),
-              const SizedBox(height: 32),
               Text(
                 _creating
                     ? context.t('Crée ton compte', 'Create your account')
-                    : context.t('Cuisine avec\nce que tu as', 'Cook with\nwhat you have'),
+                    : context.t('Content de te revoir', 'Good to see you again'),
                 style: theme.textTheme.displaySmall,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
-                context.t('Des recettes validées par de vraies cuisinières.', 'Recipes checked by real home cooks.'),
+                _creating
+                    ? context.t(
+                        'Ta cuisine, tes allergies et tes plats préférés te suivent partout.',
+                        'Your kitchen, your allergies and your favourite dishes follow you.',
+                      )
+                    : context.t('Ta cuisine t’attend.', 'Your kitchen is waiting.'),
                 style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               TextFormField(
                 controller: _email,
                 enabled: !_busy,
@@ -143,6 +152,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
                 decoration: InputDecoration(
                   labelText: context.t('Mot de passe', 'Password'),
+                  helperText: _creating ? context.t('8 caractères ou plus.', '8 characters or more.') : null,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: _hidePassword

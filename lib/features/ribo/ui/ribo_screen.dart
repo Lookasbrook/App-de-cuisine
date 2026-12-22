@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/brand.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/voice.dart';
 import '../../../core/widgets/chat.dart';
@@ -281,6 +282,7 @@ class _Message extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Entrance(index: 0, child: bubble),
+        if (reply.notice.isNotEmpty) _Notice(reply.notice),
         if (reply.dishes.isNotEmpty) Entrance(index: 2, child: RiboDishes(dishes: reply.dishes)),
         for (final (index, action) in reply.actions.indexed)
           Entrance(
@@ -290,6 +292,29 @@ class _Message extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Something Ribo left out for the person's safety.
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(color: context.palette.leafSoft, borderRadius: BorderRadius.circular(12)),
+    child: Row(
+      spacing: 10,
+      children: [
+        Icon(Icons.shield_outlined, size: context.iconSize(20), color: context.palette.leafDeep),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.leafDeep)),
+        ),
+      ],
+    ),
+  );
 }
 
 class _DemoNote extends StatelessWidget {

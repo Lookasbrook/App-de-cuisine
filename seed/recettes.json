@@ -709,7 +709,7 @@
  {
   "id": "poulet-braise-burkina",
   "titre": "Poulet braisé et alloco",
-  "photo": null,
+  "photo": "assets/photos/poulet-braise-burkina.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
   "temps": 70,

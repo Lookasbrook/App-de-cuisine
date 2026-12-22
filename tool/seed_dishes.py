@@ -146,6 +146,9 @@ D = {
 }
 
 
+from dish_cravings import CRAVINGS
+
+
 def main() -> None:
     path = Path("seed/cuisines.json")
     cuisines = json.loads(path.read_text())
@@ -155,7 +158,8 @@ def main() -> None:
             id = id.replace("é", "e")
             photo = f"assets/photos/{id}.jpg"
             dishes.append({"id": id, "nom": nom, "nom_en": nom_en, "ligne": ligne, "ligne_en": ligne_en,
-                           "photo": photo if Path(photo).exists() else None, "chaud": bool(chaud), "recetteId": recette})
+                           "photo": photo if Path(photo).exists() else None, "chaud": bool(chaud), "recetteId": recette,
+                           "envie": CRAVINGS[id][0], "envie_en": CRAVINGS[id][1]})
         c["specialites"] = dishes
         c["photo"] = c["photo"] or next((d["photo"] for d in dishes if d["photo"]), None)
     path.write_text(json.dumps(cuisines, ensure_ascii=False, indent=1) + "\n")

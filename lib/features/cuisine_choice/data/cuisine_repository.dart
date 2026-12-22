@@ -32,5 +32,13 @@ final servedHotProvider = Provider.family<bool, String>(
   ),
 );
 
+/// The known dish a recipe card is about: its picture and its words, there before the recipe itself has loaded.
+final dishOfRecipeProvider = Provider.family<Specialty?, String>(
+  (ref, recipeId) => (ref.watch(cuisinesProvider).value ?? const <Cuisine>[])
+      .expand((c) => c.specialites)
+      .where((s) => s.recetteId == recipeId)
+      .firstOrNull,
+);
+
 /// Shared by a dish's card and its page, so that the photo flies from one to the other.
 String dishHeroTag(String recipeId) => 'plat-$recipeId';

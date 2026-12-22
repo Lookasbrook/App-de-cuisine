@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
     await fill(tester, ' a@b.ca ', 'secret');
-    await tester.tap(find.text('Me connecter'));
+    await tapText(tester, 'Me connecter');
     await tester.pumpAndSettle();
     expect(auth.calls, ['signIn a@b.ca']);
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -36,17 +36,17 @@ void main() {
     final auth = FakeAuth();
     await tester.pumpWidget(testApp(auth: auth));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Me connecter'));
+    await tapText(tester, 'Me connecter');
     await tester.pump();
     expect(find.text('Écris ton courriel.'), findsOneWidget);
     // The error goes away once the address is fixed, without tapping again.
     await tester.enterText(find.widgetWithText(TextFormField, 'Courriel'), 'a@b.ca');
     await tester.pump();
     expect(find.text('Écris ton courriel.'), findsNothing);
-    await tester.tap(find.text('Créer un compte'));
+    await tapText(tester, 'Créer un compte');
     await tester.pump();
     await fill(tester, 'a@b.ca', 'court');
-    await tester.tap(find.text('Créer mon compte'));
+    await tapText(tester, 'Créer mon compte');
     await tester.pump();
     expect(find.text('8 caractères ou plus.'), findsOneWidget);
     expect(auth.calls, isEmpty);
@@ -57,7 +57,7 @@ void main() {
     await tester.pumpWidget(testApp(auth: auth));
     await tester.pumpAndSettle();
     await fill(tester, 'a@b.ca', 'secret');
-    await tester.tap(find.text('Me connecter'));
+    await tapText(tester, 'Me connecter');
     await tester.pumpAndSettle();
     expect(find.text('Courriel ou mot de passe incorrect.'), findsOneWidget);
 

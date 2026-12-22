@@ -1,4 +1,5 @@
 import 'package:app_cuisine/core/lang.dart';
+import 'package:app_cuisine/features/auth/data/firebase_auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
@@ -30,13 +31,6 @@ void main() {
     );
     expect(FoodProfile.fromMap(profile.toMap()), profile);
     expect(FoodProfile.fromMap(null), const FoodProfile());
-    expect(
-      FoodProfile.fromMap({
-        'allergies': ['inconnu', 'sesame'],
-        'foyer': 99,
-      }).allergies,
-      {Allergen.sesame},
-    );
   });
 
   test('chaque ingrédient de départ a ses étiquettes', () {
@@ -99,37 +93,82 @@ void main() {
     );
   });
 
+  test('un profil illisible est inconnu, jamais « sans allergie »', () {
+    for (final broken in [
+      'texte',
+      {'allergies': 'arachides'},
+      {
+        'allergies': ['inconnu', 'sesame'],
+      },
+      {'exclus': 'oignon'},
+    ]) {
+      expect(FoodProfile.fromMap(broken).known, isFalse, reason: '$broken');
+    }
+  });
+
+  test('un compte absent du seul cache du téléphone n’est pas un compte neuf', () {
+    final offline = missingProfile(fromCache: true);
+    expect(offline.food.known, isFalse);
+    expect(offline.needsWelcome, isFalse, reason: 'les questions écraseraient les allergies enregistrées');
+    expect(missingProfile(fromCache: false).food.known, isTrue);
+    expect(profileOf({'preferences': 'illisible'}).needsWelcome, isFalse);
+  });
+
+  Future<void> answer(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextField), 'Awa');
+    await tester.pumpAndSettle();
+    expect(find.text('Content de te rencontrer, Awa.'), findsOneWidget);
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Sénégal');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Arachides');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Champignon');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Végétarien');
+    await tapText(tester, 'Prise de masse');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, '3 ou 4');
+    await tapText(tester, 'Je débute');
+    await tapText(tester, 'Continuer');
+  }
+
   testWidgets('accueil avec Ribo : les réponses deviennent le profil, puis l’accueil', (tester) async {
     final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
     final analytics = FakeAnalytics();
     final reminders = FakeReminders();
+    final kitchen = FakeKitchen(
+      articles: {'oeuf': const PantryItem(zone: Zone.fridge, peremption: '2027-01-05')},
+    );
     await tester.pumpWidget(
-      testApp(auth: auth, analytics: analytics, reminders: reminders, recipes: FakeRecipes(seedRecipes())),
+      testApp(
+        auth: auth,
+        analytics: analytics,
+        reminders: reminders,
+        kitchen: kitchen,
+        recipes: FakeRecipes(seedRecipes()),
+      ),
     );
     await open(tester, '/');
-    expect(find.textContaining('Je suis Ribo'), findsOneWidget);
+    expect(find.text('Moi, c’est Ribo. Et toi ?'), findsOneWidget);
+    await answer(tester);
 
-    await tester.enterText(find.byType(TextField), 'Awa');
-    await tapText(tester, 'OK');
-    expect(find.text('Enchanté, Awa !'), findsOneWidget);
-    await tapText(tester, '🇸🇳  Sénégal');
-    await tapText(tester, 'Continuer');
-    await tapText(tester, 'Arachides');
-    await tapText(tester, 'Continuer');
-    await tapText(tester, 'Végétarien');
-    await tapText(tester, 'Champignon');
-    await tapText(tester, 'Continuer');
-    await tapText(tester, 'Prise de masse');
-    await tapText(tester, '3 ou 4');
-    await tapText(tester, 'Je débute');
+    // A vegetarian is not offered chicken.
+    expect(find.text('Cuisses de poulet'), findsNothing);
+    await tapText(tester, 'Oignon');
+    await tapText(tester, 'Œuf');
+    await tapText(tester, 'Continuer avec 2 ingrédients');
     // The third preset is 18:00, whatever the locale's time format.
     await tester.tap(find.byIcon(Icons.notifications_active_outlined).at(2));
     await tester.pumpAndSettle();
     expect(reminders.calls, contains('permission'));
-    await tapText(tester, 'C’est parti');
+    expect(find.text('À table, Awa !'), findsOneWidget);
+    expect(kitchen.writes, 0, reason: 'rien n’entre dans la cuisine avant la confirmation');
+    await tapText(tester, 'Voir mes plats');
 
     expect(auth.calls, containsAll(['food']));
     final food = auth.currentProfile.food;
+    expect(auth.currentProfile.nom, 'Awa');
     expect(food.allergies, {Allergen.peanuts});
     expect(food.diet, Diet.vegetarian);
     expect(food.excluded, {'champignon'});
@@ -138,9 +177,45 @@ void main() {
     expect(food.household, 4);
     expect(food.reminder, const TimeOfDay(hour: 18, minute: 0));
     expect(food.completed, isTrue);
+    expect(kitchen.articles.keys, {'oeuf', 'oignon'});
+    expect(kitchen.articles['oeuf']!.peremption, '2027-01-05', reason: 'ce qui était déjà là ne change pas');
     expect(analytics.events, contains('bienvenue_fini'));
     expect(reminders.calls.any((c) => c.startsWith('daily 18:0')), isTrue);
     expect(find.text('Qu’est-ce qu’on mange aujourd’hui ?'), findsOneWidget);
+  });
+
+  testWidgets('accueil : le retour du téléphone revient à la question d’avant, réponses gardées', (tester) async {
+    final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
+    await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/');
+    await tapText(tester, 'Continuer sans prénom');
+    await tapText(tester, 'Sénégal');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Lait');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Qu’est-ce qui te fait envie ?'), findsOneWidget);
+    await tapText(tester, 'Continuer');
+    expect(find.text('Continuer'), findsOneWidget, reason: 'l’allergie est toujours cochée');
+    await tapText(tester, 'Plus tard');
+    expect(auth.currentProfile.food.allergies, {Allergen.milk});
+  });
+
+  testWidgets('accueil : une erreur d’enregistrement se dit et se réessaie', (tester) async {
+    final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
+    final kitchen = FakeKitchen()..nextWriteError = Exception('hors ligne');
+    await tester.pumpWidget(testApp(auth: auth, kitchen: kitchen, recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/');
+    await answer(tester);
+    await tapText(tester, 'Oignon');
+    await tapText(tester, 'Continuer avec 1 ingrédient');
+    await tapText(tester, 'Non merci');
+    await tapText(tester, 'Voir mes plats');
+    expect(auth.calls, isNot(contains('food')));
+    expect(find.text('À table, Awa !'), findsOneWidget);
+    await tapText(tester, 'Voir mes plats');
+    expect(auth.currentProfile.food.completed, isTrue);
+    expect(kitchen.articles.keys, {'oignon'});
   });
 
   testWidgets('« Plus tard » ne repose pas la question', (tester) async {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../cuisine_choice/data/cuisine_repository.dart';
@@ -16,7 +18,6 @@ import '../../../core/clock.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../../core/widgets/living_photo.dart';
 import '../../../core/widgets/ui.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
@@ -26,6 +27,7 @@ import '../data/recipe_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/shopping.dart';
 import '../../ingredients/ui/ingredient_image.dart';
+import 'dish_header.dart';
 
 const maxServings = 20;
 
@@ -72,26 +74,47 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      actions: [
-        _FavouriteButton(recipeId: widget.recipeId),
-        const SizedBox(width: 4),
-      ],
-    ),
-    body: PageBody(
-      child: AsyncView(
-        value: ref.watch(recipeProvider(widget.recipeId)),
-        onRetry: () => ref.invalidate(recipeProvider(widget.recipeId)),
-        builder: (recipe) => recipe == null
-            ? const RecipeGone()
-            : AsyncView(
-                value: ref.watch(ingredientsByIdProvider),
-                onRetry: () => ref.invalidate(ingredientsProvider),
-                builder: (list) => _content(recipe, list),
-              ),
+  Widget build(BuildContext context) {
+    final recipe = ref.watch(recipeProvider(widget.recipeId));
+    final list = ref.watch(ingredientsByIdProvider);
+    final dish = ref.watch(dishOfRecipeProvider(widget.recipeId));
+    if ((recipe.value, list.value) case (final recipe?, final list?)) return Scaffold(body: _content(recipe, list));
+    // Known from its cuisine: the photo is there at once, so that it can fly in from the card that was tapped.
+    if (dish != null && !recipe.hasError && !list.hasError && (recipe.isLoading || recipe.value != null)) {
+      return Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            _header(title: dish.nomIn(context.lang), photo: dish.photo),
+            const SliverFillRemaining(hasScrollBody: false, child: LoadingView()),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(),
+      body: PageBody(
+        child: AsyncView(
+          value: recipe,
+          onRetry: () => ref.invalidate(recipeProvider(widget.recipeId)),
+          builder: (recipe) => recipe == null
+              ? const RecipeGone()
+              : AsyncView(
+                  value: list,
+                  onRetry: () => ref.invalidate(ingredientsProvider),
+                  builder: (_) => const SizedBox.shrink(),
+                ),
+        ),
       ),
-    ),
+    );
+  }
+
+  Widget _header({required String title, required String? photo, String? cuisineId}) => DishHeader(
+    title: title,
+    photo: photo,
+    steam: ref.watch(servedHotProvider(widget.recipeId)),
+    flag: cuisineId == null ? null : ref.watch(cuisineFlagProvider(cuisineId)),
+    heroTag: dishHeroTag(widget.recipeId),
+    actions: [_FavouriteButton(recipeId: widget.recipeId)],
   );
 
   Widget _content(Recipe recipe, Map<String, Ingredient> list) {
@@ -116,250 +139,262 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final unsafeIds = {for (final r in risky) r.ingredient.id};
     final factor = servings / recipe.portionsDeBase;
     final toBuy = groups.toBuy;
+    final craving = ref.watch(dishOfRecipeProvider(recipe.id))?.envieIn(context.lang) ?? '';
+    final images = ref.watch(ingredientImagesProvider);
+    final pictured = [
+      for (final i in recipe.ingredients)
+        if (images.contains(i.ingredientId)) i.ingredientId,
+    ];
+    final side = math.max(20.0, (MediaQuery.sizeOf(context).width - 600) / 2);
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            children: [
-              // Without a photo yet, the cuisine's flag keeps the page warm.
-              Hero(
-                tag: dishHeroTag(recipe.id),
-                child: LivingPhoto(
-                  photo: recipe.photo,
-                  aspectRatio: recipe.photo == null ? 21 / 9 : 4 / 3,
-                  steam: ref.watch(servedHotProvider(recipe.id)),
-                  flag: ref.watch(cuisineFlagProvider(recipe.cuisineId)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(recipe.titre, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  MetaPill(icon: Icons.schedule, label: formatMinutes(recipe.temps)),
-                  MetaPill(icon: Icons.signal_cellular_alt, label: recipe.niveau.labelIn(context.lang)),
-                  MetaPill(
-                    icon: toBuy == 0 ? Icons.check_circle_outline : Icons.shopping_basket_outlined,
-                    // Something missing is mango, never grey (DESIGN.md).
-                    tone: toBuy == 0 ? PillTone.good : PillTone.urgent,
-                    label: toBuy == 0
-                        ? context.t('Tu as tout', 'You have it all')
-                        : context.t('$toBuy à acheter', '$toBuy to buy'),
-                  ),
-                ],
-              ),
-              if (risky.any((r) => !r.optional))
-                _SafetyBanner(
-                  danger: true,
-                  text: context.t(
-                    'Attention : ce plat contient ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, que tu ne manges pas.',
-                    'Careful: this dish contains ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, which you don’t eat.',
-                  ),
-                )
-              else if (risky.isNotEmpty)
-                _SafetyBanner(
-                  text: context.t(
-                    'Fais-le sans ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))} : c’est facultatif, et tu n’en manges pas.',
-                    'Make it without ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))}: it’s optional, and you don’t eat it.',
-                  ),
-                ),
-              if (contains.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          child: CustomScrollView(
+            slivers: [
+              _header(title: recipe.titre, photo: recipe.photo, cuisineId: recipe.cuisineId),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 18, side, 24),
+                sliver: SliverList.list(
                   children: [
-                    Text(context.t('Contient :', 'Contains:'), style: theme.textTheme.labelLarge),
-                    for (final a in Allergen.values.where(contains.contains))
-                      MetaPill(
-                        icon: Icons.warning_amber_rounded,
-                        tone: food.allergies.contains(a) ? PillTone.urgent : PillTone.neutral,
-                        label: a.labelIn(context.lang),
-                      ),
-                  ],
-                ),
-              ],
-              if (recipe.valideeParNom == demoSignature) ...[
-                // Honest about demo cards: no cook has checked them yet (dev and emulator only).
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    spacing: 12,
-                    children: [
-                      Icon(Icons.science_outlined, color: context.palette.mangoInk),
-                      Expanded(
-                        child: Text(
-                          context.t(
-                            'Fiche de démonstration : une cuisinière doit encore la valider.',
-                            'Demo card: a cook still has to check it.',
-                          ),
-                          style: theme.textTheme.titleSmall?.copyWith(color: context.palette.mangoInk),
-                        ),
-                      ),
+                    if (pictured.length >= 3) ...[IngredientParade(ids: pictured), const SizedBox(height: 18)],
+                    if (craving.isNotEmpty) ...[
+                      Text(craving, style: theme.textTheme.headlineSmall?.copyWith(height: 1.3)),
+                      const SizedBox(height: 16),
                     ],
-                  ),
-                ),
-              ] else if (recipe.valideeParNom != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: context.palette.leafSoft, borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    spacing: 12,
-                    children: [
-                      Icon(Icons.verified, color: context.palette.leaf),
-                      Expanded(
-                        child: Text(
-                          context.t('Validée par ${recipe.valideeParNom}', 'Checked by ${recipe.valideeParNom}'),
-                          style: theme.textTheme.titleSmall?.copyWith(color: context.palette.leafDeep),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MetaPill(icon: Icons.schedule, label: formatMinutes(recipe.temps)),
+                        MetaPill(icon: Icons.signal_cellular_alt, label: recipe.niveau.labelIn(context.lang)),
+                        MetaPill(
+                          icon: toBuy == 0 ? Icons.check_circle_outline : Icons.shopping_basket_outlined,
+                          // Something missing is mango, never grey (DESIGN.md).
+                          tone: toBuy == 0 ? PillTone.good : PillTone.urgent,
+                          label: toBuy == 0
+                              ? context.t('Tu as tout', 'You have it all')
+                              : context.t('$toBuy à acheter', '$toBuy to buy'),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              // Recipes are the cooks' own words: no machine translation (the AI never writes a recipe).
-              if (context.lang == Lang.en) ...[
-                const SizedBox(height: 12),
-                Row(
-                  spacing: 10,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.translate, size: context.iconSize(20), color: context.palette.muted),
-                    Expanded(
-                      child: Text(
-                        'This recipe is in French, in its cook’s own words. '
-                        'An English version will come once the cook has checked it.',
-                        style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 20),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  child: Row(
-                    children: [
-                      Icon(Icons.people_outline, color: context.palette.muted),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          context.t(
-                            '$servings portion${servings > 1 ? 's' : ''}',
-                            '$servings serving${servings > 1 ? 's' : ''}',
-                          ),
-                          style: theme.textTheme.titleMedium,
+                    if (risky.any((r) => !r.optional))
+                      _SafetyBanner(
+                        danger: true,
+                        text: context.t(
+                          'Attention : ce plat contient ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, que tu ne manges pas.',
+                          'Careful: this dish contains ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, which you don’t eat.',
+                        ),
+                      )
+                    else if (risky.isNotEmpty)
+                      _SafetyBanner(
+                        text: context.t(
+                          'Fais-le sans ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))} : c’est facultatif, et tu n’en manges pas.',
+                          'Make it without ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))}: it’s optional, and you don’t eat it.',
                         ),
                       ),
-                      IconButton.filledTonal(
-                        tooltip: context.t('Moins de portions', 'Fewer servings'),
-                        onPressed: servings > 1 ? () => _setServings(servings - 1) : null,
-                        icon: const Icon(Icons.remove),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton.filledTonal(
-                        tooltip: context.t('Plus de portions', 'More servings'),
-                        onPressed: servings < maxServings ? () => _setServings(servings + 1) : null,
-                        icon: const Icon(Icons.add),
+                    if (contains.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(context.t('Contient :', 'Contains:'), style: theme.textTheme.labelLarge),
+                          for (final a in Allergen.values.where(contains.contains))
+                            MetaPill(
+                              icon: Icons.warning_amber_rounded,
+                              tone: food.allergies.contains(a) ? PillTone.urgent : PillTone.neutral,
+                              label: a.labelIn(context.lang),
+                            ),
+                        ],
                       ),
                     ],
-                  ),
-                ),
-              ),
-              if (servings != recipe.portionsDeBase)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    context.t(
-                      'Les temps de cuisson sont prévus pour la quantité de départ : surveille ton plat.',
-                      'Cooking times are for the original amount: keep an eye on your dish.',
-                    ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              _group(
-                context.t('Tu l’as', 'You have it'),
-                Icons.check_circle,
-                context.palette.leaf,
-                groups.owned,
-                factor,
-                owned: true,
-              ),
-              _group(
-                context.t('Supermarché', 'Supermarket'),
-                Icons.shopping_cart_outlined,
-                context.palette.ink,
-                groups.supermarket,
-                factor,
-              ),
-              _group(
-                context.t('Épicerie spécialisée', 'Specialty grocery'),
-                Icons.storefront_outlined,
-                context.palette.ink,
-                groups.specialty,
-                factor,
-              ),
-              if (toBuy > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: _AddToShopping(
-                    recipeId: recipe.id,
-                    ids: [
-                      for (final n in [...groups.supermarket, ...groups.specialty])
-                        // Never put on the list something this person must not eat.
-                        if (!n.item.optionnel &&
-                            !n.substitutes.any((s) => s.owned) &&
-                            !unsafeIds.contains(n.item.ingredientId))
-                          n.item.ingredientId,
-                    ],
-                  ),
-                ),
-              SectionTitle(context.t('Étapes', 'Steps')),
-              for (final (index, step) in recipe.etapes.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 14,
-                    children: [
+                    if (recipe.valideeParNom == demoSignature) ...[
+                      // Honest about demo cards: no cook has checked them yet (dev and emulator only).
+                      const SizedBox(height: 16),
                       Container(
-                        width: 30,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: context.palette.leaf, shape: BoxShape.circle),
-                        child: Text(
-                          '${index + 1}',
-                          style: theme.textTheme.labelLarge?.copyWith(color: context.palette.onLeaf),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: context.palette.mangoSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            Icon(Icons.science_outlined, color: context.palette.mangoInk),
+                            Expanded(
+                              child: Text(
+                                context.t(
+                                  'Fiche de démonstration : une cuisinière doit encore la valider.',
+                                  'Demo card: a cook still has to check it.',
+                                ),
+                                style: theme.textTheme.titleSmall?.copyWith(color: context.palette.mangoInk),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 6,
-                            children: [
-                              Text(step.texte, style: theme.textTheme.bodyLarge),
-                              if (step.minuteur case final seconds?)
-                                MetaPill(icon: Icons.timer_outlined, label: formatMinutes((seconds / 60).ceil())),
-                            ],
-                          ),
+                    ] else if (recipe.valideeParNom != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: context.palette.leafSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            Icon(Icons.verified, color: context.palette.leaf),
+                            Expanded(
+                              child: Text(
+                                context.t('Validée par ${recipe.valideeParNom}', 'Checked by ${recipe.valideeParNom}'),
+                                style: theme.textTheme.titleSmall?.copyWith(color: context.palette.leafDeep),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
-                  ),
+                    // Recipes are the cooks' own words: no machine translation (the AI never writes a recipe).
+                    if (context.lang == Lang.en) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        spacing: 10,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.translate, size: context.iconSize(20), color: context.palette.muted),
+                          Expanded(
+                            child: Text(
+                              'This recipe is in French, in its cook’s own words. '
+                              'An English version will come once the cook has checked it.',
+                              style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                        child: Row(
+                          children: [
+                            Icon(Icons.people_outline, color: context.palette.muted),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                context.t(
+                                  '$servings portion${servings > 1 ? 's' : ''}',
+                                  '$servings serving${servings > 1 ? 's' : ''}',
+                                ),
+                                style: theme.textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: context.t('Moins de portions', 'Fewer servings'),
+                              onPressed: servings > 1 ? () => _setServings(servings - 1) : null,
+                              icon: const Icon(Icons.remove),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton.filledTonal(
+                              tooltip: context.t('Plus de portions', 'More servings'),
+                              onPressed: servings < maxServings ? () => _setServings(servings + 1) : null,
+                              icon: const Icon(Icons.add),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (servings != recipe.portionsDeBase)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          context.t(
+                            'Les temps de cuisson sont prévus pour la quantité de départ : surveille ton plat.',
+                            'Cooking times are for the original amount: keep an eye on your dish.',
+                          ),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    _group(
+                      context.t('Tu l’as', 'You have it'),
+                      Icons.check_circle,
+                      context.palette.leaf,
+                      groups.owned,
+                      factor,
+                      owned: true,
+                    ),
+                    _group(
+                      context.t('Supermarché', 'Supermarket'),
+                      Icons.shopping_cart_outlined,
+                      context.palette.ink,
+                      groups.supermarket,
+                      factor,
+                    ),
+                    _group(
+                      context.t('Épicerie spécialisée', 'Specialty grocery'),
+                      Icons.storefront_outlined,
+                      context.palette.ink,
+                      groups.specialty,
+                      factor,
+                    ),
+                    if (toBuy > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: _AddToShopping(
+                          recipeId: recipe.id,
+                          ids: [
+                            for (final n in [...groups.supermarket, ...groups.specialty])
+                              // Never put on the list something this person must not eat.
+                              if (!n.item.optionnel &&
+                                  !n.substitutes.any((s) => s.owned) &&
+                                  !unsafeIds.contains(n.item.ingredientId))
+                                n.item.ingredientId,
+                          ],
+                        ),
+                      ),
+                    SectionTitle(context.t('Étapes', 'Steps')),
+                    for (final (index, step) in recipe.etapes.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 14,
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: context.palette.leaf, shape: BoxShape.circle),
+                              child: Text(
+                                '${index + 1}',
+                                style: theme.textTheme.labelLarge?.copyWith(color: context.palette.onLeaf),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 6,
+                                  children: [
+                                    Text(step.texte, style: theme.textTheme.bodyLarge),
+                                    if (step.minuteur case final seconds?)
+                                      MetaPill(icon: Icons.timer_outlined, label: formatMinutes((seconds / 60).ceil())),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ReportButton(recipe: recipe),
+                    ),
+                  ],
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ReportButton(recipe: recipe),
               ),
             ],
           ),
@@ -511,6 +546,8 @@ class _FavouriteButton extends ConsumerWidget {
     final favourites = ref.watch(favouritesProvider);
     final on = favourites.value?.contains(recipeId) ?? false;
     return IconButton(
+      // Readable on any photo.
+      style: IconButton.styleFrom(backgroundColor: const Color(0x66000000), foregroundColor: Colors.white),
       tooltip: on
           ? context.t('Retirer de mes favoris', 'Remove from favourites')
           : context.t('Ajouter à mes favoris', 'Add to favourites'),
@@ -520,7 +557,7 @@ class _FavouriteButton extends ConsumerWidget {
               ref.read(listsRepositoryProvider).setFavourite(ref.read(currentUidProvider), recipeId, !on);
             }
           : null,
-      icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? context.palette.chili : null),
+      icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? const Color(0xFFFF8A7A) : null),
     );
   }
 }

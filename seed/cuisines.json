@@ -19,7 +19,9 @@
     "ligne_en": "Fries, cheese curds and gravy.",
     "photo": "assets/photos/poutine.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Les frites croustillent, la sauce brune fume, le fromage fait couic-couic.",
+    "envie_en": "Crisp fries, steaming brown gravy, cheese that squeaks."
    },
    {
     "id": "pate-chinois",
@@ -29,7 +31,9 @@
     "ligne_en": "Ground beef, corn and mash, baked golden.",
     "photo": "assets/photos/pate-chinois.jpg",
     "chaud": true,
-    "recetteId": "pate-chinois"
+    "recetteId": "pate-chinois",
+    "envie": "La cuillère traverse la purée dorée, puis le maïs sucré, puis la viande.",
+    "envie_en": "The spoon goes through golden mash, sweet corn, then beef."
    },
    {
     "id": "tourtiere",
@@ -39,7 +43,9 @@
     "ligne_en": "The holiday meat pie.",
     "photo": "assets/photos/tourtiere.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La croûte craque et laisse sortir une vapeur de viande et de cannelle.",
+    "envie_en": "The crust cracks and lets out steam of meat and cinnamon."
    },
    {
     "id": "soupe-aux-pois",
@@ -49,7 +55,9 @@
     "ligne_en": "Yellow peas and ham, simmered for hours.",
     "photo": "assets/photos/soupe-aux-pois.jpg",
     "chaud": true,
-    "recetteId": "soupe-aux-pois"
+    "recetteId": "soupe-aux-pois",
+    "envie": "Épaisse, dorée, avec le jambon qui s’effiloche tout seul.",
+    "envie_en": "Thick and golden, with ham that falls apart on its own."
    },
    {
     "id": "crepes",
@@ -59,7 +67,9 @@
     "ligne_en": "Thin, golden, covered in maple.",
     "photo": "assets/photos/crepes.jpg",
     "chaud": true,
-    "recetteId": "crepes"
+    "recetteId": "crepes",
+    "envie": "Des bords en dentelle, un cœur tendre, le sirop qui coule.",
+    "envie_en": "Lacy edges, a tender middle, syrup running down."
    },
    {
     "id": "feves-au-lard",
@@ -69,7 +79,9 @@
     "ligne_en": "Beans baked soft overnight.",
     "photo": "assets/photos/feves-au-lard.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des heures au four, une sauce sombre et sucrée, le lard qui fond.",
+    "envie_en": "Hours in the oven, a dark sweet sauce, melting pork."
    },
    {
     "id": "pouding-chomeur",
@@ -79,7 +91,9 @@
     "ligne_en": "Soft cake in its own hot syrup.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un gâteau tout simple posé sur un lac de sirop d’érable chaud.",
+    "envie_en": "A humble cake sitting on a lake of hot maple syrup."
    },
    {
     "id": "ragout-de-boulettes",
@@ -89,7 +103,9 @@
     "ligne_en": "Pork meatballs in spiced brown gravy.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des boulettes moelleuses dans une sauce brune qui nappe la cuillère.",
+    "envie_en": "Soft meatballs in a brown gravy that coats the spoon."
    },
    {
     "id": "tarte-au-sucre",
@@ -99,7 +115,9 @@
     "ligne_en": "Creamy brown sugar pie.",
     "photo": "assets/photos/tarte-au-sucre.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une croûte fine, un cœur de caramel qui colle aux lèvres.",
+    "envie_en": "A thin crust, a caramel heart that sticks to your lips."
    }
   ]
  },
@@ -123,7 +141,9 @@
     "ligne_en": "Red rice, stuffed fish, vegetables: the national dish.",
     "photo": "assets/photos/thieboudienne.jpg",
     "chaud": true,
-    "recetteId": "thieboudienne"
+    "recetteId": "thieboudienne",
+    "envie": "Le riz rouge qui accroche au fond, le poisson farci, le citron qu’on presse.",
+    "envie_en": "Red rice that catches at the bottom, stuffed fish, a squeeze of lemon."
    },
    {
     "id": "yassa-poulet",
@@ -133,7 +153,9 @@
     "ligne_en": "Marinated chicken under lemony onions.",
     "photo": "assets/photos/yassa-poulet.jpg",
     "chaud": true,
-    "recetteId": "yassa-poulet"
+    "recetteId": "yassa-poulet",
+    "envie": "Des oignons fondus au citron et un poulet qui sent encore la braise.",
+    "envie_en": "Onions melted in lemon, chicken that still smells of embers."
    },
    {
     "id": "mafe-boeuf",
@@ -143,7 +165,9 @@
     "ligne_en": "Beef in a silky peanut sauce.",
     "photo": "assets/photos/mafe-boeuf.jpg",
     "chaud": true,
-    "recetteId": "mafe-boeuf"
+    "recetteId": "mafe-boeuf",
+    "envie": "Une sauce d’arachide épaisse et brillante qui enrobe chaque grain de riz.",
+    "envie_en": "A thick, glossy peanut sauce that wraps every grain of rice."
    },
    {
     "id": "thiou",
@@ -153,7 +177,9 @@
     "ligne_en": "Fish and vegetable stew in tomato.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une sauce tomate rouge vif, mijotée jusqu’à ce que l’huile remonte.",
+    "envie_en": "Bright red tomato sauce, simmered until the oil rises."
    },
    {
     "id": "domoda",
@@ -163,7 +189,9 @@
     "ligne_en": "Thick tomato sauce with a lemon tang.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une sauce veloutée, un peu acide, qui appelle le riz blanc.",
+    "envie_en": "A velvety, slightly tangy sauce that calls for white rice."
    },
    {
     "id": "pastels",
@@ -173,7 +201,9 @@
     "ligne_en": "Crisp little turnovers with hot sauce.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "On croque : ça craque, puis le poisson épicé, puis la sauce qui pique.",
+    "envie_en": "One bite: crunch, spiced fish, then the hot sauce."
    },
    {
     "id": "dibi",
@@ -183,7 +213,9 @@
     "ligne_en": "Wood-grilled lamb, onions and mustard.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "L’agneau qui grésille sur le feu, dans son papier, avec moutarde et oignons.",
+    "envie_en": "Lamb sizzling off the fire, in its paper, with mustard and onions."
    },
    {
     "id": "accara",
@@ -193,7 +225,9 @@
     "ligne_en": "Light golden black-eyed pea fritters.",
     "photo": "assets/photos/accara.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Croustillants dehors, un nuage dedans, brûlants dans le cornet.",
+    "envie_en": "Crisp outside, a cloud inside, burning hot in the paper cone."
    },
    {
     "id": "thiakry",
@@ -203,7 +237,9 @@
     "ligne_en": "Millet couscous in sweet curdled milk.",
     "photo": null,
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Froid et crémeux, avec les grains de mil qui roulent sous la langue.",
+    "envie_en": "Cold and creamy, with grains of millet rolling on your tongue."
    }
   ]
  },
@@ -227,7 +263,9 @@
     "ligne_en": "Rice simmered in tomato, meat and vegetables.",
     "photo": "assets/photos/riz-gras.jpg",
     "chaud": true,
-    "recetteId": "riz-gras"
+    "recetteId": "riz-gras",
+    "envie": "Un riz doré qui a bu tout le bouillon, et le parfum qui sort de la marmite.",
+    "envie_en": "Golden rice that drank all the broth, and the smell leaving the pot."
    },
    {
     "id": "to-sauce-gombo",
@@ -237,7 +275,9 @@
     "ligne_en": "The everyday grain dough with okra sauce.",
     "photo": "assets/photos/to-sauce-gombo.jpg",
     "chaud": true,
-    "recetteId": "to-sauce-gombo"
+    "recetteId": "to-sauce-gombo",
+    "envie": "Une bouchée de tô bien chaud, et la sauce gombo qui file entre les doigts.",
+    "envie_en": "A bite of hot tô, and okra sauce stretching between your fingers."
    },
    {
     "id": "poulet-braise-burkina",
@@ -247,7 +287,9 @@
     "ligne_en": "Charcoal chicken, fried plantains.",
     "photo": null,
     "chaud": true,
-    "recetteId": "poulet-braise-burkina"
+    "recetteId": "poulet-braise-burkina",
+    "envie": "La peau grillée qui craque, le jus qui coule, la fumée dans l’air du soir.",
+    "envie_en": "Charred skin that cracks, juices running, smoke in the evening air."
    },
    {
     "id": "babenda",
@@ -257,7 +299,9 @@
     "ligne_en": "Greens, rice and soumbala.",
     "photo": "assets/photos/babenda.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des feuilles fondantes et du riz, avec le goût profond du soumbala.",
+    "envie_en": "Melting greens and rice, with the deep taste of soumbala."
    },
    {
     "id": "ragout-igname",
@@ -267,7 +311,9 @@
     "ligne_en": "Tender yam in tomato sauce.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "L’igname qui s’écrase à la fourchette dans une sauce tomate brillante.",
+    "envie_en": "Yam that gives way to the fork in a shiny tomato sauce."
    },
    {
     "id": "gonre",
@@ -277,7 +323,9 @@
     "ligne_en": "Steamed black-eyed pea and leaf dumplings.",
     "photo": "assets/photos/gonre.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "On déplie la feuille, la vapeur monte, le niébé est encore moelleux.",
+    "envie_en": "Unfold the leaf, steam rises, the bean cake is still soft."
    },
    {
     "id": "samsa",
@@ -287,7 +335,9 @@
     "ligne_en": "Early-morning black-eyed pea fritters.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "De petits beignets de haricot qui craquent, à tremper dans le piment.",
+    "envie_en": "Little bean fritters that crackle, ready for the chili."
    },
    {
     "id": "brochettes",
@@ -297,7 +347,9 @@
     "ligne_en": "Kankankan-spiced beef over charcoal.",
     "photo": "assets/photos/brochettes.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La viande saisie, les bords noircis, les oignons sucrés entre deux bouchées.",
+    "envie_en": "Seared meat, blackened edges, sweet onion between bites."
    },
    {
     "id": "degue",
@@ -307,7 +359,9 @@
     "ligne_en": "Millet in cold yogurt.",
     "photo": "assets/photos/degue.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Froid, lacté, à peine sucré, avec les grains de mil qui éclatent sous la dent.",
+    "envie_en": "Cold, milky, barely sweet, with millet grains that pop as you bite."
    }
   ]
  },
@@ -331,7 +385,9 @@
     "ligne_en": "Cassava couscous, grilled fish, tomato.",
     "photo": "assets/photos/attieke-poisson.jpg",
     "chaud": true,
-    "recetteId": "attieke-poisson"
+    "recetteId": "attieke-poisson",
+    "envie": "L’attiéké léger comme du sable frais, et le poisson qui s’ouvre d’un coup de doigt.",
+    "envie_en": "Attiéké as light as cool sand, fish that opens at a touch."
    },
    {
     "id": "kedjenou",
@@ -341,7 +397,9 @@
     "ligne_en": "Chicken steamed in its own juices.",
     "photo": "assets/photos/kedjenou.jpg",
     "chaud": true,
-    "recetteId": "kedjenou"
+    "recetteId": "kedjenou",
+    "envie": "On soulève le couvercle : tout le jus du poulet est resté dedans.",
+    "envie_en": "Lift the lid: all the chicken’s juices stayed inside."
    },
    {
     "id": "alloco-oeuf",
@@ -351,7 +409,9 @@
     "ligne_en": "Fried plantain, tomato sauce, eggs.",
     "photo": "assets/photos/alloco-oeuf.jpg",
     "chaud": true,
-    "recetteId": "alloco-oeuf"
+    "recetteId": "alloco-oeuf",
+    "envie": "La banane caramélisée, le jaune qui coule, le piment qui réveille.",
+    "envie_en": "Caramelised plantain, running yolk, a wake-up of chili."
    },
    {
     "id": "garba",
@@ -361,7 +421,9 @@
     "ligne_en": "Attiéké and fried tuna: king of the street.",
     "photo": "assets/photos/garba.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le thon frit bien croustillant, l’attiéké, le piment frais, mangés avec les doigts.",
+    "envie_en": "Crisp fried tuna, attiéké, fresh chili, eaten with your fingers."
    },
    {
     "id": "foutou-sauce-graine",
@@ -371,7 +433,9 @@
     "ligne_en": "Pounded plantain and cassava, palm nut sauce.",
     "photo": "assets/photos/foutou-sauce-graine.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une boule de foutou souple dans une sauce graine rouge et onctueuse.",
+    "envie_en": "Supple foutou in a red, silky palm nut sauce."
    },
    {
     "id": "placali",
@@ -381,7 +445,9 @@
     "ligne_en": "Fermented cassava dough with kplala sauce.",
     "photo": "assets/photos/placali.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Lisse et brillant, il glisse avec sa sauce kplala.",
+    "envie_en": "Smooth and shiny, it slides down with its kplala sauce."
    },
    {
     "id": "sauce-claire",
@@ -391,7 +457,9 @@
     "ligne_en": "Light eggplant and fish broth.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un bouillon léger et piquant qui réchauffe jusqu’au bout des doigts.",
+    "envie_en": "A light, peppery broth that warms you to your fingertips."
    },
    {
     "id": "choukouya",
@@ -401,7 +469,9 @@
     "ligne_en": "Grilled meat, chili and raw onions.",
     "photo": "assets/photos/choukouya.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des morceaux grillés, fumés, roulés dans les épices et les oignons.",
+    "envie_en": "Smoky grilled pieces tossed in spice and onions."
    },
    {
     "id": "gnomi",
@@ -411,7 +481,9 @@
     "ligne_en": "Little golden millet pancakes.",
     "photo": "assets/photos/gnomi.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "De petites galettes de mil dorées, encore tièdes du poêlon.",
+    "envie_en": "Little golden millet cakes, still warm from the pan."
    }
   ]
  },
@@ -435,7 +507,9 @@
     "ligne_en": "Chicken, plantain and vegetables for big days.",
     "photo": "assets/photos/poulet-dg.jpg",
     "chaud": true,
-    "recetteId": "poulet-dg"
+    "recetteId": "poulet-dg",
+    "envie": "Le plantain mûr, le poulet doré, les légumes qui croquent encore.",
+    "envie_en": "Ripe plantain, golden chicken, vegetables with a snap."
    },
    {
     "id": "ndole",
@@ -445,7 +519,9 @@
     "ligne_en": "Bitter leaves, peanuts, shrimp: the national dish.",
     "photo": "assets/photos/ndole.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des feuilles tendres dans une crème d’arachide, couronnées de crevettes.",
+    "envie_en": "Tender leaves in creamy peanut, crowned with shrimp."
    },
    {
     "id": "koki",
@@ -455,7 +531,9 @@
     "ligne_en": "Black-eyed pea cake steamed in banana leaf.",
     "photo": "assets/photos/koki.jpg",
     "chaud": true,
-    "recetteId": "koki"
+    "recetteId": "koki",
+    "envie": "On ouvre la feuille de bananier sur un gâteau doré à l’huile de palme.",
+    "envie_en": "Open the banana leaf onto a cake gilded with palm oil."
    },
    {
     "id": "sauce-arachide-cameroun",
@@ -465,7 +543,9 @@
     "ligne_en": "Silky, over white rice.",
     "photo": "assets/photos/sauce-arachide-cameroun.jpg",
     "chaud": true,
-    "recetteId": "sauce-arachide-cameroun"
+    "recetteId": "sauce-arachide-cameroun",
+    "envie": "Une sauce épaisse, ronde, qui sent l’arachide grillée.",
+    "envie_en": "Thick and round, smelling of roasted peanut."
    },
    {
     "id": "eru",
@@ -475,7 +555,9 @@
     "ligne_en": "Okok leaves and waterleaf in palm oil.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des feuilles finement coupées, luisantes d’huile rouge, avec le water-fufu.",
+    "envie_en": "Finely cut leaves shining with red oil, next to water-fufu."
    },
    {
     "id": "achu",
@@ -485,7 +567,9 @@
     "ligne_en": "Pounded taro and its yellow soup.",
     "photo": "assets/photos/achu.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un puits de sauce jaune au milieu du taro, où l’on plonge le doigt.",
+    "envie_en": "A well of yellow soup in the taro, made for dipping a finger."
    },
    {
     "id": "poisson-braise",
@@ -495,7 +579,9 @@
     "ligne_en": "Charcoal sea bass, green sauce, miondo.",
     "photo": "assets/photos/poisson-braise.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La peau marquée par la grille, la chair blanche, la marinade verte qui embaume.",
+    "envie_en": "Grill-marked skin, white flesh, a fragrant green marinade."
    },
    {
     "id": "mbongo-tchobi",
@@ -505,7 +591,9 @@
     "ligne_en": "Fish in a black sauce of charred spices.",
     "photo": "assets/photos/mbongo-tchobi.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une sauce noire et parfumée qui surprend dès la première cuillère.",
+    "envie_en": "A black, fragrant sauce that surprises from the first spoon."
    },
    {
     "id": "beignets-haricots",
@@ -515,7 +603,9 @@
     "ligne_en": "Hot puff-puff and red beans for breakfast.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Les beignets gonflés trempés dans les haricots pimentés, au petit matin.",
+    "envie_en": "Puffy fritters dipped in spicy beans, early in the morning."
    }
   ]
  },
@@ -539,7 +629,9 @@
     "ligne_en": "Tender chicken, olives, lemon.",
     "photo": null,
     "chaud": true,
-    "recetteId": "tajine-poulet-olives"
+    "recetteId": "tajine-poulet-olives",
+    "envie": "Le couvercle se lève sur le citron confit, le safran et les olives.",
+    "envie_en": "The lid lifts on preserved lemon, saffron and olives."
    },
    {
     "id": "couscous-legumes",
@@ -549,7 +641,9 @@
     "ligne_en": "Friday’s dish, made to share.",
     "photo": "assets/photos/couscous-legumes.jpg",
     "chaud": true,
-    "recetteId": "couscous-legumes"
+    "recetteId": "couscous-legumes",
+    "envie": "Une montagne de semoule légère, des légumes fondants, le bouillon versé à la louche.",
+    "envie_en": "A mountain of light semolina, melting vegetables, broth by the ladle."
    },
    {
     "id": "harira",
@@ -559,7 +653,9 @@
     "ligne_en": "Tomato, lentil and chickpea soup.",
     "photo": "assets/photos/harira.jpg",
     "chaud": true,
-    "recetteId": "harira"
+    "recetteId": "harira",
+    "envie": "Un bol épais et épicé, avec une datte à croquer à côté.",
+    "envie_en": "A thick, spiced bowl, with a date to bite on the side."
    },
    {
     "id": "pastilla",
@@ -569,7 +665,9 @@
     "ligne_en": "Sweet-savoury pie, almonds and cinnamon.",
     "photo": "assets/photos/pastilla.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des feuilles qui se brisent, le sucré de la cannelle, le salé de la volaille.",
+    "envie_en": "Shattering sheets, sweet cinnamon, savoury poultry."
    },
    {
     "id": "tajine-kefta",
@@ -579,7 +677,9 @@
     "ligne_en": "Meatballs, tomato sauce, runny eggs.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Les boulettes mijotent dans la tomate, les œufs prennent doucement dessus.",
+    "envie_en": "Meatballs simmer in tomato while eggs set gently on top."
    },
    {
     "id": "tajine-agneau-pruneaux",
@@ -589,7 +689,9 @@
     "ligne_en": "Slow lamb, prunes, toasted almonds.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "L’agneau se détache tout seul, les pruneaux brillent de miel.",
+    "envie_en": "Lamb falls off the bone, prunes shine with honey."
    },
    {
     "id": "rfissa",
@@ -599,7 +701,9 @@
     "ligne_en": "Chicken, lentils and torn msemen.",
     "photo": "assets/photos/rfissa.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le pain feuilleté boit le bouillon au fenugrec, sous le poulet et les lentilles.",
+    "envie_en": "Flaky bread drinks the fenugreek broth under chicken and lentils."
    },
    {
     "id": "zaalouk",
@@ -609,7 +713,9 @@
     "ligne_en": "Smoky eggplant and tomato salad.",
     "photo": "assets/photos/zaalouk.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "L’aubergine fumée et la tomate écrasées, à ramasser avec du pain.",
+    "envie_en": "Smoky mashed eggplant and tomato, scooped up with bread."
    },
    {
     "id": "msemen",
@@ -619,7 +725,9 @@
     "ligne_en": "Flaky pancakes, honey and butter.",
     "photo": "assets/photos/msemen.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des couches dorées qui se séparent, le beurre et le miel qui coulent entre.",
+    "envie_en": "Golden layers pulling apart, butter and honey running between."
    }
   ]
  },
@@ -643,7 +751,9 @@
     "ligne_en": "Marinated fried pork, spicy slaw.",
     "photo": "assets/photos/griot.jpg",
     "chaud": true,
-    "recetteId": "griot"
+    "recetteId": "griot",
+    "envie": "Le porc croustille dehors, fond dedans, et le pikliz met le feu.",
+    "envie_en": "Pork crisp outside, melting inside, and pikliz lights the fire."
    },
    {
     "id": "riz-colle-pois",
@@ -653,7 +763,9 @@
     "ligne_en": "Rice and red beans, thyme and clove.",
     "photo": "assets/photos/riz-colle-pois.jpg",
     "chaud": true,
-    "recetteId": "riz-colle-pois"
+    "recetteId": "riz-colle-pois",
+    "envie": "Chaque grain a pris la couleur et le goût des haricots.",
+    "envie_en": "Every grain has taken the colour and taste of the beans."
    },
    {
     "id": "soup-joumou",
@@ -663,7 +775,9 @@
     "ligne_en": "The squash soup of independence, on January 1.",
     "photo": null,
     "chaud": true,
-    "recetteId": "soup-joumou"
+    "recetteId": "soup-joumou",
+    "envie": "Un velouté de giraumon doré, généreux, qui sent la fête.",
+    "envie_en": "Golden squash soup, generous, smelling of celebration."
    },
    {
     "id": "diri-djondjon",
@@ -673,7 +787,9 @@
     "ligne_en": "Black rice with Haitian mushrooms.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un riz noir et parfumé, au goût profond de champignon.",
+    "envie_en": "Black, fragrant rice with a deep mushroom taste."
    },
    {
     "id": "poul-an-sos",
@@ -683,7 +799,9 @@
     "ligne_en": "Creole chicken with épis and chili.",
     "photo": "assets/photos/poul-an-sos.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un poulet mariné qui nage dans une sauce rouge et brillante.",
+    "envie_en": "Marinated chicken swimming in a shiny red sauce."
    },
    {
     "id": "tassot",
@@ -693,7 +811,9 @@
     "ligne_en": "Marinated fried beef or goat.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des morceaux frits, bruns et serrés, qui craquent sous la dent.",
+    "envie_en": "Fried morsels, brown and tight, that crackle as you bite."
    },
    {
     "id": "legim",
@@ -703,7 +823,9 @@
     "ligne_en": "Eggplant, cabbage and chayote stew.",
     "photo": "assets/photos/legim.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Les légumes ont tant mijoté qu’ils ne font plus qu’une sauce fondante.",
+    "envie_en": "Vegetables simmered so long they became one melting sauce."
    },
    {
     "id": "bannann-peze",
@@ -713,7 +835,9 @@
     "ligne_en": "Twice-fried smashed plantains.",
     "photo": "assets/photos/bannann-peze.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le plantain écrasé, frit deux fois, salé juste en sortant de l’huile.",
+    "envie_en": "Smashed plantain, fried twice, salted straight from the oil."
    },
    {
     "id": "akra",
@@ -723,7 +847,9 @@
     "ligne_en": "Crisp malanga fritters.",
     "photo": "assets/photos/akra.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "De petites bouchées de malanga, croquantes et pimentées, qu’on ne compte plus.",
+    "envie_en": "Crunchy, spicy malanga bites you stop counting."
    }
   ]
  },
@@ -747,7 +873,9 @@
     "ligne_en": "Chickpeas, tahini, lemon, olive oil.",
     "photo": "assets/photos/houmous.jpg",
     "chaud": false,
-    "recetteId": "houmous"
+    "recetteId": "houmous",
+    "envie": "Une crème lisse, un puits d’huile d’olive, du pain chaud qu’on déchire.",
+    "envie_en": "Smooth cream, a well of olive oil, warm bread to tear."
    },
    {
     "id": "taboule",
@@ -757,7 +885,9 @@
     "ligne_en": "Lots of parsley, little bulgur.",
     "photo": "assets/photos/taboule.jpg",
     "chaud": false,
-    "recetteId": "taboule"
+    "recetteId": "taboule",
+    "envie": "Du persil frais plein la bouche, du citron, l’éclat de la tomate.",
+    "envie_en": "A mouthful of fresh parsley, lemon, the pop of tomato."
    },
    {
     "id": "fattouche",
@@ -767,7 +897,9 @@
     "ligne_en": "Crunchy salad with toasted bread and sumac.",
     "photo": "assets/photos/fattouche.jpg",
     "chaud": false,
-    "recetteId": "fattouche"
+    "recetteId": "fattouche",
+    "envie": "Le pain grillé craque au milieu des légumes et du sumac acidulé.",
+    "envie_en": "Toasted bread cracks among vegetables and tangy sumac."
    },
    {
     "id": "kebbe",
@@ -777,7 +909,9 @@
     "ligne_en": "Bulgur and meat, stuffed with pine nuts.",
     "photo": "assets/photos/kebbe.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une coque de boulgour croustillante, une viande parfumée aux pignons.",
+    "envie_en": "A crisp bulgur shell, scented meat and pine nuts."
    },
    {
     "id": "chich-taouk",
@@ -787,7 +921,9 @@
     "ligne_en": "Yogurt-garlic chicken, grilled.",
     "photo": "assets/photos/chich-taouk.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le poulet grillé, juteux, et la crème d’ail qui en redemande.",
+    "envie_en": "Juicy grilled chicken, and garlic cream that asks for more."
    },
    {
     "id": "falafel",
@@ -797,7 +933,9 @@
     "ligne_en": "Crisp outside, green inside.",
     "photo": "assets/photos/falafel.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "On casse la croûte brune : dedans, c’est vert et parfumé.",
+    "envie_en": "Break the brown crust: inside, it is green and fragrant."
    },
    {
     "id": "moutabal",
@@ -807,7 +945,9 @@
     "ligne_en": "Smoky eggplant, tahini, lemon.",
     "photo": "assets/photos/moutabal.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "L’aubergine passée à la flamme, fumée et veloutée, avec la grenade qui croque.",
+    "envie_en": "Flame-charred eggplant, smoky and silky, with crunchy pomegranate."
    },
    {
     "id": "manakich",
@@ -817,7 +957,9 @@
     "ligne_en": "Hot flatbread, thyme, sesame, olive oil.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une pâte brûlante, l’huile d’olive et le thym qui grésillent encore.",
+    "envie_en": "Blistering dough, olive oil and thyme still sizzling."
    },
    {
     "id": "moudjaddara",
@@ -827,7 +969,9 @@
     "ligne_en": "Lentils, rice, caramelized onions.",
     "photo": "assets/photos/moudjaddara.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des lentilles tendres sous une couronne d’oignons presque caramel.",
+    "envie_en": "Tender lentils under a crown of near-caramel onions."
    }
   ]
  },
@@ -851,7 +995,9 @@
     "ligne_en": "Corn tortillas, spiced chicken, lime.",
     "photo": "assets/photos/tacos-poulet.jpg",
     "chaud": true,
-    "recetteId": "tacos-poulet"
+    "recetteId": "tacos-poulet",
+    "envie": "La tortilla chaude, le citron vert qu’on presse, la coriandre fraîche.",
+    "envie_en": "Warm tortilla, a squeeze of lime, fresh cilantro."
    },
    {
     "id": "guacamole",
@@ -861,7 +1007,9 @@
     "ligne_en": "Avocado, lime, cilantro, onion.",
     "photo": "assets/photos/guacamole.jpg",
     "chaud": false,
-    "recetteId": "guacamole"
+    "recetteId": "guacamole",
+    "envie": "L’avocat encore en morceaux, le citron vert, le croquant de l’oignon.",
+    "envie_en": "Avocado still chunky, lime, the crunch of onion."
    },
    {
     "id": "huevos-rancheros",
@@ -871,7 +1019,9 @@
     "ligne_en": "Eggs on tortilla, spicy tomato sauce.",
     "photo": "assets/photos/huevos-rancheros.jpg",
     "chaud": true,
-    "recetteId": "huevos-rancheros"
+    "recetteId": "huevos-rancheros",
+    "envie": "Le jaune coule sur la sauce tomate pimentée et la tortilla grillée.",
+    "envie_en": "Yolk runs over spicy tomato salsa and toasted tortilla."
    },
    {
     "id": "tacos-al-pastor",
@@ -881,7 +1031,9 @@
     "ligne_en": "Spit-roasted pork, pineapple, cilantro.",
     "photo": "assets/photos/tacos-al-pastor.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La viande rouge et caramélisée, coupée à la broche, avec un éclat d’ananas.",
+    "envie_en": "Red caramelised meat off the spit, with a hit of pineapple."
    },
    {
     "id": "mole-poblano",
@@ -891,7 +1043,9 @@
     "ligne_en": "Chicken in chili and cocoa sauce.",
     "photo": "assets/photos/mole-poblano.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une sauce sombre et brillante où le piment rencontre le cacao.",
+    "envie_en": "A dark, glossy sauce where chili meets cocoa."
    },
    {
     "id": "pozole",
@@ -901,7 +1055,9 @@
     "ligne_en": "Hominy and pork soup, radish, oregano.",
     "photo": "assets/photos/pozole.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un grand bol fumant de maïs éclaté, avec du radis qui croque.",
+    "envie_en": "A big steaming bowl of burst corn, with crunchy radish."
    },
    {
     "id": "enchiladas-verdes",
@@ -911,7 +1067,9 @@
     "ligne_en": "Rolled tortillas, tomatillo sauce, cream.",
     "photo": "assets/photos/enchiladas-verdes.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La sauce verte acidulée, la crème fraîche, le fromage qui s’étire.",
+    "envie_en": "Tangy green salsa, cool cream, stretching cheese."
    },
    {
     "id": "chilaquiles",
@@ -921,7 +1079,9 @@
     "ligne_en": "Crisp tortillas, salsa, egg.",
     "photo": "assets/photos/chilaquiles.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des chips qui ramollissent dans la sauce mais croquent encore au bord.",
+    "envie_en": "Chips softening in salsa, still crunchy at the edges."
    },
    {
     "id": "tamales",
@@ -931,7 +1091,9 @@
     "ligne_en": "Stuffed corn dough steamed in husks.",
     "photo": "assets/photos/tamales.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "On défait la feuille de maïs, la vapeur s’échappe, la pâte est tendre.",
+    "envie_en": "Unwrap the corn husk, steam escapes, the dough is tender."
    }
   ]
  },
@@ -955,7 +1117,9 @@
     "ligne_en": "Three ingredients, one classic.",
     "photo": "assets/photos/pates-tomate-basilic.jpg",
     "chaud": true,
-    "recetteId": "pates-tomate-basilic"
+    "recetteId": "pates-tomate-basilic",
+    "envie": "La sauce brille, s’accroche aux pâtes, et le basilic embaume.",
+    "envie_en": "Shiny sauce clinging to the pasta, basil in the air."
    },
    {
     "id": "risotto-champignons",
@@ -965,7 +1129,9 @@
     "ligne_en": "Creamy, with parmesan.",
     "photo": "assets/photos/risotto-champignons.jpg",
     "chaud": true,
-    "recetteId": "risotto-champignons"
+    "recetteId": "risotto-champignons",
+    "envie": "Crémeux, il s’étale doucement dans l’assiette et sent le sous-bois.",
+    "envie_en": "Creamy, it spreads slowly on the plate, smelling of the woods."
    },
    {
     "id": "frittata-courgette",
@@ -975,7 +1141,9 @@
     "ligne_en": "Thick omelette, golden from the oven.",
     "photo": null,
     "chaud": true,
-    "recetteId": "frittata-courgette"
+    "recetteId": "frittata-courgette",
+    "envie": "Dorée dessus, moelleuse au cœur, bonne chaude ou froide.",
+    "envie_en": "Golden on top, soft inside, good hot or cold."
    },
    {
     "id": "carbonara",
@@ -985,7 +1153,9 @@
     "ligne_en": "Guanciale, egg, pecorino, pepper. No cream.",
     "photo": "assets/photos/carbonara.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le jaune d’œuf devient crème, le guanciale craque, le poivre pique.",
+    "envie_en": "Egg yolk turns to cream, guanciale crackles, pepper bites."
    },
    {
     "id": "lasagnes",
@@ -995,7 +1165,9 @@
     "ligne_en": "Layers of ragù and béchamel.",
     "photo": "assets/photos/lasagnes.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le dessus gratiné craque, puis les couches s’effondrent.",
+    "envie_en": "The gratin top cracks, then the layers give way."
    },
    {
     "id": "pizza-margherita",
@@ -1005,7 +1177,9 @@
     "ligne_en": "Tomato, mozzarella, basil.",
     "photo": "assets/photos/pizza-margherita.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des bords gonflés et tachés par le feu, la mozzarella qui file.",
+    "envie_en": "Puffed, fire-spotted edges, mozzarella that stretches."
    },
    {
     "id": "osso-buco",
@@ -1015,7 +1189,9 @@
     "ligne_en": "Tender veal shank, gremolata.",
     "photo": "assets/photos/osso-buco.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le jarret fond, la moelle attend au milieu, le citron réveille tout.",
+    "envie_en": "Melting shank, marrow waiting in the middle, lemon to lift it."
    },
    {
     "id": "gnocchi",
@@ -1025,7 +1201,9 @@
     "ligne_en": "Little potato pillows.",
     "photo": "assets/photos/gnocchi.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "De petits oreillers qui fondent avant qu’on les mâche.",
+    "envie_en": "Little pillows that melt before you chew."
    },
    {
     "id": "tiramisu",
@@ -1035,7 +1213,9 @@
     "ligne_en": "Coffee, mascarpone, cocoa.",
     "photo": "assets/photos/tiramisu.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une cuillère froide de crème, le café, puis la poudre de cacao.",
+    "envie_en": "A cold spoon of cream, coffee, then cocoa dust."
    }
   ]
  },
@@ -1059,7 +1239,9 @@
     "ligne_en": "Chicken, tomato, butter, gentle spice.",
     "photo": "assets/photos/poulet-beurre.jpg",
     "chaud": true,
-    "recetteId": "poulet-beurre"
+    "recetteId": "poulet-beurre",
+    "envie": "Une sauce orange et soyeuse qu’on essuie jusqu’à la dernière goutte.",
+    "envie_en": "A silky orange sauce you wipe up to the last drop."
    },
    {
     "id": "dal-lentilles",
@@ -1069,7 +1251,9 @@
     "ligne_en": "Creamy lentils, sizzled garlic and cumin.",
     "photo": "assets/photos/dal-lentilles.jpg",
     "chaud": true,
-    "recetteId": "dal-lentilles"
+    "recetteId": "dal-lentilles",
+    "envie": "L’ail et le cumin grésillent dans le beurre et tombent sur les lentilles.",
+    "envie_en": "Garlic and cumin sizzle in butter and fall onto the lentils."
    },
    {
     "id": "chana-masala",
@@ -1079,7 +1263,9 @@
     "ligne_en": "Chickpeas in spiced tomato sauce.",
     "photo": "assets/photos/chana-masala.jpg",
     "chaud": true,
-    "recetteId": "chana-masala"
+    "recetteId": "chana-masala",
+    "envie": "Des pois chiches tendres dans une sauce épicée qui réchauffe.",
+    "envie_en": "Tender chickpeas in a warming, spiced sauce."
    },
    {
     "id": "biryani",
@@ -1089,7 +1275,9 @@
     "ligne_en": "Saffron rice, meat and fried onions.",
     "photo": "assets/photos/biryani.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "On ouvre la marmite : safran, cardamome, oignons frits.",
+    "envie_en": "Open the pot: saffron, cardamom, fried onions."
    },
    {
     "id": "palak-paneer",
@@ -1099,7 +1287,9 @@
     "ligne_en": "Fresh cheese in spinach.",
     "photo": "assets/photos/palak-paneer.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des cubes de fromage doux dans un vert profond et crémeux.",
+    "envie_en": "Soft cubes of cheese in a deep, creamy green."
    },
    {
     "id": "samosa",
@@ -1109,7 +1299,9 @@
     "ligne_en": "Crisp pastries, potato and peas.",
     "photo": "assets/photos/samosa.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La pointe craque, les pommes de terre épicées brûlent un peu la langue.",
+    "envie_en": "The corner cracks, spiced potato burns the tongue a little."
    },
    {
     "id": "masala-dosa",
@@ -1119,7 +1311,9 @@
     "ligne_en": "Big crisp rice crêpe, stuffed.",
     "photo": null,
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Une crêpe immense, fine et craquante, qui cache son cœur épicé.",
+    "envie_en": "A huge, thin, crackling crêpe hiding a spiced heart."
    },
    {
     "id": "tandoori",
@@ -1129,7 +1323,9 @@
     "ligne_en": "Yogurt-marinated, seared in the oven.",
     "photo": "assets/photos/tandoori.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La peau rouge et charbonnée, la chair qui reste juteuse.",
+    "envie_en": "Red, charred skin, flesh that stays juicy."
    },
    {
     "id": "naan",
@@ -1139,7 +1335,9 @@
     "ligne_en": "Soft bread, golden bubbles.",
     "photo": "assets/photos/naan.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Des bulles dorées, du beurre qui fond, un pain qu’on déchire à deux mains.",
+    "envie_en": "Golden bubbles, melting butter, bread torn with both hands."
    }
   ]
  },
@@ -1163,7 +1361,9 @@
     "ligne_en": "Clear anise broth, noodles, beef.",
     "photo": "assets/photos/pho-bo.jpg",
     "chaud": true,
-    "recetteId": "pho-bo"
+    "recetteId": "pho-bo",
+    "envie": "La vapeur sent l’anis et la cannelle, le bœuf cuit dans le bouillon.",
+    "envie_en": "Steam of star anise and cinnamon, beef cooking in the broth."
    },
    {
     "id": "com-chien",
@@ -1173,7 +1373,9 @@
     "ligne_en": "Yesterday’s rice, even better.",
     "photo": "assets/photos/com-chien.jpg",
     "chaud": true,
-    "recetteId": "com-chien"
+    "recetteId": "com-chien",
+    "envie": "Le riz saute, grille un peu, et sent le wok.",
+    "envie_en": "Rice jumps, toasts a little and smells of the wok."
    },
    {
     "id": "poulet-citronnelle",
@@ -1183,7 +1385,9 @@
     "ligne_en": "Stir-fried with chili and lemongrass.",
     "photo": "assets/photos/poulet-citronnelle.jpg",
     "chaud": true,
-    "recetteId": "poulet-citronnelle"
+    "recetteId": "poulet-citronnelle",
+    "envie": "La citronnelle dorée, le piment, le poulet qui caramélise.",
+    "envie_en": "Golden lemongrass, chili, chicken turning to caramel."
    },
    {
     "id": "banh-mi",
@@ -1193,7 +1397,9 @@
     "ligne_en": "Crisp baguette, meat, herbs, pickles.",
     "photo": "assets/photos/banh-mi.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "La croûte éclate, puis le pâté, les herbes et le croquant des carottes.",
+    "envie_en": "The crust shatters, then pâté, herbs and crunchy carrot."
    },
    {
     "id": "goi-cuon",
@@ -1203,7 +1409,9 @@
     "ligne_en": "Shrimp and herbs in rice paper.",
     "photo": "assets/photos/goi-cuon.jpg",
     "chaud": false,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Frais et translucides, à tremper dans la sauce aux arachides.",
+    "envie_en": "Fresh and see-through, made for dipping in peanut sauce."
    },
    {
     "id": "bun-cha",
@@ -1213,7 +1421,9 @@
     "ligne_en": "Grilled pork, vermicelli, nước chấm.",
     "photo": "assets/photos/bun-cha.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Le porc sort du charbon et tombe dans la sauce aigre-douce.",
+    "envie_en": "Pork leaves the coals and drops into sweet-sour sauce."
    },
    {
     "id": "nem-ran",
@@ -1223,7 +1433,9 @@
     "ligne_en": "Fried rolls with meat and mushrooms.",
     "photo": "assets/photos/nem-ran.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un rouleau brûlant dans une feuille de laitue fraîche, et ça craque.",
+    "envie_en": "A burning-hot roll in cool lettuce, and the crunch."
    },
    {
     "id": "bun-bo-hue",
@@ -1233,7 +1445,9 @@
     "ligne_en": "Spicy Huế soup, lemongrass and beef.",
     "photo": "assets/photos/bun-bo-hue.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Un bouillon rouge, citronné, qui picote les lèvres.",
+    "envie_en": "A red, lemony broth that tingles your lips."
    },
    {
     "id": "banh-xeo",
@@ -1243,7 +1457,9 @@
     "ligne_en": "Crisp turmeric crêpe with shrimp.",
     "photo": "assets/photos/banh-xeo.jpg",
     "chaud": true,
-    "recetteId": null
+    "recetteId": null,
+    "envie": "Elle grésille en arrivant, dorée au curcuma, pleine de crevettes.",
+    "envie_en": "It arrives sizzling, gold with turmeric, full of shrimp."
    }
   ]
  }
