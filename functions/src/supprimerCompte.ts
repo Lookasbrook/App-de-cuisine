@@ -1,7 +1,7 @@
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, database, requireUid } from "./common.js";
+import { REGION, database, defaultApp, requireUid } from "./common.js";
 import { photoBucket, type Bucket } from "./photos.js";
 
 export interface DeleteAccountDeps {
@@ -40,6 +40,6 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
 
 export const supprimerCompte = onCall({ region: REGION }, (request) =>
   deleteAccount(
-    { db: database(), bucket: photoBucket, deleteLogin: (uid) => getAuth().deleteUser(uid) },
+    { db: database(), bucket: photoBucket, deleteLogin: (uid) => getAuth(defaultApp()).deleteUser(uid) },
     requireUid(request),
   ));

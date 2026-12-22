@@ -50,6 +50,11 @@ export async function seedDemoUsers(db: Firestore): Promise<void> {
   }
 }
 
+/** `app-cuisine-dev-4c96`: development. Anything else, production included, is treated as real. */
+export function isDevProject(projectId: string): boolean {
+  return /-dev(-|$)/.test(projectId);
+}
+
 async function main(): Promise<void> {
   const demo = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
   const projectId = process.env.GCLOUD_PROJECT ?? (demo ? "demo-app-cuisine" : "");
@@ -57,10 +62,13 @@ async function main(): Promise<void> {
     throw new Error("Vrai projet : définis GCLOUD_PROJECT et ajoute --confirmer=<id du projet>.");
   }
   if (getApps().length === 0) initializeApp({ projectId });
+  // A development project may show the demo recipes as validated, to test the journey; never production.
+  const demoRecipes = demo || (process.argv.includes("--recettes-demo") && isDevProject(projectId));
+  if (process.argv.includes("--recettes-demo") && !demoRecipes) throw new Error("--recettes-demo : projet de développement seulement.");
   const db = getFirestore();
-  await seedDatabase(db, demo);
+  await seedDatabase(db, demoRecipes);
   if (demo) await seedDemoUsers(db);
-  console.log(`Données de départ chargées dans ${projectId} (${demo ? "démo, recettes validées" : "recettes en brouillon"}).`);
+  console.log(`Données de départ chargées dans ${projectId} (${demoRecipes ? "recettes de démo validées" : "recettes en brouillon"}).`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

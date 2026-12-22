@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parsePhoto, parseRecipe } from "../../src/model.js";
 import { seedAppliances, seedCuisines, seedIngredients, seedRecipes } from "../../src/seedData.js";
+import { isDevProject } from "../../src/seed.js";
 
 const ingredients = seedIngredients();
 const ids = new Set(ingredients.map((i) => i.id));
@@ -62,5 +63,12 @@ describe("photo des plats", () => {
     expect(parsePhoto("javascript:alert(1)")).toBeNull();
     expect(parsePhoto("assets/../secret.jpg")).toBeNull();
     expect(parsePhoto(42)).toBeNull();
+  });
+  it("les recettes de démo validées ne vont que sur un projet de développement", () => {
+    expect(isDevProject("app-cuisine-dev-4c96")).toBe(true);
+    expect(isDevProject("app-cuisine-dev")).toBe(true);
+    expect(isDevProject("app-cuisine")).toBe(false);
+    expect(isDevProject("app-cuisine-prod")).toBe(false);
+    expect(isDevProject("devoirs-app")).toBe(false);
   });
 });

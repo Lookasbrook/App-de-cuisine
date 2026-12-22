@@ -1,12 +1,19 @@
-import { getApps, initializeApp } from "firebase-admin/app";
+import { getApps, initializeApp, type App } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { HttpsError, type CallableRequest, type FunctionsErrorCode } from "firebase-functions/v2/https";
 
 export const REGION = "northamerica-northeast1";
 
+/**
+ * The default app, created on first use. Not `getApps().length === 0`: in production the functions SDK keeps a
+ * named app of its own, so that test passed while no default app existed ("The default Firebase app does not exist").
+ */
+export function defaultApp(): App {
+  return getApps().find((app) => app.name === "[DEFAULT]") ?? initializeApp();
+}
+
 export function database(): Firestore {
-  if (getApps().length === 0) initializeApp();
-  return getFirestore();
+  return getFirestore(defaultApp());
 }
 
 export type Reason =

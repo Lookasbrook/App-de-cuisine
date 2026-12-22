@@ -1,11 +1,11 @@
 import { getStorage } from "firebase-admin/storage";
-import { fail } from "./common.js";
+import { defaultApp, fail } from "./common.js";
 
 export type Bucket = ReturnType<ReturnType<typeof getStorage>["bucket"]>;
 export const MAX_PHOTO_AGE_MS = 23 * 3_600_000;
 
 export function photoBucket(): Bucket {
-  return getStorage().bucket();
+  return getStorage(defaultApp()).bucket();
 }
 
 /** Only `photos/{own uid}/{plain name}` is accepted. */

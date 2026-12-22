@@ -6,7 +6,7 @@ import '../app/router.dart';
 import '../core/firebase/app_config.dart';
 import '../features/auth/auth_providers.dart';
 
-/// `--dart-define=DEMO_TOUR=true`: the app signs in to the demo account and walks through the main screens
+/// `--dart-define=DEMO_TOUR=true`: the app signs in to a test account and walks through the main screens
 /// by itself, so that a phone nobody can drive from the Mac (an iPhone) shows the journey. Off by default, and
 /// the compiler drops this code from any build without the flag.
 const demoTourEnabled = bool.fromEnvironment('DEMO_TOUR');
@@ -26,11 +26,15 @@ const demoTourSteps = <(String, Duration)>[
 ];
 
 Future<void> runDemoTour(ProviderContainer container) async {
-  // Never against real data: the demo account only exists on the local emulators.
-  if (!demoTourEnabled || !container.read(appConfigProvider).isEmulator) return;
+  // Never in production. On the emulators: the seeded demo account. On the dev project: a test account given at
+  // build time (`DEMO_TOUR_EMAIL`, `DEMO_TOUR_PASSWORD`), never written in the code.
+  final env = container.read(appConfigProvider).env;
+  if (!demoTourEnabled || env == AppEnv.prod) return;
+  const email = String.fromEnvironment('DEMO_TOUR_EMAIL', defaultValue: 'utilisateur@demo.test');
+  const password = String.fromEnvironment('DEMO_TOUR_PASSWORD', defaultValue: 'demo-1234');
   await Future<void>.delayed(const Duration(seconds: 4));
   await container.read(languageProvider.notifier).choose(Lang.fr);
-  await container.read(authRepositoryProvider).signIn('utilisateur@demo.test', 'demo-1234');
+  await container.read(authRepositoryProvider).signIn(email, password);
   final router = container.read(routerProvider);
   for (final (location, stay) in demoTourSteps) {
     debugPrint('demo_tour $location');
