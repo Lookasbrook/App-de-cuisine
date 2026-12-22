@@ -157,7 +157,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                 padding: EdgeInsets.fromLTRB(side, 18, side, 24),
                 sliver: SliverList.list(
                   children: [
-                    if (pictured.length >= 3) ...[IngredientParade(ids: pictured), const SizedBox(height: 18)],
+                    if (pictured.length >= 3) ...[
+                      IngredientParade(ids: pictured, total: recipe.ingredients.length),
+                      const SizedBox(height: 18),
+                    ],
                     if (craving.isNotEmpty) ...[
                       Text(craving, style: theme.textTheme.headlineSmall?.copyWith(height: 1.3)),
                       const SizedBox(height: 16),

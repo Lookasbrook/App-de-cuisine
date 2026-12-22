@@ -414,6 +414,7 @@ class DietPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TileGrid(
+    columns: 2,
     children: [
       for (final d in Diet.values)
         PictureTile(label: d.labelIn(context.lang), icon: d.icon, selected: d == selected, onTap: () => onChanged(d)),

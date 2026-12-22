@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/photo_bar.dart';
 import '../../ingredients/ui/ingredient_image.dart';
 
 /// The dish across the whole width, steaming; it folds into a bar with its name as the page scrolls.
@@ -48,20 +49,13 @@ class DishHeader extends StatelessWidget {
       backgroundColor: context.palette.hero,
       foregroundColor: Colors.white,
       systemOverlayStyle: SystemUiOverlayStyle.light,
+      leading: Navigator.canPop(context) ? const PhotoBackButton() : null,
       actions: [...actions, const SizedBox(width: 8)],
-      flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground],
-        titlePadding: const EdgeInsetsDirectional.fromSTEB(56, 0, 56, 14),
-        expandedTitleScale: 1.5,
-        title: Semantics(
-          header: true,
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, height: 1.15),
-          ),
-        ),
+      flexibleSpace: PhotoTitleBar(
+        title: title,
+        expandedHeight: height + grown,
+        end: 56,
+        margin: 20,
         background: heroTag == null ? picture : Hero(tag: heroTag!, child: picture),
       ),
     );
@@ -70,10 +64,13 @@ class DishHeader extends StatelessWidget {
 
 /// What the dish is made of, sliding out from under its photo one bowl after the other.
 class IngredientParade extends StatefulWidget {
-  const IngredientParade({super.key, required this.ids});
+  const IngredientParade({super.key, required this.ids, required this.total});
 
   /// Only ingredients that ship an image.
   final List<String> ids;
+
+  /// Every ingredient of the dish, pictured or not.
+  final int total;
 
   @override
   State<IngredientParade> createState() => _IngredientParadeState();
@@ -103,16 +100,29 @@ class _IngredientParadeState extends State<IngredientParade> with SingleTickerPr
   Widget build(BuildContext context) => ExcludeSemantics(
     child: LayoutBuilder(
       builder: (context, box) {
-        final count = math.min(widget.ids.length, (box.maxWidth / (_bowl + 8)).floor());
+        final room = ((box.maxWidth + 8) / (_bowl + 8)).floor();
+        final pictured = widget.ids.length;
+        final whole = widget.total == pictured && pictured <= room;
+        final count = whole ? pictured : math.min(pictured, math.max(0, room - 1));
         return SizedBox(
           height: _bowl,
           child: Row(
             spacing: 8,
             children: [
-              for (var i = 0; i < count; i++)
+              for (var i = 0; i < (whole ? count : count + 1); i++)
                 AnimatedBuilder(
                   animation: _out,
-                  child: IngredientBowl(id: widget.ids[i], size: _bowl),
+                  child: i < count
+                      ? IngredientBowl(id: widget.ids[i], size: _bowl)
+                      : CircleAvatar(
+                          radius: _bowl / 2,
+                          backgroundColor: context.palette.sunken,
+                          child: Text(
+                            '+${widget.total - count}',
+                            textScaler: TextScaler.noScaling,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
                   builder: (context, child) {
                     // The photo lands first, then the bowls follow.
                     final from = 0.22 + 0.075 * i;

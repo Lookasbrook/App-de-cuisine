@@ -10,6 +10,8 @@ import '../../../core/failure.dart';
 import '../../../core/navigation.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/photo_bar.dart';
+import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
@@ -128,33 +130,49 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
                 ),
               ),
             )
-          else
-            SliverLayoutBuilder(
-              builder: (context, constraints) {
-                final side = ((constraints.crossAxisExtent - 760) / 2).clamp(16.0, double.infinity);
-                return SliverPadding(
-                  padding: EdgeInsets.fromLTRB(side, 0, side, 40 + MediaQuery.paddingOf(context).bottom),
-                  sliver: SliverGrid.builder(
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      // One wide card per row when the text is much larger.
-                      maxCrossAxisExtent: MediaQuery.textScalerOf(context).scale(1) > 1.5 ? 520 : 240,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: MediaQuery.textScalerOf(context).scale(1) > 1.5 ? 1.25 : 0.8,
-                    ),
-                    itemCount: dishes.length,
-                    itemBuilder: (context, index) => Entrance(
-                      index: index,
-                      child: _DishCard(cuisine: cuisine, entry: dishes[index], index: index),
-                    ),
-                  ),
-                );
-              },
-            ),
+          else ...[
+            if (ready > 0) ...[
+              if (ready < dishes.length) _heading(context.t('À cuisiner maintenant', 'Ready to cook')),
+              _grid(cuisine, dishes, 0, ready),
+            ],
+            if (ready < dishes.length) ...[
+              if (ready > 0) _heading(context.t('Bientôt à table', 'Coming to the table')),
+              _grid(cuisine, dishes, ready, dishes.length),
+            ],
+          ],
+          SliverPadding(padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom)),
         ],
       ),
     );
   }
+
+  Widget _heading(String text) => SliverToBoxAdapter(
+    child: _Centered(child: SectionTitle(text, padding: const EdgeInsets.fromLTRB(16, 12, 16, 12))),
+  );
+
+  Widget _grid(Cuisine cuisine, List<CuisineDish> dishes, int from, int to) => SliverLayoutBuilder(
+    builder: (context, constraints) {
+      final side = ((constraints.crossAxisExtent - 760) / 2).clamp(16.0, double.infinity);
+      // One wide card per row when the text is much larger.
+      final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+      return SliverPadding(
+        padding: EdgeInsets.fromLTRB(side, 0, side, 12),
+        sliver: SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: large ? 520 : 240,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: large ? 1.25 : 0.8,
+          ),
+          itemCount: to - from,
+          itemBuilder: (context, index) => Entrance(
+            index: index,
+            child: _DishCard(cuisine: cuisine, entry: dishes[from + index], index: from + index),
+          ),
+        ),
+      );
+    },
+  );
 
   String _summary(BuildContext context, int ready, int soon) {
     final now = ready == 0
@@ -199,19 +217,10 @@ class _Header extends StatelessWidget {
       backgroundColor: context.palette.hero,
       foregroundColor: Colors.white,
       systemOverlayStyle: SystemUiOverlayStyle.light,
-      flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground],
-        titlePadding: const EdgeInsetsDirectional.fromSTEB(56, 0, 16, 14),
-        expandedTitleScale: 1.55,
-        title: Semantics(
-          header: true,
-          child: Text(
-            '${cuisine.drapeau} ${cuisine.nomIn(context.lang)}'.trim(),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
-          ),
-        ),
+      leading: Navigator.canPop(context) ? const PhotoBackButton() : null,
+      flexibleSpace: PhotoTitleBar(
+        title: '${cuisine.drapeau} ${cuisine.nomIn(context.lang)}'.trim(),
+        expandedHeight: height,
         background: LayoutBuilder(
           builder: (context, box) =>
               LivingPhoto(photo: photo, aspectRatio: box.maxWidth / box.maxHeight, radius: 0, shade: true),
@@ -298,12 +307,8 @@ class _DishCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (recipe == null)
-                PositionedDirectional(
-                  top: 10,
-                  end: 10,
-                  child: _RoundBadge(icon: wanted ? Icons.favorite : Icons.hourglass_top_rounded),
-                )
+              if (recipe == null && wanted)
+                const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.favorite))
               else if (unsafe || unverified)
                 const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.shield_outlined)),
               Material(

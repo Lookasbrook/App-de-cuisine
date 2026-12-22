@@ -87,8 +87,8 @@ class _LivingPhotoState extends State<LivingPhoto> with SingleTickerProviderStat
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: [0, 0.42, 1],
-                    colors: [Color(0x26000000), Color(0x00000000), Color(0xC7000000)],
+                    stops: [0, 0.3, 1],
+                    colors: [Color(0x59000000), Color(0x00000000), Color(0xC7000000)],
                   ),
                 ),
               ),

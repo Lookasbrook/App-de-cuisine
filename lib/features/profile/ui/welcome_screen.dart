@@ -367,7 +367,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     (1, Icons.person_outline, context.t('Juste moi', 'Just me')),
                     (2, Icons.people_outline, '2'),
                     (4, Icons.groups_outlined, context.t('3 ou 4', '3 or 4')),
-                    (6, Icons.celebration_outlined, context.t('5 et plus', '5 or more')),
+                    (6, Icons.group_add_outlined, context.t('5 et plus', '5 or more')),
                   ])
                     PictureTile(
                       label: label,
@@ -382,7 +382,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ),
                 ],
               ),
-              SectionTitle(context.t('Et aux fourneaux ?', 'And at the stove?')),
+              SectionTitle(context.t('Et aux fourneaux ? (facultatif)', 'And at the stove? (optional)')),
               for (final level in CookingLevel.values)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),

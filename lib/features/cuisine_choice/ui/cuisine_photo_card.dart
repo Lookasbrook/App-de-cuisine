@@ -45,30 +45,39 @@ class CuisinePhotoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (favourite)
+                  Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: CircleAvatar(
+                      radius: 13,
+                      backgroundColor: context.palette.leaf,
+                      child: Icon(
+                        Icons.favorite,
+                        size: 14,
+                        color: context.palette.onLeaf,
+                        semanticLabel: context.t('Cuisine préférée', 'Favourite cuisine'),
+                      ),
+                    ),
+                  ),
+                const Spacer(),
                 Row(
+                  spacing: 7,
                   children: [
                     ExcludeSemantics(
                       child: Text(
                         cuisine.drapeau.isEmpty ? '🍽️' : cuisine.drapeau,
-                        style: const TextStyle(fontSize: 24, height: 1.1),
+                        style: const TextStyle(fontSize: 18),
                       ),
                     ),
-                    const Spacer(),
-                    if (favourite)
-                      Icon(
-                        Icons.favorite,
-                        size: 18,
-                        color: context.palette.mango,
-                        semanticLabel: context.t('Cuisine préférée', 'Favourite cuisine'),
+                    Expanded(
+                      child: Text(
+                        cuisine.nomIn(context.lang),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
                       ),
+                    ),
                   ],
-                ),
-                const Spacer(),
-                Text(
-                  cuisine.nomIn(context.lang),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
                 ),
                 if (caption case final caption?)
                   Text(caption, style: theme.textTheme.labelMedium?.copyWith(color: const Color(0xE6FFFFFF))),

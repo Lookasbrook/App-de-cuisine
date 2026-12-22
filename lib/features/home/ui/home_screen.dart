@@ -151,7 +151,7 @@ class _Hero extends StatelessWidget {
                     'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
                   )
                 : context.t(
-                    'Avec ce qui reste dans ton frigo, voici ce que tu pourrais manger :',
+                    'Avec ce que tu as chez toi, voici ce que tu pourrais manger :',
                     'With what’s left in your fridge, here’s what you could eat:',
                   ),
             style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.heroSub),
@@ -517,7 +517,7 @@ class _TodayDish extends ConsumerWidget {
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
                     ),
                     Text(
-                      '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('il manque $missing', '$missing missing')}',
+                      '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('$missing à acheter', '$missing to buy')}',
                       maxLines: 2,
                       style: theme.textTheme.labelMedium?.copyWith(color: const Color(0xE6FFFFFF)),
                     ),
