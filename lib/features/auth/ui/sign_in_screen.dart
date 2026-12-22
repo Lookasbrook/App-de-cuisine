@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
+import '../../../app/brand.dart';
 import '../../../app/theme.dart';
-import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../auth_providers.dart';
 import '../domain/auth_repository.dart';
@@ -108,18 +108,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
             children: [
-              Row(
-                spacing: 10,
-                children: [
-                  IconBadge(
-                    icon: Icons.restaurant,
-                    background: context.palette.leaf,
-                    foreground: context.palette.onLeaf,
-                    size: 40,
-                  ),
-                  Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
-                ],
-              ),
+              const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 44)),
               const SizedBox(height: 32),
               Text(
                 _creating

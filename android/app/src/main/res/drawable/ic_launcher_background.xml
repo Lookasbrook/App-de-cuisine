@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ribo's deep green, lighter at the centre like the iOS icon (tool/make_icon.py). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="radial" android:gradientRadius="80%p" android:centerY="0.42"
+        android:startColor="#236A50" android:endColor="#0E3326" />
+</shape>

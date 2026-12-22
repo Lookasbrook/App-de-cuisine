@@ -1,11 +1,11 @@
 {
-    "name": "app_cuisine",
-    "short_name": "app_cuisine",
+    "name": "Ribo",
+    "short_name": "Ribo",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF7F2",
+    "theme_color": "#1E5B45",
+    "description": "Ribo : ce que tu peux cuisiner avec ce que tu as, en recettes validées par de vraies cuisinières.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

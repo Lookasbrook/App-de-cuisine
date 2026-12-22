@@ -2,7 +2,7 @@
     <!-- Questions to the assistant and recipe dictation, by voice. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="app-cuisine"
+        android:label="Ribo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

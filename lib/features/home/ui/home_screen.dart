@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../app/brand.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -44,11 +46,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final roles = session.profile.roles;
     final kitchen = ref.watch(kitchenProvider);
     final empty = kitchen.value?.articles.isEmpty ?? true;
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
+        title: const BrandMark(size: 32),
         actions: [
           // The language chosen at first launch can change here, in one tap: each name is written in its own language.
           TextButton(

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'brand.dart';
+
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/widgets/ui.dart';
@@ -14,7 +17,7 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'app-cuisine',
+    title: appName,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     // Light only, even when the phone is dark: decided with Guy (DESIGN.md, « Pas de mode sombre »).

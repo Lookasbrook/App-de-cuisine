@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/brand.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,7 +32,7 @@ class LanguageScreen extends ConsumerWidget {
                 children: [
                   const DishPhoto(photo: 'assets/photos/cuisine-quebec.jpg', aspectRatio: 16 / 10, radius: 20),
                   const SizedBox(height: 28),
-                  Text('app-cuisine', style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leaf)),
+                  const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 40)),
                   const SizedBox(height: 8),
                   Text('Choisis ta langue', style: theme.textTheme.headlineMedium),
                   Text(
