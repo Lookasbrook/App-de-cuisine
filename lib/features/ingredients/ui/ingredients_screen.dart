@@ -158,7 +158,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       showCheckmark: false,
-                      avatar: zone == null ? null : Icon(zone.icon, size: 18, color: zone.ink),
+                      avatar: zone == null ? null : Icon(zone.icon, size: 18, color: zone.inkOf(context)),
                       label: Text(zone?.label ?? 'Tout'),
                       selected: _zone == zone,
                       onSelected: (_) => setState(() => _zone = zone),
@@ -196,9 +196,9 @@ class _ChecklistState extends ConsumerState<_Checklist> {
           child: FilledButton(
             onPressed: _busy ? null : _confirm,
             child: _busy
-                ? const SizedBox.square(
+                ? SizedBox.square(
                     dimension: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: context.palette.onLeaf),
                   )
                 : Text(_buttonLabel),
           ),
@@ -214,7 +214,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       child: Row(
         spacing: 10,
         children: [
-          IconBadge(icon: zone.icon, background: zone.tint, foreground: zone.ink, size: 32),
+          IconBadge(icon: zone.icon, background: zone.tintOf(context), foreground: zone.inkOf(context), size: 32),
           Expanded(
             child: Semantics(header: true, child: Text(zone.label, style: Theme.of(context).textTheme.titleLarge)),
           ),
@@ -227,19 +227,19 @@ class _ChecklistState extends ConsumerState<_Checklist> {
   Widget _photoSummary(BuildContext context, Set<String> seen) => Container(
     margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: Palette.leafSoft, borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: context.palette.leafSoft, borderRadius: BorderRadius.circular(14)),
     child: Row(
       spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.photo_camera_outlined, color: Palette.leafDeep),
+        Icon(Icons.photo_camera_outlined, color: context.palette.leafDeep),
         Expanded(
           child: Text(
             seen.isEmpty
                 ? 'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.'
                 : 'Voici ce que j’ai vu. Décoche ce qui est faux, coche ce qui manque.',
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Palette.leafDeep, fontWeight: FontWeight.w500),
+                ?.copyWith(color: context.palette.leafDeep, fontWeight: FontWeight.w500),
           ),
         ),
       ],
@@ -251,7 +251,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     return CheckboxListTile(
       key: ValueKey(ingredient.id),
       value: on,
-      tileColor: on ? Palette.leafSoft.withValues(alpha: 0.45) : null,
+      tileColor: on ? context.palette.leafSoft.withValues(alpha: 0.45) : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: Text(ingredient.nom, style: on ? const TextStyle(fontWeight: FontWeight.w600) : null),
       subtitle: subtitle == null ? null : Text(subtitle),

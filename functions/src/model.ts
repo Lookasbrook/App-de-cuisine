@@ -37,6 +37,8 @@ export interface Recipe {
   niveau: Difficulty;
   fonctionsRequises: string[];
   ingredients: RecipeIngredient[];
+  /** Asset path (assets/photos/…) or https URL of the dish photo; null when the cook has not added one. */
+  photo: string | null;
 }
 
 export interface Appliance {
@@ -85,7 +87,13 @@ export function parseRecipe(id: string, data: Record<string, unknown>): Recipe |
     });
   }
   if (!parsed.some((i) => !i.optionnel)) return null;
-  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed };
+  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed, photo: parsePhoto(data.photo) };
+}
+
+/** Only app assets or https images: never an arbitrary scheme. */
+export function parsePhoto(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  return /^assets\/photos\/[a-z0-9-]+\.jpg$/.test(value) || /^https:\/\/\S+$/.test(value) ? value : null;
 }
 
 export function parsePantry(value: unknown): Map<string, PantryItem> {

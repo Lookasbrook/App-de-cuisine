@@ -66,12 +66,12 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                         tooltip: 'Photographier ce que j’ai',
                         style: IconButton.styleFrom(
                           minimumSize: const Size(54, 54),
-                          side: const BorderSide(color: Palette.line, width: 1.5),
-                          backgroundColor: Palette.card,
+                          side: BorderSide(color: context.palette.line, width: 1.5),
+                          backgroundColor: context.palette.card,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () => context.push('/photo'),
-                        icon: const Icon(Icons.photo_camera_outlined, color: Palette.leaf),
+                        icon: Icon(Icons.photo_camera_outlined, color: context.palette.leaf),
                       ),
                   ],
                 ),
@@ -121,16 +121,21 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               child: Row(
                 spacing: 12,
                 children: [
-                  IconBadge(icon: zone.icon, background: zone.tint, foreground: zone.ink, size: 40),
+                  IconBadge(
+                    icon: zone.icon,
+                    background: zone.tintOf(context),
+                    foreground: zone.inkOf(context),
+                    size: 40,
+                  ),
                   Expanded(
                     child: Semantics(header: true, child: Text(zone.label, style: theme.textTheme.titleLarge)),
                   ),
                   if (items.isNotEmpty)
-                    Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted)),
+                    Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
                   IconButton(
                     tooltip: 'Remplir : ${zone.label}',
                     onPressed: () => context.push('/ingredients?zone=${zone.id}'),
-                    icon: const Icon(Icons.add_circle_outline, color: Palette.leaf),
+                    icon: Icon(Icons.add_circle_outline, color: context.palette.leaf),
                   ),
                 ],
               ),
@@ -138,7 +143,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(68, 0, 16, 16),
-                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
+                child: Text('Rien ici.', style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
               ),
             for (final MapEntry(key: id, value: item) in items) ...[
               const Divider(indent: 16),
@@ -156,9 +161,9 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     final expiry = describeExpiry(item, today);
     final details = [?item.quantite, if (expiry.isNotEmpty) expiry].join(' · ');
     final color = switch (days) {
-      final d? when d < 0 => Palette.chili,
-      final d? when d <= useSoonDays => Palette.mangoInk,
-      _ => Palette.muted,
+      final d? when d < 0 => context.palette.chili,
+      final d? when d <= useSoonDays => context.palette.mangoInk,
+      _ => context.palette.muted,
     };
     return InkWell(
       onTap: () => _edit(id, name, item, zones),
@@ -185,7 +190,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
             IconButton(
               tooltip: 'Retirer $name',
-              icon: Icon(Icons.close, size: context.iconSize(20), color: Palette.muted),
+              icon: Icon(Icons.close, size: context.iconSize(20), color: context.palette.muted),
               onPressed: () {
                 ref.read(analyticsProvider).log('article_retire');
                 _write((repository, uid) => repository.updateArticles(uid, remove: [id]));

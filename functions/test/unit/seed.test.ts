@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parseRecipe } from "../../src/model.js";
+import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parsePhoto, parseRecipe } from "../../src/model.js";
 import { seedAppliances, seedCuisines, seedIngredients, seedRecipes } from "../../src/seedData.js";
 
 const ingredients = seedIngredients();
@@ -42,5 +42,25 @@ describe("données de départ", () => {
 
   it("le catalogue n'utilise que des fonctions de cuisson connues", () => {
     for (const a of seedAppliances()) for (const f of a.fonctions) expect(COOKING_FUNCTIONS).toContain(f);
+  });
+});
+
+describe("photo des plats", () => {
+  it("chaque recette de départ a une photo présente dans l'app", async () => {
+    const { existsSync } = await import("node:fs");
+    for (const r of seedRecipes()) {
+      const photo = parseRecipe(r.id, { ...r })?.photo;
+      expect(photo, r.id).toMatch(/^assets\/photos\//);
+      expect(existsSync(`../${photo}`), `${r.id} : ${photo}`).toBe(true);
+    }
+  });
+
+  it("n'accepte qu'un asset de l'app ou une image https", () => {
+    expect(parsePhoto("assets/photos/crepes.jpg")).toBe("assets/photos/crepes.jpg");
+    expect(parsePhoto("https://exemple.ca/plat.jpg")).toBe("https://exemple.ca/plat.jpg");
+    expect(parsePhoto("http://exemple.ca/plat.jpg")).toBeNull();
+    expect(parsePhoto("javascript:alert(1)")).toBeNull();
+    expect(parsePhoto("assets/../secret.jpg")).toBeNull();
+    expect(parsePhoto(42)).toBeNull();
   });
 });

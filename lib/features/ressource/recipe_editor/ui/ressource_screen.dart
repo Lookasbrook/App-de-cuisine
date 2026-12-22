@@ -123,8 +123,8 @@ class _RecipeList extends ConsumerWidget {
                         children: [
                           IconBadge(
                             icon: recipe.validee ? Icons.verified_outlined : Icons.edit_note,
-                            background: recipe.validee ? Palette.leafSoft : Palette.mangoSoft,
-                            foreground: recipe.validee ? Palette.leaf : Palette.mangoInk,
+                            background: recipe.validee ? context.palette.leafSoft : context.palette.mangoSoft,
+                            foreground: recipe.validee ? context.palette.leaf : context.palette.mangoInk,
                             size: 44,
                           ),
                           Expanded(
@@ -142,7 +142,7 @@ class _RecipeList extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: Palette.muted),
+                          Icon(Icons.chevron_right, color: context.palette.muted),
                         ],
                       ),
                     ),
@@ -160,7 +160,7 @@ class _RecipeList extends ConsumerWidget {
                               'Brouillons',
                               trailing: Text(
                                 '${drafts.length}',
-                                style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted),
+                                style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted),
                               ),
                             ),
                             for (final r in drafts) row(r),
@@ -170,7 +170,7 @@ class _RecipeList extends ConsumerWidget {
                               'Publiées',
                               trailing: Text(
                                 '${published.length}',
-                                style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted),
+                                style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted),
                               ),
                             ),
                             for (final r in published) row(r),

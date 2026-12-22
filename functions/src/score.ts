@@ -12,6 +12,7 @@ export interface Suggestion {
   recetteId: string;
   cuisineId: string;
   titre: string;
+  photo: string | null;
   temps: number;
   niveau: string;
   faisabilite: number;
@@ -74,6 +75,7 @@ export function scoreRecipe(recipe: Recipe, context: ScoringContext): Suggestion
     recetteId: recipe.id,
     cuisineId: recipe.cuisineId,
     titre: recipe.titre,
+    photo: recipe.photo,
     temps: recipe.temps,
     niveau: recipe.niveau,
     faisabilite: round(feasibility),

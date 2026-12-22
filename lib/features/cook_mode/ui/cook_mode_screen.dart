@@ -175,7 +175,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                   children: [
                     Text(
                       'Étape ${_index + 1} sur ${steps.length}',
-                      style: theme.textTheme.labelLarge?.copyWith(color: Palette.leaf),
+                      style: theme.textTheme.labelLarge?.copyWith(color: context.palette.leaf),
                     ),
                     Text(
                       step.texte,
@@ -188,8 +188,8 @@ class _CookingState extends ConsumerState<_Cooking> {
                     if (step.minuteur case final seconds? when !running)
                       FilledButton.tonalIcon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: Palette.mangoSoft,
-                          foregroundColor: Palette.mangoInk,
+                          backgroundColor: context.palette.mangoSoft,
+                          foregroundColor: context.palette.mangoInk,
                           minimumSize: const Size(0, 56),
                         ),
                         onPressed: () => _start(_index, seconds),
@@ -212,7 +212,10 @@ class _CookingState extends ConsumerState<_Cooking> {
                 child: FilledButton(
                   onPressed: () => _go(_index + 1),
                   style: last
-                      ? FilledButton.styleFrom(backgroundColor: Palette.mango, foregroundColor: Palette.ink)
+                      ? FilledButton.styleFrom(
+                          backgroundColor: context.palette.mango,
+                          foregroundColor: context.palette.onMango,
+                        )
                       : null,
                   child: Text(last ? 'C’est prêt' : 'Étape suivante'),
                 ),
@@ -231,13 +234,16 @@ class _CookingState extends ConsumerState<_Cooking> {
     return Container(
       padding: const EdgeInsets.only(left: 16),
       decoration: BoxDecoration(
-        color: done ? Palette.mango : Palette.leafDeep,
+        color: done ? context.palette.mango : context.palette.hero,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         spacing: 12,
         children: [
-          Icon(done ? Icons.notifications_active : Icons.timer_outlined, color: done ? Palette.ink : Colors.white),
+          Icon(
+            done ? Icons.notifications_active : Icons.timer_outlined,
+            color: done ? context.palette.onMango : context.palette.onHero,
+          ),
           Expanded(
             child: Semantics(
               liveRegion: done,
@@ -246,7 +252,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                     ? 'Étape ${timer.step + 1} : c’est l’heure !'
                     : 'Étape ${timer.step + 1} : ${formatCountdown(left)}',
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: done ? Palette.ink : Colors.white,
+                  color: done ? context.palette.onMango : context.palette.onHero,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -254,7 +260,7 @@ class _CookingState extends ConsumerState<_Cooking> {
           ),
           IconButton(
             tooltip: 'Arrêter le minuteur de l’étape ${timer.step + 1}',
-            color: done ? Palette.ink : Colors.white,
+            color: done ? context.palette.onMango : context.palette.onHero,
             onPressed: () => setState(() => _timers.remove(timer)),
             icon: const Icon(Icons.close),
           ),
@@ -314,11 +320,11 @@ class _FinishedState extends ConsumerState<_Finished> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             children: [
-              const Center(
+              Center(
                 child: IconBadge(
                   icon: Icons.restaurant,
-                  background: Palette.mangoSoft,
-                  foreground: Palette.mangoInk,
+                  background: context.palette.mangoSoft,
+                  foreground: context.palette.mangoInk,
                   size: 72,
                 ),
               ),
@@ -329,7 +335,7 @@ class _FinishedState extends ConsumerState<_Finished> {
                 Text(
                   'Coche ce que tu as fini : je le retire de ta cuisine.',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                 ),
                 const SizedBox(height: 20),
                 Card(

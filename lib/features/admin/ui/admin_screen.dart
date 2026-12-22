@@ -31,7 +31,7 @@ class AdminScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                     child: Text(
                       '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Palette.muted),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
                     ),
                   ),
                   for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid)),
@@ -108,11 +108,11 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: Palette.leafSoft,
-                  foregroundColor: Palette.leafDeep,
+                  backgroundColor: context.palette.leafSoft,
+                  foregroundColor: context.palette.leafDeep,
                   child: Text(
                     a.nom.trim().isEmpty ? '?' : a.nom.trim()[0].toUpperCase(),
-                    style: theme.textTheme.titleLarge?.copyWith(color: Palette.leafDeep),
+                    style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leafDeep),
                   ),
                 ),
                 Expanded(
@@ -132,7 +132,7 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
             ),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Palette.ground, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: context.palette.ground, borderRadius: BorderRadius.circular(12)),
               child: Text(a.exempleDePlat, style: theme.textTheme.bodyLarge),
             ),
             Row(

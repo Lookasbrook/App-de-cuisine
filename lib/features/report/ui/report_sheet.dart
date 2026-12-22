@@ -82,10 +82,10 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         Row(
           spacing: 12,
           children: [
-            const IconBadge(
+            IconBadge(
               icon: Icons.flag_outlined,
-              background: Palette.mangoSoft,
-              foreground: Palette.mangoInk,
+              background: context.palette.mangoSoft,
+              foreground: context.palette.mangoInk,
               size: 44,
             ),
             Expanded(
@@ -100,7 +100,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         ),
         Text(
           'La personne qui s’occupe de cette cuisine lira ton message.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.muted),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
         ),
         TextField(
           controller: _message,

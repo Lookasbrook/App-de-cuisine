@@ -86,6 +86,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
+              if (recipe.photo != null) ...[
+                DishPhoto(photo: recipe.photo, aspectRatio: 16 / 10, radius: 20),
+                const SizedBox(height: 16),
+              ],
               Text(recipe.titre, style: theme.textTheme.headlineMedium),
               const SizedBox(height: 12),
               Wrap(
@@ -105,15 +109,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Palette.leafSoft, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: context.palette.leafSoft, borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     spacing: 12,
                     children: [
-                      const Icon(Icons.verified, color: Palette.leaf),
+                      Icon(Icons.verified, color: context.palette.leaf),
                       Expanded(
                         child: Text(
                           'Validée par ${recipe.valideeParNom}',
-                          style: theme.textTheme.titleSmall?.copyWith(color: Palette.leafDeep),
+                          style: theme.textTheme.titleSmall?.copyWith(color: context.palette.leafDeep),
                         ),
                       ),
                     ],
@@ -126,7 +130,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                   child: Row(
                     children: [
-                      const Icon(Icons.people_outline, color: Palette.muted),
+                      Icon(Icons.people_outline, color: context.palette.muted),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text('$servings portion${servings > 1 ? 's' : ''}', style: theme.textTheme.titleMedium),
@@ -154,9 +158,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
-              _group('Tu l’as', Icons.check_circle, Palette.leaf, groups.owned, factor, owned: true),
-              _group('Supermarché', Icons.shopping_cart_outlined, Palette.ink, groups.supermarket, factor),
-              _group('Épicerie spécialisée', Icons.storefront_outlined, Palette.ink, groups.specialty, factor),
+              _group('Tu l’as', Icons.check_circle, context.palette.leaf, groups.owned, factor, owned: true),
+              _group('Supermarché', Icons.shopping_cart_outlined, context.palette.ink, groups.supermarket, factor),
+              _group('Épicerie spécialisée', Icons.storefront_outlined, context.palette.ink, groups.specialty, factor),
               const SectionTitle('Étapes'),
               for (final (index, step) in recipe.etapes.indexed)
                 Padding(
@@ -169,8 +173,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         width: 30,
                         height: 30,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: Palette.leaf, shape: BoxShape.circle),
-                        child: Text('${index + 1}', style: theme.textTheme.labelLarge?.copyWith(color: Colors.white)),
+                        decoration: BoxDecoration(color: context.palette.leaf, shape: BoxShape.circle),
+                        child: Text(
+                          '${index + 1}',
+                          style: theme.textTheme.labelLarge?.copyWith(color: context.palette.onLeaf),
+                        ),
                       ),
                       Expanded(
                         child: Padding(
@@ -222,7 +229,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       children: [
         SectionTitle(
           title,
-          trailing: Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: Palette.muted)),
+          trailing: Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
         ),
         Card(
           child: Column(
@@ -240,7 +247,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         child: Icon(
                           owned ? Icons.check_circle : Icons.radio_button_unchecked,
                           size: context.iconSize(22),
-                          color: owned ? Palette.leaf : Palette.control,
+                          color: owned ? context.palette.leaf : context.palette.control,
                         ),
                       ),
                       Expanded(
@@ -257,16 +264,20 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                               Row(
                                 spacing: 6,
                                 children: [
-                                  Icon(Icons.swap_horiz, size: 16, color: s.owned ? Palette.leaf : Palette.muted),
+                                  Icon(
+                                    Icons.swap_horiz,
+                                    size: 16,
+                                    color: s.owned ? context.palette.leaf : context.palette.muted,
+                                  ),
                                   Flexible(
                                     child: Text(
                                       '${s.owned ? 'Tu as' : 'Sinon'} : ${s.ingredient.nom.toLowerCase()} (${s.level.label})',
                                       style: s.owned
                                           ? theme.textTheme.bodyMedium?.copyWith(
-                                              color: Palette.leaf,
+                                              color: context.palette.leaf,
                                               fontWeight: FontWeight.w600,
                                             )
-                                          : theme.textTheme.bodyMedium?.copyWith(color: Palette.muted),
+                                          : theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                                     ),
                                   ),
                                 ],

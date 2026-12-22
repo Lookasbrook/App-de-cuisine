@@ -98,6 +98,7 @@ class Recipe {
     this.validee = false,
     this.valideeParNom,
     this.version = 0,
+    this.photo,
   });
 
   final String id;
@@ -112,6 +113,9 @@ class Recipe {
   final bool validee;
   final String? valideeParNom;
   final int version;
+
+  /// App asset (`assets/photos/…`) or https URL; null when the cook has not added one.
+  final String? photo;
 
   factory Recipe.fromMap(String id, Map<String, dynamic> map) => Recipe(
     id: id,
@@ -137,6 +141,7 @@ class Recipe {
     validee: map['statut'] == 'validee',
     valideeParNom: map['validee_par_nom'] as String?,
     version: readInt(map['version']),
+    photo: map['photo'] is String ? map['photo'] as String : null,
   );
 
   Map<String, Object> contentToMap() => {
@@ -148,6 +153,8 @@ class Recipe {
     'fonctionsRequises': fonctionsRequises,
     'ingredients': [for (final i in ingredients) i.toMap()],
     'etapes': [for (final e in etapes) e.toMap()],
+    // Kept on every save: the editor rewrites the whole document.
+    'photo': ?photo,
   };
 }
 
