@@ -58,6 +58,14 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 - Sous la pièce, une rangée de puces (« Frigo 5 », « Congélateur 1 »…) aux couleurs des zones ouvre les mêmes contenus : une cible sûre pour qui ne pense pas à toucher le dessin.
 - Cuisine vide : une phrase au-dessus de la pièce invite à cocher ce qu'on a.
 - Glisser tourne la pièce ; toucher un meuble ouvre son contenu dans une feuille du bas, triée par date.
+- Toucher un meuble ouvre d'abord sa porte (320 ms : intérieur sombre, trois étagères, quelques produits colorés), puis la feuille. Garde-manger à deux portes ; frigo et congélateur gonds à droite pour qu'on voie l'intérieur sous l'angle de départ. Pas de porte pour les épices. Sans animation si le téléphone en demande moins.
+- La pièce reprend l'installation de la personne : feux si elle a des plaques (ou si rien n'est dit), hublot et poignée si elle a un four, jusqu'à trois petits appareils posés sur le congélateur (micro-ondes, friteuse à air, mijoteuse…). Une tache de lumière sous la fenêtre.
+
+## Images des ingrédients
+
+- Une vignette de 40 pt, coins arrondis, à gauche du nom : Ma cuisine (liste), liste à cocher, recherche d'ingrédient, fiche recette.
+- Rien n'est affiché tant que l'image n'existe pas : ni case grise ni icône de remplacement. Les images arrivent par planches de 9 (prompt dans `docs/reviews/prompt-gemini-images-ingredients.md`), découpées par `tool/slice_ingredients.py` en `assets/ingredients/<id>.webp` (256 px).
+- Même style partout : vue à 45°, lumière douce en haut à gauche, fond `#FAF7F2`, même petit bol blanc pour le vrac.
 - Accessibilité : chaque meuble est un bouton pour le lecteur d'écran (« Frigo : 5 ingrédients, 1 périmé, 3 à utiliser vite »). L'entrée animée (900 ms) est supprimée si le téléphone demande moins d'animations.
 
 ## Typographie
