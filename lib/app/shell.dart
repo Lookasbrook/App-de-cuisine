@@ -29,6 +29,8 @@ class AppShell extends ConsumerWidget {
         indicatorColor: p.leafSoft,
         onDestinationSelected: (index) {
           ref.read(analyticsProvider).log('onglet_ouvert', {'onglet': _tabs[index]});
+          // A message about the previous tab must not cover the next one's buttons.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           // Tapping the open tab again brings it back to its start.
           shell.goBranch(index, initialLocation: index == shell.currentIndex);
         },

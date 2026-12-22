@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
+import '../../../core/clock.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
@@ -59,10 +60,13 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     setState(() => _busy = true);
     try {
       final uid = ref.read(currentUidProvider);
-      // An ingredient already in the kitchen keeps its zone, quantity and expiry date: never overwritten.
+      // An ingredient already in the kitchen keeps its zone, quantity and expiry date, unless it had expired:
+      // then the one just bought replaces it.
+      final today = ref.read(clockProvider)();
       final fresh = {
         for (final id in bought)
-          if (!stocked.containsKey(id)) id: PantryItem(zone: names[id]!.zone.within(zones)),
+          if (stocked[id] case final old when old == null || old.isExpired(today))
+            id: PantryItem(zone: old?.zone ?? names[id]!.zone.within(zones)),
       };
       if (fresh.isNotEmpty) await ref.read(kitchenRepositoryProvider).updateArticles(uid, set: fresh);
       await ref.read(listsRepositoryProvider).updateShopping(uid, remove: bought);
