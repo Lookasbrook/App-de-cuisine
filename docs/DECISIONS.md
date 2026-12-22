@@ -38,7 +38,7 @@
 | Décision | Raison |
 | --- | --- |
 | Projet `app-cuisine-dev-4c96`, Firestore et Storage à Montréal (`northamerica-northeast1`) | Tester sur un vrai iPhone : le SDK iOS refuse d'envoyer le jeton en HTTP vers l'émulateur du Mac |
-| Facturation : le compte qui paie l'app de sport (projet `nabtrack-4cc70`), choisi par Guy ; alerte de budget 10 $ CA (50, 90, 100 %) | Blaze est obligatoire pour les fonctions et le stockage |
+| Facturation : le compte qui paie l'app de sport, choisi par Guy ; alerte de budget 10 $ CA (50, 90, 100 %) | Blaze est obligatoire pour les fonctions et le stockage |
 | Fonctions déployées : `proposerPlats`, `supprimerCompte`, `traiterCandidature`, `purgerPhotos`. Pas les trois fonctions IA | Pas encore de clé Gemini. Le secret `GEMINI_API_KEY` existe avec une valeur factice (`pas-encore-de-cle`), à remplacer par `firebase functions:secrets:set GEMINI_API_KEY --project dev` |
 | Les 5 recettes de démo y sont « validées » (signées « Fiche de démonstration ») ; `seed.js --recettes-demo` refuse tout projet sans `-dev` | Tester les plats sans cuisinière réelle ; jamais en production |
 | Un compte de test `testeur@app-cuisine.test`, mot de passe aléatoire donné à Guy, hors de git | `demo-1234` serait public sur un projet en ligne |
