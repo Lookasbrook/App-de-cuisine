@@ -6,6 +6,8 @@ import { CALLABLE, asObject, database, fail, montrealDay, requireUid } from "./c
 const OVERPASS = "https://overpass-api.de/api/interpreter";
 const DAILY_LIMIT = 40;
 const CACHE_DAYS = 14;
+/** « No shop here » is more often a gap than a fact: asked again the next day. */
+const EMPTY_CACHE_DAYS = 1;
 /** Metres. Wider only when the first circle is nearly empty, as in the countryside. */
 const RADII = [4000, 20000] as const;
 const ENOUGH = 4;
@@ -32,8 +34,8 @@ const KINDS: Record<string, StoreKind> = {
 
 const WORLD = new RegExp(
   "\\b(afri(que|ca)|afro|sahel|senegal|ivoir|camerou?n|congo|ethiop|exoti|tropi|antill|carai?b|haiti|creole|" +
-  "asi[ae]|chin|orient|viet|thai|cambod|core[ea]|japon|japan|philipp|filipin|ind(e|ia|ien)|pakistan|bangla|sri lanka|" +
-  "halal|liban|leban|arab|maghreb|maro[ck]|alger|tunis|egypt|syri|turc|turk|turqu|pers|iran|afghan|medina|madina|marche k\\b|" +
+  "asi[ae]|chin|orient|viet|thai|cambod|core[ea]|japon|japan|philipp|filipin|ind(es?|ian?|iens?|iennes?)\\b|pakistan|bangla|sri lanka|" +
+  "halal|liban|leban|arab|maghreb|maro[ck]|alger|tunis|egypt|syri|turc|turk|turqu|pers(e|an|ian|ique)s?\\b|iran|afghan|medina|madina|marche k\\b|" +
   "latin|mexi|peru|perou|colomb|salvador|bresil|brazil|portug|polon|pol(ish|ska)|russ|ukrain|grec|greek|ital|monde|world)", "u",
 );
 
@@ -43,7 +45,9 @@ const text = (value: unknown, max: number) => (typeof value === "string" && valu
 
 /** Only what the screen shows is kept: name, kind, place. Anything malformed is skipped. */
 export function readStores(payload: unknown): Store[] {
-  const elements = (payload as { elements?: unknown } | null)?.elements;
+  const { elements, remark } = (payload ?? {}) as { elements?: unknown; remark?: unknown };
+  // Overpass answers 200 even when it ran out of time or memory: the list is then empty or cut short.
+  if (typeof remark === "string" && /error|timed? ?out|memory/i.test(remark)) throw new Error("reponse_partielle");
   if (!Array.isArray(elements)) throw new Error("reponse_invalide");
   const stores: Store[] = [];
   for (const element of elements as Record<string, unknown>[]) {
@@ -78,7 +82,19 @@ function nearest(stores: Store[], lat: number, lng: number): Store[] {
   ];
 }
 
-async function askMap(fetcher: typeof fetch, lat: number, lng: number, radius: number): Promise<Store[]> {
+/** The free map service often answers « busy » and is fine a moment later: one more try, never more. */
+async function askMap(fetcher: typeof fetch, lat: number, lng: number, radius: number, wait: number): Promise<Store[]> {
+  try {
+    return await askOnce(fetcher, lat, lng, radius);
+  } catch (error) {
+    // A timeout is not tried again: the person has already waited.
+    if (!/^http_(429|5\d\d)$/.test((error as Error).message)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    return askOnce(fetcher, lat, lng, radius);
+  }
+}
+
+async function askOnce(fetcher: typeof fetch, lat: number, lng: number, radius: number): Promise<Store[]> {
   const shops = Object.keys(KINDS).join("|");
   const query = `[out:json][timeout:10][maxsize:16777216];nwr["shop"~"^(${shops})$"]["name"](around:${radius},${lat},${lng});out center tags 1500;`;
   const response = await fetcher(OVERPASS, {
@@ -86,7 +102,7 @@ async function askMap(fetcher: typeof fetch, lat: number, lng: number, radius: n
     // Generic on purpose: nothing about the person or the account leaves with the request.
     headers: { "User-Agent": "recipe-app/1.0" },
     body: new URLSearchParams({ data: query }),
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(11_000),
   });
   if (!response.ok) throw new Error(`http_${response.status}`);
   return readStores(await response.json());
@@ -117,7 +133,7 @@ export interface StoresResult {
  * shared by everyone, and nothing is logged about it.
  */
 export async function findStores(
-  { db, fetcher = fetch, now = new Date() }: { db: Firestore; fetcher?: typeof fetch; now?: Date }, uid: string, data: unknown,
+  { db, fetcher = fetch, now = new Date(), wait = 1500 }: { db: Firestore; fetcher?: typeof fetch; now?: Date; wait?: number }, uid: string, data: unknown,
 ): Promise<StoresResult> {
   const input = asObject(data);
   const lat = coordinate(input.lat, 85);
@@ -130,15 +146,19 @@ export async function findStores(
   try {
     let stores: Store[] = [];
     for (const radius of RADII) {
-      stores = await askMap(fetcher, lat, lng, radius);
+      stores = await askMap(fetcher, lat, lng, radius, wait);
       if (stores.length >= ENOUGH) break;
     }
     const magasins = nearest(stores, lat, lng);
-    await cache.set({ magasins, expireLe: Timestamp.fromMillis(now.getTime() + CACHE_DAYS * 86_400_000) });
+    const before = known.exists ? (known.get("magasins") as Store[]) : [];
+    if (magasins.length === 0 && before.length > 0) return { magasins: before };
+    await cache.set({ magasins, expireLe: Timestamp.fromMillis(now.getTime() + (magasins.length ? CACHE_DAYS : EMPTY_CACHE_DAYS) * 86_400_000) });
     return { magasins };
   } catch (error) {
     // The message of a network error can hold the address asked for, hence the position: only its name is logged.
-    console.error("magasins_indisponibles", { error: (error as Error).name });
+    // Our own codes (`http_429`) hold nothing about the place.
+    const { name, message } = error as Error;
+    console.error("magasins_indisponibles", { error: /^(http_\d+|reponse_\w+)$/.test(message) ? message : name });
     // Shops rarely move: an old list is better than none.
     if (known.exists) return { magasins: known.get("magasins") as Store[] };
     throw fail("carte_indisponible", DOWN);
@@ -146,6 +166,6 @@ export async function findStores(
 }
 
 export const trouverMagasins = onCall(
-  { ...CALLABLE, timeoutSeconds: 30, maxInstances: 5 },
+  { ...CALLABLE, timeoutSeconds: 60, maxInstances: 5 },
   (request) => findStores({ db: database() }, requireUid(request), request.data),
 );

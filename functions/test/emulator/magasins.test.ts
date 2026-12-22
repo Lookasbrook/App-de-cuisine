@@ -49,9 +49,33 @@ describe("trouverMagasins", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     const down = vi.fn<typeof fetch>(async () => new Response("busy", { status: 429 }));
     const later = new Date(Date.now() + 30 * 86_400_000);
-    expect((await findStores({ db, fetcher: down, now: later }, "a", { lat: 45.52, lng: -73.58 })).magasins).toHaveLength(5);
+    expect((await findStores({ db, fetcher: down, now: later, wait: 0 }, "a", { lat: 45.52, lng: -73.58 })).magasins).toHaveLength(5);
     expect(down).toHaveBeenCalled();
-    await expect(findStores({ db, fetcher: down }, "a", { lat: 10, lng: 10 })).rejects.toMatchObject({ details: { raison: "carte_indisponible" } });
+    await expect(findStores({ db, fetcher: down, wait: 0 }, "a", { lat: 10, lng: 10 })).rejects.toMatchObject({ details: { raison: "carte_indisponible" } });
+  });
+
+  it("ne retient jamais une réponse coupée, et garde un vide un jour seulement", async () => {
+    const cut = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ elements: [CITY[0]], remark: "runtime error: Query timed out in \"query\" at line 1" })));
+    await expect(findStores({ db, fetcher: cut }, "a", { lat: 45.52, lng: -73.58 })).rejects.toMatchObject({ details: { raison: "carte_indisponible" } });
+    expect((await db.collection("magasins").get()).empty).toBe(true);
+    const now = new Date();
+    expect((await findStores({ db, fetcher: answering([]), now }, "a", { lat: 1, lng: 1 })).magasins).toEqual([]);
+    const tomorrow = new Date(now.getTime() + 25 * 3_600_000);
+    expect((await findStores({ db, fetcher: answering(CITY), now: tomorrow }, "a", { lat: 1, lng: 1 })).magasins).toHaveLength(5);
+    const later = new Date(now.getTime() + 30 * 86_400_000);
+    expect((await findStores({ db, fetcher: answering([]), now: later }, "a", { lat: 1, lng: 1 })).magasins).toHaveLength(5);
+  });
+
+  it("réessaie une fois quand le service est occupé", async () => {
+    let calls = 0;
+    const busy = vi.fn<typeof fetch>(async () => (calls++ === 0 ? new Response("busy", { status: 504 }) : new Response(JSON.stringify({ elements: CITY }))));
+    expect((await findStores({ db, fetcher: busy, wait: 0 }, "a", { lat: 2, lng: 2 })).magasins).toHaveLength(5);
+    expect(busy).toHaveBeenCalledTimes(2);
+  });
+
+  it("ne prend pas un nom voisin pour une épicerie du monde", () => {
+    const names = ["Bleu & Persillé", "Marché indépendant", "Épicerie indienne", "Marché Persan"];
+    expect(readStores({ elements: names.map((n, i) => shop(i, n)) }).filter((s) => s.monde).map((s) => s.nom)).toEqual(["Épicerie indienne", "Marché Persan"]);
   });
 
   it("élargit le cercle à la campagne", async () => {
