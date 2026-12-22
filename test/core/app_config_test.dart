@@ -17,6 +17,11 @@ void main() {
     expect(config.options.projectId, startsWith('demo-'));
   });
 
+  test('l’identifiant de démo porte la bonne plateforme : iOS plante sur un identifiant Android', () {
+    expect(AppConfig.parse(const {}, platform: 'IOS', isRelease: false).options.appId, contains(':ios:'));
+    expect(AppConfig.parse(const {}, platform: 'ANDROID', isRelease: false).options.appId, contains(':android:'));
+  });
+
   test('une version release sans configuration est refusée', () {
     expect(() => AppConfig.parse(const {}, platform: 'IOS', isRelease: true), throwsStateError);
   });

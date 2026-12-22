@@ -46,12 +46,18 @@ class AppConfig {
       if (isRelease) {
         throw StateError('Version release sans configuration : ajoute --dart-define-from-file=config/prod.json');
       }
-      return const AppConfig(
+      return AppConfig(
         env: AppEnv.emulator,
         options: FirebaseOptions(
           // Not a real key. Android refuses to call functions unless it looks like one ("A" + 38 characters).
           apiKey: 'A-fake-key-for-local-emulators-only----',
-          appId: '1:1234567890:android:0000000000000000000000',
+          // The native SDKs check the shape of the id, including the platform: iOS crashes on an "android" one.
+          appId:
+              '1:1234567890:${platform == 'IOS'
+                  ? 'ios'
+                  : platform == 'WEB'
+                  ? 'web'
+                  : 'android'}:0000000000000000000000',
           messagingSenderId: '1234567890',
           projectId: 'demo-app-cuisine',
           storageBucket: 'demo-app-cuisine.appspot.com',
