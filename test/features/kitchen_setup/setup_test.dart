@@ -3,6 +3,7 @@ import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
 import 'package:app_cuisine/features/kitchen_setup/data/assistant_repository.dart';
 import 'package:app_cuisine/features/kitchen_setup/domain/assistant.dart';
+import 'package:app_cuisine/features/kitchen/ui/appliance_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -83,7 +84,7 @@ void main() {
       ),
     );
     await open(tester, '/installation');
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Plaque')).selected, isTrue);
+    expect(tester.widget<ApplianceGrid>(find.byType(ApplianceGrid)).selected, {'plaque'});
     await tapText(tester, 'Four');
     await tapText(tester, 'Continuer');
     expect(script.answers.last['choix'], ['plaque', 'four']);

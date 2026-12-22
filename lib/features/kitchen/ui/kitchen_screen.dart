@@ -17,6 +17,7 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../data/kitchen_repository.dart';
 import '../domain/kitchen.dart';
+import 'appliance_grid.dart';
 import 'kitchen_scene.dart';
 import '../../ingredients/ui/ingredient_image.dart';
 
@@ -122,46 +123,40 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
-          child: Column(
-            children: [
-              if (kitchen.articles.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                  child: Text(
-                    context.t(
-                      'Tes meubles sont vides. Coche ce que tu as : chaque ingrédient va à sa place.',
-                      'Your cupboards are empty. Check what you have: each ingredient goes in its place.',
-                    ),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ),
-              KitchenScene(zones: zones, onOpen: _openZone, appliances: kitchen.config?.equipement ?? const []),
-              // The same zones as chips: a sure target for anyone who does not think of touching the furniture.
-              ExcludeSemantics(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [for (final z in zones) _zoneChip(z)],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
+      child: Column(
+        children: [
+          if (kitchen.articles.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: Text(
                 context.t(
-                  'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
-                  'Swipe to turn the room. Tap a cupboard to open it.',
+                  'Tes meubles sont vides. Coche ce que tu as : chaque ingrédient va à sa place.',
+                  'Your cupboards are empty. Check what you have: each ingredient goes in its place.',
                 ),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                style: theme.textTheme.bodyLarge,
               ),
-            ],
+            ),
+          KitchenScene(zones: zones, onOpen: _openZone, appliances: kitchen.config?.equipement ?? const []),
+          // The same zones as chips: a sure target for anyone who does not think of touching the furniture.
+          ExcludeSemantics(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final z in zones) _zoneChip(z)],
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            context.t(
+              'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
+              'Swipe to turn the room. Tap a cupboard to open it.',
+            ),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+          ),
+        ],
       ),
     );
   }
@@ -428,21 +423,16 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     onRetry: () => ref.invalidate(applianceCatalogueProvider),
     builder: (catalogue) {
       final config = kitchen.config ?? const KitchenConfig();
-      return Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final appliance in [...catalogue, ...config.appareilsPerso])
-            FilterChip(
-              label: Text(appliance.nomIn(context.lang)),
-              selected: config.equipement.contains(appliance.id),
-              onSelected: (on) {
-                ref.read(analyticsProvider).log('equipement_modifie');
-                final owned = [...config.equipement.where((id) => id != appliance.id), if (on) appliance.id];
-                _write((repository, uid) => repository.saveConfig(uid, config.withEquipment(owned)));
-              },
-            ),
+      return ApplianceGrid(
+        choices: [
+          for (final a in [...catalogue, ...config.appareilsPerso]) (id: a.id, name: a.nomIn(context.lang)),
         ],
+        selected: config.equipement.toSet(),
+        onToggle: (id, on) {
+          ref.read(analyticsProvider).log('equipement_modifie');
+          final owned = [...config.equipement.where((e) => e != id), if (on) id];
+          _write((repository, uid) => repository.saveConfig(uid, config.withEquipment(owned)));
+        },
       );
     },
   );

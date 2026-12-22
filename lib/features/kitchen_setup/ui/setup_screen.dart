@@ -15,8 +15,12 @@ import '../../auth/auth_providers.dart';
 import '../../capture/data/photo_repository.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
+import '../../kitchen/ui/appliance_grid.dart';
 import '../data/assistant_repository.dart';
 import '../domain/assistant.dart';
+
+/// Answers of the equipment question that are not appliances: nothing to picture.
+const _plainChoices = {'aucun', 'autre'};
 
 class SetupScreen extends ConsumerWidget {
   const SetupScreen({super.key});
@@ -252,16 +256,26 @@ class _ChatState extends ConsumerState<_Chat> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
+        if (question.step == 'equipement')
+          ApplianceGrid(
+            choices: [
+              for (final c in question.choices)
+                if (!_plainChoices.contains(c.id)) (id: c.id, name: c.label),
+            ],
+            selected: _selected,
+            onToggle: (id, _) => _toggle(id),
+          ),
         Wrap(
           spacing: 8,
           runSpacing: 4,
           children: [
             for (final choice in question.choices)
-              FilterChip(
-                label: Text(choice.label),
-                selected: _selected.contains(choice.id),
-                onSelected: (_) => _toggle(choice.id),
-              ),
+              if (question.step != 'equipement' || _plainChoices.contains(choice.id))
+                FilterChip(
+                  label: Text(choice.label),
+                  selected: _selected.contains(choice.id),
+                  onSelected: (_) => _toggle(choice.id),
+                ),
           ],
         ),
         FilledButton(

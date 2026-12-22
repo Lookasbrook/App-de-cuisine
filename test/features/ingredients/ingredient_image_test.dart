@@ -49,7 +49,7 @@ void main() {
     await tester.tap(find.text('List'));
     await tester.pumpAndSettle();
     expect(find.text('Egg'), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    expect(find.descendant(of: find.byType(IngredientImage), matching: find.byType(Image)), findsNothing);
   });
 
   testWidgets('la liste à cocher parle anglais, avec les images', (tester) async {
