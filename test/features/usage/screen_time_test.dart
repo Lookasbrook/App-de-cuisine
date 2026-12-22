@@ -1,9 +1,59 @@
 import 'package:app_cuisine/features/usage/domain/usage.dart';
 import 'package:app_cuisine/features/usage/screen_time.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/profile/domain/food_profile.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fakes.dart';
+
 void main() {
+  group('consent', () {
+    Future<FakeUsage> start(WidgetTester tester, FoodProfile food, {FakeAuth? auth}) async {
+      final usage = FakeUsage();
+      await tester.pumpWidget(
+        testApp(
+          auth:
+              auth ??
+              FakeAuth(
+                uid: 'u1',
+                profile: Profile(food: food),
+              ),
+          usage: usage,
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      return usage;
+    }
+
+    test('an unread or damaged answer is never a yes', () {
+      expect(const FoodProfile.unknown().usageStats, isFalse);
+      expect(FoodProfile.fromMap('abîmé').usageStats, isFalse);
+      expect(FoodProfile.fromMap({'mesureUsage': 'non'}).usageStats, isFalse);
+      expect(FoodProfile.fromMap({'mesureUsage': false}).usageStats, isFalse);
+      expect(FoodProfile.fromMap(const <String, Object>{}).usageStats, isTrue);
+    });
+
+    testWidgets('a no erases again at every start; a yes or an unread answer erases nothing', (tester) async {
+      expect((await start(tester, const FoodProfile(completed: true, usageStats: false))).forgotten, ['u1']);
+      await tester.pumpWidget(const SizedBox());
+      expect((await start(tester, const FoodProfile(completed: true))).forgotten, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      expect((await start(tester, const FoodProfile.unknown())).forgotten, isEmpty);
+    });
+
+    testWidgets('changing to no erases at once', (tester) async {
+      final auth = FakeAuth(
+        uid: 'u1',
+        profile: const Profile(food: FoodProfile(completed: true)),
+      );
+      final usage = await start(tester, const FoodProfile(), auth: auth);
+      auth.setProfile(const Profile(food: FoodProfile(completed: true, usageStats: false)));
+      await tester.pump(const Duration(seconds: 1));
+      expect(usage.forgotten, ['u1']);
+    });
+  });
+
   late DateTime now;
   late List<(Section, int)> left;
   late List<Map<Section, SectionUse>> saved;
@@ -87,6 +137,7 @@ void main() {
         'jour': '2026-12-22',
         'sections': {
           'recette': {'s': -5, 'v': 'x'},
+          'cuisson': {'s': double.nan, 'v': double.infinity},
           'accueil': {'s': 30, 'v': 1},
         },
       }),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/router.dart';
 import '../../core/analytics/analytics.dart';
+import '../../core/clock.dart';
 import '../auth/auth_providers.dart';
 import '../auth/domain/session.dart';
 import 'data/usage_repository.dart';
@@ -85,15 +86,28 @@ class ScreenTime with WidgetsBindingObserver {
   }
 }
 
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-
 /// Started by the app itself. Only for someone signed in who left « Statistiques d'utilisation » on.
 final screenTimeProvider = Provider<ScreenTime>((ref) {
   final router = ref.watch(routerProvider);
   String? person() => switch (ref.read(sessionProvider)) {
-    SignedIn(:final uid, :final profile) when profile.food.usageStats => uid,
+    SignedIn(:final uid, :final profile) when profile.food.known && profile.food.usageStats => uid,
     _ => null,
   };
+  String? refused() => switch (ref.read(sessionProvider)) {
+    SignedIn(:final uid, :final profile) when profile.food.known && !profile.food.usageStats => uid,
+    _ => null,
+  };
+  // Saying no also erases what was counted before. Done here and not behind the switch: it is tried again at every
+  // start for as long as the answer is no, so a lost connection or a closed page cannot leave anything behind.
+  String? erased;
+  void eraseIfRefused() {
+    final uid = refused();
+    if (uid == erased) return;
+    erased = uid;
+    if (uid == null) return;
+    unawaited(ref.read(usageRepositoryProvider).forget(uid).catchError((Object e) => debugPrint('[usage] $e')));
+  }
+
   final now = ref.read(clockProvider);
   final time = ScreenTime(
     now: now,
@@ -118,10 +132,13 @@ final screenTimeProvider = Provider<ScreenTime>((ref) {
   final binding = WidgetsBinding.instance..addObserver(time);
   router.routerDelegate.addListener(moved);
   var last = person();
+  eraseIfRefused();
   ref.listen(sessionProvider, (_, _) {
-    if (person() == last) return;
-    last = person();
-    time.clear();
+    if (person() != last) {
+      last = person();
+      time.clear();
+    }
+    eraseIfRefused();
   });
   ref.onDispose(() {
     router.routerDelegate.removeListener(moved);

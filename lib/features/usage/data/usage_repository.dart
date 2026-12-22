@@ -1,13 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/clock.dart';
 import '../domain/usage.dart';
 
 abstract interface class UsageRepository {
   Future<void> add(String uid, DateTime day, Map<Section, SectionUse> uses);
 
-  /// Admin only.
-  Future<List<DayUse>> since(DateTime day);
+  /// Admin only. Both days included.
+  Future<List<DayUse>> between(DateTime first, DateTime last);
 
   /// Everything kept about one person.
   Future<void> forget(String uid);
@@ -29,10 +30,10 @@ class FirestoreUsageRepository implements UsageRepository {
       }, SetOptions(merge: true));
 
   @override
-  Future<List<DayUse>> since(DateTime day) async {
+  Future<List<DayUse>> between(DateTime first, DateTime last) async {
     final snapshot = await _db
         .collectionGroup('usage')
-        .where('jour', isGreaterThanOrEqualTo: dayId(day))
+        .where('jour', isGreaterThanOrEqualTo: dayId(first), isLessThanOrEqualTo: dayId(last))
         .orderBy('jour', descending: true)
         .limit(2000)
         .get();
@@ -54,6 +55,11 @@ final usageRepositoryProvider = Provider<UsageRepository>((ref) => FirestoreUsag
 
 /// The last N days, today included.
 final usageReportProvider = FutureProvider.autoDispose.family<UsageReport, int>((ref, days) async {
-  final since = DateTime.now().subtract(Duration(days: days - 1));
-  return UsageReport.of(await ref.watch(usageRepositoryProvider).since(since));
+  final now = ref.watch(clockProvider)();
+  // Until tomorrow: phones east of here are already there.
+  return UsageReport.of(
+    await ref
+        .watch(usageRepositoryProvider)
+        .between(now.subtract(Duration(days: days - 1)), now.add(const Duration(days: 1))),
+  );
 });

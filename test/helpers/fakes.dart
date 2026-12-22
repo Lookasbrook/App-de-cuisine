@@ -61,7 +61,7 @@ class FakeUsage implements UsageRepository {
   @override
   Future<void> add(String uid, DateTime day, Map<Section, SectionUse> uses) async => added.add(uses);
   @override
-  Future<List<DayUse>> since(DateTime day) async => days;
+  Future<List<DayUse>> between(DateTime first, DateTime last) async => days;
   @override
   Future<void> forget(String uid) async => forgotten.add(uid);
 }

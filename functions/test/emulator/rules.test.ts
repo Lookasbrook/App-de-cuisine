@@ -160,8 +160,9 @@ describe("données communes et profils (F8 à F10, F14)", () => {
       await assertFails(setDoc(doc(as(uid), path), { articles: {} }));
     }
   });
-  it("F16 temps par section : écrit par soi, lu par soi et l'admin, rien d'autre que des sections connues", async () => {
-    const day = "2026-12-22";
+  it("F17 temps par section : écrit par soi, lu par soi et l'admin, rien d'autre que des sections connues", async () => {
+    const dayIn = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    const day = dayIn(0);
     const mine = (uid: string, id = day) => doc(as(uid), "users", USER, "usage", id);
     const use = (extra: object = {}) => ({ jour: day, expireLe: new Date(), sections: { recette: { s: increment(40), v: increment(1) } }, ...extra });
     await assertSucceeds(setDoc(mine(USER), use(), { merge: true }));
@@ -170,10 +171,18 @@ describe("données communes et profils (F8 à F10, F14)", () => {
     await assertFails(setDoc(mine(USER, "hier"), use({ jour: "hier" })));
     await assertFails(setDoc(mine(USER), use({ sections: { "recette/yassa": { s: 1 } } })));
     await assertFails(setDoc(mine(USER), use({ plat: "yassa" })));
+    for (const bad of [{ s: -1 }, { s: 86401 }, { s: NaN }, { s: Infinity }, { s: "9" }, { v: 5001 }, { s: 1, plat: "yassa" }]) {
+      await assertFails(setDoc(mine(USER), use({ sections: { recette: bad } })));
+    }
+    for (const n of [3, 400, -30]) await assertFails(setDoc(mine(USER, dayIn(n)), use({ jour: dayIn(n) })));
+    await assertSucceeds(setDoc(mine(USER, dayIn(-3)), use({ jour: dayIn(-3) })));
+    await assertFails(setDoc(mine(USER), use({ expireLe: new Date(Date.now() + 200 * 86400000) })));
     await assertSucceeds(getDoc(mine(USER)));
     const everyone = (uid: string) => getDocs(query(collectionGroup(as(uid), "usage"), where("jour", ">=", day), orderBy("jour", "desc")));
     await assertSucceeds(everyone(ADMIN));
     for (const uid of [USER, SENEGAL]) await assertFails(everyone(uid));
+    await assertSucceeds(setDoc(doc(as(USER), "users", USER), { preferences: { mesureUsage: false } }, { merge: true }));
+    await assertFails(setDoc(mine(USER), use(), { merge: true }));
     await assertSucceeds(deleteDoc(mine(USER)));
   });
   it("F15 le profil alimentaire : complet accepté, types et tailles vérifiés", async () => {

@@ -68,7 +68,7 @@ class DayUse {
   factory DayUse.fromMap(String person, Map<String, dynamic> map) {
     final raw = map['sections'];
     // Written by phones: a wrong value counts for nothing instead of breaking the page.
-    int read(Object? value, int max) => value is num && value > 0 ? value.toInt().clamp(0, max) : 0;
+    int read(Object? value, int max) => value is num && value.isFinite && value > 0 ? value.clamp(0, max).toInt() : 0;
     return DayUse(
       person: person,
       day: map['jour'] is String ? map['jour'] as String : '',

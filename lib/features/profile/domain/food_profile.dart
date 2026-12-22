@@ -154,7 +154,8 @@ class FoodProfile {
         level: null,
         reminder: null,
         expiryAlerts: true,
-        usageStats: true,
+        // Not read means not agreed: nothing is measured until the answer is known.
+        usageStats: false,
         completed: false,
         known: false,
       );
@@ -263,7 +264,7 @@ class FoodProfile {
       level: CookingLevel.fromId(value['niveau']),
       reminder: minutes is num ? TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes.toInt() % 60) : null,
       expiryAlerts: value['alertesPeremption'] != false,
-      usageStats: value['mesureUsage'] != false,
+      usageStats: readable && (value['mesureUsage'] == null || value['mesureUsage'] == true),
       completed: value['complet'] == true,
     );
   }
