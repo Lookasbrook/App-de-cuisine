@@ -31,6 +31,9 @@ import 'package:app_cuisine/features/ingredients/data/ingredient_repository.dart
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/data/kitchen_repository.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:app_cuisine/features/stores/data/location.dart';
+import 'package:app_cuisine/features/stores/data/store_repository.dart';
+import 'package:app_cuisine/features/stores/domain/store.dart';
 import 'package:app_cuisine/features/suggestions/data/suggestion_repository.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
 import 'package:app_cuisine/features/recipe/data/recipe_repository.dart';
@@ -158,6 +161,9 @@ Widget testApp({
   FakeLists? lists,
   FakeReminders? reminders,
   FakeUsage? usage,
+  FakeLocation? location,
+  FakeStores? stores,
+  FakeMaps? maps,
   Lang? lang = Lang.fr,
   bool introSeen = true,
   List<Override> overrides = const [],
@@ -181,6 +187,9 @@ Widget testApp({
     listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     usageRepositoryProvider.overrideWithValue(usage ?? FakeUsage()),
+    phoneLocationProvider.overrideWithValue(location ?? FakeLocation()),
+    storeRepositoryProvider.overrideWithValue(stores ?? FakeStores()),
+    mapsAppProvider.overrideWithValue(maps ?? FakeMaps()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     introStoreProvider.overrideWithValue(MemoryIntroStore(seen: introSeen)),
     ...overrides,
@@ -539,6 +548,65 @@ class FakeAgent implements AgentRepository {
     ratings.add((id: questionId, right: right, correction: correction));
     pending.removeWhere((q) => q.id == questionId);
     _changes.add(null);
+  }
+}
+
+class FakeLocation implements PhoneLocation {
+  FakeLocation({this.now = LocationAccess.ask, this.answer = LocationAccess.granted, this.fails = false});
+
+  LocationAccess now;
+  LocationAccess answer;
+  bool fails;
+  int asked = 0;
+  int settings = 0;
+
+  @override
+  Future<LocationAccess> access() async => now;
+
+  @override
+  Future<LocationAccess> request() async {
+    asked++;
+    return now = answer;
+  }
+
+  @override
+  Future<Position> current() async => fails ? throw TimeoutException('gps') : (lat: 45.523456, lng: -73.581234);
+
+  @override
+  Future<void> openSettings() async => settings++;
+}
+
+class FakeStores implements StoreRepository {
+  FakeStores([this.stores = const []]);
+
+  final List<Store> stores;
+  Object? nextError;
+  final asked = <Position>[];
+
+  @override
+  Future<List<Store>> near(Position position) async {
+    asked.add(position);
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return [...stores];
+  }
+}
+
+class FakeMaps implements MapsApp {
+  final opened = <String>[];
+
+  @override
+  Future<bool> directions(Store store) async {
+    opened.add('vers ${store.name}');
+    return true;
+  }
+
+  @override
+  Future<bool> search(String words) async {
+    opened.add('cherche $words');
+    return true;
   }
 }
 

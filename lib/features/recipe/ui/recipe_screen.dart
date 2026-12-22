@@ -302,6 +302,17 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                           ],
                         ),
                       ),
+                    if (toBuy > 0)
+                      TextButton.icon(
+                        onPressed: () => context.push(
+                          '/ou-acheter?articles=${[
+                            for (final n in [...groups.specialty, ...groups.supermarket])
+                              if (!unsafeIds.contains(n.item.ingredientId)) n.item.ingredientId,
+                          ].join(',')}',
+                        ),
+                        icon: const Icon(Icons.place_outlined),
+                        label: Text(context.t('Où l’acheter', 'Where to buy')),
+                      ),
                     SectionTitle(context.t('Étapes', 'Steps')),
                     for (final (index, step) in recipe.etapes.indexed)
                       Padding(

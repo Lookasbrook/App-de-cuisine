@@ -41,7 +41,7 @@ export function database(): Firestore {
 
 export type Reason =
   | "non_connecte" | "role_requis" | "entree_invalide" | "introuvable"
-  | "quota_atteint" | "ia_indisponible" | "deja_traitee" | "agent_coupe";
+  | "quota_atteint" | "ia_indisponible" | "deja_traitee" | "agent_coupe" | "carte_indisponible";
 
 const CODES: Record<Reason, FunctionsErrorCode> = {
   non_connecte: "unauthenticated",
@@ -52,6 +52,7 @@ const CODES: Record<Reason, FunctionsErrorCode> = {
   ia_indisponible: "unavailable",
   deja_traitee: "failed-precondition",
   agent_coupe: "unavailable",
+  carte_indisponible: "unavailable",
 };
 
 /** The reason a function failed with, when it failed through fail(). */

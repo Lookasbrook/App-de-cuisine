@@ -139,6 +139,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           onPressed: () => context.push('/cuisines'),
           child: Text(context.t('Trouver un plat', 'Find a dish')),
         ),
+        const RestockSuggestions(),
       ],
     );
   }
@@ -174,6 +175,19 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 ),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: p.muted),
               ),
+              if (list.values.any((i) => !i.done))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(padding: const EdgeInsets.only(right: 12)),
+                    onPressed: () => context.push(
+                      '/ou-acheter?articles=${[for (final MapEntry(:key, :value) in list.entries)
+                        if (!value.done) key].join(',')}',
+                    ),
+                    icon: const Icon(Icons.place_outlined),
+                    label: Text(context.t('Où l’acheter', 'Where to buy')),
+                  ),
+                ),
               for (final aisle in Aisle.values)
                 if (byAisle[aisle] case final ids?) ...[
                   SectionTitle(
@@ -212,6 +226,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     ),
                   ),
                 ],
+              const RestockSuggestions(),
             ],
           ),
         ),
@@ -232,6 +247,63 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// What will soon run out of time in the kitchen: buy it again before it is missed. Nothing is added alone.
+class RestockSuggestions extends ConsumerWidget {
+  const RestockSuggestions({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(shoppingProvider).value ?? const <String, ShoppingItem>{};
+    final names = ref.watch(ingredientsByIdProvider).value ?? const <String, Ingredient>{};
+    final today = ref.watch(clockProvider)();
+    final soon = [
+      for (final entry in ref.watch(kitchenProvider).value?.useSoon(today) ?? const <MapEntry<String, PantryItem>>[])
+        if (!list.containsKey(entry.key) && names.containsKey(entry.key)) entry,
+    ];
+    if (soon.isEmpty) return const SizedBox.shrink();
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(context.t('À racheter bientôt', 'Buy again soon')),
+        for (final (index, MapEntry(:key, :value)) in soon.take(5).indexed) ...[
+          if (index > 0) const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: IngredientImage(key),
+            title: Text(names[key]!.nomIn(context.lang)),
+            subtitle: Text(switch (value.daysLeft(today)!) {
+              < 0 => context.t('Périmé dans ta cuisine', 'Expired in your kitchen'),
+              0 => context.t('Se perd aujourd’hui', 'Goes off today'),
+              1 => context.t('Se perd demain', 'Goes off tomorrow'),
+              final days => context.t('Se perd dans $days jours', 'Goes off in $days days'),
+            }, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.mangoInk)),
+            trailing: TextButton(
+              onPressed: () async {
+                ref.read(analyticsProvider).log('rachat_ajoute');
+                try {
+                  await ref
+                      .read(listsRepositoryProvider)
+                      .updateShopping(ref.read(currentUidProvider), set: {key: const ShoppingItem()});
+                } catch (error) {
+                  if (context.mounted) showMessage(context, failureText(context, error));
+                }
+              },
+              child: Text(
+                context.t('Ajouter', 'Add'),
+                semanticsLabel: context.t(
+                  'Ajouter ${names[key]!.nomIn(context.lang)}',
+                  'Add ${names[key]!.nomIn(context.lang)}',
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

@@ -93,6 +93,11 @@ class Failure implements Exception {
     "Cette cuisine n'est pas disponible.": 'This cuisine isn’t available.',
     'Cette cuisine existe déjà : choisis-la dans la liste.': 'This cuisine already exists: choose it from the list.',
     'Cuisine introuvable.': 'Cuisine not found.',
+    'La liste des magasins ne répond pas. Réessaie, ou cherche sur la carte de ton téléphone.':
+        'The shop list isn’t responding. Try again, or search on your phone’s map.',
+    "Tu as fait beaucoup de recherches aujourd'hui. Cherche sur la carte de ton téléphone, ou reviens demain.":
+        'You’ve searched a lot today. Search on your phone’s map, or come back tomorrow.',
+    'Position invalide.': 'Invalid position.',
     'Demande invalide.': 'Invalid request.',
     "Cette recette n'existe plus.": 'This recipe no longer exists.',
     'Champ invalide : question.': 'Your question must be 3 to 300 characters long.',

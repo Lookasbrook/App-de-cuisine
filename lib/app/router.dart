@@ -23,6 +23,7 @@ import '../features/agent/ui/agent_review_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
+import '../features/stores/ui/stores_screen.dart';
 import '../features/suggestions/ui/suggestions_screen.dart';
 import '../features/cuisine_choice/ui/cuisine_screen.dart';
 import '../features/cuisine_choice/ui/explore_screen.dart';
@@ -101,6 +102,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen()),
       GoRoute(path: '/credits', builder: (_, _) => const CreditsScreen()),
       GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
+      GoRoute(
+        path: '/ou-acheter',
+        builder: (_, state) => StoresScreen(
+          items: [
+            for (final id in (state.uri.queryParameters['articles'] ?? '').split(','))
+              if (id.isNotEmpty) id,
+          ],
+        ),
+      ),
       GoRoute(path: '/installation', builder: (_, _) => const SetupScreen()),
       GoRoute(
         path: '/ingredients',

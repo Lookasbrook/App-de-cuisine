@@ -38,7 +38,7 @@ enum Section {
     '/ma-cuisine' || '/installation' => kitchen,
     '/ingredients' => checklist,
     '/photo' => photo,
-    '/courses' => shopping,
+    '/courses' || '/ou-acheter' => shopping,
     '/bienvenue' => welcome,
     '/profil' || '/credits' => profile,
     _ => null,

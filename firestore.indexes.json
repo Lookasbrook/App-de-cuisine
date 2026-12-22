@@ -15,6 +15,8 @@
     { "collectionGroup": "usage", "fieldPath": "jour", "indexes": [
       { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" },
       { "order": "DESCENDING", "queryScope": "COLLECTION_GROUP" }] },
+    { "collectionGroup": "magasins", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
+    { "collectionGroup": "magasins", "fieldPath": "magasins", "indexes": [] },
     { "collectionGroup": "quotas", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
     { "collectionGroup": "questionsAgent", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
     { "collectionGroup": "notes", "fieldPath": "auteurId", "indexes": [

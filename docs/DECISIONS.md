@@ -87,3 +87,11 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Les suggestions se recalculent dès qu'une allergie, le régime, l'objectif ou la cuisine change | Avant, l'accueil pouvait garder un plat devenu interdit |
 | Prise de masse : estimation « environ X g de protéines », jamais de conseil médical | Quantités de démonstration, à valider par une cuisinière |
 | La langue se change seulement dans le Profil | Demande de Guy |
+
+## Position et magasins (22 décembre 2026)
+
+- Accord de Guy : `geolocator` et `url_launcher`. Position facultative, demandée seulement au toucher de « Utiliser ma position », jamais au démarrage ni en arrière-plan.
+- Android : position approximative seulement (`ACCESS_COARSE_LOCATION`). iPhone : « pendant l'utilisation » ; construire avec `BYPASS_PERMISSION_LOCATION_ALWAYS=1` pour que le paquet ne réclame pas la position permanente.
+- Sans position, tout marche : « Chercher sur la carte » ouvre l'app de cartes avec les bons mots.
+- « À racheter bientôt » (Courses) vient des dates de la cuisine de la personne ; rien n'est ajouté sans un toucher.
+- Le stock n'est jamais promis : aucune source gratuite ne le donne, et l'écran le dit.

@@ -182,3 +182,16 @@ Limites connues : un jeton déjà émis reste valable jusqu'à une heure après 
 ## `purgerPhotos`
 
 Tâche planifiée, chaque heure. Supprime les fichiers de `photos/` créés il y a plus de 23 h, pour tenir la promesse de 24 h.
+
+## `trouverMagasins`
+
+Magasins d'alimentation autour d'une position arrondie. Source : OpenStreetMap (service Overpass), gratuit, sans clé. Aucune IA.
+
+- Entrée : `{ lat, lng }`. L'app arrondit au centième de degré (environ 1 km) avant l'envoi ; la fonction arrondit de nouveau.
+- Sortie : `{ magasins: [{ id, nom, type, monde, lat, lng, adresse }] }`, 60 au plus. `type` : `supermarche`, `epicerie`, `boucherie`, `poissonnerie`, `primeur`. `monde` : épicerie de produits d'ailleurs, d'après son nom ou sa fiche ; c'est une supposition, pas un inventaire.
+- Rayon de 4 km, puis 20 km s'il y a moins de 4 magasins.
+- Mémoire `magasins/{lat_lng}` par kilomètre carré, 14 jours, partagée, sans aucun lien avec la personne. Personne ne la lit directement (règle par défaut : refusé).
+- Limite : 40 recherches par personne et par jour, à part de l'IA.
+- Erreurs : `non_connecte`, `entree_invalide`, `quota_atteint`, `carte_indisponible` (l'app propose alors la carte du téléphone). Une ancienne liste est rendue si le service est en panne.
+- Obligation de la licence ODbL : « © contributeurs OpenStreetMap » affiché sous la liste.
+- Le service public Overpass convient au développement et à une petite bêta. Avant un vrai lancement : héberger une copie ou prendre un fournisseur.

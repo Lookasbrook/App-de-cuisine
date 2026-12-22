@@ -54,6 +54,8 @@ dependencies:
   flutter_tts: ^4.2.5
   speech_to_text: ^7.5.0
   firebase_app_check: ^0.5.3
+  geolocator: ^14.0.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

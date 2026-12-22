@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Pour reconnaître les aliments de ta cuisine. La photo est supprimée après l'analyse.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Pour montrer les magasins près de toi. Ta position est arrondie à environ 1 km et n'est pas gardée avec ton compte.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Pour poser tes questions à l'assistant et dicter une recette à la voix.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

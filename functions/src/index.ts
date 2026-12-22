@@ -8,3 +8,4 @@ export { purgerPhotos } from "./purgerPhotos.js";
 export { structurerRecette } from "./structurerRecette.js";
 export { traiterCandidature } from "./traiterCandidature.js";
 export { supprimerCompte } from "./supprimerCompte.js";
+export { trouverMagasins } from "./trouverMagasins.js";

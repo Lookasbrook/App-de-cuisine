@@ -8,6 +8,12 @@ import { PROJECT } from "./setup.js";
 
 const apps: FirebaseApp[] = [];
 
+/** Asked from our own hub: a fixed port once sent these calls to another emulator running on the same computer. */
+async function functionsPort(): Promise<number> {
+  const running = (await (await fetch(`http://${process.env.FIREBASE_EMULATOR_HUB}/emulators`)).json()) as { functions: { port: number } };
+  return running.functions.port;
+}
+
 /** A real client (rules apply), signed in with a demo account, or a visitor when `email` is null. */
 export async function session(email: string | null) {
   const app = initializeApp({ projectId: PROJECT, apiKey: "demo" }, `app-${apps.length}`);
@@ -19,7 +25,7 @@ export async function session(email: string | null) {
   const [host, port] = process.env.FIRESTORE_EMULATOR_HOST!.split(":");
   connectFirestoreEmulator(store, host!, Number(port));
   const functions = getFunctions(app, REGION);
-  connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+  connectFunctionsEmulator(functions, "127.0.0.1", await functionsPort());
   return { store, call: (name: string, data: unknown) => httpsCallable(functions, name)(data).then((r) => r.data) };
 }
 
