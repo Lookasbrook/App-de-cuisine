@@ -7,12 +7,21 @@ enum AppEnv { emulator, dev, prod }
 /// Build-time configuration, passed with `--dart-define-from-file`.
 /// Without it the app only ever talks to the local emulators.
 class AppConfig {
-  const AppConfig({required this.env, required this.options, this.googleClientIdIos, this.googleClientIdWeb});
+  const AppConfig({
+    required this.env,
+    required this.options,
+    this.googleClientIdIos,
+    this.googleClientIdWeb,
+    this.appCheckDebugToken,
+  });
 
   final AppEnv env;
   final FirebaseOptions options;
   final String? googleClientIdIos;
   final String? googleClientIdWeb;
+
+  /// Proves a hand-installed dev build to App Check, which otherwise only trusts builds from the stores.
+  final String? appCheckDebugToken;
 
   bool get isEmulator => env == AppEnv.emulator;
 
@@ -42,6 +51,7 @@ class AppConfig {
     'FIREBASE_APP_ID_WEB': String.fromEnvironment('FIREBASE_APP_ID_WEB'),
     'GOOGLE_CLIENT_ID_IOS': String.fromEnvironment('GOOGLE_CLIENT_ID_IOS'),
     'GOOGLE_CLIENT_ID_WEB': String.fromEnvironment('GOOGLE_CLIENT_ID_WEB'),
+    'APP_CHECK_DEBUG_TOKEN': String.fromEnvironment('APP_CHECK_DEBUG_TOKEN'),
   };
 
   factory AppConfig.fromEnvironment() => AppConfig.parse(
@@ -89,6 +99,11 @@ class AppConfig {
 
     String? optional(String key) => read(key).isEmpty ? null : read(key);
 
+    // Anyone can read a value out of a published app: this one would open the door App Check closes.
+    if (env == AppEnv.prod && read('APP_CHECK_DEBUG_TOKEN').isNotEmpty) {
+      throw StateError('APP_CHECK_DEBUG_TOKEN est réservé au développement : retire-le de la configuration prod.');
+    }
+
     return AppConfig(
       env: env,
       options: FirebaseOptions(
@@ -102,6 +117,7 @@ class AppConfig {
       ),
       googleClientIdIos: optional('GOOGLE_CLIENT_ID_IOS'),
       googleClientIdWeb: optional('GOOGLE_CLIENT_ID_WEB'),
+      appCheckDebugToken: optional('APP_CHECK_DEBUG_TOKEN'),
     );
   }
 }

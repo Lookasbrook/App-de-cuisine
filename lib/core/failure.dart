@@ -26,6 +26,14 @@ class Failure implements Exception {
       final reason = details is Map ? details['raison'] as String? : null;
       // Our functions always send a reason with a readable message; anything else is technical.
       if (reason != null) return Failure(error.message ?? _generic, reason: reason, en: serverEnglish[error.message]);
+      // Refused before our code runs: App Check did not recognise the app, or the session is no longer valid.
+      if (error.code == 'unauthenticated') {
+        return const Failure(
+          'L’app n’a pas pu être vérifiée. Ferme-la, rouvre-la, puis réessaie.',
+          en: 'The app couldn’t be verified. Close it, open it again, then try again.',
+          reason: 'app_non_verifiee',
+        );
+      }
       return const Failure(
         'Le service ne répond pas. Vérifie ta connexion et réessaie.',
         en: 'The service isn’t responding. Check your connection and try again.',

@@ -1,7 +1,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { parseInlineImage } from "./analyserPhoto.js";
-import { REGION, asObject, database, fail, requireUid } from "./common.js";
+import { CALLABLE, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { COOKING_FUNCTIONS, ZONES, isOneOf, loadAppliances, strings, type Appliance, type Zone } from "./model.js";
@@ -291,7 +291,7 @@ export async function assistantTurn(deps: Deps, uid: string, data: unknown): Pro
 }
 
 export const assistantCuisine = onCall(
-  { region: REGION, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
+  { ...CALLABLE, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
   (request) => {
     const uid = requireUid(request);
     return assistantTurn({ db: database(), bucket: photoBucket, ai: aiProvider }, uid, request.data);

@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asObject, database, fail, requireUid } from "./common.js";
+import { CALLABLE, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { loadIngredients, type Ingredient, type Zone } from "./model.js";
@@ -91,7 +91,7 @@ export async function analysePhoto(
 }
 
 export const analyserPhoto = onCall(
-  { region: REGION, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
+  { ...CALLABLE, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
   async (request) => {
     const uid = requireUid(request);
     // Sent when the photo screen opens, so that the server is awake by the time the photo is taken.

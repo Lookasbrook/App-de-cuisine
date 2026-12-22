@@ -1,7 +1,7 @@
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, database, defaultApp, requireUid } from "./common.js";
+import { CALLABLE, database, defaultApp, requireUid } from "./common.js";
 import { photoBucket, type Bucket } from "./photos.js";
 
 export interface DeleteAccountDeps {
@@ -43,8 +43,17 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
   return { supprime: true };
 }
 
-export const supprimerCompte = onCall({ region: REGION, maxInstances: 5 }, (request) =>
+/** A second try, after an answer lost on the way, finds the login already gone: that is a success. */
+export async function deleteLogin(uid: string): Promise<void> {
+  try {
+    await getAuth(defaultApp()).deleteUser(uid);
+  } catch (error) {
+    if ((error as { code?: string }).code !== "auth/user-not-found") throw error;
+  }
+}
+
+export const supprimerCompte = onCall({ ...CALLABLE, maxInstances: 5 }, (request) =>
   deleteAccount(
-    { db: database(), bucket: photoBucket, deleteLogin: (uid) => getAuth(defaultApp()).deleteUser(uid) },
+    { db: database(), bucket: photoBucket, deleteLogin },
     requireUid(request),
   ));

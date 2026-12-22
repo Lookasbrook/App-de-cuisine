@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, addDays, asObject, asText, database, requireUid } from "./common.js";
+import { CALLABLE, addDays, asObject, asText, database, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import type { ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
@@ -167,7 +167,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
 }
 
 export const discuterAvecRibo = onCall(
-  { region: REGION, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
+  { ...CALLABLE, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
   async (request) => {
     const uid = requireUid(request);
     if (asObject(request.data).reveil === true) return { message: "", avis: "", plats: [], actions: [], suggestions: [], demo: usesDemoAi() };

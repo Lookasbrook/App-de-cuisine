@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
 import { aiProvider, aiSecrets } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import {
@@ -117,7 +117,7 @@ export async function structureRecipe(
 }
 
 export const structurerRecette = onCall(
-  { region: REGION, secrets: aiSecrets, timeoutSeconds: 90, maxInstances: 5 },
+  { ...CALLABLE, secrets: aiSecrets, timeoutSeconds: 90, maxInstances: 5 },
   (request) => {
     const uid = requireUid(request);
     return structureRecipe({ db: database(), ai: aiProvider }, uid, request.data);

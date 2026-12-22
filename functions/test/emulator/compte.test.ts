@@ -1,7 +1,8 @@
+import { getAuth } from "firebase-admin/auth";
 import { getStorage } from "firebase-admin/storage";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { seedDatabase, seedDemoUsers } from "../../src/seed.js";
-import { deleteAccount } from "../../src/supprimerCompte.js";
+import { deleteAccount, deleteLogin } from "../../src/supprimerCompte.js";
 import { closeSessions } from "./session.js";
 import { BUCKET, adminDb, clearFirestore } from "./setup.js";
 
@@ -54,5 +55,10 @@ describe("supprimerCompte", () => {
     const deletedLogins: string[] = [];
     await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, "nouveau-venu");
     expect(deletedLogins).toEqual(["nouveau-venu"]);
+  });
+  it("supprimer deux fois réussit : la réponse a pu se perdre la première fois", async () => {
+    const { uid } = await getAuth().createUser({});
+    await deleteLogin(uid);
+    await expect(deleteLogin(uid)).resolves.toBeUndefined();
   });
 });

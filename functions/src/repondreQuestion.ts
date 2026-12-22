@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asId, asObject, asText, database, fail, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, asText, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { isOneOf, loadIngredients, parseEatingProfile, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
@@ -192,7 +192,7 @@ export async function askQuestion(deps: Deps, uid: string, data: unknown): Promi
 }
 
 export const repondreQuestion = onCall(
-  { region: REGION, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
+  { ...CALLABLE, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
   async (request) => ({
     ...(await askQuestion({ db: database(), ai: aiProvider }, requireUid(request), request.data)),
     // Shown in the app as « réponse de démonstration », so nobody mistakes it for the real assistant.

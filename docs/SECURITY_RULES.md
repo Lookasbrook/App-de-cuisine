@@ -32,6 +32,6 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 
 - **Contenu des listes d'une recette.** Les règles ne peuvent pas parcourir une liste : elles vérifient sa taille, pas chaque élément. L'éditeur valide avant l'envoi et `proposerPlats` ignore une fiche malformée. Seule une personne ressource peut écrire ici.
 - **Contenu de `articles`.** L'utilisateur ne peut nuire qu'à lui-même ; le serveur ignore tout id hors liste.
-- **App Check** n'est pas activé : il demande une configuration dans la console et chez Apple. Sans lui, un script muni d'un compte peut appeler les fonctions, dans la limite des quotas par jour et du plafond commun, et aussi envoyer des signalements en série : les règles ne savent pas compter. À activer avant la bêta publique.
+- **App Check** est exigé par les 9 fonctions appelables (`CALLABLE` dans `functions/src/common.ts`), sauf dans l'émulateur. Un script muni d'un compte est refusé avant que notre code tourne. Firestore ne l'exige pas encore : ses règles le protègent. Installation et passage en production : `docs/APP_CHECK.md`.
 - **Nom affiché** : une personne ressource choisit le nom de son profil. Risque faible, compte accepté à la main.
 - **`cuisines.ressourcesIds`** montre des uid à tout compte connecté. Un uid seul ne donne aucun accès.

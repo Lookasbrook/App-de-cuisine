@@ -4,6 +4,12 @@ import { HttpsError, type CallableRequest, type FunctionsErrorCode } from "fireb
 
 export const REGION = "northamerica-northeast1";
 
+/**
+ * Every function the app calls. App Check refuses calls that do not come from our app, before any of our code runs.
+ * The emulator has no App Check server, so it is off there and only there.
+ */
+export const CALLABLE = { region: REGION, enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" } as const;
+
 /** `app-cuisine-dev-4c96`: development. Anything else, production included, is treated as real. */
 export function isDevProject(projectId: string): boolean {
   return /-dev(-|$)/.test(projectId);

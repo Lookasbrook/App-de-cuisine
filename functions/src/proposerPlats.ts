@@ -1,7 +1,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asId, asObject, database, fail, montrealDay, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, database, fail, montrealDay, requireUid } from "./common.js";
 import { loadAppliances, loadIngredients, parseEatingProfile, parsePantry, parseRecipe, strings, unsafeFor, type Appliance, type EatingProfile, type Ingredient, type Recipe } from "./model.js";
 import { rankRecipes, type ScoringContext, type Suggestion } from "./score.js";
 
@@ -95,7 +95,7 @@ export async function suggestDishes(
   return { plats: withRemovals(table, rankRecipes(recipes, context, 1)), aucuneRecettePourCuisine: cuisineId !== null, ecartes };
 }
 
-export const proposerPlats = onCall({ region: REGION, maxInstances: 10 }, async (request) => {
+export const proposerPlats = onCall({ ...CALLABLE, maxInstances: 10 }, async (request) => {
   const uid = requireUid(request);
   const { cuisineId } = asObject(request.data);
   return suggestDishes(database(), uid, cuisineId == null ? null : asId(cuisineId, "cuisineId"));

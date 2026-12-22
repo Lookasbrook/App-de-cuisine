@@ -32,6 +32,15 @@ void main() {
     expect(config.options.projectId, 'p');
   });
 
+  test('le jeton de test App Check est refusé en production', () {
+    const token = {'APP_CHECK_DEBUG_TOKEN': 't'};
+    expect(AppConfig.parse({...full, ...token}, platform: 'IOS', isRelease: false).appCheckDebugToken, 't');
+    expect(
+      () => AppConfig.parse({...full, ...token, 'APP_ENV': 'prod'}, platform: 'IOS', isRelease: true),
+      throwsStateError,
+    );
+  });
+
   test('nomme la clé manquante', () {
     expect(
       () => AppConfig.parse(full, platform: 'ANDROID', isRelease: false),

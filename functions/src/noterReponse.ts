@@ -1,6 +1,6 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
 
 const VERDICTS = ["juste", "a_corriger"] as const;
 type Verdict = (typeof VERDICTS)[number];
@@ -66,6 +66,6 @@ export async function rateAnswer(db: Firestore, uid: string, data: unknown): Pro
 }
 
 export const noterReponse = onCall(
-  { region: REGION, timeoutSeconds: 30, maxInstances: 10 },
+  { ...CALLABLE, timeoutSeconds: 30, maxInstances: 10 },
   (request) => rateAnswer(database(), requireUid(request), request.data),
 );

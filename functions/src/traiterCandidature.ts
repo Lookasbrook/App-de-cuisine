@@ -1,6 +1,6 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, asText, database, fail, readRoles, requireUid } from "./common.js";
 import { normalize } from "./assistantCuisine.js";
 
 export interface ApplicationResult {
@@ -43,7 +43,7 @@ export async function processApplication(db: Firestore, uid: string, data: unkno
   });
 }
 
-export const traiterCandidature = onCall({ region: REGION }, (request) => {
+export const traiterCandidature = onCall({ ...CALLABLE }, (request) => {
   const uid = requireUid(request);
   return processApplication(database(), uid, request.data);
 });
