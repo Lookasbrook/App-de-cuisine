@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,9 +17,6 @@ abstract interface class PhotoRepository {
 
   /// Sends the photo with the request itself: one round trip, and it is never stored anywhere.
   Future<Detection> analyse(Photo photo);
-
-  /// Only for the kitchen set-up assistant, which reads the photo from storage then deletes it.
-  Future<String> upload(String uid, Photo photo);
 
   /// Wakes the server while the person aims, so that the answer comes fast.
   Future<void> wake();
@@ -62,14 +58,6 @@ class FunctionsPhotoRepository implements PhotoRepository {
       ignored: readInt(data['ignores']),
       demo: data['demo'] == true,
     );
-  }
-
-  @override
-  Future<String> upload(String uid, Photo photo) async {
-    final path = 'photos/$uid/${DateTime.now().microsecondsSinceEpoch}.${photo.extension}';
-    final data = Uint8List.fromList(photo.bytes);
-    await FirebaseStorage.instance.ref(path).putData(data, SettableMetadata(contentType: photo.contentType));
-    return path;
   }
 
   @override

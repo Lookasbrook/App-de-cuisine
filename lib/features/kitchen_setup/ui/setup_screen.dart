@@ -136,8 +136,7 @@ class _ChatState extends ConsumerState<_Chat> {
       final photo = await repository.pick(camera: true);
       if (photo == null || !mounted) return;
       setState(() => _busy = true);
-      final path = await repository.upload(ref.read(currentUidProvider), photo);
-      if (mounted) await _answer(AssistantAnswer(photoPath: path), context.t('Photo envoyée', 'Photo sent'));
+      await _answer(AssistantAnswer(photo: photo.bytes), context.t('Photo envoyée', 'Photo sent'));
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);

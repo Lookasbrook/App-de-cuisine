@@ -82,9 +82,11 @@ Consigne : `answerQuestionPrompt(langue)` dans `functions/src/prompts/index.ts`.
 
 **Comment l'agent progresse** : il n'est jamais réentraîné. Chaque correction d'une cuisinière devient une note lue à chaque question suivante sur cette recette, et chaque réponse notée devient un cas de test. Avant de changer une consigne ou le modèle, `npm run tests-agent` doit réussir.
 
-## `discuter` : la conversation avec Ribo
+## `discuter` : la recherche de plats
 
-Texte complet : `chatPrompt` dans `functions/src/prompts/index.ts`. Ribo ne propose que des plats de la liste reçue, n'invente rien, prépare des actions sans jamais dire « c'est fait », ne donne aucun conseil médical. `parseReply` (`discuterAvecRibo.ts`) jette tout ce qui sort des listes fermées.
+Texte complet : `chatPrompt` dans `functions/src/prompts/index.ts`. La recherche ne propose que des plats de la liste reçue, n'invente rien, prépare des actions sans jamais dire « c'est fait », ne donne aucun conseil médical. `parseReply` (`discuterAvecRibo.ts`) jette tout ce qui sort des listes fermées et remplace un message qui contiendrait des quantités ou des étapes : seule une fiche validée en donne.
+
+**Avant de changer cette consigne ou le modèle** : `npm run tests-recherche` (13 questions, dont des pièges). Gratuit avec l'IA de démonstration ; avec Gemini, `GEMINI_API_KEY=… RECHERCHE_GEMINI=oui npm run tests-recherche` (environ 13 appels payants, sur les données de l'émulateur).
 
 Sans clé Gemini, `functions/src/ia/demoChat.ts` répond avec des règles simples ; l'app affiche « Mode démonstration ».
 

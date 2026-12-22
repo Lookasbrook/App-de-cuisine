@@ -1,12 +1,13 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
+import { parseInlineImage } from "./analyserPhoto.js";
 import { REGION, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { COOKING_FUNCTIONS, ZONES, isOneOf, loadAppliances, strings, type Appliance, type Zone } from "./model.js";
 import { photoBucket, requireOwnPhoto, withPhoto, type Bucket } from "./photos.js";
 import { interpretAnswerPrompt, recognizeAppliancePrompt } from "./prompts/index.js";
-import { consumeQuota } from "./quota.js";
+import { withQuota } from "./quota.js";
 
 const STEPS = [
   "debut", "type_cuisine", "equipement", "autre_appareil", "confirmer_appareil",
@@ -216,29 +217,27 @@ export async function assistantTurn(deps: Deps, uid: string, data: unknown): Pro
 
   if (step === "autre_appareil" && selected.length === 0) {
     const photoPath = answer.photoPath == null ? null : requireOwnPhoto(answer.photoPath, uid);
-    if (!text && !photoPath) return again(t("Il me faut un nom ou une photo.", "I need a name or a photo."));
+    const inline = answer.image == null ? undefined : parseInlineImage(answer.image);
+    if (!text && !photoPath && !inline) return again(t("Il me faut un nom ou une photo.", "I need a name or a photo."));
     const known = catalogue.find((a) => [a.nom, a.nom_en].some((n) => n !== undefined && normalize(n) === normalize(text)));
-    if (known && !photoPath) return ask("confirmer_appareil", installation, catalogue, known, lang);
-    const recognize = async (image?: { mimeType: string; base64: string }) => {
-      await consumeQuota(deps.db, uid, "assistantCuisine");
-      return askAi(
+    if (known && !photoPath && !inline) return ask("confirmer_appareil", installation, catalogue, known, lang);
+    const recognize = (image?: { mimeType: string; base64: string }) => withQuota(deps.db, uid, "assistantCuisine", () =>
+      askAi(
         deps.ai(),
         {
           task: "reconnaitre_appareil", instructions: recognizeAppliancePrompt(catalogue), schema: APPLIANCE_SCHEMA,
           ...(text ? { content: text } : {}), ...(image ? { image } : {}),
         },
         (value) => parseAppliance(value, catalogue),
-      );
-    };
-    const appliance = photoPath ? await withPhoto(deps.bucket(), photoPath, recognize) : await recognize();
+      ));
+    const appliance = photoPath ? await withPhoto(deps.bucket(), photoPath, recognize) : await recognize(inline);
     return appliance ? ask("confirmer_appareil", installation, catalogue, appliance, lang) : again(t("Je n'ai pas reconnu d'appareil de cuisine.", "I didn't recognize a kitchen appliance."));
   }
 
   if (selected.length === 0 && text) {
     selected = matchLabels(text, question.choix);
     if (selected.length === 0) {
-      await consumeQuota(deps.db, uid, "assistantCuisine");
-      selected = await askAi(
+      selected = await withQuota(deps.db, uid, "assistantCuisine", () => askAi(
         deps.ai(),
         {
           task: "interpreter_reponse", instructions: interpretAnswerPrompt(question.message, question.choix),
@@ -246,7 +245,7 @@ export async function assistantTurn(deps: Deps, uid: string, data: unknown): Pro
           schema: { type: "object", properties: { ids: { type: "array", items: { type: "string", enum: [...allowed] } } }, required: ["ids"] },
         },
         (value) => strings((value as { ids?: unknown }).ids).filter((id) => allowed.has(id)),
-      );
+      ));
     }
   }
   if (selected.length === 0) return again(text ? t("Je n'ai pas compris.", "I didn't understand.") : t("Choisis une réponse.", "Choose an answer."));

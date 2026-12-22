@@ -25,7 +25,7 @@ class Failure implements Exception {
       final details = error.details;
       final reason = details is Map ? details['raison'] as String? : null;
       // Our functions always send a reason with a readable message; anything else is technical.
-      if (reason != null) return Failure(error.message ?? _generic, reason: reason, en: _serverEn[error.message]);
+      if (reason != null) return Failure(error.message ?? _generic, reason: reason, en: serverEnglish[error.message]);
       return const Failure(
         'Le service ne répond pas. Vérifie ta connexion et réessaie.',
         en: 'The service isn’t responding. Check your connection and try again.',
@@ -51,15 +51,26 @@ class Failure implements Exception {
   }
 
   /// English for the messages our functions write in French (functions/src). Others fall back to French.
-  static const _serverEn = {
+  static const serverEnglish = {
     "L'assistant fait une pause. La recette reste complète : suis les étapes.":
         'The assistant is taking a break. The recipe is complete: follow the steps.',
+    'La lecture de photo fait une pause. Coche tes ingrédients dans la liste.':
+        'Photo reading is taking a break. Check your ingredients in the list.',
+    "L'aide à la rédaction fait une pause. Remplis la fiche à la main.":
+        'Writing help is taking a break. Fill in the recipe by hand.',
+    'La reconnaissance fait une pause. Choisis une réponse proposée.':
+        'Recognition is taking a break. Pick one of the answers.',
+    'La recherche fait une pause. Tu peux toujours explorer les plats.':
+        'Search is taking a break. You can still explore the dishes.',
+    'Photo illisible. Reprends-la.': 'The photo can’t be read. Take it again.',
+    "Ce format d'image n'est pas pris en charge.": 'This image format isn’t supported.',
+    'Champ invalide : message.': 'Your search must be 1 to 500 characters long.',
     'Cette candidature est déjà traitée.': 'This application has already been handled.',
     'Décision invalide.': 'Invalid decision.',
     'Étape inconnue.': 'Unknown step.',
     'Verdict inconnu.': 'Unknown verdict.',
-    "Je n'ai pas réussi à lire la réponse. Réessaie, ou continue sans l'assistant.":
-        'I couldn’t read the answer. Try again, or continue without the assistant.',
+    "La réponse est illisible. Réessaie, ou continue sans l'assistant.":
+        'The answer can’t be read. Try again, or continue without the assistant.',
     "L'assistant ne répond pas en ce moment. Réessaie, ou continue sans lui.":
         'The assistant isn’t answering right now. Try again, or continue without it.',
     'Candidature introuvable.': 'Application not found.',

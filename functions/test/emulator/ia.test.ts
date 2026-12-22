@@ -158,6 +158,11 @@ describe("assistantCuisine", () => {
     expect((await bucket.file(path).exists())[0]).toBe(false);
     await expect(call("photos/autre/x.jpg")).rejects.toMatchObject({ code: "permission-denied" });
   });
+  it("appareil par photo envoyée avec l'appel : rien n'est stocké", async () => {
+    const reply = await assistantTurn({ db, bucket: () => { throw new Error("stockage interdit"); }, ai: () => new FakeProvider() }, USER,
+      { etape: "autre_appareil", reponse: { image: `/9j/${"A".repeat(40)}` }, installation: {} });
+    expect(reply.etape).toBe("confirmer_appareil");
+  });
   it("un appareil du catalogue écrit au clavier n'appelle pas l'IA", async () => {
     const ai = new FakeProvider();
     const reply = await assistantTurn({ db, bucket: () => bucket, ai: () => ai }, USER, { etape: "autre_appareil", reponse: { texte: "air Fryer" }, installation: {} });

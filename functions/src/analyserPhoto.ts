@@ -6,7 +6,7 @@ import { askAi, type AiProvider } from "./ia/provider.js";
 import { loadIngredients, type Ingredient, type Zone } from "./model.js";
 import { photoBucket, requireOwnPhoto, withPhoto, type Bucket } from "./photos.js";
 import { PROMPT_VERSION, analysePhotoPrompt } from "./prompts/index.js";
-import { consumeQuota } from "./quota.js";
+import { withQuota } from "./quota.js";
 
 const MIN_CONFIDENCE = 0.3;
 
@@ -72,9 +72,9 @@ export async function analysePhoto(
   deps: { db: Firestore; bucket: () => Bucket; ai: () => AiProvider }, uid: string, data: unknown,
 ): Promise<PhotoResult> {
   const input = asObject(data);
-  const analyse = async (image: { mimeType: string; base64: string }) => {
+  const analyse = (image: { mimeType: string; base64: string }) => withQuota(deps.db, uid, "analyserPhoto", async () => {
     const started = Date.now();
-    const [, list] = await Promise.all([consumeQuota(deps.db, uid, "analyserPhoto"), loadIngredients(deps.db)]);
+    const list = await loadIngredients(deps.db);
     const result = await askAi(
       deps.ai(),
       { task: "analyse_photo", instructions: analysePhotoPrompt(list.values()), image, schema: PHOTO_SCHEMA },
@@ -84,7 +84,7 @@ export async function analysePhoto(
       version: PROMPT_VERSION, ms: Date.now() - started, trouves: result.ingredients.length, ignores: result.ignores,
     });
     return result;
-  };
+  });
   if (input.image !== undefined) return analyse(parseInlineImage(input.image));
   // Older versions of the app upload to Storage first.
   return withPhoto(deps.bucket(), requireOwnPhoto(input.photoPath, uid), analyse);

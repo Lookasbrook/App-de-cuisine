@@ -127,6 +127,41 @@ void main() {
     expect(find.text('Il n’y a rien à ajouter ici.'), findsOneWidget, reason: 'l’avis reste hors du message');
   });
 
+  testWidgets('une allergie confirmée retire les plats choisis avant elle, et reste confirmée', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'allergique aux arachides',
+      RiboReply(
+        message: 'À confirmer.',
+        dishes: [
+          DishSuggestion.fromMap(const {
+            'recetteId': 'mafe-boeuf',
+            'titre': 'Mafé de bœuf',
+            'cuisineId': 'senegal',
+            'temps': 90,
+          }),
+        ],
+        actions: const [
+          RiboAction(RiboActionKind.allergy, ids: ['arachides']),
+        ],
+      ),
+    );
+    expect(find.text('Mafé de bœuf'), findsOneWidget);
+    await tapText(tester, 'Ajouter à mes allergies');
+    expect(find.text('Mafé de bœuf'), findsNothing);
+    expect(find.text('Ajouté à tes allergies'), findsOneWidget);
+  });
+
+  test('« avec ça » : seulement les ingrédients d’une photo', () {
+    const actions = [
+      RiboAction(RiboActionKind.stock, ids: ['tomate']),
+      RiboAction(RiboActionKind.buy, ids: ['ail']),
+    ];
+    expect(const RiboReply(message: 'a', actions: actions, fromPhoto: true).seen, ['tomate']);
+    expect(const RiboReply(message: 'a', actions: actions).seen, isEmpty);
+  });
+
   testWidgets('un plat proposé ouvre sa fiche', (tester) async {
     await show(tester);
     await say(

@@ -4,14 +4,19 @@
  */
 export interface ChatDish {
   id: string; titre: string; cuisineId: string; temps: number; faisabilite: number; manquants: string[]; proteines: number; ingredients: string[];
+  /** Cooking functions this person's kitchen lacks. */
+  appareilsManquants?: string[];
 }
 export interface ChatContent {
   message: string;
   langue: "fr" | "en";
-  historique: { role: "moi" | "ribo"; texte: string }[];
+  /** `plats` and `ingredients`: what was shown with that answer. */
+  historique: { role: "moi" | "ribo"; texte: string; plats?: string[]; ingredients?: string[] }[];
   /** Best first for this person. */
   plats: ChatDish[];
   frigo: string[];
+  /** Part of `frigo` that expires within three days. */
+  aUtiliserVite?: string[];
   cuisines: { id: string; noms: string[] }[];
   objectif: string;
   liste: { id: string; noms: string[] }[];
@@ -71,13 +76,20 @@ const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
   { noms: ["farine", "flour"], ids: ["farine_ble"] },
 ];
 
-export function demoChat(data: ChatContent): Answer {
+export function demoChat(asked: ChatContent): Answer {
+  // « Une autre idée » : not the dishes already shown.
+  const shown = new Set(asked.historique.flatMap((m) => m.plats ?? []));
+  const others = asked.plats.filter((p) => !shown.has(p.id));
+  const data = / (autre|other|another) /.test(simple(asked.message)) && others.length > 0 ? { ...asked, plats: others } : asked;
   const t = (fr: string, en: string) => (data.langue === "en" ? en : fr);
   const said = simple(data.message);
   const says = (pattern: RegExp) => pattern.test(said);
   const known = new Set(data.liste.map((i) => i.id));
   const families = new Map(FAMILIES.map((f) => [`famille:${f.noms[0]}`, { ...f, ids: f.ids.filter((id) => known.has(id)) }]).filter(([, f]) => (f as { ids: string[] }).ids.length > 0) as [string, { noms: [string, string]; ids: string[] }][]);
-  const mentions = named(data.message, [...data.liste, ...[...families].map(([id, f]) => ({ id, noms: [...f.noms] }))]);
+  const written = named(data.message, [...data.liste, ...[...families].map(([id, f]) => ({ id, noms: [...f.noms] }))]);
+  // « Avec ça » : what the last photo showed.
+  const seen = says(/ (avec (tout )?ca|with (thi|that|these|those|it)) /) ? asked.historique.findLast((m) => m.ingredients)?.ingredients ?? [] : [];
+  const mentions = written.length > 0 ? written : seen;
   /** One ingredient per word said: what goes into the kitchen or the list. */
   const ids = [...new Set(mentions.map((m) => families.get(m)?.ids[0] ?? m))];
   /** Every ingredient the words cover: what to look for, or to leave out. */
@@ -89,7 +101,7 @@ export function demoChat(data: ChatContent): Answer {
   });
   const label = new Map(data.liste.map((i) => [i.id, (data.langue === "en" ? i.noms[1] ?? i.noms[0] : i.noms[0])!.toLowerCase()]));
   const names = (list: string[]) => list.map((id) => label.get(id) ?? id).join(", ");
-  const saidNames = mentions.map((m) => { const f = families.get(m); return f ? f.noms[data.langue === "en" ? 1 : 0] : names([m]); }).join(", ");
+  const saidNames = mentions.slice(0, 6).map((m) => { const f = families.get(m); return f ? f.noms[data.langue === "en" ? 1 : 0] : names([m]); }).join(", ");
   const top = (list: ChatDish[]) => list.slice(0, 3).map((p) => p.id);
   const answer = (message: string, more: Partial<Answer> = {}): Answer => ({ message, plats: [], actions: [], suggestions: [], ...more });
   const ideas = [t("Un plat rapide", "Something quick"), t("Avec ce que j’ai", "With what I have"), t("Riche en protéines", "High in protein")];
@@ -134,6 +146,14 @@ export function demoChat(data: ChatContent): Answer {
         : t("Pas encore de plat validé qui te convienne.", "No checked dish suits you yet."),
       { plats: top(rich), actions: data.objectif === "prise_de_masse" ? [] : [{ type: "objectif", valeur: "prise_de_masse" }] },
     );
+  }
+  if (written.length === 0 && says(/ (perime\w*|perdre|gaspill\w*|expir\w*|utiliser vite|use up|waste) /)) {
+    const soon = data.aUtiliserVite ?? [];
+    const saving = data.plats.map((p) => ({ p, hits: soon.filter((id) => p.ingredients.includes(id)).length })).filter((x) => x.hits > 0)
+      .sort((a, b) => b.hits - a.hits).map((x) => x.p);
+    return saving.length > 0
+      ? answer(t(`À utiliser vite : ${names(soon.slice(0, 4))}.`, `To use soon: ${names(soon.slice(0, 4))}.`), { plats: top(saving) })
+      : answer(t("Rien d’urgent dans ta cuisine d’après les dates notées.", "Nothing urgent in your kitchen, going by the dates noted."), { suggestions: ideas });
   }
   if (ids.length > 0) {
     if (says(/ (n ai plu|plu de|fini|termine|out of|ran out|no more|jete) /)) {

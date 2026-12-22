@@ -54,6 +54,31 @@ describe("appel au modèle", () => {
   });
 });
 
+describe("panne passagère", () => {
+  const request = { task: "analyse_photo" as const, instructions: "Consigne.", schema: {} };
+  const parse = (v: unknown) => filterPhotoAnswer(v, list);
+  const busy = () => Object.assign(new Error("surchargé"), { status: 503 });
+  const ok = { ingredients: [], horsListe: 0 };
+  it("réessaie une fois quand le modèle est surchargé, puis abandonne", async () => {
+    const quick = { now: Date.now, pauseMs: 0 };
+    const once = new FakeProvider({ analyse_photo: [busy(), ok] });
+    await expect(askAi(once, request, parse, quick)).resolves.toMatchObject({ ignores: 0 });
+    const twice = new FakeProvider({ analyse_photo: [busy(), busy(), ok] });
+    await expect(askAi(twice, request, parse, quick)).rejects.toMatchObject({ code: "unavailable" });
+    expect(twice.requests).toHaveLength(2);
+    const denied = new FakeProvider({ analyse_photo: [Object.assign(new Error("clé"), { status: 403 }), ok] });
+    await expect(askAi(denied, request, parse, quick)).rejects.toMatchObject({ code: "unavailable" });
+    expect(denied.requests).toHaveLength(1);
+  });
+  it("s'arrête avant que la fonction soit coupée, et borne chaque appel", async () => {
+    let now = 0;
+    const timeouts: number[] = [];
+    const slow = { generate: async (_: unknown, ms: number) => { timeouts.push(ms); now += 45_000; return "pas du json"; } };
+    await expect(askAi(slow, request, parse, { now: () => now, pauseMs: 0 })).rejects.toMatchObject({ code: "unavailable" });
+    expect(timeouts).toEqual([30_000]);
+  });
+});
+
 describe("photo : chemin", () => {
   it("accepte seulement sa propre photo", () => {
     expect(requireOwnPhoto("photos/u1/a-1.jpg", "u1")).toBe("photos/u1/a-1.jpg");

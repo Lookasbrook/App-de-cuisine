@@ -3,18 +3,47 @@ import { fail, montrealDay } from "./common.js";
 
 export const DAILY_LIMITS = { analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40, repondreQuestion: 30, discuterAvecRibo: 60 } as const;
 
-/** Counts one AI call, before it is made: a failed call may still be billed. */
+type AiFunction = keyof typeof DAILY_LIMITS;
+
+/** AI calls allowed per day for everybody together. `config/app.plafondIaParJour` changes it without a new release. */
+export const DEFAULT_DAILY_CEILING = 1500;
+
+/** What the person can do instead while the AI is off. */
+const PAUSED: Record<AiFunction, string> = {
+  analyserPhoto: "La lecture de photo fait une pause. Coche tes ingrédients dans la liste.",
+  structurerRecette: "L'aide à la rédaction fait une pause. Remplis la fiche à la main.",
+  assistantCuisine: "La reconnaissance fait une pause. Choisis une réponse proposée.",
+  repondreQuestion: "L'assistant fait une pause. La recette reste complète : suis les étapes.",
+  discuterAvecRibo: "La recherche fait une pause. Tu peux toujours explorer les plats.",
+};
+
+/**
+ * The one door to the AI. Stops when `config/app.agentActif` is false or when the day's ceiling is reached,
+ * then counts one call for this person, before it is made: a failed call may still be billed.
+ */
 export async function consumeQuota(
-  db: Firestore, uid: string, name: keyof typeof DAILY_LIMITS, now: Date = new Date(),
+  db: Firestore, uid: string, name: AiFunction, now: Date = new Date(),
 ): Promise<void> {
   const ref = db.doc(`quotas/${uid}_${name}_${montrealDay(now)}`);
+  // Two underscores: never a Firebase uid.
+  const totalRef = db.doc(`quotas/__total_${montrealDay(now)}`);
   await db.runTransaction(async (transaction) => {
-    const count = ((await transaction.get(ref)).get("n") as number | undefined) ?? 0;
+    const [mine, total, config] = await transaction.getAll(ref, totalRef, db.doc("config/app"));
+    if (config!.get("agentActif") === false) throw fail("agent_coupe", PAUSED[name]);
+    const set = config!.get("plafondIaParJour") as unknown;
+    const ceiling = typeof set === "number" && set >= 0 ? set : DEFAULT_DAILY_CEILING;
+    const all = (total!.get("n") as number | undefined) ?? 0;
+    if (all >= ceiling) {
+      console.error("ia_plafond_atteint", { plafond: ceiling });
+      throw fail("agent_coupe", PAUSED[name]);
+    }
+    const count = (mine!.get("n") as number | undefined) ?? 0;
     if (count >= DAILY_LIMITS[name]) {
       throw fail("quota_atteint", "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.");
     }
     // Merge: the refund counter must survive each new call.
     transaction.set(ref, { n: count + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
+    transaction.set(totalRef, { n: all + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
   });
 }
 
@@ -22,7 +51,7 @@ export const MAX_DAILY_REFUNDS = 5;
 
 /** Gives back a call that the model never answered: an outage must not cost the person their questions. */
 export async function refundQuota(
-  db: Firestore, uid: string, name: keyof typeof DAILY_LIMITS, now: Date = new Date(),
+  db: Firestore, uid: string, name: AiFunction, now: Date = new Date(),
 ): Promise<void> {
   const ref = db.doc(`quotas/${uid}_${name}_${montrealDay(now)}`);
   await db.runTransaction(async (transaction) => {
@@ -32,4 +61,16 @@ export async function refundQuota(
     // Capped: questions built to make the model fail must not turn into unlimited free calls.
     if (count > 0 && refunds < MAX_DAILY_REFUNDS) transaction.update(ref, { n: count - 1, rendus: refunds + 1 });
   });
+}
+
+/** Runs one AI task behind the door, and gives the call back to the person when it fails. */
+export async function withQuota<T>(db: Firestore, uid: string, name: AiFunction, run: () => Promise<T>): Promise<T> {
+  await consumeQuota(db, uid, name);
+  try {
+    return await run();
+  } catch (error) {
+    // The day's total is not given back: the failed call may have been billed.
+    await refundQuota(db, uid, name).catch((e: unknown) => console.error("quota_refund", { error: (e as Error).name }));
+    throw error;
+  }
 }

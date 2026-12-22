@@ -23,9 +23,15 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
   repondre_question: (request) => {
     const data = JSON.parse(request.content ?? "{}") as {
       etapes?: { texte: string }[]; notes?: { id: string; texte: string; etape: number | null }[]; etapeCourante?: number | null;
+      question?: string; ingredients?: { nom: string; substituts: { nom: string }[] }[];
     };
+    const en = request.instructions.includes("en anglais");
     const note = data.notes?.[0];
     if (note) return { reponse: note.texte, etape: note.etape, horsFiche: false, notesUtilisees: [note.id] };
+    if (/rempla|substitu|replace|swap/i.test(data.question ?? "")) {
+      const swaps = (data.ingredients ?? []).filter((i) => i.substituts.length > 0).slice(0, 3).map((i) => `${i.nom} → ${i.substituts.map((s) => s.nom).join(en ? " or " : " ou ")}`);
+      if (swaps.length > 0) return { reponse: `${en ? "Possible swaps" : "Remplacements possibles"} : ${swaps.join(" ; ")}.`, etape: null, horsFiche: false, notesUtilisees: [] };
+    }
     const index = data.etapeCourante ?? null;
     const step = index === null ? undefined : data.etapes?.[index];
     if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };

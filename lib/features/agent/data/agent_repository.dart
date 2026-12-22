@@ -64,7 +64,15 @@ class AgentQuestion {
 }
 
 abstract interface class AgentRepository {
-  Future<AgentAnswer> ask({required String recipeId, required int? step, required String question, required Lang lang});
+  /// [servings] are the ones being cooked: the amounts in the answer follow them. [previous] gives meaning to « et après ? ».
+  Future<AgentAnswer> ask({
+    required String recipeId,
+    required int? step,
+    required String question,
+    required Lang lang,
+    int? servings,
+    List<({String question, String answer})> previous = const [],
+  });
   Stream<List<AgentQuestion>> watchPending(String cuisineId);
 
   /// [correction] is required when the answer is wrong: it becomes a note the agent uses from then on.
@@ -80,12 +88,19 @@ class FirebaseAgentRepository implements AgentRepository {
     required int? step,
     required String question,
     required Lang lang,
+    int? servings,
+    List<({String question, String answer})> previous = const [],
   }) async {
     final result = await appFunctions.httpsCallable('repondreQuestion').call<Object?>({
       'recetteId': recipeId,
       'etape': step,
       'question': question,
       'langue': lang.code,
+      'portions': servings,
+      'historique': [
+        for (final p in previous.skip(previous.length > 3 ? previous.length - 3 : 0))
+          {'question': p.question, 'reponse': p.answer},
+      ],
     });
     final answer = AgentAnswer.fromMap(Map<String, dynamic>.from(result.data! as Map));
     // An empty card would look like an answer; say it failed instead.

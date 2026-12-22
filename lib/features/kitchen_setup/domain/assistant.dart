@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/json.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/domain/kitchen.dart';
@@ -42,13 +44,19 @@ class AssistantTurn {
 }
 
 class AssistantAnswer {
-  const AssistantAnswer({this.choices = const [], this.text, this.photoPath});
+  const AssistantAnswer({this.choices = const [], this.text, this.photo});
 
   final List<String> choices;
   final String? text;
-  final String? photoPath;
 
-  Map<String, Object?> toMap() => {'choix': choices, 'texte': text, 'photoPath': photoPath};
+  /// Sent with the answer itself, never stored.
+  final List<int>? photo;
+
+  Map<String, Object?> toMap() => {
+    'choix': choices,
+    'texte': text,
+    'image': photo == null ? null : base64Encode(photo!),
+  };
 }
 
 Map<String, Object?> installationFrom(KitchenConfig? config) => config == null

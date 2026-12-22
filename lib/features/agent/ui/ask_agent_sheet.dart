@@ -30,21 +30,33 @@ Future<void> showAskAgent(
   required Recipe recipe,
   required int step,
   required void Function(int step) onGoToStep,
+  int? servings,
   List<AgentExchange>? history,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => AskAgentSheet(recipe: recipe, step: step, onGoToStep: onGoToStep, history: history),
+  builder: (_) =>
+      AskAgentSheet(recipe: recipe, step: step, onGoToStep: onGoToStep, servings: servings, history: history),
 );
 
 class AskAgentSheet extends ConsumerStatefulWidget {
-  const AskAgentSheet({super.key, required this.recipe, required this.step, required this.onGoToStep, this.history});
+  const AskAgentSheet({
+    super.key,
+    required this.recipe,
+    required this.step,
+    required this.onGoToStep,
+    this.servings,
+    this.history,
+  });
 
   final Recipe recipe;
   final int step;
   final void Function(int step) onGoToStep;
+
+  /// The servings being cooked; the recipe's own when null.
+  final int? servings;
 
   /// Optional list owned by the parent cook screen so the thread survives closing the sheet.
   final List<AgentExchange>? history;
@@ -152,7 +164,14 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
     try {
       final answer = await ref
           .read(agentRepositoryProvider)
-          .ask(recipeId: widget.recipe.id, step: widget.step, question: question, lang: lang);
+          .ask(
+            recipeId: widget.recipe.id,
+            step: widget.step,
+            question: question,
+            lang: lang,
+            servings: widget.servings,
+            previous: [for (final e in _exchanges) (question: e.question, answer: e.answer.reponse)],
+          );
       analytics.log('agent_reponse', {'hors_fiche': answer.horsFiche ? 1 : 0, 'notes': answer.fromNotes ? 1 : 0});
       if (!mounted) return;
       setState(() {

@@ -294,6 +294,8 @@ class _Message extends StatelessWidget {
         if (reply.dishes.isNotEmpty) Entrance(index: 2, child: RiboDishes(dishes: reply.dishes)),
         for (final (index, action) in reply.actions.indexed)
           Entrance(
+            // Keeps its « done » state when the dishes above it go away.
+            key: ValueKey('action$index'),
             index: 3 + index,
             child: RiboActionCard(action: action),
           ),

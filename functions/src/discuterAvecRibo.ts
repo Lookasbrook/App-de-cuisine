@@ -1,18 +1,19 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asObject, asText, database, fail, requireUid } from "./common.js";
+import { REGION, addDays, asObject, asText, database, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import type { ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { ALLERGENS, DIETS, GOALS, isOneOf, strings } from "./model.js";
 import { PROMPT_VERSION, chatPrompt } from "./prompts/index.js";
 import { loadTable, withRemovals, type SafeSuggestion, type Table } from "./proposerPlats.js";
-import { consumeQuota, refundQuota } from "./quota.js";
+import { withQuota } from "./quota.js";
 import { rankRecipes } from "./score.js";
 
 const MAX_DISHES_SENT = 60;
 const MAX_HISTORY = 8;
 const MAX_IDS = 15;
+const SOON_DAYS = 3;
 export const SCREENS = ["photo", "cuisine", "courses", "explorer", "profil"] as const;
 
 /** What Ribo may prepare. Nothing is done here: the app does it once the person has tapped. */
@@ -85,52 +86,76 @@ function leftOut(actions: unknown[], table: Table, langue: "fr" | "en"): string 
   return langue === "en" ? `I left this out because of your profile: ${names.join(", ")}.` : `Je n’ajoute pas ceci, à cause de ton profil : ${names.join(", ")}.`;
 }
 
+/** Amounts or numbered steps: a recipe the model wrote itself. Only a cook's validated recipe may give those. */
+const HOMEMADE_RECIPE = /\d\s?(ml|cl|c\.\s?à|cuill\S*|tasses?|cups?|tbsp|tsp|tablespoons?|teaspoons?|°\s?[cf])(?![a-zà-ÿ])|(^|\n)\s*\d+[.)]\s[^\n]+\n\s*\d+[.)]\s/i;
+
 export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[], langue: "fr" | "en" = "fr"): ChatReply {
   const raw = value as Record<string, unknown>;
   const message = typeof raw?.message === "string" ? raw.message.trim() : "";
   if (!message) throw new Error("réponse invalide");
   const asked = Array.isArray(raw.actions) ? raw.actions : [];
-  const actions = asked.map((a) => parseAction(a, table)).filter((a): a is ChatAction => a !== null).slice(0, 3);
+  // An allergy is never the action that gets cut.
+  const first = (a: unknown) => ((a as { type?: unknown } | null)?.type === "allergie" ? 0 : 1);
+  const actions = [...asked].sort((a, b) => first(a) - first(b)).map((a) => parseAction(a, table)).filter((a): a is ChatAction => a !== null).slice(0, 3);
   const notice = leftOut(asked, table, langue);
   const byId = new Map(ranked.map((s) => [s.recetteId, s]));
+  const plats = [...new Set(strings(raw.plats))].map((id) => byId.get(id)).filter((s): s is SafeSuggestion => s !== undefined).slice(0, 3);
+  const en = langue === "en";
+  // A technical id is never shown.
+  const readable = (text: string) => text.replace(/[a-z]+(?:_[a-z]+)+/g, (id) => {
+    const i = table.ingredients.get(id);
+    return i ? ((en ? i.nom_en : undefined) ?? i.nom).toLowerCase() : id;
+  });
+  const said = !HOMEMADE_RECIPE.test(message) ? readable(message).slice(0, 700)
+    : plats.length > 0 ? (en ? "Open a dish to see its full recipe, checked by a cook." : "Ouvre un plat pour voir sa recette complète, validée par une cuisinière.")
+      : (en ? "No checked recipe for this yet. The app doesn’t make them up." : "Pas encore de recette validée pour ça. L’app n’en invente pas.");
   return {
     // With nothing left to confirm, the original sentence would promise something that is not there.
-    message: notice === "" || actions.length > 0 ? message.slice(0, 700) : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
+    message: notice === "" || actions.length > 0 ? said : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
     avis: notice,
-    plats: [...new Set(strings(raw.plats))].map((id) => byId.get(id)).filter((s): s is SafeSuggestion => s !== undefined).slice(0, 3),
+    plats,
     actions,
-    suggestions: strings(raw.suggestions).map((s) => s.trim()).filter((s) => s && s.length <= 60).slice(0, 3),
+    suggestions: strings(raw.suggestions).map((s) => readable(s.trim())).filter((s) => s && s.length <= 60).slice(0, 3),
   };
 }
 
-function parseHistory(value: unknown): ChatContent["historique"] {
-  return (Array.isArray(value) ? value : []).slice(-MAX_HISTORY).flatMap((m: { role?: unknown; texte?: unknown } | null) =>
-    isOneOf(["moi", "ribo"] as const, m?.role) && typeof m?.texte === "string" ? [{ role: m.role, texte: m.texte.slice(0, 500) }] : []);
+/** Dishes and ingredients come back as ids, checked again here: the app only holds them for us. */
+function parseHistory(value: unknown, dish: (id: string) => boolean, ingredient: (id: string) => boolean): ChatContent["historique"] {
+  return (Array.isArray(value) ? value : []).slice(-MAX_HISTORY).flatMap((m: { role?: unknown; texte?: unknown; plats?: unknown; ingredients?: unknown } | null) => {
+    if (!isOneOf(["moi", "ribo"] as const, m?.role) || typeof m?.texte !== "string") return [];
+    const plats = strings(m.plats).filter(dish).slice(0, 3);
+    const ingredients = strings(m.ingredients).filter(ingredient).slice(0, 40);
+    return [{ role: m.role, texte: m.texte.slice(0, 500), ...(plats.length > 0 ? { plats } : {}), ...(ingredients.length > 0 ? { ingredients } : {}) }];
+  });
 }
 
 export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: string, data: unknown): Promise<ChatReply> {
   const input = asObject(data);
   const message = asText(input.message, "message", 1, 500);
   const langue = input.langue === "en" ? "en" as const : "fr" as const;
-  const [table, config] = await Promise.all([loadTable(deps.db, uid), deps.db.doc("config/app").get()]);
-  if (config.get("agentActif") === false) throw fail("agent_coupe", "La recherche fait une pause. Tu peux toujours explorer les plats.");
-  const ranked = withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
-  const safe = (id: string) => !table.context.unsafe?.has(id);
-  const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
-  // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
-  const content: ChatContent = {
-    message, langue, historique: parseHistory(input.historique),
-    plats: ranked.map((s) => ({
-      id: s.recetteId, titre: s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
-      proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
-    })),
-    frigo: [...table.context.pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
-    cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [c.nom, ...(c.nom_en ? [c.nom_en] : [])] })),
-    objectif: table.eating.objectif,
-    liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, i.nom_en ?? i.nom, ...i.synonymes] })),
-  };
-  await consumeQuota(deps.db, uid, "discuterAvecRibo");
-  try {
+  // The door comes first: once the day is used up, a call costs no reading either.
+  return withQuota(deps.db, uid, "discuterAvecRibo", async () => {
+    const table = await loadTable(deps.db, uid);
+    const ranked = withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
+    const safe = (id: string) => !table.context.unsafe?.has(id);
+    const { pantry, today } = table.context;
+    const shown = new Set(ranked.map((s) => s.recetteId));
+    const soon = addDays(today, SOON_DAYS);
+    const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
+    // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
+    const content: ChatContent = {
+      message, langue, historique: parseHistory(input.historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
+      plats: ranked.map((s) => ({
+        id: s.recetteId, titre: s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
+        appareilsManquants: s.fonctionsManquantes,
+        proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
+      })),
+      frigo: [...pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
+      aUtiliserVite: [...pantry].filter(([id, i]) => i.peremption !== null && i.peremption >= today && i.peremption <= soon && table.ingredients.has(id) && safe(id)).map(([id]) => id),
+      cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [c.nom, ...(c.nom_en ? [c.nom_en] : [])] })),
+      objectif: table.eating.objectif,
+      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, i.nom_en ?? i.nom, ...i.synonymes] })),
+    };
     const reply = await askAi(
       deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(content), schema: SCHEMA },
       (value) => parseReply(value, table, ranked, langue),
@@ -138,10 +163,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
     // Never the words exchanged: only what is needed to follow quality.
     console.info("ribo_chat", { version: PROMPT_VERSION, plats: reply.plats.length, actions: reply.actions.map((a) => a.type) });
     return reply;
-  } catch (error) {
-    await refundQuota(deps.db, uid, "discuterAvecRibo").catch((e: unknown) => console.error("quota_refund", { error: (e as Error).name }));
-    throw error;
-  }
+  });
 }
 
 export const discuterAvecRibo = onCall(

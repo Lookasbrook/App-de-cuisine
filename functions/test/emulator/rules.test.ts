@@ -276,26 +276,16 @@ describe("agent : questions, notes et tests (F15)", () => {
   });
 });
 
-describe("Storage (S1 à S4)", () => {
+describe("Storage (S1)", () => {
   const bytes = (size: number) => new Uint8Array(size);
   const put = (uid: string | null, path: string, size = 1000, contentType = "image/jpeg") => {
     const storage = (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).storage();
     return uploadBytes(ref(storage as never, path), bytes(size), { contentType });
   };
-  it("S1 chacun n'envoie que dans son dossier", async () => {
-    await assertSucceeds(put(USER, `photos/${USER}/${Date.now()}.jpg`));
-    await assertFails(put(USER, `photos/${SENEGAL}/x.jpg`));
-    await assertFails(put(null, `photos/${USER}/y.jpg`));
+  it("S1 tout est fermé : les photos partent avec l'appel et ne sont jamais stockées", async () => {
+    await assertFails(put(USER, `photos/${USER}/a.jpg`));
+    await assertFails(put(null, `photos/${USER}/a.jpg`));
+    await assertFails(put(USER, "x.jpg"));
+    await assertFails(getBytes(ref(env.authenticatedContext(USER).storage() as never, `photos/${USER}/a.jpg`)));
   });
-  it("S2 image de moins de 8 Mo", async () => {
-    await assertFails(put(USER, `photos/${USER}/a.pdf`, 1000, "application/pdf"));
-    await assertFails(put(USER, `photos/${USER}/gros.jpg`, 9 * 1024 * 1024));
-  });
-  it("S3 ni relecture, ni écrasement", async () => {
-    const path = `photos/${USER}/une-${Date.now()}.jpg`;
-    await assertSucceeds(put(USER, path));
-    await assertFails(put(USER, path));
-    await assertFails(getBytes(ref(env.authenticatedContext(USER).storage() as never, path)));
-  });
-  it("S4 tout autre chemin est refusé", () => assertFails(put(USER, "x.jpg")));
 });

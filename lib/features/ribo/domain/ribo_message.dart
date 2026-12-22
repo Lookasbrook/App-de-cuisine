@@ -38,6 +38,17 @@ class RiboAction {
 }
 
 class RiboReply {
+  /// The same answer, with what the person changed or what no longer holds.
+  RiboReply copyWith({List<DishSuggestion>? dishes, List<RiboAction>? actions}) => RiboReply(
+    message: message,
+    notice: notice,
+    dishes: dishes ?? this.dishes,
+    actions: actions ?? this.actions,
+    suggestions: suggestions,
+    demo: demo,
+    fromPhoto: fromPhoto,
+  );
+
   const RiboReply({
     required this.message,
     this.notice = '',
@@ -45,6 +56,7 @@ class RiboReply {
     this.actions = const [],
     this.suggestions = const [],
     this.demo = false,
+    this.fromPhoto = false,
   });
 
   final String message;
@@ -57,6 +69,16 @@ class RiboReply {
 
   /// Answered by the rules of the development project, not by the real assistant.
   final bool demo;
+
+  /// Its « ranger » action lists what a photo showed: « avec ça » means those ingredients.
+  final bool fromPhoto;
+
+  List<String> get seen => fromPhoto
+      ? [
+          for (final a in actions)
+            if (a.kind == RiboActionKind.stock) ...a.ids,
+        ]
+      : const [];
 
   factory RiboReply.fromMap(Map<String, dynamic> map) => RiboReply(
     message: readString(map['message']),

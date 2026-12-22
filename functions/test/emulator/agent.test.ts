@@ -41,6 +41,27 @@ describe("repondreQuestion", () => {
     expect(Object.values(saved)).not.toContain(USER);
     expect(saved.expireLe).toBeDefined();
   });
+  it("calcule les quantités pour les portions choisies, donne les substituts permis et la suite de l'échange", async () => {
+    const recipe = (await db.doc(`recettes/${RECIPE}`).get()).data()! as { portionsDeBase: number; ingredients: { ingredientId: string; quantite: number }[] };
+    const catalogue = new Map((await db.collection("ingredients").get()).docs.map((d) => [d.id, d.data() as { nom: string; substituts: { ingredientId: string }[]; allergenes?: string[] }]));
+    type Sent = { portions: number; historique: object[]; ingredients: { nom: string; quantite: number; substituts: { nom: string }[] }[] };
+    const sent = async () => {
+      const ai = new FakeProvider();
+      await askQuestion({ db, ai: () => ai }, USER, { recetteId: RECIPE, etape: 0, question: "Je peux remplacer ?", langue: "fr", portions: recipe.portionsDeBase * 2, historique: [{ question: "A ?", reponse: "B." }, { question: 3 }] });
+      return JSON.parse(ai.requests[0]!.content!) as Sent;
+    };
+    const before = await sent();
+    expect(before.portions).toBe(recipe.portionsDeBase * 2);
+    expect(before.ingredients.map((i) => i.quantite)).toEqual(recipe.ingredients.map((i) => i.quantite * 2));
+    expect(before.ingredients[0]!.nom).toBe(catalogue.get(recipe.ingredients[0]!.ingredientId)!.nom);
+    expect(before.historique).toEqual([{ question: "A ?", reponse: "B." }]);
+    // One substitute becomes something this person does not eat: it goes, the others stay.
+    const swap = recipe.ingredients.flatMap((i) => catalogue.get(i.ingredientId)!.substituts)[0]!.ingredientId;
+    const names = (s: Sent) => s.ingredients.flatMap((i) => i.substituts.map((x) => x.nom));
+    expect(names(before)).toContain(catalogue.get(swap)!.nom);
+    await db.doc(`users/${USER}`).set({ preferences: { exclus: [swap] } }, { merge: true });
+    expect(names(await sent())).not.toContain(catalogue.get(swap)!.nom);
+  });
   it("ne répond jamais sur un brouillon", async () => {
     await db.doc(`recettes/${RECIPE}`).update({ statut: "brouillon" });
     await expect(ask()).rejects.toMatchObject({ code: "not-found" });

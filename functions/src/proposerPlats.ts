@@ -95,7 +95,7 @@ export async function suggestDishes(
   return { plats: withRemovals(table, rankRecipes(recipes, context, 1)), aucuneRecettePourCuisine: cuisineId !== null, ecartes };
 }
 
-export const proposerPlats = onCall({ region: REGION }, async (request) => {
+export const proposerPlats = onCall({ region: REGION, maxInstances: 10 }, async (request) => {
   const uid = requireUid(request);
   const { cuisineId } = asObject(request.data);
   return suggestDishes(database(), uid, cuisineId == null ? null : asId(cuisineId, "cuisineId"));

@@ -63,7 +63,7 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
       ),
       body: PageBody(
         child: recipe != null && recipe.etapes.isNotEmpty
-            ? _Cooking(recipe)
+            ? _Cooking(recipe, servings: widget.servings)
             : AsyncView(
                 value: value,
                 onRetry: () => ref.invalidate(recipeProvider(widget.recipeId)),
@@ -143,9 +143,10 @@ class _RunningTimer {
 }
 
 class _Cooking extends ConsumerStatefulWidget {
-  const _Cooking(this.recipe);
+  const _Cooking(this.recipe, {this.servings});
 
   final Recipe recipe;
+  final int? servings;
 
   @override
   ConsumerState<_Cooking> createState() => _CookingState();
@@ -153,6 +154,9 @@ class _Cooking extends ConsumerStatefulWidget {
 
 class _CookingState extends ConsumerState<_Cooking> {
   int _index = 0;
+
+  /// Questions already asked: closing the sheet keeps the thread.
+  final _asked = <AgentExchange>[];
   bool _finished = false;
 
   /// Each new step is read aloud once the person asks for it, until they stop it.
@@ -322,7 +326,14 @@ class _CookingState extends ConsumerState<_Cooking> {
                             style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                             onPressed: () {
                               _speaker.stop();
-                              showAskAgent(context, recipe: widget.recipe, step: _index, onGoToStep: _go);
+                              showAskAgent(
+                                context,
+                                recipe: widget.recipe,
+                                step: _index,
+                                onGoToStep: _go,
+                                servings: widget.servings,
+                                history: _asked,
+                              );
                             },
                             icon: const Icon(Icons.forum_outlined),
                             label: Text(context.t('Une question ?', 'A question?')),

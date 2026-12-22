@@ -46,6 +46,33 @@ void main() {
     expect(find.text('Étape 3 sur 5'), findsOneWidget);
   });
 
+  testWidgets('les portions choisies et le fil suivent, même après avoir fermé la fenêtre', (tester) async {
+    final agent = FakeAgent();
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        recipes: FakeRecipes(seedRecipes()),
+        agent: agent,
+      ),
+    );
+    Future<void> ask(String question) async {
+      await tester.tap(find.text('Une question ?'));
+      await tester.pumpAndSettle();
+      await tester.enterText(questionField(), question);
+      await tester.tap(find.byTooltip('Envoyer'));
+      await tester.pumpAndSettle();
+    }
+
+    await open(tester, '/recette/crepes/cuisiner?portions=6');
+    await ask('Combien de farine ?');
+    expect((agent.lastServings, agent.lastPrevious), (6, 0));
+    await tester.tapAt(const Offset(200, 10));
+    await tester.pumpAndSettle();
+    await ask('Et de lait ?');
+    expect((agent.lastServings, agent.lastPrevious), (6, 1));
+    expect(find.text('Combien de farine ?'), findsOneWidget);
+  });
+
   testWidgets('une question dictée part seule, et la réponse est lue à voix haute', (tester) async {
     final agent = FakeAgent();
     final speaker = FakeSpeaker();

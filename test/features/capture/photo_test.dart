@@ -21,9 +21,6 @@ class _FakePhotos implements PhotoRepository {
   final sent = <Photo>[];
 
   @override
-  Future<String> upload(String uid, Photo photo) async => 'photos/$uid/x.jpg';
-
-  @override
   Future<void> wake() async {}
 
   @override

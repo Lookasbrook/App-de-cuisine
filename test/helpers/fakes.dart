@@ -484,6 +484,8 @@ class FakeAgent implements AgentRepository {
 
   final List<AgentQuestion> pending;
   final asked = <({String recipeId, int? step, String question})>[];
+  int? lastServings;
+  int lastPrevious = 0;
   final ratings = <({String id, bool right, String? correction})>[];
   AgentAnswer nextAnswer = const AgentAnswer(questionId: 'q1', reponse: 'Six citrons verts.', etape: 0);
   Object? nextError;
@@ -495,7 +497,11 @@ class FakeAgent implements AgentRepository {
     required int? step,
     required String question,
     required Lang lang,
+    int? servings,
+    List<({String question, String answer})> previous = const [],
   }) async {
+    lastServings = servings;
+    lastPrevious = previous.length;
     asked.add((recipeId: recipeId, step: step, question: question));
     if (nextError case final error?) {
       nextError = null;

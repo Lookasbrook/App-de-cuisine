@@ -21,7 +21,15 @@ class FunctionsRiboRepository implements RiboRepository {
       'langue': lang.code,
       'historique': [
         for (final m in history.skip(history.length > 8 ? history.length - 8 : 0))
-          if (m.text.isNotEmpty) {'role': m.reply == null ? 'moi' : 'ribo', 'texte': m.text},
+          if (m.text.isNotEmpty)
+            {
+              'role': m.reply == null ? 'moi' : 'ribo',
+              'texte': m.text,
+              if (m.reply case final reply?) ...{
+                'plats': [for (final d in reply.dishes) d.recetteId],
+                'ingredients': reply.seen,
+              },
+            },
       ],
     });
     final reply = RiboReply.fromMap(Map<String, dynamic>.from(result.data! as Map));

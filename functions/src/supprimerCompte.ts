@@ -43,7 +43,7 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
   return { supprime: true };
 }
 
-export const supprimerCompte = onCall({ region: REGION }, (request) =>
+export const supprimerCompte = onCall({ region: REGION, maxInstances: 5 }, (request) =>
   deleteAccount(
     { db: database(), bucket: photoBucket, deleteLogin: (uid) => getAuth(defaultApp()).deleteUser(uid) },
     requireUid(request),

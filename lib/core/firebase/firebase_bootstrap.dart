@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_config.dart';
@@ -23,6 +22,5 @@ Future<void> bootstrapFirebase(AppConfig config) async {
   // which breaks a real phone reaching the Mac through `adb reverse` (EMULATOR_HOST=127.0.0.1).
   await FirebaseAuth.instance.useAuthEmulator(host, 9099, automaticHostMapping: false);
   FirebaseFirestore.instance.useFirestoreEmulator(host, 8080, automaticHostMapping: false);
-  await FirebaseStorage.instance.useStorageEmulator(host, 9199, automaticHostMapping: false);
   appFunctions.useFunctionsEmulator(host, 5001, automaticHostMapping: false);
 }

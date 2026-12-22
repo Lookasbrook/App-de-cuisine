@@ -59,7 +59,38 @@ describe("Ribo, moteur de démonstration", () => {
   });
 });
 
+describe("suite de la conversation, moteur de démonstration", () => {
+  const photo = [{ role: "ribo" as const, texte: "Voici.", ingredients: ["poulet_cuisses", "oignon"] }];
+  it("« avec ça » parle de la photo", () => {
+    const reply = say("Que cuisiner avec ça ?", "fr", { historique: photo });
+    expect(reply.plats.length).toBeGreaterThan(0);
+    for (const id of reply.plats) expect(recipes.find((r) => r.id === id)!.ingredients.some((i) => ["poulet_cuisses", "oignon"].includes(i.ingredientId))).toBe(true);
+    expect(say("What can I cook with this?", "en", { historique: photo }).plats).toEqual(reply.plats);
+  });
+  it("« une autre idée » ne remontre pas les mêmes plats", () => {
+    const first = say("On mange quoi ?").plats;
+    const next = say("Une autre idée de plat ?", "fr", { historique: [{ role: "ribo", texte: "Voici.", plats: first }] }).plats;
+    expect(next.length).toBeGreaterThan(0);
+    expect(next.filter((id) => first.includes(id))).toEqual([]);
+  });
+  it("ce qui va périmer passe d'abord", () => {
+    const reply = say("Qu'est-ce qui va périmer ?", "fr", { aUtiliserVite: ["oignon"] });
+    expect(reply.message).toContain("oignon");
+    expect(reply.plats.length).toBeGreaterThan(0);
+  });
+});
+
 describe("réponse du modèle", () => {
+  it("ne laisse passer ni recette écrite par le modèle, ni id technique, ni allergie coupée", () => {
+    const read = (message: string, actions: unknown[] = []) => parseReply({ message, plats: [], suggestions: [], actions }, table(), []);
+    for (const bad of ["Mélange 250 ml de lait", "Ajoute 2 cuillères de sel", "1. Coupe l'oignon\n2. Fais-le revenir", "Cuis à 180 °C", "Add 2 cups of flour"]) {
+      expect(read(bad).message, bad).toContain("Pas encore de recette validée");
+    }
+    for (const good of ["Environ 40 g de protéines par portion.", "Prêt en 30 minutes, il manque 2 ingrédients.", "J’ai 3 classiques pour toi."]) expect(read(good).message).toBe(good);
+    expect(read("Il te manque poulet_cuisses.").message).not.toContain("_");
+    const buy = (id: string) => ({ type: "ajouter_courses", ids: [id] });
+    expect(read("À confirmer.", [buy("oignon"), buy("tomate"), buy("ail"), { type: "allergie", ids: ["lait"] }]).actions[0]).toEqual({ type: "allergie", ids: ["lait"] });
+  });
   it("écarte plats inventés, ingrédients hors liste et écrans inconnus", () => {
     const reply = parseReply({
       message: "Voilà", plats: ["licorne-rotie"], suggestions: ["ok", "x".repeat(80)],

@@ -69,11 +69,12 @@ class RiboChat extends Notifier<RiboChatState> {
     final uid = ref.read(currentUidProvider);
     final analytics = ref.read(analyticsProvider);
     final photos = ref.read(photoRepositoryProvider);
-    final before = state.messages;
-    var messages = before;
+    var messages = state.messages;
     try {
       final photo = await photos.pick(camera: camera);
-      if (photo == null || !ref.mounted) return;
+      if (photo == null || !ref.mounted || ref.read(currentUidProvider) != uid || state.busy) return;
+      // Read again: an answer may have arrived while the camera was open.
+      final before = state.messages;
       analytics.log('photo_prise', {'source': camera ? 'appareil' : 'galerie'});
       messages = [...before, RiboMessage.mine('', photo: photo.bytes)];
       state = RiboChatState(messages: messages, busy: true, looking: true);
@@ -87,6 +88,7 @@ class RiboChat extends Notifier<RiboChatState> {
           RiboMessage.ribo(
             RiboReply(
               demo: detection.demo,
+              fromPhoto: true,
               message: detection.demo
                   ? lang.t(
                       'Voici un exemple : en mode démonstration, ta photo n’est pas encore lue. Retire ce que tu n’as pas.',
@@ -154,9 +156,40 @@ class RiboChat extends Notifier<RiboChatState> {
       case RiboActionKind.open:
         break;
     }
+    _afterwards(action, ids);
     ref.read(analyticsProvider).log('ribo_action', {'type': action.kind.id, 'nb': ids.length});
     // The server has the change now: suggestions made before it are out of date, and maybe unsafe.
     ref.invalidate(suggestionsProvider);
+  }
+
+  /// Keeps the thread true: the list as the person corrected it, and no dish chosen before a new allergy or diet.
+  void _afterwards(RiboAction action, List<String> ids) {
+    if (!ref.mounted) return;
+    final stale = switch (action.kind) {
+      RiboActionKind.allergy || RiboActionKind.diet || RiboActionKind.exclude => true,
+      _ => false,
+    };
+    state = RiboChatState(
+      messages: [
+        for (final m in state.messages)
+          if (m.reply case final reply?)
+            RiboMessage.ribo(
+              reply.copyWith(
+                dishes: stale ? const [] : null,
+                actions: [
+                  for (final a in reply.actions)
+                    identical(a, action) ? RiboAction(a.kind, ids: ids, value: a.value) : a,
+                ],
+              ),
+            )
+          else
+            m,
+      ],
+      busy: state.busy,
+      looking: state.looking,
+      failure: state.failure,
+      retry: state.retry,
+    );
   }
 
   void clear() => state = const RiboChatState();

@@ -4,6 +4,9 @@ import { FakeProvider } from "../../src/ia/fake.js";
 import { suggestDishes } from "../../src/proposerPlats.js";
 import { DAILY_LIMITS, consumeQuota } from "../../src/quota.js";
 import { seedDatabase, seedDemoUsers } from "../../src/seed.js";
+import { runSearchTests } from "../../src/testsRecherche.js";
+import { addDays, montrealDay } from "../../src/common.js";
+import { analysePhoto } from "../../src/analyserPhoto.js";
 import { closeSessions } from "./session.js";
 import { adminDb, clearFirestore } from "./setup.js";
 
@@ -44,6 +47,37 @@ describe("discuterAvecRibo", () => {
     const result = await suggestDishes(db, USER, "quebec");
     expect(result.plats.map((p) => p.recetteId)).not.toContain("pate-chinois");
     expect(result.ecartes).toBeGreaterThan(0);
+  });
+  it("envoie ce qui va périmer, les plats et la photo déjà vus, sans rien d'interdit", async () => {
+    await prefer({ allergies: ["arachides"] });
+    const day = (n: number) => addDays(montrealDay(), n);
+    await db.doc(`users/${USER}/cuisine/articles`).set({ articles: {
+      oignon: { zone: "frigo", peremption: day(2) }, carotte: { zone: "frigo", peremption: day(20) },
+      tomate: { zone: "frigo", peremption: day(-1) }, beurre_arachide: { zone: "frigo", peremption: day(1) },
+    } });
+    const ai = new FakeProvider();
+    await say("Et avec ça ?", ai, { historique: [{ role: "ribo", texte: "Voici.", plats: ["yassa-poulet", "mafe-boeuf", "licorne"], ingredients: ["oignon", "beurre_arachide", "licorne"] }] });
+    const sent = JSON.parse(ai.requests[0]!.content!) as { aUtiliserVite: string[]; historique: object[] };
+    expect(sent.aUtiliserVite).toEqual(["oignon"]);
+    expect(sent.historique).toEqual([{ role: "ribo", texte: "Voici.", plats: ["yassa-poulet"], ingredients: ["oignon"] }]);
+  });
+  it("la grille de questions passe avec l'IA de démonstration", async () => {
+    expect((await runSearchTests(db, new FakeProvider(), USER)).echecs).toEqual([]);
+  });
+  it("plafond du jour pour tout le monde : plus aucun appel, photo comprise", async () => {
+    await db.doc("config/app").set({ plafondIaParJour: 2 });
+    const ai = new FakeProvider();
+    await say("Un plat ?", ai);
+    await say("Un plat ?", ai);
+    await expect(say("Un plat ?", ai)).rejects.toMatchObject({ details: { raison: "agent_coupe" } });
+    const photo = analysePhoto({ db, bucket: () => ({}) as never, ai: () => ai }, "autre", { image: `/9j/${"A".repeat(40)}` });
+    await expect(photo).rejects.toMatchObject({ details: { raison: "agent_coupe" }, message: expect.stringContaining("Coche tes ingrédients") });
+    expect(ai.requests).toHaveLength(2);
+  });
+  it("une photo ratée est rendue à la personne", async () => {
+    const ai = new FakeProvider({ analyse_photo: [new Error("panne")] });
+    await expect(analysePhoto({ db, bucket: () => ({}) as never, ai: () => ai }, USER, { image: `/9j/${"A".repeat(40)}` })).rejects.toMatchObject({ code: "unavailable" });
+    expect((await db.collection("quotas").where("rendus", "==", 1).get()).docs[0]!.get("n")).toBe(0);
   });
   it("message vide refusé, quota, panne remboursée, interrupteur à distance", async () => {
     await expect(say("  ")).rejects.toMatchObject({ code: "invalid-argument" });

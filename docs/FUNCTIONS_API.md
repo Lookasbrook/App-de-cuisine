@@ -13,7 +13,15 @@ Fonctions « callable » (2e génération), région `northamerica-northeast1`. T
 | `resource-exhausted` | `quota_atteint` | limite du jour (heure de Montréal) |
 | `unavailable` | `ia_indisponible` | Gemini en panne, délai dépassé ou réponse invalide |
 
-Un appel IA compte dans le quota même s'il échoue : il peut avoir été facturé.
+| `unavailable` | `agent_coupe` | IA coupée à distance, ou plafond du jour atteint |
+
+**Une seule porte vers l'IA** (`functions/src/quota.ts`), pour les cinq fonctions qui l'appellent :
+
+1. `config/app.agentActif: false` coupe toute l'IA, sans nouvelle version. L'app reste utilisable (liste à cocher, plats, fiches).
+2. `config/app.plafondIaParJour` (1500 par défaut) borne les appels de tous les comptes réunis, pour protéger le budget si quelqu'un crée des comptes en série. Atteint, il écrit `ia_plafond_atteint` dans les journaux.
+3. Quota par personne et par jour. Un appel raté est rendu à la personne, 5 fois par jour au plus ; il reste compté dans le plafond commun, car il peut avoir été facturé.
+
+Un appel à Gemini dure 30 s au plus et 50 s avec la seconde tentative, faite seulement après une réponse illisible ou une panne passagère (429, 5xx). Chaque appel écrit ses jetons dans les journaux (`ia_appel`), jamais son contenu.
 
 ## `analyserPhoto`
 
@@ -78,11 +86,11 @@ Sans mémoire : l'app renvoie à chaque tour l'étape et la réponse. N'écrit r
 Entrée :
 
 ```json
-{"etape": "equipement", "reponse": {"choix": ["four", "autre"], "texte": null, "photoPath": null},
+{"etape": "equipement", "reponse": {"choix": ["four", "autre"], "texte": null, "image": null},
  "installation": {"typeCuisine": "studio", "equipement": [], "appareilsPerso": [], "zones": []}, "appareilPropose": null}
 ```
 
-`etape: "debut"` ouvre la conversation. `installation` (`zones` = ids) est l'état provisoire ; le serveur le revalide à chaque tour. `preselection` = choix déjà cochés. `appareilPropose` = l'appareil à confirmer, renvoyé tel quel par l'app.
+`etape: "debut"` ouvre la conversation. `installation` (`zones` = ids) est l'état provisoire ; le serveur le revalide à chaque tour. `preselection` = choix déjà cochés. `image` : photo en base64, envoyée avec l'appel et jamais stockée. `appareilPropose` = l'appareil à confirmer, renvoyé tel quel par l'app.
 
 Sortie :
 
@@ -111,20 +119,21 @@ Sortie :
 
 L'agent pendant la cuisson. Compte requis, quota 30 par jour.
 
-Entrée : `{ recetteId, etape: entier | null, question: 3 à 300 caractères, langue: "fr" | "en" }`. Une étape hors de la recette devient `null`.
+Entrée : `{ recetteId, etape: entier | null, question: 3 à 300 caractères, langue: "fr" | "en", portions: 1 à 50 | null, historique: [{ question, reponse }] (3 derniers) }`. Une étape hors de la recette devient `null`.
 
 Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | null, horsFiche: booléen, notesUtilisees: ids }`.
 
 - Recette absente ou en brouillon : `introuvable`. Jamais de réponse sur un brouillon.
 - Le modèle reçoit la fiche validée et les notes de la cuisinière (`recettes/{id}/notes`, les 30 plus récentes), comme données.
+- Les quantités envoyées au modèle sont déjà calculées pour `portions`. Les substituts sont ceux du catalogue, sans ceux que la personne ne peut pas manger ; ses allergies ne partent pas.
 - Une étape ou une note que le modèle invente est retirée de la sortie.
 - La question et la réponse sont gardées dans `questionsAgent`, **sans l'uid de l'auteur**, 60 jours, pour la cuisinière.
 
 ## `discuterAvecRibo` (demandée par Guy le 22 déc.)
 
-Quota : 60 par jour, rendu en cas de panne. Interrupteur : `config/app.agentActif`.
+Quota : 60 par jour, rendu en cas de panne.
 
-Entrée : `{"message": "1 à 500 caractères", "historique": [{"role": "moi" | "ribo", "texte": "…"}], "langue": "fr" | "en"}` ou `{"reveil": true}`.
+Entrée : `{"message": "1 à 500 caractères", "historique": [{"role": "moi" | "ribo", "texte": "…", "plats": ["ids montrés"], "ingredients": ["ids vus sur une photo"]}], "langue": "fr" | "en"}` ou `{"reveil": true}`.
 
 Sortie : `{message, plats (3 au plus, même forme que proposerPlats), actions (3 au plus), suggestions (3 au plus), demo}`.
 

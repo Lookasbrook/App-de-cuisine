@@ -8,7 +8,7 @@ import {
   type Difficulty, type Ingredient, type Unit,
 } from "./model.js";
 import { PROMPT_VERSION, structureRecipePrompt } from "./prompts/index.js";
-import { consumeQuota } from "./quota.js";
+import { withQuota } from "./quota.js";
 
 export interface StructuredRecipe {
   fiche: {
@@ -101,18 +101,19 @@ export async function structureRecipe(
   const text = asText(input.texte, "texte", 20, 8000);
   const roles = await readRoles(deps.db, uid);
   if (!roles.admin && !roles.ressource.includes(cuisineId)) throw fail("role_requis", "Réservé à la personne ressource de cette cuisine.");
-  await consumeQuota(deps.db, uid, "structurerRecette");
-  const list = await loadIngredients(deps.db);
-  const result = await askAi(
-    deps.ai(),
-    {
-      task: "structurer_recette", instructions: structureRecipePrompt(list.values()),
-      content: `<explication>\n${text}\n</explication>`, schema: SCHEMA,
-    },
-    (answer) => cleanStructuredRecipe(answer, list),
-  );
-  console.info("recette_structuree", { version: PROMPT_VERSION, aCompleter: result.aCompleter.length });
-  return result;
+  return withQuota(deps.db, uid, "structurerRecette", async () => {
+    const list = await loadIngredients(deps.db);
+    const result = await askAi(
+      deps.ai(),
+      {
+        task: "structurer_recette", instructions: structureRecipePrompt(list.values()),
+        content: `<explication>\n${text}\n</explication>`, schema: SCHEMA,
+      },
+      (answer) => cleanStructuredRecipe(answer, list),
+    );
+    console.info("recette_structuree", { version: PROMPT_VERSION, aCompleter: result.aCompleter.length });
+    return result;
+  });
 }
 
 export const structurerRecette = onCall(
