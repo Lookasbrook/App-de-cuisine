@@ -14,6 +14,7 @@ class DishSuggestion {
     this.aUtiliserVite = const [],
     this.fonctionsManquantes = const [],
     this.aRetirer = const [],
+    this.proteines = 0,
   });
 
   final String recetteId;
@@ -32,6 +33,9 @@ class DishSuggestion {
   /// Optional ingredients to leave out for this person's allergies or diet.
   final List<String> aRetirer;
 
+  /// Rough estimate, in grams per serving; 0 when unknown.
+  final int proteines;
+
   factory DishSuggestion.fromMap(Map<String, dynamic> map) => DishSuggestion(
     recetteId: readString(map['recetteId']),
     cuisineId: readString(map['cuisineId']),
@@ -44,6 +48,7 @@ class DishSuggestion {
     aUtiliserVite: readStrings(map['aUtiliserVite']),
     fonctionsManquantes: readStrings(map['fonctionsManquantes']),
     aRetirer: readStrings(map['aRetirer']),
+    proteines: readInt(map['proteines']),
   );
 }
 

@@ -46,7 +46,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final kitchen = ref.watch(kitchenProvider);
     final empty = kitchen.value?.articles.isEmpty ?? true;
     return Scaffold(
-      appBar: AppBar(titleSpacing: 20, title: const BrandMark(size: 32)),
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: const BrandMark(size: 32),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              tooltip: context.t('Mon profil', 'My profile'),
+              onPressed: () => context.push('/profil'),
+              icon: CircleAvatar(
+                radius: 17,
+                backgroundColor: context.palette.mangoSoft,
+                child: session.profile.nom.isEmpty
+                    ? Icon(Icons.person_outline, size: 20, color: context.palette.mangoInk)
+                    : Text(
+                        session.profile.nom.characters.first.toUpperCase(),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.palette.mangoInk),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

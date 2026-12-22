@@ -35,7 +35,15 @@ export interface EatingProfile {
   allergies: Set<string>;
   regime: Diet;
   cuisines: Set<string>;
+  /** Ingredient ids the person does not eat, for any other reason: excluded exactly like an allergen. */
+  exclus: Set<string>;
+  objectif: Goal;
 }
+
+/** No weight-loss goal: that belongs with a health professional. */
+export const GOALS = ["equilibre", "prise_de_masse"] as const;
+export type Goal = (typeof GOALS)[number];
+export const DIETS = ["tout", "sans_porc", "pescetarien", "vegetarien"] as const;
 
 /** The allergens the app lets people pick (Health Canada's priority allergens). */
 export const ALLERGENS = [
@@ -61,13 +69,25 @@ export function parseEatingProfile(value: unknown): EatingProfile & { malformed:
   }
   let regime: Diet = "tout";
   if (p.regime !== undefined && p.regime !== null) {
-    if (isOneOf(["tout", "sans_porc", "pescetarien", "vegetarien"] as const, p.regime)) regime = p.regime;
+    if (isOneOf(DIETS, p.regime)) regime = p.regime;
     else {
       malformed = true;
       regime = "vegetarien";
     }
   }
-  return { allergies, regime, cuisines: new Set(strings(p.cuisines)), malformed };
+  let exclus = new Set<string>();
+  if (Array.isArray(p.exclus) && p.exclus.every((id) => typeof id === "string")) {
+    exclus = new Set(p.exclus as string[]);
+  } else if (p.exclus !== undefined && p.exclus !== null) {
+    // Which ingredients were meant is unknown: only the strictest profile is sure to leave them out.
+    malformed = true;
+    allergies = new Set(ALLERGENS);
+    regime = "vegetarien";
+  }
+  return {
+    allergies, regime, cuisines: new Set(strings(p.cuisines)), exclus,
+    objectif: isOneOf(GOALS, p.objectif) ? p.objectif : "equilibre", malformed,
+  };
 }
 
 export function dietExcludes(regime: Diet, animal: string | null | undefined): boolean {
@@ -81,6 +101,8 @@ export function dietExcludes(regime: Diet, animal: string | null | undefined): b
 
 /** True when this person must not eat it. */
 export function unsafeFor(ingredient: Ingredient | undefined, profile: EatingProfile): boolean {
+  // Fail closed here too: an ingredient missing from the list could be one they excluded.
+  if (profile.exclus.size > 0 && (!ingredient || profile.exclus.has(ingredient.id))) return true;
   const restricted = profile.allergies.size > 0 || profile.regime !== "tout";
   if (!restricted) return false;
   // Fail closed: an ingredient whose tags were never checked is not offered to someone with a restriction.
@@ -105,6 +127,7 @@ export interface Recipe {
   niveau: Difficulty;
   fonctionsRequises: string[];
   ingredients: RecipeIngredient[];
+  portionsDeBase: number;
   /** Asset path (assets/photos/…) or https URL of the dish photo; null when the cook has not added one. */
   photo: string | null;
 }
@@ -156,7 +179,8 @@ export function parseRecipe(id: string, data: Record<string, unknown>): Recipe |
     });
   }
   if (!parsed.some((i) => !i.optionnel)) return null;
-  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed, photo: parsePhoto(data.photo) };
+  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed, photo: parsePhoto(data.photo),
+    portionsDeBase: typeof data.portionsDeBase === "number" && data.portionsDeBase > 0 ? data.portionsDeBase : 4 };
 }
 
 /** Only app assets or https images: never an arbitrary scheme. */

@@ -15,6 +15,8 @@ import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
+import '../../ingredients/data/ingredient_repository.dart';
+import '../../suggestions/data/suggestion_repository.dart';
 import '../domain/food_profile.dart';
 import '../reminder_planner.dart';
 import 'food_choices.dart';
@@ -41,6 +43,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final lang = context.lang;
     try {
       await ref.read(authRepositoryProvider).updateFoodProfile(session.uid, food.copyWith(completed: true));
+      // Dishes suggested before this change may no longer be safe.
+      ref.invalidate(suggestionsProvider);
       ref.read(analyticsProvider).log('profil_modifie', {'champ': what});
       unawaited(ref.read(reminderPlannerProvider).applyProfile(food, lang));
     } catch (error) {
@@ -141,6 +145,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await _save(food.copyWith(expiryAlerts: on), 'alertes');
   }
 
+  Future<void> _chooseLanguage() async {
+    final current = context.lang;
+    final choice = await showModalBottomSheet<Lang>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _LanguageSheet(current: current),
+    );
+    if (choice == null || choice == current) return;
+    ref.read(analyticsProvider).log('langue_changee', {'langue': choice.code});
+    await ref.read(languageProvider.notifier).choose(choice);
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -151,6 +168,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final theme = Theme.of(context);
     final p = context.palette;
     final cuisines = ref.watch(cuisinesProvider).value ?? const [];
+    final names = ref.watch(ingredientsByIdProvider).value ?? const {};
     final favourites = [
       for (final c in cuisines)
         if (food.cuisines.contains(c.id)) '${c.drapeau} ${c.nomIn(lang)}',
@@ -219,6 +237,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         builder: (value, set) => DietPicker(selected: value, onChanged: set),
                         apply: (value) => food.copyWith(diet: value),
                         what: 'regime',
+                      ),
+                    ),
+                    _Row(
+                      icon: Icons.block,
+                      title: context.t('Je n’en mange pas', 'I don’t eat'),
+                      value: food.excluded.isEmpty
+                          ? context.t('Rien à écarter', 'Nothing to leave out')
+                          : food.excluded
+                                .map((id) => names[id]?.nomIn(lang) ?? '')
+                                .where((n) => n.isNotEmpty)
+                                .join(', '),
+                      onTap: () => _edit<Set<String>>(
+                        title: context.t('Ce que je ne mange pas', 'What I don’t eat'),
+                        subtitle: context.t(
+                          'Les plats qui en ont besoin ne te seront plus proposés.',
+                          'Dishes that need them won’t be suggested any more.',
+                        ),
+                        initial: food.excluded,
+                        builder: (value, set) => ExclusionPicker(selected: value, onChanged: set),
+                        apply: (value) => food.copyWith(excluded: value),
+                        what: 'exclus',
+                      ),
+                    ),
+                    _Row(
+                      icon: Icons.fitness_center,
+                      title: context.t('Objectif', 'Goal'),
+                      value: food.goal.labelIn(lang),
+                      highlight: food.goal != Goal.balanced,
+                      onTap: () => _edit<Goal>(
+                        title: context.t('Mon objectif', 'My goal'),
+                        subtitle: context.t(
+                          'Les protéines affichées sont des estimations, pas un avis médical.',
+                          'Protein figures are estimates, not medical advice.',
+                        ),
+                        initial: food.goal,
+                        builder: (value, set) => GoalPicker(selected: value, onChanged: set),
+                        apply: (value) => food.copyWith(goal: value),
+                        what: 'objectif',
                       ),
                     ),
                     _Row(
@@ -299,14 +355,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
-                SectionTitle(context.t('Langue', 'Language')),
-                SegmentedButton<Lang>(
-                  segments: [for (final l in Lang.values) ButtonSegment(value: l, label: Text(l.name))],
-                  selected: {lang},
-                  onSelectionChanged: (choice) {
-                    ref.read(analyticsProvider).log('langue_changee', {'langue': choice.first.code});
-                    ref.read(languageProvider.notifier).choose(choice.first);
-                  },
+                SectionTitle(context.t('Réglages', 'Settings')),
+                _Group(
+                  children: [
+                    _Row(
+                      icon: Icons.translate,
+                      title: context.t('Langue', 'Language'),
+                      value: lang.name,
+                      onTap: _chooseLanguage,
+                    ),
+                    _Row(
+                      icon: Icons.replay,
+                      title: context.t('Refaire la conversation d’accueil', 'Redo the welcome chat'),
+                      value: context.t('Allergies, goûts, objectif, rappels', 'Allergies, tastes, goal, reminders'),
+                      onTap: () => context.push('/bienvenue?refaire=1'),
+                    ),
+                    _Row(
+                      icon: Icons.photo_library_outlined,
+                      title: context.t('Crédits des photos', 'Photo credits'),
+                      value: context.t('Les photographes de nos plats', 'The people who shot our dishes'),
+                      onTap: () => context.push('/credits'),
+                    ),
+                  ],
                 ),
                 SectionTitle(context.t('Partager', 'Share')),
                 _Group(
@@ -374,6 +444,69 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
+/// Both languages written in their own words, so that anyone lost in the wrong one finds the way back.
+class _LanguageSheet extends StatelessWidget {
+  const _LanguageSheet({required this.current});
+
+  final Lang current;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(context.t('Langue de Ribo', 'Ribo’s language'), style: theme.textTheme.headlineSmall),
+            for (final (lang, line) in [
+              (Lang.fr, 'Les recettes, Ribo et les rappels en français'),
+              (Lang.en, 'Recipes, Ribo and reminders in English'),
+            ])
+              Material(
+                color: lang == current ? p.leafSoft : p.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: lang == current ? p.leaf : p.line, width: lang == current ? 2 : 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Navigator.pop(context, lang),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      spacing: 14,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(lang.name, style: theme.textTheme.titleLarge),
+                              Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          lang == current ? Icons.check_circle : Icons.circle_outlined,
+                          color: lang == current ? p.leaf : p.line,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EditSheet<T> extends StatefulWidget {
   const _EditSheet({required this.title, required this.initial, required this.builder, this.subtitle});
 
@@ -391,8 +524,8 @@ class _EditSheetState<T> extends State<_EditSheet<T>> {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+    child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

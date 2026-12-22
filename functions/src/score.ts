@@ -1,5 +1,6 @@
 import { addDays } from "./common.js";
-import type { Ingredient, PantryItem, Recipe, SubstituteLevel } from "./model.js";
+import { proteinPerServing } from "./proteines.js";
+import type { Goal, Ingredient, PantryItem, Recipe, SubstituteLevel } from "./model.js";
 
 /** Formula documented in docs/FUNCTIONS_API.md. No AI here. */
 const LEVEL_VALUE: Record<SubstituteLevel, number> = { equivalent: 0.9, proche: 0.7, depannage: 0.4 };
@@ -21,6 +22,8 @@ export interface Suggestion {
   manquants: string[];
   remplaces: { ingredientId: string; par: string; niveau: SubstituteLevel }[];
   fonctionsManquantes: string[];
+  /** Rough estimate, in grams per serving. Shown as such. */
+  proteines: number;
 }
 
 export interface ScoringContext {
@@ -87,16 +90,21 @@ export function scoreRecipe(recipe: Recipe, context: ScoringContext): Suggestion
     manquants: required.filter((id) => !usable(id) && !replaced.has(id)),
     remplaces: [...replaced].map(([ingredientId, s]) => ({ ingredientId, ...s })),
     fonctionsManquantes: missingFunctions,
+    proteines: proteinPerServing(recipe),
   };
 }
 
 /** Small nudge for the cuisines the person loves: feasibility still decides. */
 const FAVOURITE_BONUS = 0.05;
+/** Muscle goal: up to this much for a dish at PROTEIN_FULL grams per serving. What is in the kitchen still counts most. */
+const PROTEIN_BONUS = 0.3;
+const PROTEIN_FULL = 40;
 
-export function rankRecipes(recipes: Recipe[], context: ScoringContext, limit = 3, favourites: Set<string> = new Set()): Suggestion[] {
+export function rankRecipes(recipes: Recipe[], context: ScoringContext, limit = 3, favourites: Set<string> = new Set(), goal: Goal = "equilibre"): Suggestion[] {
   return recipes
     .map((recipe) => scoreRecipe(recipe, context))
     .map((s) => (favourites.has(s.cuisineId) ? { ...s, score: round(s.score + FAVOURITE_BONUS) } : s))
+    .map((s) => (goal === "prise_de_masse" ? { ...s, score: round(s.score + PROTEIN_BONUS * Math.min(1, s.proteines / PROTEIN_FULL)) } : s))
     .sort((a, b) =>
       b.score - a.score || a.manquants.length - b.manquants.length || a.temps - b.temps || a.recetteId.localeCompare(b.recetteId))
     .slice(0, limit);

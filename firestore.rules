@@ -134,11 +134,13 @@ service cloud.firestore {
         let cu = p.get('cuisines', []);
         let rappel = p.get('rappel', null);
         // Types are checked so the server's allergy filter always reads what the app wrote.
-        return text(d.get('nom', ''), 0, 80) && p is map && p.size() <= 10
+        return text(d.get('nom', ''), 0, 80) && p is map && p.size() <= 12
           && al is list && al.size() <= 15
           && al.hasOnly(['arachides', 'fruits_a_coque', 'sesame', 'lait', 'oeufs', 'poisson',
                'crustaces_mollusques', 'soja', 'ble', 'moutarde', 'sulfites'])
           && cu is list && cu.size() <= 30
+          && p.get('exclus', []) is list && p.get('exclus', []).size() <= 60
+          && p.get('objectif', 'equilibre') in ['equilibre', 'prise_de_masse']
           && p.get('regime', 'tout') in ['tout', 'sans_porc', 'pescetarien', 'vegetarien']
           && whole(p.get('foyer', 2), 1, 12)
           && p.get('niveau', null) in [null, 'debutant', 'aise', 'passionne']

@@ -9,9 +9,10 @@ class Photo {
   final String contentType;
   final String extension;
 
-  static const maxBytes = 8 * 1024 * 1024;
+  /// What the server accepts in one request (4 MB once encoded).
+  static const maxBytes = 3 * 1024 * 1024;
 
-  /// Reads the format from the content, not from the file name. Same limits as storage.rules.
+  /// Reads the format from the content, not from the file name. Same limits as `analyserPhoto`.
   factory Photo.check(Uint8List bytes) {
     if (bytes.length >= maxBytes) {
       throw const Failure(

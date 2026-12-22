@@ -10,7 +10,10 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/living_photo.dart';
 import '../../../core/widgets/ui.dart';
+import '../../profile/domain/food_profile.dart';
+import '../../profile/profile_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../recipe/domain/recipe.dart';
@@ -172,7 +175,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
   }
 }
 
-class _DishCard extends StatelessWidget {
+class _DishCard extends ConsumerWidget {
   const _DishCard({required this.dish, required this.names, required this.onTap, required this.best});
 
   final DishSuggestion dish;
@@ -185,8 +188,9 @@ class _DishCard extends StatelessWidget {
       ids.map((id) => _name(context, id).toLowerCase()).join(', ');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final muscle = ref.watch(foodProfileProvider).goal == Goal.muscle;
     final missing = dish.manquants;
     final complete = missing.isEmpty;
     return Card(
@@ -205,11 +209,13 @@ class _DishCard extends StatelessWidget {
             // The dish first: people choose what to cook with their eyes.
             Stack(
               children: [
-                Consumer(
-                  builder: (context, ref, _) => DishPhoto(
+                Hero(
+                  tag: dishHeroTag(dish.recetteId),
+                  child: LivingPhoto(
                     photo: dish.photo,
-                    aspectRatio: best ? 16 / 9 : 21 / 9,
+                    aspectRatio: best ? 4 / 3 : 16 / 9,
                     radius: 0,
+                    steam: ref.watch(servedHotProvider(dish.recetteId)),
                     flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
                   ),
                 ),
@@ -247,6 +253,11 @@ class _DishCard extends StatelessWidget {
                     children: [
                       MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
                       MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.labelIn(context.lang)),
+                      if (muscle && dish.proteines > 0)
+                        MetaPill(
+                          icon: Icons.fitness_center,
+                          label: context.t('≈ ${dish.proteines} g de protéines', '≈ ${dish.proteines} g protein'),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 14),

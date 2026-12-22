@@ -13,7 +13,7 @@ const context = (articles: Record<string, string | null>, functions: string[] | 
   today: TODAY,
 });
 const recipe = (ids: string[], extra: Partial<Recipe> = {}): Recipe => ({
-  id: "r", titre: "R", cuisineId: "quebec", temps: 30, niveau: "facile", fonctionsRequises: [],
+  id: "r", titre: "R", cuisineId: "quebec", temps: 30, niveau: "facile", fonctionsRequises: [], portionsDeBase: 4, photo: null,
   ingredients: ids.map((id) => ({ ingredientId: id.replace("?", ""), quantite: 1, unite: "g", optionnel: id.endsWith("?") })),
   ...extra,
 });

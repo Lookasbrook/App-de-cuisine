@@ -25,7 +25,7 @@ describe("analyserPhoto", () => {
   const path = `photos/${USER}/frigo.jpg`;
   const send = () => bucket.file(path).save(Buffer.from("image"), { contentType: "image/jpeg" });
   const exists = async () => (await bucket.file(path).exists())[0];
-  const run = (ai = new FakeProvider(), uid = USER, photoPath: unknown = path) => analysePhoto({ db, bucket, ai: () => ai }, uid, { photoPath });
+  const run = (ai = new FakeProvider(), uid = USER, photoPath: unknown = path) => analysePhoto({ db, bucket: () => bucket, ai: () => ai }, uid, { photoPath });
 
   it("rend des ingrédients de la liste avec leur zone, puis supprime la photo", async () => {
     await send();
@@ -35,6 +35,14 @@ describe("analyserPhoto", () => {
     expect(result.ingredients.find((i) => i.ingredientId === "petits_pois")!.zone).toBe("congelateur");
     expect(ai.requests[0]!.image?.mimeType).toBe("image/jpeg");
     expect(await exists()).toBe(false);
+  });
+  it("photo envoyée avec l'appel : même réponse, rien n'est stocké", async () => {
+    const ai = new FakeProvider();
+    const image = `/9j/${"A".repeat(60)}`;
+    const result = await analysePhoto({ db, bucket: () => { throw new Error("stockage inutile"); }, ai: () => ai }, USER, { image });
+    expect(result.ingredients).toHaveLength(4);
+    expect(ai.requests[0]!.image).toEqual({ mimeType: "image/jpeg", base64: image });
+    await expect(analysePhoto({ db, bucket: () => bucket, ai: () => ai }, USER, { image: "pas une image" })).rejects.toMatchObject({ code: "invalid-argument" });
   });
   it("supprime la photo même si l'IA est en panne", async () => {
     await send();

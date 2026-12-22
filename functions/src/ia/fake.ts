@@ -1,3 +1,4 @@
+import { demoChat, type ChatContent } from "./demoChat.js";
 import type { AiProvider, AiRequest, AiTask } from "./provider.js";
 
 /** Fixed answers for the emulator and the tests. Never used on a real project. */
@@ -30,6 +31,7 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };
     return { reponse: `D'après l'étape ${index! + 1} : ${step.texte}`, etape: index, horsFiche: false, notesUtilisees: [] };
   },
+  discuter: (request) => demoChat(JSON.parse(request.content ?? "{}") as ChatContent),
   juger_reponse: (request) => {
     const data = JSON.parse(request.content ?? "{}") as { attendu?: string; obtenu?: string };
     const simple = (t?: string) => (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

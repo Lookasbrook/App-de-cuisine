@@ -26,7 +26,9 @@ import '../features/cuisine_choice/ui/cuisine_screen.dart';
 import '../features/cuisine_choice/ui/explore_screen.dart';
 import '../features/lists/ui/shopping_screen.dart';
 import '../features/profile/ui/profile_screen.dart';
+import '../features/profile/ui/credits_screen.dart';
 import '../features/profile/ui/welcome_screen.dart';
+import '../features/ribo/ui/ribo_screen.dart';
 import 'guard.dart';
 import 'shell.dart';
 import 'l10n/lang.dart';
@@ -70,16 +72,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: '/explorer', builder: (_, _) => const ExploreScreen())],
           ),
           StatefulShellBranch(
+            routes: [GoRoute(path: '/ribo', builder: (_, _) => const RiboScreen())],
+          ),
+          StatefulShellBranch(
             routes: [GoRoute(path: '/ma-cuisine', builder: (_, _) => const KitchenScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/courses', builder: (_, _) => const ShoppingScreen())],
           ),
-          StatefulShellBranch(
-            routes: [GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen())],
-          ),
         ],
       ),
+      GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/credits', builder: (_, _) => const CreditsScreen()),
       GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
       GoRoute(path: '/installation', builder: (_, _) => const SetupScreen()),
       GoRoute(

@@ -14,7 +14,7 @@ class AppShell extends ConsumerWidget {
 
   final StatefulNavigationShell shell;
 
-  static const _tabs = ['accueil', 'explorer', 'ma_cuisine', 'courses', 'profil'];
+  static const _tabs = ['accueil', 'explorer', 'ribo', 'ma_cuisine', 'courses'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,6 +45,13 @@ class AppShell extends ConsumerWidget {
             selectedIcon: Icon(Icons.public, color: p.leaf),
             label: context.t('Explorer', 'Explore'),
           ),
+          // Ribo in the middle, always coloured: the quickest way to anything in the app.
+          NavigationDestination(
+            icon: const _RiboIcon(),
+            selectedIcon: const _RiboIcon(selected: true),
+            label: 'Ribo',
+            tooltip: context.t('Discuter avec Ribo', 'Chat with Ribo'),
+          ),
           NavigationDestination(
             icon: const Icon(Icons.kitchen_outlined),
             selectedIcon: Icon(Icons.kitchen, color: p.leaf),
@@ -63,12 +70,25 @@ class AppShell extends ConsumerWidget {
             ),
             label: context.t('Courses', 'Shopping'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: p.leaf),
-            label: context.t('Profil', 'Profile'),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _RiboIcon extends StatelessWidget {
+  const _RiboIcon({this.selected = false});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: selected ? p.leaf : p.mango, shape: BoxShape.circle),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Icon(Icons.ramen_dining, size: 20, color: selected ? p.onLeaf : p.onMango),
       ),
     );
   }

@@ -167,6 +167,14 @@ describe("données communes et profils (F8 à F10, F14)", () => {
       niveau: "aise", rappel: 1080, alertesPeremption: true, complet: true,
     };
     await assertSucceeds(setDoc(me, { preferences: full }, { merge: true }));
+    const more = { ...full, exclus: ["champignon"], objectif: "prise_de_masse" };
+    await assertSucceeds(setDoc(me, { preferences: more }, { merge: true }));
+    await assertFails(setDoc(me, { preferences: { ...more, exclus: "champignon" } }, { merge: true }));
+    await assertFails(setDoc(me, { preferences: { ...more, objectif: "maigrir" } }, { merge: true }));
+    const wishes = doc(as(USER), "users", USER, "cuisine", "favoris");
+    await assertSucceeds(setDoc(wishes, { envies: ["poutine"] }, { merge: true }));
+    await assertFails(setDoc(wishes, { envies: "poutine" }, { merge: true }));
+    await assertFails(setDoc(doc(as("autre"), "users", USER, "cuisine", "favoris"), { envies: ["poutine"] }));
     await assertSucceeds(setDoc(me, { preferences: { ...full, rappel: null, niveau: null } }, { merge: true }));
     for (const bad of [
       { allergies: ["inconnue"] }, { allergies: Array(16).fill("lait") }, { allergies: "arachides" },
@@ -175,7 +183,7 @@ describe("données communes et profils (F8 à F10, F14)", () => {
     ]) {
       await assertFails(setDoc(me, { preferences: { ...full, ...bad } }, { merge: true }));
     }
-    const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`k${i}`, true]));
+    const many = Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`k${i}`, true]));
     await assertFails(setDoc(doc(as("autre"), "users/autre"), { nom: "A", preferences: many }));
   });
   it("F16 courses et favoris : privés et bornés", async () => {

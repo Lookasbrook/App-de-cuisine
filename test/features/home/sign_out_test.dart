@@ -11,6 +11,8 @@ void main() {
     await open(tester, '/profil');
     final row = find.widgetWithText(ListTile, 'Me déconnecter');
     await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text('Te déconnecter ?'), findsOneWidget);

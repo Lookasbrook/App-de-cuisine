@@ -20,6 +20,8 @@ void main() {
       allergies: {Allergen.peanuts, Allergen.milk},
       diet: Diet.noPork,
       cuisines: {'senegal'},
+      excluded: {'champignon'},
+      goal: Goal.muscle,
       household: 4,
       level: CookingLevel.beginner,
       reminder: TimeOfDay(hour: 18, minute: 30),
@@ -53,6 +55,12 @@ void main() {
     expect(ingredients['oeuf']!.unsafeFor(veg), isFalse);
     expect(Diet.noPork.excludes(AnimalKind.meat), isFalse);
     expect(Diet.pescatarian.excludes(AnimalKind.fish), isFalse);
+  });
+
+  test('un ingrédient exclu est écarté, même sans allergie ni régime', () {
+    const picky = FoodProfile(excluded: {'champignon'});
+    expect(ingredients['champignon']!.unsafeFor(picky), isTrue);
+    expect(ingredients['oignon']!.unsafeFor(picky), isFalse);
   });
 
   test('étiquettes illisibles : écarté pour qui a une restriction, comme sur le serveur', () {
@@ -109,6 +117,9 @@ void main() {
     await tapText(tester, 'Arachides');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Végétarien');
+    await tapText(tester, 'Champignon');
+    await tapText(tester, 'Continuer');
+    await tapText(tester, 'Prise de masse');
     await tapText(tester, '3 ou 4');
     await tapText(tester, 'Je débute');
     // The third preset is 18:00, whatever the locale's time format.
@@ -121,6 +132,8 @@ void main() {
     final food = auth.currentProfile.food;
     expect(food.allergies, {Allergen.peanuts});
     expect(food.diet, Diet.vegetarian);
+    expect(food.excluded, {'champignon'});
+    expect(food.goal, Goal.muscle);
     expect(food.cuisines, {'senegal'});
     expect(food.household, 4);
     expect(food.reminder, const TimeOfDay(hour: 18, minute: 0));

@@ -1,5 +1,6 @@
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -25,7 +26,9 @@ void main() {
       ),
     );
     await open(tester, '/plats?cuisine=senegal');
-    expect(find.textContaining('Ce sont les 2 recettes validées'), findsOneWidget);
+    final notice = find.textContaining('Ce sont les 2 recettes validées');
+    await tester.scrollUntilVisible(notice, 300, scrollable: find.byType(Scrollable).last);
+    expect(notice, findsOneWidget);
 
     suggestions.result = Suggestions(plats: [_dish('A'), _dish('B'), _dish('C')]);
     await open(tester, '/');

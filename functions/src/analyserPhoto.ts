@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { REGION, asObject, database, requireUid } from "./common.js";
+import { REGION, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { loadIngredients, type Ingredient, type Zone } from "./model.js";
@@ -54,14 +54,27 @@ export function filterPhotoAnswer(answer: unknown, list: Map<string, Ingredient>
   };
 }
 
+/** Base64 length of a 3 MB image: far above what the app sends (about 200 KB). */
+const MAX_BASE64 = 4 * 1024 * 1024;
+const SIGNATURES: [string, string][] = [["/9j/", "image/jpeg"], ["iVBORw0KGgo", "image/png"], ["UklGR", "image/webp"]];
+
+/** The photo sent with the call itself: one round trip, and nothing is ever stored. The type is read from the content. */
+export function parseInlineImage(value: unknown): { mimeType: string; base64: string } {
+  if (typeof value !== "string" || value.length < 16 || value.length > MAX_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    throw fail("entree_invalide", "Photo illisible. Reprends-la.");
+  }
+  const mimeType = SIGNATURES.find(([start]) => value.startsWith(start))?.[1];
+  if (!mimeType) throw fail("entree_invalide", "Ce format d'image n'est pas pris en charge.");
+  return { mimeType, base64: value };
+}
+
 export async function analysePhoto(
-  deps: { db: Firestore; bucket: Bucket; ai: () => AiProvider }, uid: string, data: unknown,
+  deps: { db: Firestore; bucket: () => Bucket; ai: () => AiProvider }, uid: string, data: unknown,
 ): Promise<PhotoResult> {
-  const path = requireOwnPhoto(asObject(data).photoPath, uid);
-  return withPhoto(deps.bucket, path, async (image) => {
-    await consumeQuota(deps.db, uid, "analyserPhoto");
-    const list = await loadIngredients(deps.db);
+  const input = asObject(data);
+  const analyse = async (image: { mimeType: string; base64: string }) => {
     const started = Date.now();
+    const [, list] = await Promise.all([consumeQuota(deps.db, uid, "analyserPhoto"), loadIngredients(deps.db)]);
     const result = await askAi(
       deps.ai(),
       { task: "analyse_photo", instructions: analysePhotoPrompt(list.values()), image, schema: PHOTO_SCHEMA },
@@ -71,13 +84,18 @@ export async function analysePhoto(
       version: PROMPT_VERSION, ms: Date.now() - started, trouves: result.ingredients.length, ignores: result.ignores,
     });
     return result;
-  });
+  };
+  if (input.image !== undefined) return analyse(parseInlineImage(input.image));
+  // Older versions of the app upload to Storage first.
+  return withPhoto(deps.bucket(), requireOwnPhoto(input.photoPath, uid), analyse);
 }
 
 export const analyserPhoto = onCall(
   { region: REGION, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
   (request) => {
     const uid = requireUid(request);
-    return analysePhoto({ db: database(), bucket: photoBucket(), ai: aiProvider }, uid, request.data);
+    // Sent when the photo screen opens, so that the server is awake by the time the photo is taken.
+    if (asObject(request.data).reveil === true) return { ingredients: [], ignores: 0 };
+    return analysePhoto({ db: database(), bucket: photoBucket, ai: aiProvider }, uid, request.data);
   },
 );

@@ -23,7 +23,8 @@ String? guard(Session session, Uri uri, {bool languageChosen = true}) {
           _isUnder(path, '/ressource') ||
           _isUnder(path, '/admin');
       if (profile.needsWelcome && !desk) return path == '/bienvenue' ? null : '/bienvenue';
-      if (path == '/bienvenue') return '/';
+      // Once done, only on purpose: from the profile, to answer again.
+      if (path == '/bienvenue') return uri.queryParameters['refaire'] == '1' ? null : '/';
       if (waiting) return wanted;
       if (_isUnder(path, '/admin') && !profile.roles.admin) return '/';
       if (_isUnder(path, '/ressource') && !profile.roles.canOpenRessource) return '/';

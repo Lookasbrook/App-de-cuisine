@@ -55,7 +55,7 @@ class LanguageScreen extends ConsumerWidget {
                     ),
                   const SizedBox(height: 4),
                   Text(
-                    'Tu pourras changer plus tard depuis l’accueil. · You can change it later from the home screen.',
+                    'Tu pourras la changer dans ton profil. · You can change it in your profile.',
                     style: theme.textTheme.bodySmall?.copyWith(color: context.palette.muted),
                   ),
                 ],

@@ -18,7 +18,13 @@ class _FakePhotos implements PhotoRepository {
   Object? analyseError;
   bool cancel = false;
   Detection detection = const Detection(ingredientIds: ['tomate', 'crevettes'], ignored: 1);
-  final uploads = <String>[];
+  final sent = <Photo>[];
+
+  @override
+  Future<String> upload(String uid, Photo photo) async => 'photos/$uid/x.jpg';
+
+  @override
+  Future<void> wake() async {}
 
   @override
   Future<Photo?> pick({required bool camera}) async {
@@ -27,13 +33,8 @@ class _FakePhotos implements PhotoRepository {
   }
 
   @override
-  Future<String> upload(String uid, Photo photo) async {
-    uploads.add(uid);
-    return 'photos/$uid/x.jpg';
-  }
-
-  @override
-  Future<Detection> analyse(String path) async {
+  Future<Detection> analyse(Photo photo) async {
+    sent.add(photo);
     if (analyseError case final error?) throw error;
     return detection;
   }
@@ -44,8 +45,10 @@ void main() {
   late FakeKitchen kitchen;
   late FakeAnalytics analytics;
 
-  Future<void> start(WidgetTester tester) async {
+  /// [setup] runs before the screen opens: the camera starts by itself.
+  Future<void> start(WidgetTester tester, [void Function(_FakePhotos photos)? setup]) async {
     photos = _FakePhotos();
+    setup?.call(photos);
     kitchen = FakeKitchen();
     analytics = FakeAnalytics();
     await tester.pumpWidget(
@@ -61,8 +64,7 @@ void main() {
 
   testWidgets('la photo précoche, l’utilisateur corrige, puis confirme', (tester) async {
     await start(tester);
-    await tapText(tester, 'Prendre une photo');
-    expect(photos.uploads, ['u1']);
+    expect(photos.sent, hasLength(1), reason: 'l’appareil photo s’ouvre sans autre toucher');
     expect(find.text('Vu sur la photo'), findsNWidgets(2));
     expect(kitchen.articles, isEmpty, reason: 'rien n’entre dans la cuisine sans confirmation');
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Tomate'));
@@ -75,16 +77,12 @@ void main() {
   });
 
   testWidgets('aucun aliment reconnu : la liste prend le relais', (tester) async {
-    await start(tester);
-    photos.detection = const Detection(ingredientIds: []);
-    await tapText(tester, 'Choisir une photo');
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: []));
     expect(find.textContaining('Je n’ai reconnu aucun aliment'), findsOneWidget);
   });
 
   testWidgets('panne de l’IA : message et liste à cocher', (tester) async {
-    await start(tester);
-    photos.analyseError = const Failure("L'assistant ne répond pas.", reason: 'ia_indisponible');
-    await tapText(tester, 'Prendre une photo');
+    await start(tester, (p) => p.analyseError = const Failure("L'assistant ne répond pas.", reason: 'ia_indisponible'));
     expect(find.text("L'assistant ne répond pas."), findsOneWidget);
     expect(analytics.parameters['photo_echouee'], {'raison': 'ia_indisponible'});
     await tapText(tester, 'Utiliser la liste');
@@ -92,9 +90,7 @@ void main() {
   });
 
   testWidgets('annuler n’est pas une erreur', (tester) async {
-    await start(tester);
-    photos.cancel = true;
-    await tapText(tester, 'Prendre une photo');
+    await start(tester, (p) => p.cancel = true);
     expect(find.text('Prendre une photo'), findsOneWidget);
     expect(analytics.events, isNot(contains('photo_echouee')));
   });

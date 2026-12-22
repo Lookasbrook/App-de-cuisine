@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
+import '../../../core/json.dart';
 import '../../cuisine_choice/domain/cuisine.dart';
+import '../../ingredients/data/ingredient_repository.dart';
+import '../../ingredients/ui/ingredient_image.dart';
 import '../domain/food_profile.dart';
 
 /// Tactile choices shared by the welcome conversation and the profile screen.
@@ -194,4 +198,106 @@ class ReminderPicker extends StatelessWidget {
       _Choice(label: context.t('Non merci', 'No thanks'), selected: false, onTap: () => onChosen(null)),
     ],
   );
+}
+
+/// Ingredients the person does not eat, whatever the reason: the usual suspects, or any other by name.
+class ExclusionPicker extends ConsumerStatefulWidget {
+  const ExclusionPicker({super.key, required this.selected, required this.onChanged, this.action, this.onDone});
+
+  final Set<String> selected;
+  final ValueChanged<Set<String>> onChanged;
+  final String? action;
+  final VoidCallback? onDone;
+
+  static const usual = [
+    'champignon', 'coriandre', 'olives_vertes', 'aubergine', 'gombo', 'piment_frais', 'poisson_seche', //
+    'brocoli', 'epinard', 'avocat', 'celeri', 'tofu', 'lait_coco', 'agneau_ragout',
+  ];
+
+  @override
+  ConsumerState<ExclusionPicker> createState() => _ExclusionPickerState();
+}
+
+class _ExclusionPickerState extends ConsumerState<ExclusionPicker> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final all = ref.watch(ingredientsByIdProvider).value ?? const {};
+    final query = fold(_query.trim());
+    final ids = query.isEmpty
+        ? {...widget.selected, ...ExclusionPicker.usual}.where(all.containsKey)
+        : all.values
+              .where((i) => [i.nom, i.nomEn ?? '', ...i.synonymes].any((n) => fold(n).contains(query)))
+              .map((i) => i.id)
+              .take(12);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        TextField(
+          onChanged: (text) => setState(() => _query = text),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: context.t('Chercher un ingrédient', 'Search an ingredient'),
+          ),
+        ),
+        if (query.isNotEmpty && ids.isEmpty)
+          Text(context.t('Aucun ingrédient de ce nom.', 'No ingredient by that name.')),
+        _ChipsAndAction(
+          chips: [
+            for (final id in ids)
+              _Choice(
+                label: all[id]!.nomIn(context.lang),
+                leading: IngredientImage(id, size: 26),
+                selected: widget.selected.contains(id),
+                onTap: () => widget.onChanged(_toggle(widget.selected, id)),
+              ),
+          ],
+          action: widget.action == null
+              ? null
+              : widget.selected.isEmpty
+              ? context.t('Je mange de tout ça', 'I eat all of these')
+              : widget.action,
+          onDone: widget.onDone,
+        ),
+      ],
+    );
+  }
+}
+
+class GoalPicker extends StatelessWidget {
+  const GoalPicker({super.key, required this.onChanged, this.selected});
+
+  final Goal? selected;
+  final ValueChanged<Goal> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        for (final goal in Goal.values)
+          Material(
+            color: goal == selected ? p.leafSoft : p.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: goal == selected ? p.leaf : p.line, width: goal == selected ? 2 : 1),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              selected: goal == selected,
+              leading: Icon(goal == Goal.muscle ? Icons.fitness_center : Icons.spa_outlined, color: p.leaf),
+              title: Text(goal.labelIn(context.lang)),
+              subtitle: Text(goal.lineIn(context.lang)),
+              onTap: () => onChanged(goal),
+            ),
+          ),
+      ],
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { fail, montrealDay } from "./common.js";
 
-export const DAILY_LIMITS = { analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40, repondreQuestion: 30 } as const;
+export const DAILY_LIMITS = { analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40, repondreQuestion: 30, discuterAvecRibo: 60 } as const;
 
 /** Counts one AI call, before it is made: a failed call may still be billed. */
 export async function consumeQuota(

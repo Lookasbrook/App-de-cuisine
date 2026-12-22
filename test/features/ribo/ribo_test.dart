@@ -1,0 +1,182 @@
+import 'package:app_cuisine/core/failure.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:app_cuisine/features/profile/domain/food_profile.dart';
+import 'package:app_cuisine/features/recipe/domain/recipe.dart';
+import 'package:app_cuisine/features/ribo/domain/ribo_message.dart';
+import 'package:app_cuisine/features/ribo/ui/ribo_screen.dart';
+import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+
+/// Ribo prepares, the person confirms: nothing changes in the app before a tap.
+void main() {
+  late FakeRibo ribo;
+  late FakeKitchen kitchen;
+  late FakeLists lists;
+  late FakeAuth auth;
+  late FakeAnalytics analytics;
+  late FakeSuggestions suggestions;
+
+  Future<void> show(WidgetTester tester, {Map<String, PantryItem> articles = const {}}) async {
+    ribo = FakeRibo();
+    kitchen = FakeKitchen(articles: articles);
+    lists = FakeLists();
+    analytics = FakeAnalytics();
+    suggestions = FakeSuggestions();
+    auth = FakeAuth(
+      uid: 'u1',
+      profile: const Profile(food: FoodProfile(allergies: {Allergen.milk})),
+    );
+    await tester.pumpWidget(
+      testApp(
+        auth: auth,
+        ribo: ribo,
+        kitchen: kitchen,
+        lists: lists,
+        analytics: analytics,
+        suggestions: suggestions,
+        recipes: FakeRecipes(seedRecipes()),
+      ),
+    );
+    await open(tester, '/ribo');
+  }
+
+  Future<void> say(WidgetTester tester, String text, RiboReply reply) async {
+    ribo.next = reply;
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('ranger dans la cuisine : corrigé, puis confirmé', (tester) async {
+    await show(
+      tester,
+      articles: {'oignon': const PantryItem(zone: Zone.fridge, peremption: '2030-01-01')},
+    );
+    await say(
+      tester,
+      'J’ai des tomates, des oignons et de l’ail',
+      const RiboReply(
+        message: 'Je peux les ranger.',
+        actions: [
+          RiboAction(RiboActionKind.stock, ids: ['tomate', 'oignon', 'ail']),
+        ],
+      ),
+    );
+    expect(kitchen.writes, 0, reason: 'rien sans confirmation');
+    await tapText(tester, 'Ail');
+    await tapText(tester, 'Ranger dans ma cuisine');
+    expect(kitchen.articles.keys, {'oignon', 'tomate'});
+    expect(kitchen.articles['oignon']!.peremption, '2030-01-01', reason: 'la date déjà notée reste');
+    expect(find.text('Rangé dans ta cuisine'), findsOneWidget);
+    expect(analytics.events, containsAllInOrder(['ribo_message', 'ribo_reponse', 'ribo_action']));
+    expect(analytics.parameters['ribo_message']!.values, everyElement(isA<int>()), reason: 'jamais les mots');
+  });
+
+  testWidgets('courses, allergie ajoutée sans perdre les autres, exclusion et objectif', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'courses',
+      const RiboReply(
+        message: 'Voilà.',
+        actions: [
+          RiboAction(RiboActionKind.buy, ids: ['carotte']),
+          RiboAction(RiboActionKind.allergy, ids: ['arachides']),
+        ],
+      ),
+    );
+    await tapText(tester, 'Ajouter à mes courses');
+    await tapText(tester, 'Ajouter à mes allergies');
+    await say(
+      tester,
+      'profil',
+      const RiboReply(
+        message: 'Autre chose.',
+        actions: [
+          RiboAction(RiboActionKind.exclude, ids: ['champignon']),
+          RiboAction(RiboActionKind.goal, value: 'prise_de_masse'),
+        ],
+      ),
+    );
+    await tapText(tester, 'Ne plus m’en proposer');
+    await tapText(tester, 'En faire mon objectif');
+    expect(lists.shopping.keys, ['carotte']);
+    final food = auth.currentProfile.food;
+    expect(food.allergies, {Allergen.milk, Allergen.peanuts});
+    expect(food.excluded, {'champignon'});
+    expect(food.goal, Goal.muscle);
+    expect(ribo.asked.last.history, 2, reason: 'la discussion suit');
+  });
+
+  testWidgets('un plat proposé ouvre sa fiche', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'une idée ?',
+      const RiboReply(
+        message: 'Des crêpes !',
+        dishes: [
+          DishSuggestion(
+            recetteId: 'crepes',
+            cuisineId: 'quebec',
+            titre: 'Crêpes du dimanche',
+            temps: 30,
+            niveau: Difficulty.easy,
+          ),
+        ],
+      ),
+    );
+    await tapText(tester, 'Crêpes du dimanche');
+    expect(find.text('Commencer à cuisiner'), findsOneWidget);
+  });
+
+  testWidgets('panne : le message reste, réessayer ne le répète pas', (tester) async {
+    await show(tester);
+    ribo.nextError = const Failure('Ribo fait une pause.', reason: 'ia_indisponible');
+    await say(tester, 'Bonjour', const RiboReply(message: 'Salut !'));
+    expect(find.text('Ribo fait une pause.'), findsOneWidget);
+    await tapText(tester, 'Réessayer');
+    expect(find.text('Salut !'), findsOneWidget);
+    expect(find.text('Bonjour'), findsOneWidget);
+    expect(ribo.asked.last.history, 0);
+  });
+
+  testWidgets('mode démonstration annoncé ; nouvelle discussion vide tout', (tester) async {
+    await show(tester);
+    await say(tester, 'Bonjour', const RiboReply(message: 'Salut !', demo: true));
+    expect(find.textContaining('Mode démonstration'), findsOneWidget);
+    await tester.tap(find.byTooltip('Nouvelle discussion'));
+    await tester.pumpAndSettle();
+    expect(find.text('On cuisine quoi ?'), findsOneWidget);
+  });
+
+  testWidgets('changer ses allergies redemande les plats', (tester) async {
+    await show(tester, articles: {'oignon': const PantryItem(zone: Zone.fridge)});
+    await open(tester, '/');
+    final before = suggestions.asked.length;
+    expect(before, greaterThan(0));
+    await auth.updateFoodProfile('u1', const FoodProfile(allergies: {Allergen.fish}, completed: true));
+    await tester.pumpAndSettle();
+    expect(suggestions.asked.length, greaterThan(before));
+  });
+
+  test('une action inconnue ou vide n’est pas montrée, un écran inconnu ne s’ouvre pas', () {
+    final reply = RiboReply.fromMap({
+      'message': 'x',
+      'actions': [
+        {'type': 'supprimer_compte'},
+        {'type': 'exclure', 'ids': <String>[]},
+        {'type': 'ouvrir', 'valeur': 'photo'},
+      ],
+    });
+    expect(reply.actions.single.kind, RiboActionKind.open);
+    expect(riboRoute('pays:senegal'), '/cuisine/senegal');
+    expect(riboRoute('pays:../admin'), isNull);
+    expect(riboRoute('/admin'), isNull);
+  });
+}

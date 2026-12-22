@@ -19,6 +19,8 @@ import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/contribute/data/application_repository.dart';
 import 'package:app_cuisine/features/contribute/domain/application.dart';
+import 'package:app_cuisine/features/ribo/data/ribo_repository.dart';
+import 'package:app_cuisine/features/ribo/domain/ribo_message.dart';
 import 'package:app_cuisine/features/report/data/report_repository.dart';
 import 'package:app_cuisine/features/cuisine_choice/data/cuisine_repository.dart';
 import 'package:app_cuisine/features/cuisine_choice/domain/cuisine.dart';
@@ -132,6 +134,7 @@ Widget testApp({
   FakeApplications? applications,
   FakeScreenAwake? screenAwake,
   FakeAgent? agent,
+  FakeRibo? ribo,
   FakeSpeaker? speaker,
   FakeDictation? dictation,
   FakeLists? lists,
@@ -152,6 +155,7 @@ Widget testApp({
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
     screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
     agentRepositoryProvider.overrideWithValue(agent ?? FakeAgent()),
+    riboRepositoryProvider.overrideWithValue(ribo ?? FakeRibo()),
     speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
     dictationProvider.overrideWithValue(dictation ?? FakeDictation()),
     listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
@@ -584,4 +588,23 @@ class FakeReminders implements Reminders {
 
   @override
   Future<void> scheduleExpiry(List<ExpiryAlert> alerts) async => calls.add('expiry ${alerts.length}');
+}
+
+class FakeRibo implements RiboRepository {
+  RiboReply next = const RiboReply(message: 'Bonjour !');
+  Object? nextError;
+  final asked = <({String message, int history})>[];
+
+  @override
+  Future<RiboReply> ask(String message, {required List<RiboMessage> history, required Lang lang}) async {
+    asked.add((message: message, history: history.length));
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return next;
+  }
+
+  @override
+  Future<void> wake() async {}
 }

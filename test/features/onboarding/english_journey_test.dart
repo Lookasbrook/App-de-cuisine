@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Start cooking'), findsOneWidget);
   });
 
-  testWidgets('la langue se change depuis le profil, en un toucher', (tester) async {
+  testWidgets('la langue se change depuis le profil, en deux touchers', (tester) async {
     await tester.pumpWidget(
       testApp(
         auth: FakeAuth(uid: 'u1'),
@@ -47,12 +47,12 @@ void main() {
       ),
     );
     await open(tester, '/profil');
-    final english = find.text('English');
-    await tester.scrollUntilVisible(english, 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(english);
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Langue'), 300, scrollable: find.byType(Scrollable).first);
+    await tapText(tester, 'Langue');
+    await tapText(tester, 'English');
     expect(find.text('Profile'), findsWidgets);
-    await tester.tap(find.text('Français'));
+    await tapText(tester, 'Language');
+    await tester.tap(find.text('Français').last);
     await tester.pumpAndSettle();
     expect(find.text('Profil'), findsWidgets);
   });

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -8,10 +11,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../auth/auth_providers.dart';
 import '../../ingredients/domain/detection.dart';
 import '../data/photo_repository.dart';
 import '../domain/photo.dart';
+import 'scan_line.dart';
 
 class PhotoScreen extends ConsumerStatefulWidget {
   const PhotoScreen({super.key});
@@ -24,6 +27,14 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
   Photo? _photo;
   bool _busy = false;
   Failure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(ref.read(photoRepositoryProvider).wake());
+    // Straight to the camera: the person asked for a photo, not for a page about photos.
+    if (!kIsWeb) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _take(camera: true) : null);
+  }
 
   Future<void> _take({required bool camera}) async {
     if (_busy) return;
@@ -38,8 +49,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
       if (photo == null || !mounted) return;
       analytics.log('photo_prise', {'source': camera ? 'appareil' : 'galerie'});
       setState(() => _photo = photo);
-      final path = await repository.upload(ref.read(currentUidProvider), photo);
-      final detection = await repository.analyse(path);
+      final detection = await repository.analyse(photo);
       analytics.log('photo_analysee', {'nb': detection.ingredientIds.length, 'ignores': detection.ignored});
       if (!mounted) return;
       ref.read(detectionProvider.notifier).set(detection);
@@ -72,11 +82,17 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                 padding: const EdgeInsets.all(16),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.memory(
-                    photo.bytes,
-                    fit: BoxFit.contain,
-                    semanticLabel: context.t('Ta photo', 'Your photo'),
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.memory(
+                        photo.bytes,
+                        fit: BoxFit.cover,
+                        semanticLabel: context.t('Ta photo', 'Your photo'),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                      const ScanLine(),
+                    ],
                   ),
                 ),
               ),
@@ -101,8 +117,8 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
         _ => MessageView(
           icon: Icons.photo_camera_outlined,
           message: context.t(
-            'Photographie ton frigo ou tes courses. La photo est supprimée après l’analyse.',
-            'Take a photo of your fridge or groceries. The photo is deleted after it’s analyzed.',
+            'Photographie ton frigo ou tes courses. La photo n’est jamais enregistrée.',
+            'Take a photo of your fridge or groceries. The photo is never saved.',
           ),
           actions: [
             FilledButton(

@@ -15,10 +15,13 @@ import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../domain/food_profile.dart';
+import '../../ingredients/data/ingredient_repository.dart';
+import '../../suggestions/data/suggestion_repository.dart';
+import '../profile_providers.dart';
 import '../reminder_planner.dart';
 import 'food_choices.dart';
 
-enum _Step { name, cuisines, allergies, diet, household, level, reminder, done }
+enum _Step { name, cuisines, allergies, diet, exclusions, goal, household, level, reminder, done }
 
 /// First conversation with Ribo: a minute of taps, no form. What it learns makes every suggestion safe and personal.
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -39,7 +42,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   var _typing = true;
   var _saving = false;
   String? _error;
-  var _profile = const FoodProfile();
+
+  /// Starts from what is already known, when the person answers again from the profile.
+  late var _profile = ref.read(foodProfileProvider);
   Timer? _timer;
 
   @override
@@ -119,10 +124,13 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       if (name.isNotEmpty && name != session.profile.nom) await auth.updateName(session.uid, name);
       final profile = _profile.copyWith(completed: true);
       await auth.updateFoodProfile(session.uid, profile);
+      ref.invalidate(suggestionsProvider);
       ref.read(analyticsProvider).log('bienvenue_fini', {
         'allergies': profile.allergies.length,
         'regime': profile.diet.id,
         'cuisines': profile.cuisines.length,
+        'exclus': profile.excluded.length,
+        'objectif': profile.goal.id,
         'rappel': profile.reminder == null ? 0 : 1,
       });
       // The guard sends the person home once the profile says it is complete.
@@ -261,7 +269,38 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           selected: _profile.diet,
           onChanged: (diet) {
             setState(() => _profile = _profile.copyWith(diet: diet));
-            _answer(diet.labelIn(lang), _Step.household, [
+            _answer(diet.labelIn(lang), _Step.exclusions, [
+              (
+                fr: 'Y a-t-il des ingrédients que tu ne manges pas ? Je les laisserai de côté.',
+                en: 'Any ingredients you don’t eat? I’ll leave them out.',
+              ),
+            ]);
+          },
+        ),
+        _Step.exclusions => ExclusionPicker(
+          selected: _profile.excluded,
+          onChanged: (value) => setState(() => _profile = _profile.copyWith(excluded: value)),
+          action: context.t('Continuer', 'Continue'),
+          onDone: () {
+            final names = ref.read(ingredientsByIdProvider).value ?? const {};
+            _answer(
+              _profile.excluded.isEmpty
+                  ? context.t('Je mange de tout ça', 'I eat all of these')
+                  : _list(_profile.excluded.map((id) => names[id]?.nomIn(lang) ?? '').where((n) => n.isNotEmpty)),
+              _Step.goal,
+              [(fr: 'Et ton objectif ?', en: 'And your goal?')],
+            );
+          },
+        ),
+        _Step.goal => GoalPicker(
+          onChanged: (goal) {
+            setState(() => _profile = _profile.copyWith(goal: goal));
+            _answer(goal.labelIn(lang), _Step.household, [
+              if (goal == Goal.muscle)
+                (
+                  fr: 'Parfait, les plats riches en protéines passeront devant.',
+                  en: 'Great, high-protein dishes will come first.',
+                ),
               (
                 fr: 'Pour combien de personnes cuisines-tu, d’habitude ?',
                 en: 'How many people do you usually cook for?',

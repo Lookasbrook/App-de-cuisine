@@ -239,8 +239,7 @@ class _DishCard extends ConsumerWidget {
         names != null &&
         recipe.ingredients.any(
           (i) =>
-              !i.optionnel &&
-              (names[i.ingredientId]?.unsafeFor(food) ?? (food.restricted || food.excluded.contains(i.ingredientId))),
+              !i.optionnel && (names[i.ingredientId]?.unsafeFor(food) ?? (food.restricted || food.excluded.isNotEmpty)),
         );
     final wanted = ref.watch(wishesProvider).value?.contains(dish.id) ?? false;
     final photo = LayoutBuilder(

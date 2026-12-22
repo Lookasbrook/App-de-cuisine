@@ -70,7 +70,7 @@ describe("repondreQuestion", () => {
       await consumeQuota(db, USER, "repondreQuestion");
       await refundQuota(db, USER, "repondreQuestion");
     }
-    const quota = (await db.collection("quotas").where("rendus", ">=", 1).get()).docs[0];
+    const quota = (await db.collection("quotas").where("rendus", ">=", 1).get()).docs[0]!;
     expect(quota.get("rendus")).toBe(MAX_DAILY_REFUNDS);
     expect(quota.get("n")).toBe(3);
     await expect(ask("Panne ?", failing)).rejects.toBeTruthy();

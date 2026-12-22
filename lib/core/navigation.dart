@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// The bottom tabs: reached with `go`, never pushed on top of another screen.
-const tabRoots = ['/', '/explorer', '/ma-cuisine', '/courses', '/profil'];
+const tabRoots = ['/', '/explorer', '/ma-cuisine', '/ribo', '/courses'];
 
 extension FromHome on BuildContext {
   /// Forgets the finished screens but keeps the home underneath, so that "back" works.
