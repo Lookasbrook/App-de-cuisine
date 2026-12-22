@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../../app/l10n/lang.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,6 +150,11 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                                 'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.',
                                 'This is the only checked recipe in this cuisine for now. More are coming.',
                               )
+                            : suggestions.ecartes > 0
+                            ? context.t(
+                                'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine que tu peux manger. D’autres arrivent.',
+                                'These are the ${suggestions.plats.length} checked recipes in this cuisine you can eat. More are coming.',
+                              )
                             : context.t(
                                 'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
                                 'These are the ${suggestions.plats.length} checked recipes in this cuisine for now. More are coming.',
@@ -199,7 +205,14 @@ class _DishCard extends StatelessWidget {
             // The dish first: people choose what to cook with their eyes.
             Stack(
               children: [
-                DishPhoto(photo: dish.photo, aspectRatio: best ? 16 / 9 : 21 / 9, radius: 0),
+                Consumer(
+                  builder: (context, ref, _) => DishPhoto(
+                    photo: dish.photo,
+                    aspectRatio: best ? 16 / 9 : 21 / 9,
+                    radius: 0,
+                    flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
+                  ),
+                ),
                 if (best)
                   Positioned(
                     left: 14,

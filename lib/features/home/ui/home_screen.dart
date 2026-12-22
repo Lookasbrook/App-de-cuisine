@@ -480,7 +480,15 @@ class _TodayDishes extends ConsumerWidget {
                     child: Row(
                       spacing: 12,
                       children: [
-                        SizedBox.square(dimension: 52, child: DishPhoto(photo: dish.photo, aspectRatio: 1, radius: 12)),
+                        SizedBox.square(
+                          dimension: 52,
+                          child: DishPhoto(
+                            photo: dish.photo,
+                            aspectRatio: 1,
+                            radius: 12,
+                            flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
+                          ),
+                        ),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

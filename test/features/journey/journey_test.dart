@@ -77,7 +77,7 @@ void main() {
     expect(find.text('Il te faudrait : plaque de cuisson'), findsOneWidget);
 
     await tapText(tester, 'Crêpes');
-    expect(find.text('Validée par Fiche de démonstration'), findsOneWidget);
+    expect(find.text('Fiche de démonstration : une cuisinière doit encore la valider.'), findsOneWidget);
     expect(find.text('Tu l’as'), findsOneWidget);
     await tapText(tester, 'Commencer à cuisiner');
     for (var i = 0; i < 4; i++) {

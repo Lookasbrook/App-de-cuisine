@@ -19,3 +19,8 @@ class FirestoreCuisineRepository implements CuisineRepository {
 final cuisineRepositoryProvider = Provider<CuisineRepository>((ref) => FirestoreCuisineRepository());
 
 final cuisinesProvider = StreamProvider<List<Cuisine>>((ref) => ref.watch(cuisineRepositoryProvider).watchAll());
+
+/// A cuisine's flag, drawn on dishes that have no photo yet.
+final cuisineFlagProvider = Provider.family<String?, String>(
+  (ref, id) => ref.watch(cuisinesProvider).value?.where((c) => c.id == id).firstOrNull?.drapeau,
+);

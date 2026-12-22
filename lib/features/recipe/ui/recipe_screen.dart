@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../auth/auth_providers.dart';
 import '../../lists/data/lists_repository.dart';
 import '../../lists/domain/shopping_item.dart';
@@ -94,10 +95,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   Widget _content(Recipe recipe, Map<String, Ingredient> list) {
     final theme = Theme.of(context);
-    final servings = _servings ?? recipe.portionsDeBase;
+    final food = ref.watch(foodProfileProvider);
+    // Start at the household size the person gave, rescaled from the cook's base portions.
+    final servings = _servings ?? (food.completed ? food.household : recipe.portionsDeBase);
     // The recipe stays readable when the kitchen cannot be loaded.
     final available = ref.watch(kitchenProvider).value?.available(ref.watch(clockProvider)()) ?? const <String>{};
-    final food = ref.watch(foodProfileProvider);
     final groups = groupIngredients(recipe, list, available, food);
     final contains = {
       for (final i in recipe.ingredients)
@@ -115,10 +117,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
-              if (recipe.photo != null) ...[
-                DishPhoto(photo: recipe.photo, aspectRatio: 16 / 10, radius: 20),
-                const SizedBox(height: 16),
-              ],
+              // Without a photo yet, the cuisine's flag keeps the page warm.
+              DishPhoto(
+                photo: recipe.photo,
+                aspectRatio: recipe.photo == null ? 21 / 9 : 16 / 10,
+                radius: 20,
+                flag: ref.watch(cuisineFlagProvider(recipe.cuisineId)),
+              ),
+              const SizedBox(height: 16),
               Text(recipe.titre, style: theme.textTheme.headlineMedium),
               const SizedBox(height: 12),
               Wrap(
@@ -169,7 +175,29 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   ],
                 ),
               ],
-              if (recipe.valideeParNom != null) ...[
+              if (recipe.valideeParNom == demoSignature) ...[
+                // Honest about demo cards: no cook has checked them yet (dev and emulator only).
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Icon(Icons.science_outlined, color: context.palette.mangoInk),
+                      Expanded(
+                        child: Text(
+                          context.t(
+                            'Fiche de démonstration : une cuisinière doit encore la valider.',
+                            'Demo card: a cook still has to check it.',
+                          ),
+                          style: theme.textTheme.titleSmall?.copyWith(color: context.palette.mangoInk),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else if (recipe.valideeParNom != null) ...[
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -532,3 +560,6 @@ class _AddToShopping extends ConsumerWidget {
     );
   }
 }
+
+/// The signature of demo cards loaded on dev and the emulator (tool/seed_world.py): never a real cook.
+const demoSignature = 'Fiche de démonstration';
