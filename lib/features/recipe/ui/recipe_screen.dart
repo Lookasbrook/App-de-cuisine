@@ -100,7 +100,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   MetaPill(icon: Icons.signal_cellular_alt, label: recipe.niveau.label),
                   MetaPill(
                     icon: toBuy == 0 ? Icons.check_circle_outline : Icons.shopping_basket_outlined,
-                    tone: toBuy == 0 ? PillTone.good : PillTone.neutral,
+                    // Something missing is mango, never grey (DESIGN.md).
+                    tone: toBuy == 0 ? PillTone.good : PillTone.urgent,
                     label: toBuy == 0 ? 'Tu as tout' : '$toBuy à acheter',
                   ),
                 ],
@@ -205,7 +206,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         ),
         BottomAction(
           child: FilledButton.icon(
-            onPressed: () => context.push('/recette/${recipe.id}/cuisiner'),
+            onPressed: () => context.push('/recette/${recipe.id}/cuisiner?portions=$servings'),
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text('Commencer à cuisiner'),
           ),

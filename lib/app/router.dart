@@ -64,7 +64,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'cuisiner',
-            builder: (_, state) => CookModeScreen(recipeId: state.pathParameters['id']!),
+            builder: (_, state) => CookModeScreen(
+              recipeId: state.pathParameters['id']!,
+              servings: int.tryParse(state.uri.queryParameters['portions'] ?? ''),
+            ),
           ),
         ],
       ),

@@ -31,6 +31,12 @@ void main() {
     expect(formatQuantity(1.5, Unit.tablespoon), '1 ½ c. à soupe');
     expect(formatQuantity(2, Unit.pinch), '2 pincées');
     expect(formatQuantity(1.99, Unit.piece), '2');
+    expect(formatQuantity(1000, Unit.gram), '1 kg');
+    expect(formatQuantity(1250, Unit.gram), '1,25 kg');
+    expect(formatQuantity(1000, Unit.milliliter), '1 L');
+    expect(formatQuantity(1500, Unit.milliliter), '1,5 L');
+    expect(formatQuantity(995, Unit.gram), '1 kg');
+    expect(formatQuantity(990, Unit.gram), '990 g');
   });
 
   test('durées', () {

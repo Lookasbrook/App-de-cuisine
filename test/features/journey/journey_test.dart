@@ -262,6 +262,10 @@ void main() {
     await tester.tap(find.byTooltip('Retirer Lait'));
     await tester.pumpAndSettle();
     expect(kitchen.articles.keys, {'sel'});
+    // Removed by mistake: one tap brings it back, date included.
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(kitchen.articles['lait']?.peremption, '2026-12-01');
     await tester.scrollUntilVisible(find.text('Four'), 200, scrollable: find.byType(Scrollable).first);
     await tapText(tester, 'Four');
     expect(kitchen.config!.equipement, ['four']);

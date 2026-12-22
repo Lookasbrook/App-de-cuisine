@@ -163,6 +163,11 @@ String formatQuantity(double quantity, Unit unit) {
   if (unit == Unit.gram || unit == Unit.milliliter) {
     final step = quantity >= 100 ? 10 : (quantity >= 20 ? 5 : 1);
     final rounded = (quantity / step).round() * step;
+    // 1 000 g and more read as kilos, 1 000 ml as litres: « 1,25 kg », « 1 L ».
+    if (rounded >= 1000) {
+      final big = (rounded / 1000).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+      return '$big ${unit == Unit.gram ? 'kg' : 'L'}';
+    }
     return '${rounded == 0 ? 1 : rounded} ${unit.singular}';
   }
   final quarters = (quantity * 4).round().clamp(1, 1 << 30);

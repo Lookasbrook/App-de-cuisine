@@ -21,9 +21,12 @@ import '../../recipe/ui/recipe_screen.dart';
 import '../../report/ui/report_sheet.dart';
 
 class CookModeScreen extends ConsumerStatefulWidget {
-  const CookModeScreen({super.key, required this.recipeId});
+  const CookModeScreen({super.key, required this.recipeId, this.servings});
 
   final String recipeId;
+
+  /// The portions chosen on the recipe sheet; the recipe's own when absent.
+  final int? servings;
 
   @override
   ConsumerState<CookModeScreen> createState() => _CookModeScreenState();
@@ -38,7 +41,19 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
     final value = ref.watch(recipeProvider(widget.recipeId));
     final recipe = _recipe ??= value.value;
     return Scaffold(
-      appBar: AppBar(title: Text(recipe?.titre ?? '')),
+      appBar: AppBar(
+        title: Text(recipe?.titre ?? ''),
+        actions: [
+          // Checking a quantity must not mean leaving: going back would drop the running timers.
+          if (recipe != null && recipe.ingredients.isNotEmpty)
+            IconButton(
+              tooltip: 'Ingrédients',
+              icon: const Icon(Icons.list_alt),
+              onPressed: () => _showIngredients(recipe),
+            ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: PageBody(
         child: recipe != null && recipe.etapes.isNotEmpty
             ? _Cooking(recipe)
@@ -47,6 +62,62 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
                 onRetry: () => ref.invalidate(recipeProvider(widget.recipeId)),
                 builder: (_) => const RecipeGone(),
               ),
+      ),
+    );
+  }
+
+  void _showIngredients(Recipe recipe) {
+    ref.read(analyticsProvider).log('cuisson_ingredients_vus');
+    final servings = (widget.servings ?? recipe.portionsDeBase).clamp(1, 50);
+    final factor = servings / recipe.portionsDeBase;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => Consumer(
+        builder: (context, ref, _) {
+          final names = ref.watch(ingredientsByIdProvider).value ?? const {};
+          final theme = Theme.of(context);
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              children: [
+                Text('Ingrédients', style: theme.textTheme.titleLarge),
+                Text(
+                  'Pour $servings portion${servings > 1 ? 's' : ''}',
+                  style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                ),
+                const SizedBox(height: 8),
+                for (final item in recipe.ingredients)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${capitalize(names[item.ingredientId]?.nom ?? item.ingredientId.replaceAll('_', ' '))}'
+                            '${item.optionnel ? ' (optionnel)' : ''}',
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ),
+                        Text(
+                          formatQuantity(item.quantite * factor, item.unite),
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: context.palette.leaf,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -165,6 +236,9 @@ class _CookingState extends ConsumerState<_Cooking> {
                 child: child,
               ),
             ),
+            // The step starts at the top, like a page: centred, it floated above an empty space.
+            layoutBuilder: (current, previous) =>
+                Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
             child: KeyedSubtree(
               key: ValueKey(_index),
               child: SingleChildScrollView(

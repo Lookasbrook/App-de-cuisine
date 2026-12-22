@@ -175,26 +175,36 @@ class _ChatState extends ConsumerState<_Chat> {
           ),
         ),
         if (question != null && question.allowsText && !_busy && _failure == null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _text,
-                    maxLength: 200,
-                    decoration: const InputDecoration(labelText: 'Ou écris ta réponse', counterText: ''),
-                    onSubmitted: (_) => _sendText(),
-                  ),
+          // A bar of its own, above the home indicator, like the other bottom actions.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              border: Border(top: BorderSide(color: context.palette.line)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _text,
+                        maxLength: 200,
+                        decoration: const InputDecoration(labelText: 'Ou écris ta réponse', counterText: ''),
+                        onSubmitted: (_) => _sendText(),
+                      ),
+                    ),
+                    if (question.allowsPhoto && ref.watch(photoEnabledProvider))
+                      IconButton(
+                        tooltip: 'Prendre l’appareil en photo',
+                        onPressed: _sendPhoto,
+                        icon: const Icon(Icons.photo_camera_outlined),
+                      ),
+                    IconButton(tooltip: 'Envoyer', onPressed: _sendText, icon: const Icon(Icons.send)),
+                  ],
                 ),
-                if (question.allowsPhoto && ref.watch(photoEnabledProvider))
-                  IconButton(
-                    tooltip: 'Prendre l’appareil en photo',
-                    onPressed: _sendPhoto,
-                    icon: const Icon(Icons.photo_camera_outlined),
-                  ),
-                IconButton(tooltip: 'Envoyer', onPressed: _sendText, icon: const Icon(Icons.send)),
-              ],
+              ),
             ),
           ),
       ],

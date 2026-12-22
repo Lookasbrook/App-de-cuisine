@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
-import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/firebase/feature_flags.dart';
+import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
@@ -46,7 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           IconButton(
             tooltip: 'Me déconnecter',
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            onPressed: () => _confirmSignOut(context, ref),
             icon: const Icon(Icons.logout),
           ),
           const SizedBox(width: 8),
@@ -71,7 +71,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 switch (kitchen) {
                   AsyncValue(hasValue: true, :final value!) => _KitchenSummary(kitchen: value),
-                  AsyncValue(:final error?) => Text(Failure.from(error).message),
+                  AsyncValue(:final error?) => Card(
+                    child: ErrorView(error: error, onRetry: ref.retryKitchen),
+                  ),
                   _ => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
                 },
                 const SectionTitle('Partager'),
@@ -370,4 +372,20 @@ class _LinkRow extends StatelessWidget {
     trailing: Icon(Icons.chevron_right, color: context.palette.muted),
     onTap: onTap,
   );
+}
+
+/// Signing out by accident costs a password: ask first.
+Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Te déconnecter ?'),
+      content: const Text('Ta cuisine reste enregistrée. Tu pourras te reconnecter quand tu veux.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Me déconnecter')),
+      ],
+    ),
+  );
+  if (yes == true) await ref.read(authRepositoryProvider).signOut();
 }
