@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,27 +22,38 @@ abstract interface class RecipeRepository {
 class FirestoreRecipeRepository implements RecipeRepository {
   final _recipes = FirebaseFirestore.instance.collection('recettes');
 
+  /// Stays open after an error: when the network comes back, the server's answer replaces "no connection".
   @override
-  Stream<Recipe?> watch(String id) async* {
-    try {
-      await for (final snapshot in _recipes.doc(id).snapshots()) {
-        final data = snapshot.data();
-        // Offline and never opened: the cache knows nothing, which is not the same as "removed".
-        if (data == null && snapshot.metadata.isFromCache) {
-          throw const Failure(
-            'Pas de connexion. Vérifie ton réseau et réessaie.',
-            en: 'No connection. Check your network and try again.',
-            reason: 'hors_ligne',
-          );
-        }
-        yield data == null ? null : Recipe.fromMap(id, data);
-      }
-    } on FirebaseException catch (error) {
-      // Back to draft: Firestore cuts the listener instead of sending "absent".
-      if (error.code != 'permission-denied') rethrow;
-      yield null;
-    }
-  }
+  Stream<Recipe?> watch(String id) => _recipes
+      .doc(id)
+      .snapshots(includeMetadataChanges: true)
+      .transform(
+        StreamTransformer.fromHandlers(
+          handleData: (snapshot, sink) {
+            final data = snapshot.data();
+            // Offline and never opened: the cache knows nothing, which is not the same as "removed".
+            if (data == null && snapshot.metadata.isFromCache) {
+              sink.addError(
+                const Failure(
+                  'Pas de connexion. Vérifie ton réseau et réessaie.',
+                  en: 'No connection. Check your network and try again.',
+                  reason: 'hors_ligne',
+                ),
+              );
+              return;
+            }
+            sink.add(data == null ? null : Recipe.fromMap(id, data));
+          },
+          handleError: (error, stack, sink) {
+            // Back to draft: Firestore cuts the listener instead of sending "absent".
+            if (error is FirebaseException && error.code == 'permission-denied') {
+              sink.add(null);
+            } else {
+              sink.addError(error, stack);
+            }
+          },
+        ),
+      );
 
   @override
   Stream<List<Recipe>> watchCuisine(String cuisineId) => _recipes
