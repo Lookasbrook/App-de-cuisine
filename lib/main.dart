@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'dev/demo_tour.dart';
 import 'app/l10n/lang.dart';
 import 'features/ingredients/ui/ingredient_image.dart';
 import 'core/analytics/analytics.dart';
@@ -26,19 +29,18 @@ Future<void> main() async {
     await reporter.record(error, stack);
     languages = MemoryLanguageStore();
   }
-  runApp(
-    ProviderScope(
-      // Screens show their own error with a retry button.
-      retry: (_, _) => null,
-      overrides: [
-        appConfigProvider.overrideWithValue(config),
-        photoEnabledProvider.overrideWithValue(photoEnabled),
-        crashReporterProvider.overrideWithValue(reporter),
-        languageStoreProvider.overrideWithValue(languages),
-        ingredientImagesProvider.overrideWithValue(ingredientImages),
-        analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
-      ],
-      child: const App(),
-    ),
+  final container = ProviderContainer(
+    // Screens show their own error with a retry button.
+    retry: (_, _) => null,
+    overrides: [
+      appConfigProvider.overrideWithValue(config),
+      photoEnabledProvider.overrideWithValue(photoEnabled),
+      crashReporterProvider.overrideWithValue(reporter),
+      languageStoreProvider.overrideWithValue(languages),
+      ingredientImagesProvider.overrideWithValue(ingredientImages),
+      analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
+    ],
   );
+  runApp(UncontrolledProviderScope(container: container, child: const App()));
+  if (demoTourEnabled) unawaited(runDemoTour(container));
 }
