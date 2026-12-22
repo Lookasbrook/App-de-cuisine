@@ -16,6 +16,15 @@ class AppConfig {
 
   bool get isEmulator => env == AppEnv.emulator;
 
+  /// Google needs its OAuth client ids, which exist once the provider is turned on in the Firebase console.
+  /// The emulator fakes every provider.
+  bool get googleSignIn =>
+      isEmulator ||
+      (googleClientIdWeb != null && (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || googleClientIdIos != null));
+
+  /// Sign in with Apple is native on iPhone only; Android and the web would need an Apple Services ID.
+  bool get appleSignIn => isEmulator || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
+
   static const _values = {
     'APP_ENV': String.fromEnvironment('APP_ENV'),
     'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
+import '../../../core/firebase/app_config.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/async_view.dart';
@@ -96,6 +97,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final config = ref.watch(appConfigProvider);
     return Scaffold(
       body: PageBody(
         maxWidth: 420,
@@ -203,35 +205,39 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   onPressed: _busy ? null : _reset,
                   child: Text(context.t('Mot de passe oublié', 'Forgot password')),
                 ),
-              const SizedBox(height: 16),
-              Row(
-                spacing: 12,
-                children: [
-                  const Expanded(child: Divider()),
-                  Text(context.t('ou', 'or'), style: theme.textTheme.bodySmall),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Google's light button: white, grey outline, the official G unaltered (assets/brand/README.md).
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1F1F1F),
-                  side: const BorderSide(color: Color(0xFF747775)),
+              if (config.googleSignIn || config.appleSignIn) ...[
+                const SizedBox(height: 16),
+                Row(
+                  spacing: 12,
+                  children: [
+                    const Expanded(child: Divider()),
+                    Text(context.t('ou', 'or'), style: theme.textTheme.bodySmall),
+                    const Expanded(child: Divider()),
+                  ],
                 ),
-                onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),
-                icon: Image.asset('assets/brand/google-g.png', width: 20, height: 20, excludeFromSemantics: true),
-                label: Text(context.t('Continuer avec Google', 'Continue with Google')),
-              ),
-              const SizedBox(height: 12),
-              // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
-                onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
-                icon: const Icon(Icons.apple, size: 22),
-                label: Text(context.t('Continuer avec Apple', 'Continue with Apple')),
-              ),
+                const SizedBox(height: 16),
+                if (config.googleSignIn)
+                  // Google's light button: white, grey outline, the official G unaltered (assets/brand/README.md).
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF1F1F1F),
+                      side: const BorderSide(color: Color(0xFF747775)),
+                    ),
+                    onPressed: _busy ? null : () => _run('google', (auth) => auth.signInWithGoogle()),
+                    icon: Image.asset('assets/brand/google-g.png', width: 20, height: 20, excludeFromSemantics: true),
+                    label: Text(context.t('Continuer avec Google', 'Continue with Google')),
+                  ),
+                if (config.googleSignIn && config.appleSignIn) const SizedBox(height: 12),
+                // A custom Sign in with Apple button must be recognisable at a glance: black, Apple logo, same size as the others.
+                if (config.appleSignIn)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                    onPressed: _busy ? null : () => _run('apple', (auth) => auth.signInWithApple()),
+                    icon: const Icon(Icons.apple, size: 22),
+                    label: Text(context.t('Continuer avec Apple', 'Continue with Apple')),
+                  ),
+              ],
             ],
           ),
         ),
