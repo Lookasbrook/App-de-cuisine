@@ -22,9 +22,12 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Bienvenue (conversation avec Ribo) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
 | Explorer ➕ | `/explorer` (onglet) | compte |
 | Courses ➕ | `/courses` (onglet) | compte |
-| Profil ➕ | `/profil` (onglet) | compte |
+| Ribo ➕ | `/ribo` (onglet du milieu) | compte |
+| Un pays et ses plats ➕ | `/cuisine/:id` | compte |
+| Profil ➕ | `/profil` (avatar de l'accueil) | compte |
+| Crédits des photos ➕ | `/credits` | compte |
 
-Barre d'onglets ➕ : Accueil, Explorer, Ma cuisine, Courses (pastille du nombre à acheter), Profil. Toucher l'onglet ouvert le ramène à son début.
+Barre d'onglets ➕ : Accueil, Explorer, Ribo, Ma cuisine, Courses (pastille du nombre à acheter). `/bienvenue?refaire=1` relance la conversation d'accueil depuis le Profil. Toucher l'onglet ouvert le ramène à son début.
 
 Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le chargement des rôles, un écran d'attente s'affiche : ni l'écran protégé, ni une redirection trop tôt.
 
@@ -36,7 +39,8 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Accueil | indicateur dans la carte « Ma cuisine » | « Ta cuisine est vide » et bouton d'installation | carte d'erreur, le reste marche | `accueil_vu` |
 | Installation | bulle d'attente | première question | « Je n'arrive pas à répondre », réessayer ou remplir à la main | `installation_commencee`, `installation_etape` (etape), `installation_confirmee`, `appareil_ajoute` (perso) |
 | Ma cuisine | indicateur | par zone : « Rien ici » ; aucune config : proposer l'installation | réessayer | `ma_cuisine_vue` (articles), `article_retire`, `equipement_modifie` |
-| Photo | aperçu et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, ignores), `photo_echouee` (raison) |
+| Photo (l'appareil s'ouvre tout de suite) | aperçu balayé par une lumière et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, ignores), `photo_echouee` (raison) |
+| Ribo | « Ribo réfléchit », « Je regarde ta photo… » | quatre idées à toucher | message gardé et « Réessayer » | `ribo_message` (longueur), `ribo_reponse` (plats, actions), `ribo_action` (type, nb), `ribo_echec` (raison) |
 | Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) |
 | Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
 | Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang) |

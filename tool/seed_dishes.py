@@ -157,7 +157,7 @@ def main() -> None:
             dishes.append({"id": id, "nom": nom, "nom_en": nom_en, "ligne": ligne, "ligne_en": ligne_en,
                            "photo": photo if Path(photo).exists() else None, "chaud": bool(chaud), "recetteId": recette})
         c["specialites"] = dishes
-        c["photo"] = c["photo"] or dishes[0]["photo"]
+        c["photo"] = c["photo"] or next((d["photo"] for d in dishes if d["photo"]), None)
     path.write_text(json.dumps(cuisines, ensure_ascii=False, indent=1) + "\n")
     recipes_path = Path("seed/recettes.json")
     recipes = json.loads(recipes_path.read_text())

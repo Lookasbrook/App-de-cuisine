@@ -29,6 +29,9 @@ describe("Ribo, moteur de démonstration", () => {
   });
   it.each([
     ["J’ai des tomates et des oignons", "ajouter_cuisine", ["oignon", "tomate"]],
+    ["jai du riz et du poulet", "ajouter_cuisine", ["poulet_cuisses", "riz_long"]],
+    ["J’ai du riz basmati", "ajouter_cuisine", ["riz_basmati"]],
+    ["Je n’aime pas le poisson", "exclure", ["poisson_blanc", "poisson_entier", "poisson_seche", "sardines_conserve", "sauce_poisson", "saumon", "thon_conserve"]],
     ["Ajoute des carottes à ma liste de courses", "ajouter_courses", ["carotte"]],
     ["Je n’ai plus de tomates", "retirer_cuisine", ["tomate"]],
     ["Je n’aime pas les champignons", "exclure", ["champignon"]],

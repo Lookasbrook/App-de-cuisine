@@ -329,7 +329,7 @@ class _Welcome extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
-        const LivingPhoto(photo: 'assets/photos/cuisine-senegal.jpg', steam: true, aspectRatio: 16 / 9, radius: 24),
+        const LivingPhoto(photo: 'assets/photos/thieboudienne.jpg', steam: true, aspectRatio: 16 / 9, radius: 24),
         const SizedBox(height: 20),
         Text(context.t('On cuisine quoi ?', 'What are we cooking?'), style: theme.textTheme.headlineMedium),
         const SizedBox(height: 6),

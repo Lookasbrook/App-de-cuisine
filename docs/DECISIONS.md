@@ -74,3 +74,16 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Ranger les courses : un article déjà en cuisine garde sa date ; un périmé est remplacé | Ne jamais effacer une date de péremption sans raison |
 | 12 cuisines, 166 ingrédients, 36 recettes de démonstration (`tool/seed_world.py`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
 | Sur le projet dev, les fiches de démonstration portent un bandeau « une cuisinière doit encore la valider » | Honnête : elles ne sont pas validées par une personne |
+
+## Ribo qui agit, pays et plats (22 déc., à la demande de Guy)
+
+| Décision | Raison |
+| --- | --- |
+| Ribo devient l'onglet du milieu ; le Profil passe derrière l'avatar de l'accueil | Guy ne voyait pas l'IA ; cinq onglets restent le maximum lisible |
+| Ribo prépare, la personne confirme : chaque action est une carte qu'on peut corriger | « Rien n'est placé sans confirmation » (CLAUDE.md §3) |
+| Ribo ajoute une allergie mais n'en retire jamais | Une phrase mal comprise ne doit pas rendre un plat dangereux |
+| Les plats connus d'un pays sont visibles même sans recette, avec « bientôt » et « Je le veux » | Demande de Guy ; aucune recette n'est inventée pour autant |
+| Photo envoyée dans l'appel, plus petite (1280 px), sans passer par le stockage | Un aller-retour au lieu de trois, et rien à supprimer ensuite |
+| Les suggestions se recalculent dès qu'une allergie, le régime, l'objectif ou la cuisine change | Avant, l'accueil pouvait garder un plat devenu interdit |
+| Prise de masse : estimation « environ X g de protéines », jamais de conseil médical | Quantités de démonstration, à valider par une cuisinière |
+| La langue se change seulement dans le Profil | Demande de Guy |

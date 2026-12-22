@@ -1,7 +1,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { REGION, asObject, database, fail, requireUid } from "./common.js";
-import { aiProvider, aiSecrets } from "./ia/config.js";
+import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { loadIngredients, type Ingredient, type Zone } from "./model.js";
 import { photoBucket, requireOwnPhoto, withPhoto, type Bucket } from "./photos.js";
@@ -92,10 +92,12 @@ export async function analysePhoto(
 
 export const analyserPhoto = onCall(
   { region: REGION, secrets: aiSecrets, timeoutSeconds: 90, memory: "512MiB", maxInstances: 10 },
-  (request) => {
+  async (request) => {
     const uid = requireUid(request);
     // Sent when the photo screen opens, so that the server is awake by the time the photo is taken.
     if (asObject(request.data).reveil === true) return { ingredients: [], ignores: 0 };
-    return analysePhoto({ db: database(), bucket: photoBucket, ai: aiProvider }, uid, request.data);
+    const result = await analysePhoto({ db: database(), bucket: photoBucket, ai: aiProvider }, uid, request.data);
+    // The demo AI never looks at the picture: the app has to say so.
+    return { ...result, demo: usesDemoAi() };
   },
 );

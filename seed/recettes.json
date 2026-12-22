@@ -501,7 +501,7 @@
  {
   "id": "riz-gras",
   "titre": "Riz gras",
-  "photo": null,
+  "photo": "assets/photos/riz-gras.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
   "temps": 75,
@@ -614,7 +614,7 @@
  {
   "id": "to-sauce-gombo",
   "titre": "Tô de maïs, sauce gombo",
-  "photo": null,
+  "photo": "assets/photos/to-sauce-gombo.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
   "temps": 60,
@@ -810,7 +810,7 @@
  {
   "id": "attieke-poisson",
   "titre": "Attiéké et poisson braisé",
-  "photo": null,
+  "photo": "assets/photos/attieke-poisson.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
   "temps": 45,
@@ -910,7 +910,7 @@
  {
   "id": "kedjenou",
   "titre": "Kedjenou de poulet",
-  "photo": null,
+  "photo": "assets/photos/kedjenou.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
   "temps": 80,
@@ -1006,7 +1006,7 @@
  {
   "id": "alloco-oeuf",
   "titre": "Alloco et œufs à la tomate",
-  "photo": null,
+  "photo": "assets/photos/alloco-oeuf.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 2,
   "temps": 25,
@@ -1084,7 +1084,7 @@
  {
   "id": "poulet-dg",
   "titre": "Poulet DG",
-  "photo": null,
+  "photo": "assets/photos/poulet-dg.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
   "temps": 70,
@@ -1191,7 +1191,7 @@
  {
   "id": "koki",
   "titre": "Koki de niébé",
-  "photo": null,
+  "photo": "assets/photos/koki.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
   "temps": 90,
@@ -1262,7 +1262,7 @@
  {
   "id": "sauce-arachide-cameroun",
   "titre": "Sauce d'arachide au poisson",
-  "photo": null,
+  "photo": "assets/photos/sauce-arachide-cameroun.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
   "temps": 50,
@@ -1458,7 +1458,7 @@
  {
   "id": "harira",
   "titre": "Harira",
-  "photo": null,
+  "photo": "assets/photos/harira.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
   "temps": 90,
@@ -1576,7 +1576,7 @@
  {
   "id": "couscous-legumes",
   "titre": "Couscous aux sept légumes",
-  "photo": null,
+  "photo": "assets/photos/couscous-legumes.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
   "temps": 80,
@@ -1694,7 +1694,7 @@
  {
   "id": "griot",
   "titre": "Griot et pikliz",
-  "photo": null,
+  "photo": "assets/photos/griot.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 4,
   "temps": 120,
@@ -1813,7 +1813,7 @@
  {
   "id": "riz-colle-pois",
   "titre": "Riz collé aux pois",
-  "photo": null,
+  "photo": "assets/photos/riz-colle-pois.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 6,
   "temps": 70,
@@ -2021,7 +2021,7 @@
  {
   "id": "houmous",
   "titre": "Houmous",
-  "photo": null,
+  "photo": "assets/photos/houmous.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
   "temps": 15,
@@ -2105,7 +2105,7 @@
  {
   "id": "taboule",
   "titre": "Taboulé libanais",
-  "photo": null,
+  "photo": "assets/photos/taboule.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
   "temps": 30,
@@ -2187,7 +2187,7 @@
  {
   "id": "fattouche",
   "titre": "Fattouche",
-  "photo": null,
+  "photo": "assets/photos/fattouche.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
   "temps": 20,
@@ -2289,7 +2289,7 @@
  {
   "id": "tacos-poulet",
   "titre": "Tacos au poulet",
-  "photo": null,
+  "photo": "assets/photos/tacos-poulet.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
   "temps": 35,
@@ -2395,7 +2395,7 @@
  {
   "id": "huevos-rancheros",
   "titre": "Huevos rancheros",
-  "photo": null,
+  "photo": "assets/photos/huevos-rancheros.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 2,
   "temps": 25,
@@ -2491,7 +2491,7 @@
  {
   "id": "guacamole",
   "titre": "Guacamole",
-  "photo": null,
+  "photo": "assets/photos/guacamole.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
   "temps": 10,
@@ -2563,7 +2563,7 @@
  {
   "id": "pates-tomate-basilic",
   "titre": "Pâtes à la tomate et au basilic",
-  "photo": null,
+  "photo": "assets/photos/pates-tomate-basilic.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
   "temps": 25,
@@ -2641,7 +2641,7 @@
  {
   "id": "risotto-champignons",
   "titre": "Risotto aux champignons",
-  "photo": null,
+  "photo": "assets/photos/risotto-champignons.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
   "temps": 40,
@@ -2820,7 +2820,7 @@
  {
   "id": "dal-lentilles",
   "titre": "Dal de lentilles",
-  "photo": null,
+  "photo": "assets/photos/dal-lentilles.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
   "temps": 40,
@@ -2922,7 +2922,7 @@
  {
   "id": "poulet-beurre",
   "titre": "Poulet au beurre",
-  "photo": null,
+  "photo": "assets/photos/poulet-beurre.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
   "temps": 60,
@@ -3025,7 +3025,7 @@
  {
   "id": "chana-masala",
   "titre": "Chana masala",
-  "photo": null,
+  "photo": "assets/photos/chana-masala.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
   "temps": 35,
@@ -3133,7 +3133,7 @@
  {
   "id": "pho-bo",
   "titre": "Phở au bœuf",
-  "photo": null,
+  "photo": "assets/photos/pho-bo.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
   "temps": 150,
@@ -3257,7 +3257,7 @@
  {
   "id": "com-chien",
   "titre": "Riz frit aux œufs",
-  "photo": null,
+  "photo": "assets/photos/com-chien.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 2,
   "temps": 20,
@@ -3347,7 +3347,7 @@
  {
   "id": "poulet-citronnelle",
   "titre": "Poulet à la citronnelle",
-  "photo": null,
+  "photo": "assets/photos/poulet-citronnelle.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
   "temps": 40,
@@ -3441,7 +3441,7 @@
  {
   "id": "thieboudienne",
   "titre": "Thiéboudienne",
-  "photo": null,
+  "photo": "assets/photos/thieboudienne.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 6,
   "temps": 120,

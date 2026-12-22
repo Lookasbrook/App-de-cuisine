@@ -47,8 +47,10 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 
 - Chaque recette et chaque cuisine peut avoir une `photo` : un fichier de l'app (`assets/photos/…`) ou une image `https`. Rien d'autre n'est accepté, ni par le serveur (`parsePhoto`) ni par les règles Firestore.
 - `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, un fond dégradé feuille-mangue avec une icône la remplace. Jamais d'image cassée.
-- Où : en tête des cartes de plats (16:9 pour le plus faisable, 21:9 pour les autres), en tête de la fiche (16:10, pour garder les ingrédients visibles), sur les cartes de cuisine (21:9, un marché).
-- Les photos de démo viennent de Wikimedia Commons, sous licence libre ; auteur et licence dans `assets/photos/CREDITS.md`. Chaque photo est regardée avant d'être ajoutée, et elle montre le plat annoncé (un yassa au poulet, pas au mouton). Avant la sortie, chaque cuisine pourra les remplacer par les photos de sa cuisinière.
+- Où : en tête des cartes de plats (4:3 pour le plus faisable, 16:9 pour les autres), en tête de la fiche, sur la page d'un pays, dans les réponses de Ribo.
+- `LivingPhoto` : la photo s'approche lentement une seule fois et les plats chauds fument. Rien ne bouge si le téléphone demande moins d'animations.
+- Toutes les photos passent par `tool/dish_photos.py` : même cadrage 4:3, même lumière, un peu plus chaude. La liste choisie à l'œil est dans `tool/dish_photos.json`. Un plat sans photo juste garde le fond dégradé : mieux vaut pas de photo qu'un autre plat.
+- Les photos de démo viennent de Wikimedia Commons, sous licence libre ; auteur et licence dans `assets/photos/CREDITS.md` et dans l'app (Profil, « Crédits des photos »). Chaque photo est regardée avant d'être ajoutée, et elle montre le plat annoncé (un yassa au poulet, pas au mouton). Avant la sortie, chaque cuisine pourra les remplacer par les photos de sa cuisinière.
 
 ## Vue 3D de la cuisine
 

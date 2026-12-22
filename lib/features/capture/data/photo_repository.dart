@@ -64,6 +64,7 @@ class FunctionsPhotoRepository implements PhotoRepository {
     return Detection(
       ingredientIds: [for (final i in readMaps(data['ingredients'])) readString(i['ingredientId'])],
       ignored: readInt(data['ignores']),
+      demo: data['demo'] == true,
     );
   }
 

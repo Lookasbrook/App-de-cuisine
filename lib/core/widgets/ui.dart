@@ -187,18 +187,43 @@ class DishPhoto extends StatelessWidget {
         ),
       ),
       child: LayoutBuilder(
-        builder: (context, box) => Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              icon ?? Icons.restaurant,
-              size: (box.biggest.shortestSide * 0.42).clamp(18, 64),
-              color: p.leafDeep.withValues(alpha: flagText == null ? 0.55 : 0.18),
+        builder: (context, box) {
+          final side = box.biggest.shortestSide;
+          final hasFlag = flagText != null && flagText.isNotEmpty && side >= 40;
+          if (!hasFlag) {
+            return Center(
+              child: Icon(
+                icon ?? Icons.restaurant,
+                size: (side * 0.42).clamp(18, 64),
+                color: p.leafDeep.withValues(alpha: 0.55),
+              ),
+            );
+          }
+          // An empty plate waiting for its dish, with the country in the middle.
+          final plate = (side * 0.62).clamp(28.0, 150.0);
+          return Center(
+            child: Container(
+              width: plate,
+              height: plate,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.card,
+                shape: BoxShape.circle,
+                boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 6))],
+              ),
+              child: Container(
+                width: plate * 0.68,
+                height: plate * 0.68,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: p.line, width: 1.5),
+                ),
+                child: Text(flagText, style: TextStyle(fontSize: plate * 0.3, height: 1)),
+              ),
             ),
-            if (flagText != null && flagText.isNotEmpty && box.biggest.shortestSide >= 40)
-              Text(flagText, style: TextStyle(fontSize: (box.biggest.shortestSide * 0.3).clamp(16, 44), height: 1)),
-          ],
-        ),
+          );
+        },
       ),
     );
     final source = photo;

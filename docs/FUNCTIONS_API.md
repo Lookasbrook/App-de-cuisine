@@ -19,7 +19,7 @@ Un appel IA compte dans le quota même s'il échoue : il peut avoir été factur
 
 Quota : 20 par jour et par compte.
 
-Entrée : `{"photoPath": "photos/{uid}/{fichier}"}`
+Entrée : `{"image": "<base64>"}` (JPEG, PNG ou WebP, 4 Mo encodés au plus) : la photo arrive avec l'appel et n'est jamais enregistrée. L'ancienne forme `{"photoPath": "photos/{uid}/{fichier}"}` reste acceptée. `{"reveil": true}` répond tout de suite, sans quota : l'app l'envoie à l'ouverture de l'écran pour réveiller le serveur.
 
 ```json
 {"ingredients": [{"ingredientId": "tomate", "zone": "garde_manger", "confiance": 0.94}], "ignores": 2}
@@ -27,7 +27,7 @@ Entrée : `{"photoPath": "photos/{uid}/{fichier}"}`
 
 - Triés par confiance décroissante, sans doublon ; sous 0,3, écartés. `ignores` = nombre de réponses hors liste.
 - Liste vide : réponse valide, pas une erreur. L'app propose la liste à cocher.
-- La photo est supprimée avant la réponse, même en cas d'erreur ou de quota atteint. Si la suppression échoue, `purgerPhotos` s'en charge.
+- Avec `photoPath`, la photo est supprimée avant la réponse, même en cas d'erreur ou de quota atteint. Si la suppression échoue, `purgerPhotos` s'en charge.
 - `photoPath` doit être exactement `photos/{son uid}/{nom simple}` ; tout autre chemin donne `role_requis`.
 
 ## `proposerPlats`
@@ -119,6 +119,25 @@ Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | 
 - Le modèle reçoit la fiche validée et les notes de la cuisinière (`recettes/{id}/notes`, les 30 plus récentes), comme données.
 - Une étape ou une note que le modèle invente est retirée de la sortie.
 - La question et la réponse sont gardées dans `questionsAgent`, **sans l'uid de l'auteur**, 60 jours, pour la cuisinière.
+
+## `discuterAvecRibo` (demandée par Guy le 22 déc.)
+
+Quota : 60 par jour, rendu en cas de panne. Interrupteur : `config/app.agentActif`.
+
+Entrée : `{"message": "1 à 500 caractères", "historique": [{"role": "moi" | "ribo", "texte": "…"}], "langue": "fr" | "en"}` ou `{"reveil": true}`.
+
+Sortie : `{message, plats (3 au plus, même forme que proposerPlats), actions (3 au plus), suggestions (3 au plus), demo}`.
+
+| Action | Contenu |
+| --- | --- |
+| `ajouter_courses`, `ajouter_cuisine`, `retirer_cuisine`, `exclure` | `ids` d'ingrédients de la liste fermée |
+| `allergie` | `ids` d'allergènes ; ajout seulement, retirer se fait dans le Profil |
+| `regime`, `objectif` | `valeur` de la liste fermée |
+| `ouvrir` | `valeur` : photo, cuisine, courses, explorer, profil ou `pays:<id>` |
+
+- Le serveur **n'exécute rien** : l'app montre chaque action, la personne corrige et confirme.
+- Seuls les plats validés et sans danger pour la personne sont envoyés au modèle ; sa réponse est filtrée de nouveau. Ses allergies et son régime ne sont jamais envoyés au modèle.
+- Les mots de la conversation ne sont ni enregistrés ni journalisés.
 
 ## `noterReponse`
 

@@ -86,7 +86,13 @@ class RiboChat extends Notifier<RiboChatState> {
           ...messages,
           RiboMessage.ribo(
             RiboReply(
-              message: found.isEmpty
+              demo: detection.demo,
+              message: detection.demo
+                  ? lang.t(
+                      'Voici un exemple : en mode démonstration, je ne lis pas encore ta photo. Retire ce que tu n’as pas.',
+                      'Here’s an example: in demo mode I can’t read your photo yet. Remove what you don’t have.',
+                    )
+                  : found.isEmpty
                   ? lang.t(
                       'Je n’ai reconnu aucun aliment. Rapproche-toi un peu, ou dis-moi ce que tu as.',
                       'I didn’t recognize any food. Get a bit closer, or tell me what you have.',

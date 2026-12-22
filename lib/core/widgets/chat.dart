@@ -191,6 +191,8 @@ class ChatComposer extends StatelessWidget {
                   minLines: 1,
                   maxLines: 4,
                   maxLength: maxLength,
+                  // Not a sign-in field: keep the password manager out of the conversation.
+                  autofillHints: null,
                   textInputAction: TextInputAction.send,
                   onChanged: onChanged,
                   onSubmitted: (_) => onSend(),

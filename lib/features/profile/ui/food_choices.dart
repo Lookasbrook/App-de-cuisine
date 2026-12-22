@@ -239,6 +239,7 @@ class _ExclusionPickerState extends ConsumerState<ExclusionPicker> {
         TextField(
           onChanged: (text) => setState(() => _query = text),
           textInputAction: TextInputAction.search,
+          autofillHints: null,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
             hintText: context.t('Chercher un ingrédient', 'Search an ingredient'),
@@ -251,7 +252,7 @@ class _ExclusionPickerState extends ConsumerState<ExclusionPicker> {
             for (final id in ids)
               _Choice(
                 label: all[id]!.nomIn(context.lang),
-                leading: IngredientImage(id, size: 26),
+                leading: ref.watch(ingredientImagesProvider).contains(id) ? IngredientImage(id, size: 26) : null,
                 selected: widget.selected.contains(id),
                 onTap: () => widget.onChanged(_toggle(widget.selected, id)),
               ),

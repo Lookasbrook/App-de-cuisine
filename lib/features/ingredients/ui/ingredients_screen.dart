@@ -261,7 +261,12 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         Icon(Icons.photo_camera_outlined, color: context.palette.leafDeep),
         Expanded(
           child: Text(
-            seen.isEmpty
+            (_detection?.demo ?? false)
+                ? context.t(
+                    'Mode démonstration : ces aliments sont un exemple, ils ne viennent pas de ta photo. Décoche ce que tu n’as pas.',
+                    'Demo mode: these foods are an example, they don’t come from your photo. Uncheck what you don’t have.',
+                  )
+                : seen.isEmpty
                 ? context.t(
                     'Je n’ai reconnu aucun aliment sur la photo. Coche ce que tu as.',
                     'I didn’t recognize any food in the photo. Check what you have.',

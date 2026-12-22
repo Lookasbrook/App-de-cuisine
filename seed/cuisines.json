@@ -1,7 +1,7 @@
 [
  {
   "id": "quebec",
-  "photo": "assets/photos/cuisine-quebec.jpg",
+  "photo": "assets/photos/poutine.jpg",
   "nom": "Québec",
   "nom_en": "Québec",
   "pays": "Canada",
@@ -9,11 +9,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-quebec"
+  ],
+  "specialites": [
+   {
+    "id": "poutine",
+    "nom": "Poutine",
+    "nom_en": "Poutine",
+    "ligne": "Frites, fromage en grains et sauce brune.",
+    "ligne_en": "Fries, cheese curds and gravy.",
+    "photo": "assets/photos/poutine.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "pate-chinois",
+    "nom": "Pâté chinois",
+    "nom_en": "Pâté chinois",
+    "ligne": "Bœuf haché, maïs et purée, gratinés au four.",
+    "ligne_en": "Ground beef, corn and mash, baked golden.",
+    "photo": "assets/photos/pate-chinois.jpg",
+    "chaud": true,
+    "recetteId": "pate-chinois"
+   },
+   {
+    "id": "tourtiere",
+    "nom": "Tourtière",
+    "nom_en": "Tourtière",
+    "ligne": "La tourte à la viande du temps des Fêtes.",
+    "ligne_en": "The holiday meat pie.",
+    "photo": "assets/photos/tourtiere.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "soupe-aux-pois",
+    "nom": "Soupe aux pois",
+    "nom_en": "Pea soup",
+    "ligne": "Pois jaunes et jambon, mijotés longtemps.",
+    "ligne_en": "Yellow peas and ham, simmered for hours.",
+    "photo": "assets/photos/soupe-aux-pois.jpg",
+    "chaud": true,
+    "recetteId": "soupe-aux-pois"
+   },
+   {
+    "id": "crepes",
+    "nom": "Crêpes au sirop d’érable",
+    "nom_en": "Maple syrup crêpes",
+    "ligne": "Fines, dorées, nappées d’érable.",
+    "ligne_en": "Thin, golden, covered in maple.",
+    "photo": "assets/photos/crepes.jpg",
+    "chaud": true,
+    "recetteId": "crepes"
+   },
+   {
+    "id": "feves-au-lard",
+    "nom": "Fèves au lard",
+    "nom_en": "Baked beans",
+    "ligne": "Haricots fondants au four, une nuit entière.",
+    "ligne_en": "Beans baked soft overnight.",
+    "photo": "assets/photos/feves-au-lard.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "pouding-chomeur",
+    "nom": "Pouding chômeur",
+    "nom_en": "Pouding chômeur",
+    "ligne": "Un gâteau tendre dans son sirop chaud.",
+    "ligne_en": "Soft cake in its own hot syrup.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "ragout-de-boulettes",
+    "nom": "Ragoût de boulettes",
+    "nom_en": "Meatball stew",
+    "ligne": "Boulettes de porc, sauce brune aux épices.",
+    "ligne_en": "Pork meatballs in spiced brown gravy.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tarte-au-sucre",
+    "nom": "Tarte au sucre",
+    "nom_en": "Sugar pie",
+    "ligne": "Crémeuse, au sucre brun.",
+    "ligne_en": "Creamy brown sugar pie.",
+    "photo": "assets/photos/tarte-au-sucre.jpg",
+    "chaud": false,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "senegal",
-  "photo": "assets/photos/cuisine-senegal.jpg",
+  "photo": "assets/photos/thieboudienne.jpg",
   "nom": "Sénégal",
   "nom_en": "Senegal",
   "pays": "Sénégal",
@@ -21,11 +113,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-senegal"
+  ],
+  "specialites": [
+   {
+    "id": "thieboudienne",
+    "nom": "Thiéboudienne",
+    "nom_en": "Thieboudienne",
+    "ligne": "Riz rouge, poisson farci et légumes : le plat national.",
+    "ligne_en": "Red rice, stuffed fish, vegetables: the national dish.",
+    "photo": "assets/photos/thieboudienne.jpg",
+    "chaud": true,
+    "recetteId": "thieboudienne"
+   },
+   {
+    "id": "yassa-poulet",
+    "nom": "Yassa au poulet",
+    "nom_en": "Chicken yassa",
+    "ligne": "Poulet mariné, montagne d’oignons au citron.",
+    "ligne_en": "Marinated chicken under lemony onions.",
+    "photo": "assets/photos/yassa-poulet.jpg",
+    "chaud": true,
+    "recetteId": "yassa-poulet"
+   },
+   {
+    "id": "mafe-boeuf",
+    "nom": "Mafé au bœuf",
+    "nom_en": "Beef mafé",
+    "ligne": "Bœuf dans une sauce onctueuse à l’arachide.",
+    "ligne_en": "Beef in a silky peanut sauce.",
+    "photo": "assets/photos/mafe-boeuf.jpg",
+    "chaud": true,
+    "recetteId": "mafe-boeuf"
+   },
+   {
+    "id": "thiou",
+    "nom": "Thiou",
+    "nom_en": "Thiou",
+    "ligne": "Ragoût de poisson et légumes à la tomate.",
+    "ligne_en": "Fish and vegetable stew in tomato.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "domoda",
+    "nom": "Domoda",
+    "nom_en": "Domoda",
+    "ligne": "Sauce tomate épaisse, acidulée au citron.",
+    "ligne_en": "Thick tomato sauce with a lemon tang.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "pastels",
+    "nom": "Pastels au poisson",
+    "nom_en": "Fish pastels",
+    "ligne": "Petits chaussons croustillants, sauce piquante.",
+    "ligne_en": "Crisp little turnovers with hot sauce.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "dibi",
+    "nom": "Dibi",
+    "nom_en": "Dibi",
+    "ligne": "Agneau grillé au feu de bois, oignons et moutarde.",
+    "ligne_en": "Wood-grilled lamb, onions and mustard.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "accara",
+    "nom": "Accara",
+    "nom_en": "Accara",
+    "ligne": "Beignets de niébé, dorés et légers.",
+    "ligne_en": "Light golden black-eyed pea fritters.",
+    "photo": "assets/photos/accara.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "thiakry",
+    "nom": "Thiakry",
+    "nom_en": "Thiakry",
+    "ligne": "Couscous de mil au lait caillé sucré.",
+    "ligne_en": "Millet couscous in sweet curdled milk.",
+    "photo": null,
+    "chaud": false,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "burkina",
-  "photo": null,
+  "photo": "assets/photos/riz-gras.jpg",
   "nom": "Burkina Faso",
   "nom_en": "Burkina Faso",
   "pays": "Burkina Faso",
@@ -33,11 +217,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-burkina"
+  ],
+  "specialites": [
+   {
+    "id": "riz-gras",
+    "nom": "Riz gras",
+    "nom_en": "Riz gras",
+    "ligne": "Riz mijoté à la tomate, viande et légumes.",
+    "ligne_en": "Rice simmered in tomato, meat and vegetables.",
+    "photo": "assets/photos/riz-gras.jpg",
+    "chaud": true,
+    "recetteId": "riz-gras"
+   },
+   {
+    "id": "to-sauce-gombo",
+    "nom": "Tô, sauce gombo",
+    "nom_en": "Tô with okra sauce",
+    "ligne": "La pâte de céréales du quotidien et sa sauce filante.",
+    "ligne_en": "The everyday grain dough with okra sauce.",
+    "photo": "assets/photos/to-sauce-gombo.jpg",
+    "chaud": true,
+    "recetteId": "to-sauce-gombo"
+   },
+   {
+    "id": "poulet-braise-burkina",
+    "nom": "Poulet braisé et alloco",
+    "nom_en": "Braised chicken and alloco",
+    "ligne": "Poulet au charbon, plantains frits.",
+    "ligne_en": "Charcoal chicken, fried plantains.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "poulet-braise-burkina"
+   },
+   {
+    "id": "babenda",
+    "nom": "Babenda",
+    "nom_en": "Babenda",
+    "ligne": "Feuilles, riz et soumbala : le plat de la soudure.",
+    "ligne_en": "Greens, rice and soumbala.",
+    "photo": "assets/photos/babenda.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "ragout-igname",
+    "nom": "Ragoût d’igname",
+    "nom_en": "Yam stew",
+    "ligne": "Igname fondante dans une sauce tomate.",
+    "ligne_en": "Tender yam in tomato sauce.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "gonre",
+    "nom": "Gonré",
+    "nom_en": "Gonré",
+    "ligne": "Boulettes de niébé et de feuilles, à la vapeur.",
+    "ligne_en": "Steamed black-eyed pea and leaf dumplings.",
+    "photo": "assets/photos/gonre.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "samsa",
+    "nom": "Samsa",
+    "nom_en": "Samsa",
+    "ligne": "Beignets de niébé du petit matin.",
+    "ligne_en": "Early-morning black-eyed pea fritters.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "brochettes",
+    "nom": "Brochettes de bœuf",
+    "nom_en": "Beef skewers",
+    "ligne": "Bœuf épicé au kankankan, grillé au charbon.",
+    "ligne_en": "Kankankan-spiced beef over charcoal.",
+    "photo": "assets/photos/brochettes.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "degue",
+    "nom": "Dégué",
+    "nom_en": "Dégué",
+    "ligne": "Mil et yaourt bien frais.",
+    "ligne_en": "Millet in cold yogurt.",
+    "photo": "assets/photos/degue.jpg",
+    "chaud": false,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "cote-ivoire",
-  "photo": null,
+  "photo": "assets/photos/attieke-poisson.jpg",
   "nom": "Côte d’Ivoire",
   "nom_en": "Côte d’Ivoire",
   "pays": "Côte d’Ivoire",
@@ -45,11 +321,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-cote-ivoire"
+  ],
+  "specialites": [
+   {
+    "id": "attieke-poisson",
+    "nom": "Attiéké poisson",
+    "nom_en": "Attiéké with fish",
+    "ligne": "Semoule de manioc, poisson braisé, tomates.",
+    "ligne_en": "Cassava couscous, grilled fish, tomato.",
+    "photo": "assets/photos/attieke-poisson.jpg",
+    "chaud": true,
+    "recetteId": "attieke-poisson"
+   },
+   {
+    "id": "kedjenou",
+    "nom": "Kedjenou de poulet",
+    "nom_en": "Chicken kedjenou",
+    "ligne": "Poulet étuvé dans son jus, sans une goutte d’eau.",
+    "ligne_en": "Chicken steamed in its own juices.",
+    "photo": "assets/photos/kedjenou.jpg",
+    "chaud": true,
+    "recetteId": "kedjenou"
+   },
+   {
+    "id": "alloco-oeuf",
+    "nom": "Alloco et œufs",
+    "nom_en": "Alloco and eggs",
+    "ligne": "Plantains frits, sauce tomate, œufs.",
+    "ligne_en": "Fried plantain, tomato sauce, eggs.",
+    "photo": "assets/photos/alloco-oeuf.jpg",
+    "chaud": true,
+    "recetteId": "alloco-oeuf"
+   },
+   {
+    "id": "garba",
+    "nom": "Garba",
+    "nom_en": "Garba",
+    "ligne": "Attiéké et thon frit : le roi de la rue.",
+    "ligne_en": "Attiéké and fried tuna: king of the street.",
+    "photo": "assets/photos/garba.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "foutou-sauce-graine",
+    "nom": "Foutou, sauce graine",
+    "nom_en": "Foutou with palm nut sauce",
+    "ligne": "Banane et manioc pilés, sauce de noix de palme.",
+    "ligne_en": "Pounded plantain and cassava, palm nut sauce.",
+    "photo": "assets/photos/foutou-sauce-graine.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "placali",
+    "nom": "Placali",
+    "nom_en": "Placali",
+    "ligne": "Pâte de manioc fermentée, sauce kplala.",
+    "ligne_en": "Fermented cassava dough with kplala sauce.",
+    "photo": "assets/photos/placali.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "sauce-claire",
+    "nom": "Sauce claire",
+    "nom_en": "Clear soup",
+    "ligne": "Bouillon léger d’aubergines et de poisson.",
+    "ligne_en": "Light eggplant and fish broth.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "choukouya",
+    "nom": "Choukouya",
+    "nom_en": "Choukouya",
+    "ligne": "Viande grillée, piment et oignons crus.",
+    "ligne_en": "Grilled meat, chili and raw onions.",
+    "photo": "assets/photos/choukouya.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "gnomi",
+    "nom": "Gnomi",
+    "nom_en": "Gnomi",
+    "ligne": "Petites galettes de mil dorées.",
+    "ligne_en": "Little golden millet pancakes.",
+    "photo": "assets/photos/gnomi.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "cameroun",
-  "photo": null,
+  "photo": "assets/photos/poulet-dg.jpg",
   "nom": "Cameroun",
   "nom_en": "Cameroon",
   "pays": "Cameroun",
@@ -57,11 +425,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-cameroun"
+  ],
+  "specialites": [
+   {
+    "id": "poulet-dg",
+    "nom": "Poulet DG",
+    "nom_en": "Poulet DG",
+    "ligne": "Poulet, plantains et légumes sautés : le plat des grands jours.",
+    "ligne_en": "Chicken, plantain and vegetables for big days.",
+    "photo": "assets/photos/poulet-dg.jpg",
+    "chaud": true,
+    "recetteId": "poulet-dg"
+   },
+   {
+    "id": "ndole",
+    "nom": "Ndolé",
+    "nom_en": "Ndolé",
+    "ligne": "Feuilles amères, arachides, crevettes : le plat national.",
+    "ligne_en": "Bitter leaves, peanuts, shrimp: the national dish.",
+    "photo": "assets/photos/ndole.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "koki",
+    "nom": "Koki",
+    "nom_en": "Koki",
+    "ligne": "Gâteau de niébé cuit dans la feuille de bananier.",
+    "ligne_en": "Black-eyed pea cake steamed in banana leaf.",
+    "photo": "assets/photos/koki.jpg",
+    "chaud": true,
+    "recetteId": "koki"
+   },
+   {
+    "id": "sauce-arachide-cameroun",
+    "nom": "Sauce d’arachide au poisson",
+    "nom_en": "Peanut sauce with fish",
+    "ligne": "Onctueuse, sur du riz blanc.",
+    "ligne_en": "Silky, over white rice.",
+    "photo": "assets/photos/sauce-arachide-cameroun.jpg",
+    "chaud": true,
+    "recetteId": "sauce-arachide-cameroun"
+   },
+   {
+    "id": "eru",
+    "nom": "Eru",
+    "nom_en": "Eru",
+    "ligne": "Feuilles d’okok et waterleaf à l’huile de palme.",
+    "ligne_en": "Okok leaves and waterleaf in palm oil.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "achu",
+    "nom": "Achu",
+    "nom_en": "Achu soup",
+    "ligne": "Taro pilé et sa sauce jaune.",
+    "ligne_en": "Pounded taro and its yellow soup.",
+    "photo": "assets/photos/achu.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "poisson-braise",
+    "nom": "Poisson braisé",
+    "nom_en": "Grilled fish",
+    "ligne": "Bar grillé au charbon, sauce verte, miondo.",
+    "ligne_en": "Charcoal sea bass, green sauce, miondo.",
+    "photo": "assets/photos/poisson-braise.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "mbongo-tchobi",
+    "nom": "Mbongo tchobi",
+    "nom_en": "Mbongo tchobi",
+    "ligne": "Poisson en sauce noire d’épices brûlées.",
+    "ligne_en": "Fish in a black sauce of charred spices.",
+    "photo": "assets/photos/mbongo-tchobi.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "beignets-haricots",
+    "nom": "Beignets haricots",
+    "nom_en": "Puff-puff and beans",
+    "ligne": "Beignets chauds et haricots rouges, au réveil.",
+    "ligne_en": "Hot puff-puff and red beans for breakfast.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "maroc",
-  "photo": null,
+  "photo": "assets/photos/harira.jpg",
   "nom": "Maroc",
   "nom_en": "Morocco",
   "pays": "Maroc",
@@ -69,11 +529,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-maroc"
+  ],
+  "specialites": [
+   {
+    "id": "tajine-poulet-olives",
+    "nom": "Tajine de poulet aux olives",
+    "nom_en": "Chicken and olive tagine",
+    "ligne": "Poulet fondant, olives, citron.",
+    "ligne_en": "Tender chicken, olives, lemon.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "tajine-poulet-olives"
+   },
+   {
+    "id": "couscous-legumes",
+    "nom": "Couscous aux sept légumes",
+    "nom_en": "Seven-vegetable couscous",
+    "ligne": "Le plat du vendredi, à partager.",
+    "ligne_en": "Friday’s dish, made to share.",
+    "photo": "assets/photos/couscous-legumes.jpg",
+    "chaud": true,
+    "recetteId": "couscous-legumes"
+   },
+   {
+    "id": "harira",
+    "nom": "Harira",
+    "nom_en": "Harira",
+    "ligne": "Soupe de tomates, lentilles et pois chiches.",
+    "ligne_en": "Tomato, lentil and chickpea soup.",
+    "photo": "assets/photos/harira.jpg",
+    "chaud": true,
+    "recetteId": "harira"
+   },
+   {
+    "id": "pastilla",
+    "nom": "Pastilla au poulet",
+    "nom_en": "Chicken pastilla",
+    "ligne": "Feuilleté sucré-salé, amandes et cannelle.",
+    "ligne_en": "Sweet-savoury pie, almonds and cinnamon.",
+    "photo": "assets/photos/pastilla.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tajine-kefta",
+    "nom": "Tajine de kefta aux œufs",
+    "nom_en": "Kefta tagine with eggs",
+    "ligne": "Boulettes, sauce tomate, œufs coulants.",
+    "ligne_en": "Meatballs, tomato sauce, runny eggs.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tajine-agneau-pruneaux",
+    "nom": "Tajine d’agneau aux pruneaux",
+    "nom_en": "Lamb and prune tagine",
+    "ligne": "Agneau confit, pruneaux, amandes grillées.",
+    "ligne_en": "Slow lamb, prunes, toasted almonds.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "rfissa",
+    "nom": "Rfissa",
+    "nom_en": "Rfissa",
+    "ligne": "Poulet, lentilles et msemen parfumés au fenugrec.",
+    "ligne_en": "Chicken, lentils and torn msemen.",
+    "photo": "assets/photos/rfissa.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "zaalouk",
+    "nom": "Zaalouk",
+    "nom_en": "Zaalouk",
+    "ligne": "Caviar d’aubergines et de tomates.",
+    "ligne_en": "Smoky eggplant and tomato salad.",
+    "photo": "assets/photos/zaalouk.jpg",
+    "chaud": false,
+    "recetteId": null
+   },
+   {
+    "id": "msemen",
+    "nom": "Msemen",
+    "nom_en": "Msemen",
+    "ligne": "Crêpes feuilletées, miel et beurre.",
+    "ligne_en": "Flaky pancakes, honey and butter.",
+    "photo": "assets/photos/msemen.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "haiti",
-  "photo": null,
+  "photo": "assets/photos/griot.jpg",
   "nom": "Haïti",
   "nom_en": "Haiti",
   "pays": "Haïti",
@@ -81,11 +633,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-haiti"
+  ],
+  "specialites": [
+   {
+    "id": "griot",
+    "nom": "Griot et pikliz",
+    "nom_en": "Griot and pikliz",
+    "ligne": "Porc mariné puis frit, chou piquant.",
+    "ligne_en": "Marinated fried pork, spicy slaw.",
+    "photo": "assets/photos/griot.jpg",
+    "chaud": true,
+    "recetteId": "griot"
+   },
+   {
+    "id": "riz-colle-pois",
+    "nom": "Riz collé aux pois",
+    "nom_en": "Rice and beans",
+    "ligne": "Riz et haricots rouges, thym et girofle.",
+    "ligne_en": "Rice and red beans, thyme and clove.",
+    "photo": "assets/photos/riz-colle-pois.jpg",
+    "chaud": true,
+    "recetteId": "riz-colle-pois"
+   },
+   {
+    "id": "soup-joumou",
+    "nom": "Soup joumou",
+    "nom_en": "Soup joumou",
+    "ligne": "La soupe de giraumon de l’indépendance, le 1er janvier.",
+    "ligne_en": "The squash soup of independence, on January 1.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "soup-joumou"
+   },
+   {
+    "id": "diri-djondjon",
+    "nom": "Riz djondjon",
+    "nom_en": "Djon djon rice",
+    "ligne": "Riz noir aux champignons d’Haïti.",
+    "ligne_en": "Black rice with Haitian mushrooms.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "poul-an-sos",
+    "nom": "Poulet en sauce",
+    "nom_en": "Poul an sòs",
+    "ligne": "Poulet créole, épis et piment.",
+    "ligne_en": "Creole chicken with épis and chili.",
+    "photo": "assets/photos/poul-an-sos.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tassot",
+    "nom": "Tassot",
+    "nom_en": "Tassot",
+    "ligne": "Bœuf ou cabri mariné et frit.",
+    "ligne_en": "Marinated fried beef or goat.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "legim",
+    "nom": "Légume haïtien",
+    "nom_en": "Legim",
+    "ligne": "Aubergine, chou et chayote, mijotés à la viande.",
+    "ligne_en": "Eggplant, cabbage and chayote stew.",
+    "photo": "assets/photos/legim.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "bannann-peze",
+    "nom": "Bananes pesées",
+    "nom_en": "Bannann peze",
+    "ligne": "Plantains écrasés, frits deux fois.",
+    "ligne_en": "Twice-fried smashed plantains.",
+    "photo": "assets/photos/bannann-peze.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "akra",
+    "nom": "Akra de malanga",
+    "nom_en": "Malanga akra",
+    "ligne": "Beignets de malanga croustillants.",
+    "ligne_en": "Crisp malanga fritters.",
+    "photo": "assets/photos/akra.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "liban",
-  "photo": null,
+  "photo": "assets/photos/houmous.jpg",
   "nom": "Liban",
   "nom_en": "Lebanon",
   "pays": "Liban",
@@ -93,11 +737,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-liban"
+  ],
+  "specialites": [
+   {
+    "id": "houmous",
+    "nom": "Houmous",
+    "nom_en": "Hummus",
+    "ligne": "Pois chiches, tahini, citron, huile d’olive.",
+    "ligne_en": "Chickpeas, tahini, lemon, olive oil.",
+    "photo": "assets/photos/houmous.jpg",
+    "chaud": false,
+    "recetteId": "houmous"
+   },
+   {
+    "id": "taboule",
+    "nom": "Taboulé libanais",
+    "nom_en": "Tabbouleh",
+    "ligne": "Beaucoup de persil, peu de boulgour.",
+    "ligne_en": "Lots of parsley, little bulgur.",
+    "photo": "assets/photos/taboule.jpg",
+    "chaud": false,
+    "recetteId": "taboule"
+   },
+   {
+    "id": "fattouche",
+    "nom": "Fattouche",
+    "nom_en": "Fattoush",
+    "ligne": "Salade croquante au pain grillé et sumac.",
+    "ligne_en": "Crunchy salad with toasted bread and sumac.",
+    "photo": "assets/photos/fattouche.jpg",
+    "chaud": false,
+    "recetteId": "fattouche"
+   },
+   {
+    "id": "kebbe",
+    "nom": "Kebbé",
+    "nom_en": "Kibbeh",
+    "ligne": "Boulgour et viande, farcis aux pignons.",
+    "ligne_en": "Bulgur and meat, stuffed with pine nuts.",
+    "photo": "assets/photos/kebbe.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "chich-taouk",
+    "nom": "Chich taouk",
+    "nom_en": "Shish taouk",
+    "ligne": "Poulet mariné au yaourt et à l’ail, grillé.",
+    "ligne_en": "Yogurt-garlic chicken, grilled.",
+    "photo": "assets/photos/chich-taouk.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "falafel",
+    "nom": "Falafels",
+    "nom_en": "Falafel",
+    "ligne": "Croustillants dehors, verts dedans.",
+    "ligne_en": "Crisp outside, green inside.",
+    "photo": "assets/photos/falafel.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "moutabal",
+    "nom": "Moutabal",
+    "nom_en": "Moutabal",
+    "ligne": "Aubergine fumée, tahini et citron.",
+    "ligne_en": "Smoky eggplant, tahini, lemon.",
+    "photo": "assets/photos/moutabal.jpg",
+    "chaud": false,
+    "recetteId": null
+   },
+   {
+    "id": "manakich",
+    "nom": "Manakich au zaatar",
+    "nom_en": "Manakish",
+    "ligne": "Pain chaud, thym, sésame, huile d’olive.",
+    "ligne_en": "Hot flatbread, thyme, sesame, olive oil.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "moudjaddara",
+    "nom": "Moudjaddara",
+    "nom_en": "Mujaddara",
+    "ligne": "Lentilles, riz et oignons caramélisés.",
+    "ligne_en": "Lentils, rice, caramelized onions.",
+    "photo": "assets/photos/moudjaddara.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "mexique",
-  "photo": null,
+  "photo": "assets/photos/tacos-poulet.jpg",
   "nom": "Mexique",
   "nom_en": "Mexico",
   "pays": "Mexique",
@@ -105,11 +841,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-mexique"
+  ],
+  "specialites": [
+   {
+    "id": "tacos-poulet",
+    "nom": "Tacos au poulet",
+    "nom_en": "Chicken tacos",
+    "ligne": "Tortillas de maïs, poulet épicé, lime.",
+    "ligne_en": "Corn tortillas, spiced chicken, lime.",
+    "photo": "assets/photos/tacos-poulet.jpg",
+    "chaud": true,
+    "recetteId": "tacos-poulet"
+   },
+   {
+    "id": "guacamole",
+    "nom": "Guacamole",
+    "nom_en": "Guacamole",
+    "ligne": "Avocat, lime, coriandre, oignon.",
+    "ligne_en": "Avocado, lime, cilantro, onion.",
+    "photo": "assets/photos/guacamole.jpg",
+    "chaud": false,
+    "recetteId": "guacamole"
+   },
+   {
+    "id": "huevos-rancheros",
+    "nom": "Huevos rancheros",
+    "nom_en": "Huevos rancheros",
+    "ligne": "Œufs sur tortilla, sauce tomate pimentée.",
+    "ligne_en": "Eggs on tortilla, spicy tomato sauce.",
+    "photo": "assets/photos/huevos-rancheros.jpg",
+    "chaud": true,
+    "recetteId": "huevos-rancheros"
+   },
+   {
+    "id": "tacos-al-pastor",
+    "nom": "Tacos al pastor",
+    "nom_en": "Tacos al pastor",
+    "ligne": "Porc à la broche, ananas, coriandre.",
+    "ligne_en": "Spit-roasted pork, pineapple, cilantro.",
+    "photo": "assets/photos/tacos-al-pastor.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "mole-poblano",
+    "nom": "Mole poblano",
+    "nom_en": "Mole poblano",
+    "ligne": "Poulet en sauce de piments et de cacao.",
+    "ligne_en": "Chicken in chili and cocoa sauce.",
+    "photo": "assets/photos/mole-poblano.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "pozole",
+    "nom": "Pozole",
+    "nom_en": "Pozole",
+    "ligne": "Soupe de maïs, porc, radis et origan.",
+    "ligne_en": "Hominy and pork soup, radish, oregano.",
+    "photo": "assets/photos/pozole.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "enchiladas-verdes",
+    "nom": "Enchiladas vertes",
+    "nom_en": "Green enchiladas",
+    "ligne": "Tortillas roulées, sauce tomatillo, crème.",
+    "ligne_en": "Rolled tortillas, tomatillo sauce, cream.",
+    "photo": "assets/photos/enchiladas-verdes.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "chilaquiles",
+    "nom": "Chilaquiles",
+    "nom_en": "Chilaquiles",
+    "ligne": "Tortillas croustillantes, salsa, œuf.",
+    "ligne_en": "Crisp tortillas, salsa, egg.",
+    "photo": "assets/photos/chilaquiles.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tamales",
+    "nom": "Tamales",
+    "nom_en": "Tamales",
+    "ligne": "Pâte de maïs farcie, cuite dans sa feuille.",
+    "ligne_en": "Stuffed corn dough steamed in husks.",
+    "photo": "assets/photos/tamales.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "italie",
-  "photo": null,
+  "photo": "assets/photos/pates-tomate-basilic.jpg",
   "nom": "Italie",
   "nom_en": "Italy",
   "pays": "Italie",
@@ -117,11 +945,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-italie"
+  ],
+  "specialites": [
+   {
+    "id": "pates-tomate-basilic",
+    "nom": "Pâtes tomate et basilic",
+    "nom_en": "Tomato basil pasta",
+    "ligne": "Trois ingrédients, un classique.",
+    "ligne_en": "Three ingredients, one classic.",
+    "photo": "assets/photos/pates-tomate-basilic.jpg",
+    "chaud": true,
+    "recetteId": "pates-tomate-basilic"
+   },
+   {
+    "id": "risotto-champignons",
+    "nom": "Risotto aux champignons",
+    "nom_en": "Mushroom risotto",
+    "ligne": "Crémeux, au parmesan.",
+    "ligne_en": "Creamy, with parmesan.",
+    "photo": "assets/photos/risotto-champignons.jpg",
+    "chaud": true,
+    "recetteId": "risotto-champignons"
+   },
+   {
+    "id": "frittata-courgette",
+    "nom": "Frittata aux courgettes",
+    "nom_en": "Zucchini frittata",
+    "ligne": "Omelette épaisse, dorée au four.",
+    "ligne_en": "Thick omelette, golden from the oven.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "frittata-courgette"
+   },
+   {
+    "id": "carbonara",
+    "nom": "Carbonara",
+    "nom_en": "Carbonara",
+    "ligne": "Guanciale, œuf, pecorino, poivre. Sans crème.",
+    "ligne_en": "Guanciale, egg, pecorino, pepper. No cream.",
+    "photo": "assets/photos/carbonara.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "lasagnes",
+    "nom": "Lasagnes à la bolognaise",
+    "nom_en": "Lasagne bolognese",
+    "ligne": "Couches de ragù et de béchamel.",
+    "ligne_en": "Layers of ragù and béchamel.",
+    "photo": "assets/photos/lasagnes.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "pizza-margherita",
+    "nom": "Pizza margherita",
+    "nom_en": "Pizza margherita",
+    "ligne": "Tomate, mozzarella, basilic.",
+    "ligne_en": "Tomato, mozzarella, basil.",
+    "photo": "assets/photos/pizza-margherita.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "osso-buco",
+    "nom": "Osso buco",
+    "nom_en": "Osso buco",
+    "ligne": "Jarret de veau fondant, gremolata.",
+    "ligne_en": "Tender veal shank, gremolata.",
+    "photo": "assets/photos/osso-buco.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "gnocchi",
+    "nom": "Gnocchis",
+    "nom_en": "Gnocchi",
+    "ligne": "Petits oreillers de pomme de terre.",
+    "ligne_en": "Little potato pillows.",
+    "photo": "assets/photos/gnocchi.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tiramisu",
+    "nom": "Tiramisu",
+    "nom_en": "Tiramisu",
+    "ligne": "Café, mascarpone, cacao.",
+    "ligne_en": "Coffee, mascarpone, cocoa.",
+    "photo": "assets/photos/tiramisu.jpg",
+    "chaud": false,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "inde",
-  "photo": null,
+  "photo": "assets/photos/poulet-beurre.jpg",
   "nom": "Inde",
   "nom_en": "India",
   "pays": "Inde",
@@ -129,11 +1049,103 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-inde"
+  ],
+  "specialites": [
+   {
+    "id": "poulet-beurre",
+    "nom": "Poulet au beurre",
+    "nom_en": "Butter chicken",
+    "ligne": "Poulet, tomate, beurre et épices douces.",
+    "ligne_en": "Chicken, tomato, butter, gentle spice.",
+    "photo": "assets/photos/poulet-beurre.jpg",
+    "chaud": true,
+    "recetteId": "poulet-beurre"
+   },
+   {
+    "id": "dal-lentilles",
+    "nom": "Dal de lentilles",
+    "nom_en": "Lentil dal",
+    "ligne": "Lentilles crémeuses, ail et cumin grillés.",
+    "ligne_en": "Creamy lentils, sizzled garlic and cumin.",
+    "photo": "assets/photos/dal-lentilles.jpg",
+    "chaud": true,
+    "recetteId": "dal-lentilles"
+   },
+   {
+    "id": "chana-masala",
+    "nom": "Chana masala",
+    "nom_en": "Chana masala",
+    "ligne": "Pois chiches en sauce tomate épicée.",
+    "ligne_en": "Chickpeas in spiced tomato sauce.",
+    "photo": "assets/photos/chana-masala.jpg",
+    "chaud": true,
+    "recetteId": "chana-masala"
+   },
+   {
+    "id": "biryani",
+    "nom": "Biryani",
+    "nom_en": "Biryani",
+    "ligne": "Riz parfumé au safran, viande et oignons frits.",
+    "ligne_en": "Saffron rice, meat and fried onions.",
+    "photo": "assets/photos/biryani.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "palak-paneer",
+    "nom": "Palak paneer",
+    "nom_en": "Palak paneer",
+    "ligne": "Fromage frais dans les épinards.",
+    "ligne_en": "Fresh cheese in spinach.",
+    "photo": "assets/photos/palak-paneer.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "samosa",
+    "nom": "Samosas",
+    "nom_en": "Samosas",
+    "ligne": "Chaussons croustillants, pommes de terre et pois.",
+    "ligne_en": "Crisp pastries, potato and peas.",
+    "photo": "assets/photos/samosa.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "masala-dosa",
+    "nom": "Masala dosa",
+    "nom_en": "Masala dosa",
+    "ligne": "Grande crêpe de riz croustillante, farcie.",
+    "ligne_en": "Big crisp rice crêpe, stuffed.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "tandoori",
+    "nom": "Poulet tandoori",
+    "nom_en": "Tandoori chicken",
+    "ligne": "Mariné au yaourt, saisi au four.",
+    "ligne_en": "Yogurt-marinated, seared in the oven.",
+    "photo": "assets/photos/tandoori.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "naan",
+    "nom": "Naan",
+    "nom_en": "Naan",
+    "ligne": "Pain moelleux, bulles dorées.",
+    "ligne_en": "Soft bread, golden bubbles.",
+    "photo": "assets/photos/naan.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  },
  {
   "id": "vietnam",
-  "photo": null,
+  "photo": "assets/photos/pho-bo.jpg",
   "nom": "Vietnam",
   "nom_en": "Vietnam",
   "pays": "Vietnam",
@@ -141,6 +1153,98 @@
   "actif": true,
   "ressourcesIds": [
    "seed-ressource-vietnam"
+  ],
+  "specialites": [
+   {
+    "id": "pho-bo",
+    "nom": "Phở au bœuf",
+    "nom_en": "Beef phở",
+    "ligne": "Bouillon clair à l’anis, nouilles, bœuf.",
+    "ligne_en": "Clear anise broth, noodles, beef.",
+    "photo": "assets/photos/pho-bo.jpg",
+    "chaud": true,
+    "recetteId": "pho-bo"
+   },
+   {
+    "id": "com-chien",
+    "nom": "Riz frit aux œufs",
+    "nom_en": "Egg fried rice",
+    "ligne": "Le riz d’hier, encore meilleur.",
+    "ligne_en": "Yesterday’s rice, even better.",
+    "photo": "assets/photos/com-chien.jpg",
+    "chaud": true,
+    "recetteId": "com-chien"
+   },
+   {
+    "id": "poulet-citronnelle",
+    "nom": "Poulet à la citronnelle",
+    "nom_en": "Lemongrass chicken",
+    "ligne": "Sauté, piment et citronnelle.",
+    "ligne_en": "Stir-fried with chili and lemongrass.",
+    "photo": "assets/photos/poulet-citronnelle.jpg",
+    "chaud": true,
+    "recetteId": "poulet-citronnelle"
+   },
+   {
+    "id": "banh-mi",
+    "nom": "Bánh mì",
+    "nom_en": "Bánh mì",
+    "ligne": "Baguette croustillante, viande, herbes, légumes marinés.",
+    "ligne_en": "Crisp baguette, meat, herbs, pickles.",
+    "photo": "assets/photos/banh-mi.jpg",
+    "chaud": false,
+    "recetteId": null
+   },
+   {
+    "id": "goi-cuon",
+    "nom": "Rouleaux de printemps",
+    "nom_en": "Fresh spring rolls",
+    "ligne": "Crevettes et herbes dans une galette de riz.",
+    "ligne_en": "Shrimp and herbs in rice paper.",
+    "photo": "assets/photos/goi-cuon.jpg",
+    "chaud": false,
+    "recetteId": null
+   },
+   {
+    "id": "bun-cha",
+    "nom": "Bún chả",
+    "nom_en": "Bún chả",
+    "ligne": "Porc grillé, vermicelles, sauce nước chấm.",
+    "ligne_en": "Grilled pork, vermicelli, nước chấm.",
+    "photo": "assets/photos/bun-cha.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "nem-ran",
+    "nom": "Nems",
+    "nom_en": "Nem rán",
+    "ligne": "Rouleaux frits à la viande et aux champignons.",
+    "ligne_en": "Fried rolls with meat and mushrooms.",
+    "photo": "assets/photos/nem-ran.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "bun-bo-hue",
+    "nom": "Bún bò Huế",
+    "nom_en": "Bún bò Huế",
+    "ligne": "Soupe épicée de Huế, citronnelle et bœuf.",
+    "ligne_en": "Spicy Huế soup, lemongrass and beef.",
+    "photo": "assets/photos/bun-bo-hue.jpg",
+    "chaud": true,
+    "recetteId": null
+   },
+   {
+    "id": "banh-xeo",
+    "nom": "Bánh xèo",
+    "nom_en": "Bánh xèo",
+    "ligne": "Crêpe croustillante au curcuma, crevettes.",
+    "ligne_en": "Crisp turmeric crêpe with shrimp.",
+    "photo": "assets/photos/banh-xeo.jpg",
+    "chaud": true,
+    "recetteId": null
+   }
   ]
  }
 ]

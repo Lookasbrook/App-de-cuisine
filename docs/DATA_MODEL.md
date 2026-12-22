@@ -9,6 +9,8 @@ Conventions : `?` = champ facultatif. Dates en `Timestamp`, sauf `peremption` (j
 | nom, pays, drapeau | string | drapeau = emoji |
 | actif | bool | affichée dans l'app |
 | ressourcesIds | string[] | uid ; tenu à jour par `traiterCandidature` |
+| photo ➕ | string \| null | image de la cuisine |
+| specialites ➕ | table[] | plats connus du pays : `id`, `nom`, `nom_en`, `ligne`, `ligne_en`, `photo`, `chaud`, `recetteId` (null : pas encore de recette, l'app dit « bientôt ») |
 
 ```json
 {"nom": "Sénégal", "pays": "Sénégal", "drapeau": "🇸🇳", "actif": true, "ressourcesIds": ["uid1"]}
@@ -112,12 +114,14 @@ L'identifiant est l'uid du candidat : une seule candidature en attente par compt
 {"nom": "Awa D.", "preferences": {"cuisines": ["senegal"]}, "roles": {"ressource": ["senegal"]}}
 ```
 
-`preferences` ➕ (conversation de bienvenue, écran Profil) : 10 clés au plus, types vérifiés par les règles.
+`preferences` ➕ (conversation de bienvenue, écran Profil) : 12 clés au plus, types vérifiés par les règles.
 
 | Clé | Type | Note |
 | --- | --- | --- |
 | allergies | string[] (15 au plus) | `arachides`, `fruits_a_coque`, `sesame`, `lait`, `oeufs`, `poisson`, `crustaces_mollusques`, `soja`, `ble`, `moutarde`, `sulfites` (allergènes prioritaires de Santé Canada) |
 | regime | `tout` \| `sans_porc` \| `pescetarien` \| `vegetarien` | |
+| exclus | string[] (60 au plus) | ids d'ingrédients que la personne ne mange pas ; filtrés comme une allergie |
+| objectif | `equilibre` \| `prise_de_masse` | `prise_de_masse` : les plats riches en protéines passent devant |
 | cuisines | string[] (30 au plus) | cuisines favorites, mises en avant |
 | foyer | int (1 à 12) | portions proposées par défaut sur la fiche |
 | niveau | `debutant` \| `aise` \| `passionne` \| null | |
@@ -129,7 +133,7 @@ Le serveur (`proposerPlats`) lit ces préférences. Un champ présent mais illis
 
 ## `users/{uid}/cuisine/courses` et `users/{uid}/cuisine/favoris` ➕
 
-`courses` : un champ `articles`, table `ingredientId → {fait, recetteId}`, 150 au plus. `favoris` : un champ `recettes`, liste d'ids, 300 au plus. Lus et écrits par la personne seulement ; supprimés avec le compte.
+`courses` : un champ `articles`, table `ingredientId → {fait, recetteId}`, 150 au plus. `favoris` : `recettes` (ids) et `envies` (ids de plats attendus), 300 au plus chacun. Lus et écrits par la personne seulement ; supprimés avec le compte.
 
 ## `users/{uid}/cuisine/config` et `users/{uid}/cuisine/articles`
 

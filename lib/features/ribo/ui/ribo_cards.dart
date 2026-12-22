@@ -250,7 +250,8 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
                     // A name not loaded yet is never shown as a technical id.
                     if (name(id).isNotEmpty)
                       FilterChip(
-                        avatar: action.kind == RiboActionKind.allergy || !_kept.contains(id)
+                        avatar:
+                            action.kind == RiboActionKind.allergy || !ref.watch(ingredientImagesProvider).contains(id)
                             ? null
                             : IngredientImage(id, size: 26),
                         label: Text(name(id)),

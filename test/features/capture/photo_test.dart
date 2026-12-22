@@ -62,6 +62,12 @@ void main() {
     await open(tester, '/photo');
   }
 
+  testWidgets('en démonstration, l’écran dit que les aliments ne viennent pas de la photo', (tester) async {
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: ['tomate'], demo: true));
+    expect(find.textContaining('ils ne viennent pas de ta photo'), findsOneWidget);
+    expect(find.textContaining('Voici ce que j’ai vu'), findsNothing);
+  });
+
   testWidgets('la photo précoche, l’utilisateur corrige, puis confirme', (tester) async {
     await start(tester);
     expect(photos.sent, hasLength(1), reason: 'l’appareil photo s’ouvre sans autre toucher');

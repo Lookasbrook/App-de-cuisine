@@ -57,13 +57,39 @@ const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
   { id: "sulfites", noms: ["sulfite", "sulphite"] },
 ];
 
+/** Everyday words that cover several ingredients of the closed list, the most usual one first. */
+const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
+  { noms: ["riz", "rice"], ids: ["riz_long", "riz_basmati", "riz_brise"] },
+  { noms: ["poulet", "chicken"], ids: ["poulet_cuisses", "poulet_poitrine", "poulet_entier"] },
+  { noms: ["bœuf", "beef"], ids: ["boeuf_ragout", "boeuf_hache"] },
+  { noms: ["porc", "pork"], ids: ["porc_filet", "porc_hache"] },
+  { noms: ["agneau", "lamb"], ids: ["agneau_ragout"] },
+  { noms: ["poisson", "fish"], ids: ["poisson_entier", "poisson_blanc", "saumon", "thon_conserve", "sardines_conserve"] },
+  { noms: ["haricots", "beans"], ids: ["haricots_rouges", "haricots_blancs", "haricots_noirs"] },
+  { noms: ["piment", "chili"], ids: ["piment_frais", "piment_seche"] },
+  { noms: ["huile", "oil"], ids: ["huile_vegetale"] },
+  { noms: ["farine", "flour"], ids: ["farine_ble"] },
+];
+
 export function demoChat(data: ChatContent): Answer {
   const t = (fr: string, en: string) => (data.langue === "en" ? en : fr);
   const said = simple(data.message);
   const says = (pattern: RegExp) => pattern.test(said);
-  const ids = named(data.message, data.liste);
+  const known = new Set(data.liste.map((i) => i.id));
+  const families = new Map(FAMILIES.map((f) => [`famille:${f.noms[0]}`, { ...f, ids: f.ids.filter((id) => known.has(id)) }]).filter(([, f]) => (f as { ids: string[] }).ids.length > 0) as [string, { noms: [string, string]; ids: string[] }][]);
+  const mentions = named(data.message, [...data.liste, ...[...families].map(([id, f]) => ({ id, noms: [...f.noms] }))]);
+  /** One ingredient per word said: what goes into the kitchen or the list. */
+  const ids = [...new Set(mentions.map((m) => families.get(m)?.ids[0] ?? m))];
+  /** Every ingredient the words cover: what to look for, or to leave out. */
+  const groups = mentions.map((m) => families.get(m)?.ids ?? [m]);
+  /** « Pas de poisson » also covers dried fish and fish sauce: whatever carries the word in its name. */
+  const carrying = (list: string[]) => list.flatMap((m) => {
+    const word = families.get(m)?.noms[0];
+    return word ? data.liste.filter((i) => simple(i.noms[0]!).includes(simple(word))).map((i) => i.id) : [];
+  });
   const label = new Map(data.liste.map((i) => [i.id, (data.langue === "en" ? i.noms[1] ?? i.noms[0] : i.noms[0])!.toLowerCase()]));
   const names = (list: string[]) => list.map((id) => label.get(id) ?? id).join(", ");
+  const saidNames = mentions.map((m) => { const f = families.get(m); return f ? f.noms[data.langue === "en" ? 1 : 0] : names([m]); }).join(", ");
   const top = (list: ChatDish[]) => list.slice(0, 3).map((p) => p.id);
   const answer = (message: string, more: Partial<Answer> = {}): Answer => ({ message, plats: [], actions: [], suggestions: [], ...more });
   const ideas = [t("Un plat rapide", "Something quick"), t("Avec ce que j’ai", "With what I have"), t("Riche en protéines", "High in protein")];
@@ -115,19 +141,19 @@ export function demoChat(data: ChatContent): Answer {
         { actions: [{ type: "retirer_cuisine", ids }, { type: "ajouter_courses", ids }] });
     }
     if (says(/ (n aime pa|n aime pas|mange pa|mange pas|deteste|evite|don t like|don t eat|hate|avoid) /)) {
-      return answer(t(`Compris. Je peux écarter tous les plats avec : ${names(ids)}.`, `Got it. I can leave out every dish with: ${names(ids)}.`),
-        { actions: [{ type: "exclure", ids }] });
+      return answer(t(`Compris. Je peux écarter tous les plats avec : ${saidNames}.`, `Got it. I can leave out every dish with: ${saidNames}.`),
+        { actions: [{ type: "exclure", ids: [...new Set([...groups.flat(), ...carrying(mentions)])] }] });
     }
     if (says(/ (achete\w*|acheter|course|liste|buy|shopping|grocer\w*) /)) {
       return answer(t(`Je peux ajouter à tes courses : ${names(ids)}.`, `I can add to your shopping list: ${names(ids)}.`), { actions: [{ type: "ajouter_courses", ids }] });
     }
-    const using = data.plats.filter((p) => ids.some((id) => p.ingredients.includes(id)))
-      .sort((a, b) => ids.filter((i) => b.ingredients.includes(i)).length - ids.filter((i) => a.ingredients.includes(i)).length);
-    const owns = says(/ (j ai|il me reste|reste|i have|i ve got|i got|left) /);
+    const using = data.plats.map((p) => ({ p, hits: groups.filter((g) => g.some((id) => p.ingredients.includes(id))).length }))
+      .filter((x) => x.hits > 0).sort((a, b) => b.hits - a.hits).map((x) => x.p);
+    const owns = says(/ (j ai|jai|il me reste|reste|i have|i ve got|i got|left) /);
     return answer(
       using.length > 0
-        ? t(`Avec ${names(ids)}, voici ce que nos cuisinières ont validé.`, `With ${names(ids)}, here is what our cooks have checked.`)
-        : t(`Je n’ai pas encore de recette validée avec ${names(ids)}. Je préfère te le dire que d’en inventer une.`, `I don’t have a checked recipe with ${names(ids)} yet. I’d rather tell you than make one up.`),
+        ? t(`Voici des idées de plats avec : ${saidNames}.`, `Here are dish ideas with: ${saidNames}.`)
+        : t(`Je n’ai pas encore de recette validée avec : ${saidNames}. Je préfère te le dire que d’en inventer une.`, `I don’t have a checked recipe with ${saidNames} yet. I’d rather tell you than make one up.`),
       { plats: top(using), actions: owns ? [{ type: "ajouter_cuisine", ids }] : [], suggestions: using.length > 0 ? [] : ideas },
     );
   }
@@ -169,7 +195,7 @@ export function demoChat(data: ChatContent): Answer {
         ? t("Ta cuisine est encore vide, alors voici des valeurs sûres. Une photo de ton frigo et je serai plus précis.", "Your kitchen is still empty, so here are safe bets. One photo of your fridge and I’ll be more precise.")
         : best.manquants.length === 0
           ? t(`${best.titre} : tu as tout ce qu’il faut.`, `${best.titre}: you have everything you need.`)
-          : t(`Le plus proche de ce que tu as : ${best.titre}. Il manque ${names(best.manquants.slice(0, 3))}.`, `Closest to what you have: ${best.titre}. You’re missing ${names(best.manquants.slice(0, 3))}.`),
+          : t(`Le plus proche de ce que tu as : ${best.titre}. Il te manque : ${names(best.manquants.slice(0, 3))}.`, `Closest to what you have: ${best.titre}. You’re missing ${names(best.manquants.slice(0, 3))}.`),
       {
         plats: top(data.plats),
         actions: data.frigo.length === 0 ? [{ type: "ouvrir", valeur: "photo" }]
