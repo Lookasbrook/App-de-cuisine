@@ -8,6 +8,11 @@ type AiFunction = keyof typeof DAILY_LIMITS;
 /** AI calls allowed per day for everybody together. `config/app.plafondIaParJour` changes it without a new release. */
 export const DEFAULT_DAILY_CEILING = 1500;
 
+/** Accounts younger than this share only part of the ceiling: accounts made in series cannot turn the AI off for the others. */
+const NEW_ACCOUNT_MS = 86_400_000;
+const NEW_ACCOUNTS_SHARE = 0.5;
+const WARN_AT = 0.8;
+
 /** What the person can do instead while the AI is off. */
 const PAUSED: Record<AiFunction, string> = {
   analyserPhoto: "La lecture de photo fait une pause. Coche tes ingrédients dans la liste.",
@@ -28,13 +33,17 @@ export async function consumeQuota(
   // Two underscores: never a Firebase uid.
   const totalRef = db.doc(`quotas/__total_${montrealDay(now)}`);
   await db.runTransaction(async (transaction) => {
-    const [mine, total, config] = await transaction.getAll(ref, totalRef, db.doc("config/app"));
+    const [mine, total, config, user] = await transaction.getAll(ref, totalRef, db.doc("config/app"), db.doc(`users/${uid}`));
     if (config!.get("agentActif") === false) throw fail("agent_coupe", PAUSED[name]);
     const set = config!.get("plafondIaParJour") as unknown;
     const ceiling = typeof set === "number" && set >= 0 ? set : DEFAULT_DAILY_CEILING;
     const all = (total!.get("n") as number | undefined) ?? 0;
-    if (all >= ceiling) {
-      console.error("ia_plafond_atteint", { plafond: ceiling });
+    // The profile's creation time is set by Firestore and nobody can delete the profile from the app: it cannot be faked.
+    const created = user!.createTime?.toMillis();
+    const recent = created === undefined || now.getTime() - created < NEW_ACCOUNT_MS;
+    const byRecent = (total!.get("nouveaux") as number | undefined) ?? 0;
+    if (all >= ceiling || (recent && byRecent >= Math.ceil(ceiling * NEW_ACCOUNTS_SHARE))) {
+      console.error("ia_plafond_atteint", { plafond: ceiling, total: all, nouveaux: byRecent });
       throw fail("agent_coupe", PAUSED[name]);
     }
     const count = (mine!.get("n") as number | undefined) ?? 0;
@@ -43,7 +52,8 @@ export async function consumeQuota(
     }
     // Merge: the refund counter must survive each new call.
     transaction.set(ref, { n: count + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
-    transaction.set(totalRef, { n: all + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
+    if (all + 1 === Math.ceil(ceiling * WARN_AT)) console.error("ia_plafond_proche", { plafond: ceiling, total: all + 1, nouveaux: byRecent });
+    transaction.set(totalRef, { n: all + 1, nouveaux: byRecent + (recent ? 1 : 0), expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
   });
 }
 

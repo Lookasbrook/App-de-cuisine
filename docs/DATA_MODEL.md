@@ -159,7 +159,7 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 
 ## `quotas/{uid}_{fonction}_{AAAA-MM-JJ}` ➕
 
-`n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement. `quotas/__total_{AAAA-MM-JJ}` compte ceux de tous les comptes.
+`n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement. `quotas/__total_{AAAA-MM-JJ}` compte ceux de tous les comptes (`n`) et ceux des comptes de moins de 24 h (`nouveaux`).
 
 ## `config/app` ➕
 

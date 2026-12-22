@@ -65,7 +65,7 @@ describe("discuterAvecRibo", () => {
     expect((await runSearchTests(db, new FakeProvider(), USER)).echecs).toEqual([]);
   });
   it("plafond du jour pour tout le monde : plus aucun appel, photo comprise", async () => {
-    await db.doc("config/app").set({ plafondIaParJour: 2 });
+    await db.doc("config/app").set({ plafondIaParJour: 4 });
     const ai = new FakeProvider();
     await say("Un plat ?", ai);
     await say("Un plat ?", ai);
@@ -73,6 +73,18 @@ describe("discuterAvecRibo", () => {
     const photo = analysePhoto({ db, bucket: () => ({}) as never, ai: () => ai }, "autre", { image: `/9j/${"A".repeat(40)}` });
     await expect(photo).rejects.toMatchObject({ details: { raison: "agent_coupe" }, message: expect.stringContaining("Coche tes ingrédients") });
     expect(ai.requests).toHaveLength(2);
+  });
+  it("des comptes neufs ne coupent pas l'IA pour les autres", async () => {
+    await db.doc("config/app").set({ plafondIaParJour: 4 });
+    // Seen from two days later, the seeded person is an established account; the others have no profile yet.
+    const later = new Date(Date.now() + 2 * 86_400_000);
+    const use = (uid: string) => consumeQuota(db, uid, "discuterAvecRibo", later);
+    await use("neuf-1");
+    await use("neuf-2");
+    await expect(use("neuf-3")).rejects.toMatchObject({ details: { raison: "agent_coupe" } });
+    await use(USER);
+    await use(USER);
+    await expect(use(USER)).rejects.toMatchObject({ details: { raison: "agent_coupe" } });
   });
   it("une photo ratée est rendue à la personne", async () => {
     const ai = new FakeProvider({ analyse_photo: [new Error("panne")] });
