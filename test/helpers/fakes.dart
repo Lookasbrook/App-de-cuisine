@@ -94,6 +94,15 @@ class FakeAuth implements AuthRepository {
   Future<void> updateName(String uid, String name) async => setProfile(Profile(nom: name, roles: _profile.roles));
   @override
   Future<void> signOut() async => _uids.add(_uid = null);
+  @override
+  Future<void> deleteAccount() async {
+    calls.add('deleteAccount');
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    await signOut();
+  }
 }
 
 Widget testApp({

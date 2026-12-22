@@ -15,4 +15,7 @@ abstract interface class AuthRepository {
   Future<void> sendPasswordReset(String email);
   Future<void> updateName(String uid, String name);
   Future<void> signOut();
+
+  /// Deletes the person's data and login on the server, then signs out here.
+  Future<void> deleteAccount();
 }

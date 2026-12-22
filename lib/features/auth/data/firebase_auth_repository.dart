@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
+import '../../../core/firebase/firebase_bootstrap.dart';
 import '../domain/auth_repository.dart';
 import '../domain/session.dart';
 
@@ -75,6 +77,16 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     if (!kIsWeb && _googleReady != null) await GoogleSignIn.instance.signOut();
     await _auth.signOut();
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await appFunctions.httpsCallable('supprimerCompte').call<Object?>();
+    } on FirebaseFunctionsException catch (error) {
+      throw Failure.from(error);
+    }
+    await signOut();
   }
 
   Future<void> _guard(Future<Object?> Function() action) async {

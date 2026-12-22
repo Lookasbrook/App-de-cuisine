@@ -113,6 +113,13 @@ Admin seulement. Entrée : `{"candidatureId": "uid", "decision": "accepter", "cu
 
 Dans une transaction : statut, `roles.ressource`, `ressourcesIds` et `actif: true`. Sortie : `{"statut": "acceptee", "cuisineId": "senegal"}`. Déjà traitée : `failed-precondition`, raison `deja_traitee`.
 
+## `supprimerCompte` (exigée par Apple et la Loi 25)
+
+Entrée : rien. Sortie : `{"supprime": true}`. Appelée par le bouton « Supprimer mon compte » de l'accueil, après une confirmation.
+
+Efface : `users/{uid}` et sa cuisine, `candidatures/{uid}`, les `quotas/{uid}_*`, les photos `photos/{uid}/`, puis le compte de connexion.
+Garde, sans l'uid : les signalements envoyés (la recette reste à corriger) ; les recettes validées (`validee_par` passe à `null`, la signature `validee_par_nom` reste, choisie par la cuisinière pour la publication) ; la cuisine perd l'uid dans `ressourcesIds`.
+
 ## `purgerPhotos`
 
 Tâche planifiée, chaque heure. Supprime les fichiers de `photos/` créés il y a plus de 23 h, pour tenir la promesse de 24 h.

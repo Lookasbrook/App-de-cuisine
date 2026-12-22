@@ -1,0 +1,56 @@
+import { getStorage } from "firebase-admin/storage";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { seedDatabase, seedDemoUsers } from "../../src/seed.js";
+import { deleteAccount } from "../../src/supprimerCompte.js";
+import { closeSessions } from "./session.js";
+import { BUCKET, adminDb, clearFirestore } from "./setup.js";
+
+const USER = "demo-utilisateur";
+const OTHER = "seed-ressource-senegal";
+const db = adminDb();
+const bucket = getStorage().bucket(BUCKET);
+afterAll(closeSessions);
+
+beforeEach(async () => {
+  await clearFirestore();
+  await seedDatabase(db, true);
+  await seedDemoUsers(db);
+});
+
+describe("supprimerCompte", () => {
+  it("efface ce qui appartient à la personne, garde les recettes et les signalements sans son uid", async () => {
+    await db.doc(`users/${USER}/cuisine/articles`).set({ articles: { oeuf: { zone: "frigo" } } });
+    await db.doc(`users/${USER}/cuisine/config`).set({ equipement: ["four"] });
+    await db.doc(`candidatures/${USER}`).set({ nom: "U", statut: "refusee", auteurId: USER });
+    await db.doc(`quotas/${USER}_analyserPhoto_2026-12-21`).set({ n: 3 });
+    await db.doc(`quotas/${OTHER}_analyserPhoto_2026-12-21`).set({ n: 1 });
+    const report = await db.collection("signalements").add({ recetteId: "yassa-poulet", message: "Trop salé.", auteurId: USER, statut: "nouveau" });
+    await db.doc("cuisines/senegal").update({ ressourcesIds: [OTHER, USER] });
+    await db.doc("recettes/yassa-poulet").update({ validee_par: USER });
+    await bucket.file(`photos/${USER}/frigo.jpg`).save(Buffer.from("image"));
+    await bucket.file(`photos/${OTHER}/frigo.jpg`).save(Buffer.from("image"));
+    const deletedLogins: string[] = [];
+
+    expect(await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, USER))
+      .toEqual({ supprime: true });
+
+    for (const path of [`users/${USER}`, `users/${USER}/cuisine/articles`, `users/${USER}/cuisine/config`, `candidatures/${USER}`, `quotas/${USER}_analyserPhoto_2026-12-21`]) {
+      expect((await db.doc(path).get()).exists, path).toBe(false);
+    }
+    expect((await bucket.file(`photos/${USER}/frigo.jpg`).exists())[0]).toBe(false);
+    expect(deletedLogins).toEqual([USER]);
+    // What belongs to others or to the cuisine stays.
+    expect((await report.get()).data()).toEqual({ recetteId: "yassa-poulet", message: "Trop salé.", statut: "nouveau" });
+    expect((await db.doc("cuisines/senegal").get()).get("ressourcesIds")).toEqual([OTHER]);
+    expect((await db.doc("recettes/yassa-poulet").get()).data()).toMatchObject({ statut: "validee", validee_par: null });
+    expect((await db.doc(`users/${OTHER}`).get()).exists).toBe(true);
+    expect((await db.doc(`quotas/${OTHER}_analyserPhoto_2026-12-21`).get()).exists).toBe(true);
+    expect((await bucket.file(`photos/${OTHER}/frigo.jpg`).exists())[0]).toBe(true);
+  });
+
+  it("un compte sans données se supprime aussi", async () => {
+    const deletedLogins: string[] = [];
+    await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, "nouveau-venu");
+    expect(deletedLogins).toEqual(["nouveau-venu"]);
+  });
+});

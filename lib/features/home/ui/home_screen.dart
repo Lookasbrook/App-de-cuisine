@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -8,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
+import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/firebase/feature_flags.dart';
@@ -118,6 +121,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onTap: () => context.push('/admin'),
                       ),
                   ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 32),
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () => _confirmDeleteAccount(context, ref),
+                      style: TextButton.styleFrom(foregroundColor: context.palette.muted),
+                      child: Text(context.t('Supprimer mon compte', 'Delete my account')),
+                    ),
+                  ),
                 ),
                 if (ref.watch(appConfigProvider).env != AppEnv.prod)
                   Padding(
@@ -414,6 +427,51 @@ class _LinkRow extends StatelessWidget {
     trailing: Icon(Icons.chevron_right, color: context.palette.muted),
     onTap: onTap,
   );
+}
+
+/// Required by Apple and Quebec's Law 25: one confirmation, then everything that is the person's is erased.
+Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final palette = context.palette;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.t('Supprimer ton compte ?', 'Delete your account?')),
+      content: Text(
+        context.t(
+          'Ta cuisine, tes photos et ta candidature seront effacées pour de bon. Les recettes déjà publiées restent dans l’app.',
+          'Your kitchen, your photos and your application will be erased for good. Recipes already published stay in the app.',
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: TextButton.styleFrom(foregroundColor: palette.chili),
+          child: Text(context.t('Supprimer', 'Delete')),
+        ),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.t('La suppression a échoué', 'Deleting failed');
+  final lang = context.lang;
+  ref.read(analyticsProvider).log('compte_suppression_demandee');
+  // Closed in `finally`; not awaited, or the deletion would wait for it.
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    ),
+  );
+  try {
+    await ref.read(authRepositoryProvider).deleteAccount();
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text('$failed : ${Failure.from(error).messageIn(lang)}')));
+  } finally {
+    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  }
 }
 
 /// Signing out by accident costs a password: ask first.
