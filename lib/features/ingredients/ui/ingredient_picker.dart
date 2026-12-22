@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/l10n/lang.dart';
 
 import '../domain/ingredient.dart';
+import 'ingredient_image.dart';
 
 /// Picks one ingredient of the closed list. There is no way to type a new one.
 Future<Ingredient?> pickIngredient(BuildContext context, List<Ingredient> all, {Set<String> exclude = const {}}) =>
@@ -58,6 +59,7 @@ class _IngredientPickerState extends State<_IngredientPicker> {
                   : ListView.builder(
                       itemCount: results.length,
                       itemBuilder: (context, index) => ListTile(
+                        leading: IngredientImage(results[index].id),
                         title: Text(results[index].nomIn(context.lang)),
                         onTap: () => Navigator.pop(context, results[index]),
                       ),

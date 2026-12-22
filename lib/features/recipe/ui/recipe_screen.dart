@@ -18,6 +18,7 @@ import '../../report/ui/report_sheet.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/shopping.dart';
+import '../../ingredients/ui/ingredient_image.dart';
 
 const maxServings = 20;
 
@@ -308,6 +309,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                           color: owned ? context.palette.leaf : context.palette.control,
                         ),
                       ),
+                      IngredientImage(needed.item.ingredientId),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -17,6 +17,7 @@ import '../../kitchen/domain/kitchen.dart';
 import '../data/ingredient_repository.dart';
 import '../domain/detection.dart';
 import '../domain/ingredient.dart';
+import 'ingredient_image.dart';
 
 /// One screen for the checklist and for correcting a photo. Nothing is saved before the button is pressed.
 class IngredientsScreen extends ConsumerWidget {
@@ -284,7 +285,8 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       value: on,
       tileColor: on ? context.palette.leafSoft.withValues(alpha: 0.45) : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(ingredient.nom, style: on ? const TextStyle(fontWeight: FontWeight.w600) : null),
+      secondary: IngredientImage(ingredient.id),
+      title: Text(ingredient.nomIn(context.lang), style: on ? const TextStyle(fontWeight: FontWeight.w600) : null),
       subtitle: subtitle == null ? null : Text(subtitle),
       onChanged: (on) => setState(() => on! ? _checked.add(ingredient.id) : _checked.remove(ingredient.id)),
     );

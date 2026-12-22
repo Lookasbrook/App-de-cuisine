@@ -18,6 +18,7 @@ import '../../ingredients/domain/ingredient.dart';
 import '../data/kitchen_repository.dart';
 import '../domain/kitchen.dart';
 import 'kitchen_scene.dart';
+import '../../ingredients/ui/ingredient_image.dart';
 
 class KitchenScreen extends ConsumerStatefulWidget {
   const KitchenScreen({super.key});
@@ -358,7 +359,9 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
         child: Row(
+          spacing: 12,
           children: [
+            IngredientImage(id),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

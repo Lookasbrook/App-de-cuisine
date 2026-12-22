@@ -79,6 +79,7 @@ flutter:
     - assets/minuteur.wav
     - assets/photos/
     - assets/brand/google-g.png
+    - assets/ingredients/
   fonts:
     - family: Bricolage
       fonts:

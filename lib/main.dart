@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/l10n/lang.dart';
+import 'features/ingredients/ui/ingredient_image.dart';
 import 'core/analytics/analytics.dart';
 import 'core/firebase/app_config.dart';
 import 'core/firebase/crash_reporter.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
   final reporter = await createCrashReporter(config);
   installErrorHandlers(reporter);
   final photoEnabled = await loadPhotoEnabled(config);
+  final ingredientImages = await loadIngredientImages();
   LanguageStore languages;
   try {
     languages = await DeviceLanguageStore.open();
@@ -33,6 +35,7 @@ Future<void> main() async {
         photoEnabledProvider.overrideWithValue(photoEnabled),
         crashReporterProvider.overrideWithValue(reporter),
         languageStoreProvider.overrideWithValue(languages),
+        ingredientImagesProvider.overrideWithValue(ingredientImages),
         analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
       ],
       child: const App(),
