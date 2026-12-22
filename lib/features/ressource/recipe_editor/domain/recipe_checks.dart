@@ -17,7 +17,7 @@ List<String> publishProblems(Recipe recipe, {required String nom, required Set<S
   if (!recipe.ingredients.any((i) => !i.optionnel)) 'Ajoute au moins un ingrédient non optionnel.',
   if (recipe.ingredients.any((i) => i.quantite <= 0)) 'Indique la quantité de chaque ingrédient.',
   if (recipe.ingredients.any((i) => !knownIngredients.contains(i.ingredientId)))
-    "Un ingrédient n'est plus dans la liste. Retire-le ou remplace-le.",
+    'Un ingrédient n’est plus dans la liste. Retire-le ou remplace-le.',
   if (recipe.etapes.isEmpty) 'Ajoute au moins une étape.',
   if (recipe.etapes.any((e) => e.texte.trim().isEmpty)) 'Une étape est vide.',
 ];

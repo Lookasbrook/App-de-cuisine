@@ -19,6 +19,11 @@ class IngredientGroups {
   final List<NeededIngredient> owned;
   final List<NeededIngredient> supermarket;
   final List<NeededIngredient> specialty;
+
+  /// What the user really has to buy: same rule as the dish card (optional items and items with an owned substitute
+  /// don't count), so the recipe sheet never contradicts the suggestion that led to it.
+  int get toBuy =>
+      [...supermarket, ...specialty].where((n) => !n.item.optionnel && !n.substitutes.any((s) => s.owned)).length;
 }
 
 IngredientGroups groupIngredients(Recipe recipe, Map<String, Ingredient> list, Set<String> available) {

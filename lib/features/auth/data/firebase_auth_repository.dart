@@ -54,7 +54,7 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> signInWithGoogle() => _guard(() async {
     if (kIsWeb) return _auth.signInWithPopup(GoogleAuthProvider());
     if (_config.googleClientIdWeb == null) {
-      throw const Failure("La connexion Google n'est pas encore configurée.", reason: 'google_config');
+      throw const Failure('La connexion Google n’est pas encore configurée.', reason: 'google_config');
     }
     await (_googleReady ??= GoogleSignIn.instance.initialize(
       clientId: defaultTargetPlatform == TargetPlatform.iOS ? _config.googleClientIdIos : null,
@@ -95,7 +95,7 @@ Exception authError(String code) => switch (code) {
   'invalid-credential' ||
   'wrong-password' ||
   'user-not-found' => const Failure('Courriel ou mot de passe incorrect.', reason: 'identifiants'),
-  'invalid-email' => const Failure("Ce courriel n'est pas valide.", reason: 'courriel'),
+  'invalid-email' => const Failure('Ce courriel n’est pas valide.', reason: 'courriel'),
   'email-already-in-use' => const Failure('Un compte existe déjà avec ce courriel. Connecte-toi.', reason: 'existe'),
   'weak-password' => const Failure('Choisis un mot de passe plus long (8 caractères ou plus).', reason: 'mot_de_passe'),
   'too-many-requests' => const Failure('Trop d’essais. Attends quelques minutes.', reason: 'trop_essais'),

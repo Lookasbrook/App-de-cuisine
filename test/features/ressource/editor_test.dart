@@ -93,12 +93,12 @@ void main() {
     await open(tester, '/ressource/recette/x');
     await tester.enterText(field('Titre'), 'Autre');
     await tester.pump();
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Retour')); // pageBack() looks for the English "Back"
     await tester.pumpAndSettle();
     expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
     await tapText(tester, 'Rester');
     expect(find.text('Autre'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Retour')); // pageBack() looks for the English "Back"
     await tester.pumpAndSettle();
     await tapText(tester, 'Quitter');
     expect(find.text('Mes recettes'), findsOneWidget);

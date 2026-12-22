@@ -45,7 +45,7 @@ class _IngredientPickerState extends State<_IngredientPicker> {
             ),
             Expanded(
               child: results.isEmpty
-                  ? const Center(child: Text("Cet ingrédient n'est pas dans la liste."))
+                  ? const Center(child: Text('Cet ingrédient n’est pas dans la liste.'))
                   : ListView.builder(
                       itemCount: results.length,
                       itemBuilder: (context, index) => ListTile(

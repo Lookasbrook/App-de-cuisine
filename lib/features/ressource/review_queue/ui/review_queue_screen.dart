@@ -26,7 +26,7 @@ class ReviewQueueScreen extends ConsumerWidget {
         builder: (managed) {
           final cuisine = ref.currentCuisine(managed);
           if (cuisine == null) {
-            return const MessageView(icon: Icons.flag_outlined, message: "Aucune cuisine ne t'est encore confiée.");
+            return const MessageView(icon: Icons.flag_outlined, message: 'Aucune cuisine ne t’est encore confiée.');
           }
           final provider = cuisineReportsProvider(cuisine.id);
           return Column(

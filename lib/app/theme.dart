@@ -81,6 +81,8 @@ ThemeData buildTheme() {
     textTheme: textTheme,
     scaffoldBackgroundColor: Palette.ground,
     visualDensity: VisualDensity.standard,
+    // Same 48 pt hit area on the web interface as on phones (Flutter shrinks it on desktop by default).
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: Palette.ground,
@@ -132,7 +134,8 @@ ThemeData buildTheme() {
       side: const BorderSide(color: Palette.line, width: 1.5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       labelStyle: text(14, FontWeight.w600, height: 1.2),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      // Answer chips are the main input of the setup assistant: 44 pt tall to the eye, not only to the finger.
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),

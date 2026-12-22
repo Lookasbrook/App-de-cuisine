@@ -96,8 +96,17 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   );
 
   Widget _zone(Kitchen kitchen, Zone zone, Map<String, Ingredient> names) {
+    // What spoils first comes first (expired at the top), then the rest by name.
     final items = kitchen.inZone(zone).entries.toList()
-      ..sort((a, b) => (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key));
+      ..sort((a, b) {
+        final da = a.value.peremption, db = b.value.peremption;
+        if (da != db) {
+          if (da == null) return 1;
+          if (db == null) return -1;
+          return da.compareTo(db);
+        }
+        return (names[a.key]?.nom ?? a.key).compareTo(names[b.key]?.nom ?? b.key);
+      });
     final today = ref.watch(clockProvider)();
     final theme = Theme.of(context);
     return Padding(

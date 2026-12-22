@@ -24,7 +24,7 @@ class Failure implements Exception {
     }
     if (error is FirebaseException) {
       return switch (error.code) {
-        'permission-denied' || 'unauthorized' => const Failure("Tu n'as pas accès à ce contenu.", reason: 'acces'),
+        'permission-denied' || 'unauthorized' => const Failure('Tu n’as pas accès à ce contenu.', reason: 'acces'),
         'unavailable' ||
         'network-request-failed' ||
         'retry-limit-exceeded' => const Failure('Pas de connexion. Vérifie ton réseau et réessaie.', reason: 'reseau'),
@@ -34,7 +34,7 @@ class Failure implements Exception {
     return const Failure(_generic);
   }
 
-  static const _generic = "Quelque chose n'a pas marché. Réessaie.";
+  static const _generic = 'Quelque chose n’a pas marché. Réessaie.';
 
   @override
   String toString() => 'Failure($reason): $message';

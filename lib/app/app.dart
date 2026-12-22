@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/widgets/ui.dart';
 
@@ -16,6 +17,10 @@ class App extends ConsumerWidget {
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     routerConfig: ref.watch(routerProvider),
+    // Launch market is Québec: system widgets speak French (screen readers said "Back", "Dismiss").
+    locale: const Locale('fr', 'CA'),
+    supportedLocales: const [Locale('fr', 'CA'), Locale('fr')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) => ScaledIcons(child: child!),
   );
 }

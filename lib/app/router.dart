@@ -32,8 +32,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, _) => Scaffold(
       body: MessageView(
         icon: Icons.search_off,
-        message: "Cette page n'existe pas.",
-        actions: [FilledButton(onPressed: () => context.go('/'), child: const Text("Retour à l'accueil"))],
+        message: 'Cette page n’existe pas.',
+        actions: [FilledButton(onPressed: () => context.go('/'), child: const Text('Retour à l’accueil'))],
       ),
     ),
     routes: [
