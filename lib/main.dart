@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/l10n/lang.dart';
 import 'core/analytics/analytics.dart';
 import 'core/firebase/app_config.dart';
 import 'core/firebase/crash_reporter.dart';
@@ -15,6 +16,14 @@ Future<void> main() async {
   final reporter = await createCrashReporter(config);
   installErrorHandlers(reporter);
   final photoEnabled = await loadPhotoEnabled(config);
+  LanguageStore languages;
+  try {
+    languages = await DeviceLanguageStore.open();
+  } on Object catch (error, stack) {
+    // The app still works: the language screen just comes back next launch.
+    await reporter.record(error, stack);
+    languages = MemoryLanguageStore();
+  }
   runApp(
     ProviderScope(
       // Screens show their own error with a retry button.
@@ -23,6 +32,7 @@ Future<void> main() async {
         appConfigProvider.overrideWithValue(config),
         photoEnabledProvider.overrideWithValue(photoEnabled),
         crashReporterProvider.overrideWithValue(reporter),
+        languageStoreProvider.overrideWithValue(languages),
         analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
       ],
       child: const App(),

@@ -101,6 +101,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         maxWidth: 420,
         child: Form(
           key: _form,
+          // After a failed submit, an error clears as soon as the field is fixed.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
             children: [

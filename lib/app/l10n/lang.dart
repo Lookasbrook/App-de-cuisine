@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/lang.dart';
 
@@ -15,7 +16,26 @@ abstract interface class LanguageStore {
   Future<void> save(Lang lang);
 }
 
-/// Kept for this run only, until a device store is added (see JOURNAL: `shared_preferences` awaits Guy).
+/// Kept on the device, so the language screen shows only on the first launch.
+class DeviceLanguageStore implements LanguageStore {
+  DeviceLanguageStore._(this._prefs);
+
+  static const _key = 'langue';
+  final SharedPreferencesWithCache _prefs;
+
+  /// Reads the stored choice once at startup; later reads come from the cache.
+  static Future<DeviceLanguageStore> open() async => DeviceLanguageStore._(
+    await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions(allowList: {_key})),
+  );
+
+  @override
+  Lang? load() => Lang.fromCode(_prefs.getString(_key));
+
+  @override
+  Future<void> save(Lang lang) => _prefs.setString(_key, lang.code);
+}
+
+/// Kept for this run only: tests, and the fallback when the device store can't open.
 class MemoryLanguageStore implements LanguageStore {
   Lang? _lang;
 

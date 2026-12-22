@@ -19,8 +19,10 @@ Future<void> bootstrapFirebase(AppConfig config) async {
   final host = override.isNotEmpty
       ? override
       : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android ? '10.0.2.2' : 'localhost');
-  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-  await FirebaseStorage.instance.useStorageEmulator(host, 9199);
-  appFunctions.useFunctionsEmulator(host, 5001);
+  // The host is already right for each case; the plugins' own mapping would turn 127.0.0.1 into 10.0.2.2,
+  // which breaks a real phone reaching the Mac through `adb reverse` (EMULATOR_HOST=127.0.0.1).
+  await FirebaseAuth.instance.useAuthEmulator(host, 9099, automaticHostMapping: false);
+  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080, automaticHostMapping: false);
+  await FirebaseStorage.instance.useStorageEmulator(host, 9199, automaticHostMapping: false);
+  appFunctions.useFunctionsEmulator(host, 5001, automaticHostMapping: false);
 }

@@ -39,6 +39,10 @@ void main() {
     await tester.tap(find.text('Me connecter'));
     await tester.pump();
     expect(find.text('Écris ton courriel.'), findsOneWidget);
+    // The error goes away once the address is fixed, without tapping again.
+    await tester.enterText(find.widgetWithText(TextFormField, 'Courriel'), 'a@b.ca');
+    await tester.pump();
+    expect(find.text('Écris ton courriel.'), findsNothing);
     await tester.tap(find.text('Créer un compte'));
     await tester.pump();
     await fill(tester, 'a@b.ca', 'court');

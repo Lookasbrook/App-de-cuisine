@@ -35,7 +35,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 
 ## Langues
 
-- Deux langues : français (lancement au Québec) et anglais. Le premier écran (`/langue`) demande la langue, écrite dans les deux langues, avant la connexion. On la change ensuite en un toucher depuis l'accueil (« English » / « Français »).
+- Deux langues : français (lancement au Québec) et anglais. Le premier écran (`/langue`) demande la langue, écrite dans les deux langues, avant la connexion, une seule fois : le choix est gardé sur l'appareil (`shared_preferences`). On la change ensuite en un toucher depuis l'accueil (« English » / « Français »).
 - Dans le code, chaque texte garde sa traduction à côté : `context.t('Trouver un plat', 'Find a dish')`. Hors widget : `lang.t(…)`. Les libellés du catalogue (zones, unités, niveaux, appareils) ont un `labelEn` ; ingrédients, appareils et cuisines ont un `nom_en` dans Firestore (`nomIn(lang)`).
 - Quantités et dates suivent la langue : « 1,25 kg » / « 1.25 kg », « 30 déc. » / « Dec 30 », « 2 c. à soupe » / « 2 tbsp ».
 - L'assistant d'installation reçoit `langue` et répond dans cette langue. Les messages d'erreur du serveur connus ont leur anglais côté app (`failure.dart`).
