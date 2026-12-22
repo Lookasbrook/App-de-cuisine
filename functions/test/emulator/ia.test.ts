@@ -83,12 +83,12 @@ describe("structurerRecette", () => {
 });
 
 describe("assistantCuisine", () => {
-  const talk = (ai = new FakeProvider()) => {
+  const talk = (ai = new FakeProvider(), langue = "fr") => {
     let state: AssistantReply | null = null;
     return async (reponse: { choix?: string[]; texte?: string; photoPath?: string } = {}) => {
       state = await assistantTurn({ db, bucket: () => bucket, ai: () => ai }, USER, state
-        ? { etape: state.etape, reponse, installation: state.installation, appareilPropose: state.appareilPropose }
-        : { etape: "debut" });
+        ? { etape: state.etape, reponse, installation: state.installation, appareilPropose: state.appareilPropose, langue }
+        : { etape: "debut", langue });
       return state;
     };
   };
@@ -108,6 +108,17 @@ describe("assistantCuisine", () => {
     expect(await say({ choix: ["photo"] })).toMatchObject({ etape: "fin", choix: [{ id: "photo" }] });
     expect(ai.requests).toHaveLength(0);
     expect((await db.collection(`users/${USER}/cuisine`).get()).size).toBe(0);
+  });
+  it("en anglais : questions, choix et appareils en anglais", async () => {
+    const say = talk(new FakeProvider(), "en");
+    expect((await say()).message).toBe("What is your kitchen like?");
+    const appliances = await say({ choix: ["en_l"] });
+    expect(appliances.message).toBe("What appliances do you have?");
+    expect(appliances.choix).toContainEqual({ id: "four", libelle: "Oven" });
+    await say({ choix: ["four", "plaque"] });
+    const check = await say({ choix: ["epices"] });
+    expect(check.message).toContain("Oven, Stovetop");
+    expect(check.message).toContain("Shall I save it?");
   });
   it("appareil inconnu : proposé, confirmé, gardé pour cet utilisateur", async () => {
     const say = talk();

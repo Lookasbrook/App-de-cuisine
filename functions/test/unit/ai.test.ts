@@ -86,6 +86,11 @@ describe("assistant : fonctions pures", () => {
     expect(matchLabels("j'ai une plaque de cuisson", choices)).toEqual(["plaque"]);
     expect(matchLabels("four solaire", choices)).toEqual([]);
   });
+  it("reconnaît aussi les libellés anglais", () => {
+    const choices = catalogue.map((a) => ({ id: a.id, libelle: a.nom_en ?? a.nom }));
+    expect(matchLabels("an oven and a slow cooker", choices)).toEqual(["four", "mijoteuse"]);
+    expect(matchLabels("I have a stovetop", choices)).toEqual(["plaque"]);
+  });
   it("nettoie l'état envoyé par l'app", () => {
     expect(cleanInstallation({
       typeCuisine: "chateau", equipement: ["four", "four", "inconnu", "perso_wok"], zones: ["cave", "epices", "frigo"],

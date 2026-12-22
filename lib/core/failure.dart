@@ -25,7 +25,7 @@ class Failure implements Exception {
       final details = error.details;
       final reason = details is Map ? details['raison'] as String? : null;
       // Our functions always send a reason with a readable message; anything else is technical.
-      if (reason != null) return Failure(error.message ?? _generic, reason: reason);
+      if (reason != null) return Failure(error.message ?? _generic, reason: reason, en: _serverEn[error.message]);
       return const Failure(
         'Le service ne répond pas. Vérifie ta connexion et réessaie.',
         en: 'The service isn’t responding. Check your connection and try again.',
@@ -49,6 +49,20 @@ class Failure implements Exception {
     }
     return const Failure(_generic, en: _genericEn);
   }
+
+  /// English for the messages our functions write in French (functions/src). Others fall back to French.
+  static const _serverEn = {
+    "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.":
+        'You’ve reached today’s limit. Come back tomorrow, or continue without the assistant.',
+    'Connecte-toi pour continuer.': 'Sign in to continue.',
+    'Photo introuvable. Reprends-la.': 'Photo not found. Take it again.',
+    "Cette photo n'est pas la tienne.": 'This photo isn’t yours.',
+    'Photo manquante.': 'Photo missing.',
+    "Cette cuisine n'est pas disponible.": 'This cuisine isn’t available.',
+    'Cette cuisine existe déjà : choisis-la dans la liste.': 'This cuisine already exists: choose it from the list.',
+    'Cuisine introuvable.': 'Cuisine not found.',
+    'Demande invalide.': 'Invalid request.',
+  };
 
   static const _generic = 'Quelque chose n’a pas marché. Réessaie.';
   static const _genericEn = 'Something went wrong. Try again.';
