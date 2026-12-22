@@ -18,7 +18,7 @@ class CuisineChoiceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     void choose(String? id) {
       ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': id ?? 'surprise'});
-      context.push(id == null ? '/plats' : '/plats?cuisine=$id');
+      context.push(id == null ? '/plats' : '/cuisine/$id');
     }
 
     final theme = Theme.of(context);
@@ -49,8 +49,8 @@ class CuisineChoiceScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(
                   context.t(
-                    'Choisis une cuisine. Je te montre les 3 plats les plus faisables avec ce que tu as.',
-                    'Choose a cuisine. I’ll show you the 3 dishes you can most easily make with what you have.',
+                    'Choisis un pays : tu verras ses plats, et ceux que tu peux faire avec ce que tu as.',
+                    'Pick a country: you’ll see its dishes, and the ones you can make with what you have.',
                   ),
                   style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                 ),

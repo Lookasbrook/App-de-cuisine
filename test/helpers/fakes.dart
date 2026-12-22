@@ -201,6 +201,14 @@ class FakeRecipes implements RecipeRepository {
   );
 
   @override
+  Stream<List<Recipe>> watchValidated(String cuisineId) => _watch(
+    () => [
+      for (final r in recipes.values)
+        if (r.cuisineId == cuisineId && r.validee) r,
+    ],
+  );
+
+  @override
   Future<Recipe> save(Recipe recipe, {Signature? signature}) async {
     if (nextError case final error?) {
       nextError = null;
@@ -509,6 +517,7 @@ class FakeLists implements ListsRepository {
 
   final Map<String, ShoppingItem> shopping;
   final List<String> favourites;
+  final wishes = <String>[];
   final _changes = StreamController<void>.broadcast();
 
   @override
@@ -539,6 +548,19 @@ class FakeLists implements ListsRepository {
   Future<void> setFavourite(String uid, String recipeId, bool favourite) async {
     favourites.remove(recipeId);
     if (favourite) favourites.add(recipeId);
+    _changes.add(null);
+  }
+
+  @override
+  Stream<List<String>> watchWishes(String uid) async* {
+    yield [...wishes];
+    yield* _changes.stream.map((_) => [...wishes]);
+  }
+
+  @override
+  Future<void> setWish(String uid, String dishId, bool wanted) async {
+    wishes.remove(dishId);
+    if (wanted) wishes.add(dishId);
     _changes.add(null);
   }
 }

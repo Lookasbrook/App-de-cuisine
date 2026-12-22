@@ -12,6 +12,10 @@ abstract interface class ListsRepository {
   Future<void> updateShopping(String uid, {Map<String, ShoppingItem> set, Iterable<String> remove});
   Stream<List<String>> watchFavourites(String uid);
   Future<void> setFavourite(String uid, String recipeId, bool favourite);
+
+  /// Dishes without a recipe yet that the person would like to cook (`Specialty.id`).
+  Stream<List<String>> watchWishes(String uid);
+  Future<void> setWish(String uid, String dishId, bool wanted);
 }
 
 class FirestoreListsRepository implements ListsRepository {
@@ -54,6 +58,17 @@ class FirestoreListsRepository implements ListsRepository {
     }, SetOptions(merge: true)),
   );
 
+  @override
+  Stream<List<String>> watchWishes(String uid) =>
+      _doc(uid, 'favoris').snapshots().map((s) => readStrings(s.data()?['envies']));
+
+  @override
+  Future<void> setWish(String uid, String dishId, bool wanted) => _send(
+    _doc(uid, 'favoris').set({
+      'envies': wanted ? FieldValue.arrayUnion([dishId]) : FieldValue.arrayRemove([dishId]),
+    }, SetOptions(merge: true)),
+  );
+
   /// Offline, Firestore applies the change locally and only answers once back online: do not block the screen.
   Future<void> _send(Future<void> write) =>
       write.timeout(const Duration(seconds: 6), onTimeout: () => debugPrint('[listes] écriture en attente du réseau'));
@@ -67,4 +82,8 @@ final shoppingProvider = StreamProvider<Map<String, ShoppingItem>>(
 
 final favouritesProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(listsRepositoryProvider).watchFavourites(ref.watch(currentUidProvider)),
+);
+
+final wishesProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(listsRepositoryProvider).watchWishes(ref.watch(currentUidProvider)),
 );

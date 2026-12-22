@@ -14,6 +14,9 @@ abstract interface class RecipeRepository {
   Stream<Recipe?> watch(String id);
   Stream<List<Recipe>> watchCuisine(String cuisineId);
 
+  /// Only what a cook has validated: the list anyone may read.
+  Stream<List<Recipe>> watchValidated(String cuisineId);
+
   /// Saves a draft, or publishes when [signature] is given. Returns the recipe as saved.
   /// An empty [Recipe.id] creates a new recipe.
   Future<Recipe> save(Recipe recipe, {Signature? signature});
@@ -63,6 +66,13 @@ class FirestoreRecipeRepository implements RecipeRepository {
       .map((s) => [for (final d in s.docs) Recipe.fromMap(d.id, d.data())]);
 
   @override
+  Stream<List<Recipe>> watchValidated(String cuisineId) => _recipes
+      .where('cuisineId', isEqualTo: cuisineId)
+      .where('statut', isEqualTo: 'validee')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) Recipe.fromMap(d.id, d.data())]);
+
+  @override
   Future<Recipe> save(Recipe recipe, {Signature? signature}) async {
     final ref = recipe.id.isEmpty ? _recipes.doc() : _recipes.doc(recipe.id);
     final data = {
@@ -98,4 +108,8 @@ final recipeProvider = StreamProvider.autoDispose.family<Recipe?, String>(
 
 final cuisineRecipesProvider = StreamProvider.autoDispose.family<List<Recipe>, String>(
   (ref, cuisineId) => ref.watch(recipeRepositoryProvider).watchCuisine(cuisineId),
+);
+
+final validatedRecipesProvider = StreamProvider.autoDispose.family<List<Recipe>, String>(
+  (ref, cuisineId) => ref.watch(recipeRepositoryProvider).watchValidated(cuisineId),
 );

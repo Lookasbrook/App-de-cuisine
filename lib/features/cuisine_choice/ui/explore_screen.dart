@@ -13,6 +13,7 @@ import '../../recipe/data/recipe_repository.dart';
 import '../../recipe/domain/recipe.dart';
 import '../data/cuisine_repository.dart';
 import '../domain/cuisine.dart';
+import 'cuisine_photo_card.dart';
 
 /// The world's cuisines and the dishes the person loves.
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -94,7 +95,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                             maxCrossAxisExtent: 220,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 128 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+                            mainAxisExtent: 168 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
                           ),
                           itemCount: cuisines.length,
                           itemBuilder: (context, index) => _CuisineCard(
@@ -122,50 +123,17 @@ class _CuisineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
-    final theme = Theme.of(context);
-    return Material(
-      color: favourite ? p.mangoSoft : p.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: favourite ? p.mango : p.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': cuisine.id, 'depuis': 'explorer'});
-          context.push('/plats?cuisine=${cuisine.id}');
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    cuisine.drapeau.isEmpty ? '🍽️' : cuisine.drapeau,
-                    style: const TextStyle(fontSize: 36, height: 1),
-                  ),
-                  const Spacer(),
-                  if (favourite) Icon(Icons.favorite, size: 18, color: p.mangoInk),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                cuisine.nomIn(context.lang),
-                style: theme.textTheme.titleMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                context.t('Voir les plats', 'See dishes'),
-                style: theme.textTheme.labelMedium?.copyWith(color: p.leaf),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final dishes = cuisine.specialites.length;
+    return CuisinePhotoCard(
+      cuisine: cuisine,
+      favourite: favourite,
+      caption: dishes == 0
+          ? context.t('Voir les plats', 'See dishes')
+          : context.t('$dishes spécialités', '$dishes specialities'),
+      onTap: () {
+        ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': cuisine.id, 'depuis': 'explorer'});
+        context.push('/cuisine/${cuisine.id}');
+      },
     );
   }
 }

@@ -70,6 +70,7 @@ void main() {
 
     expect(find.byType(BackButton), findsOneWidget);
     await tapText(tester, 'Québec');
+    await tapText(tester, 'Avec ce que j’ai chez moi');
     expect(suggestions.asked, ['quebec']);
     expect(find.textContaining('Il manque 1 ingrédient : lait'), findsOneWidget);
     expect(find.text('Margarine à la place de beurre'), findsOneWidget);
@@ -96,6 +97,7 @@ void main() {
         'accueil_vu',
         'ingredients_confirmes',
         'cuisine_choisie',
+        'cuisine_ouverte',
         'plats_proposes',
         'plat_choisi',
         'recette_ouverte',
@@ -200,6 +202,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('1 portion'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('1 ¼'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('1 ¼'), findsOneWidget);
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove)).onPressed, isNull);
 

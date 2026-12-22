@@ -22,6 +22,7 @@ import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
 import '../features/suggestions/ui/suggestions_screen.dart';
+import '../features/cuisine_choice/ui/cuisine_screen.dart';
 import '../features/cuisine_choice/ui/explore_screen.dart';
 import '../features/lists/ui/shopping_screen.dart';
 import '../features/profile/ui/profile_screen.dart';
@@ -89,6 +90,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/cuisines', builder: (_, _) => const CuisineChoiceScreen()),
+      GoRoute(
+        path: '/cuisine/:id',
+        builder: (_, state) => CuisineScreen(cuisineId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/plats',
         builder: (_, state) => SuggestionsScreen(cuisineId: state.uri.queryParameters['cuisine']),

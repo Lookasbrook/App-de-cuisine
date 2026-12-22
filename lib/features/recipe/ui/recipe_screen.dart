@@ -16,6 +16,7 @@ import '../../../core/clock.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/living_photo.dart';
 import '../../../core/widgets/ui.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
@@ -122,11 +123,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
               // Without a photo yet, the cuisine's flag keeps the page warm.
-              DishPhoto(
-                photo: recipe.photo,
-                aspectRatio: recipe.photo == null ? 21 / 9 : 16 / 10,
-                radius: 20,
-                flag: ref.watch(cuisineFlagProvider(recipe.cuisineId)),
+              Hero(
+                tag: dishHeroTag(recipe.id),
+                child: LivingPhoto(
+                  photo: recipe.photo,
+                  aspectRatio: recipe.photo == null ? 21 / 9 : 4 / 3,
+                  steam: ref.watch(servedHotProvider(recipe.id)),
+                  flag: ref.watch(cuisineFlagProvider(recipe.cuisineId)),
+                ),
               ),
               const SizedBox(height: 16),
               Text(recipe.titre, style: theme.textTheme.headlineMedium),

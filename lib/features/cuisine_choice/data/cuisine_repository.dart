@@ -24,3 +24,13 @@ final cuisinesProvider = StreamProvider<List<Cuisine>>((ref) => ref.watch(cuisin
 final cuisineFlagProvider = Provider.family<String?, String>(
   (ref, id) => ref.watch(cuisinesProvider).value?.where((c) => c.id == id).firstOrNull?.drapeau,
 );
+
+/// Whether a recipe's dish is served hot, from its cuisine's list of specialities.
+final servedHotProvider = Provider.family<bool, String>(
+  (ref, recipeId) => (ref.watch(cuisinesProvider).value ?? const []).any(
+    (c) => c.specialites.any((s) => s.recetteId == recipeId && s.chaud),
+  ),
+);
+
+/// Shared by a dish's card and its page, so that the photo flies from one to the other.
+String dishHeroTag(String recipeId) => 'plat-$recipeId';

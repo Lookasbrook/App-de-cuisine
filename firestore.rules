@@ -169,7 +169,8 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['articles'])
           && request.resource.data.articles is map && request.resource.data.articles.size() <= 200;
       }
-      // Shopping list: ingredientId -> {fait, recetteId}. Favourites: recipe ids. Private to the person.
+      // Shopping list: ingredientId -> {fait, recetteId}. Favourites: recipe ids, and
+      // wished dishes that have no recipe yet. Private to the person.
       match /cuisine/courses {
         allow read, delete: if isSelf(uid);
         allow create, update: if isSelf(uid)
@@ -179,8 +180,9 @@ service cloud.firestore {
       match /cuisine/favoris {
         allow read, delete: if isSelf(uid);
         allow create, update: if isSelf(uid)
-          && request.resource.data.keys().hasOnly(['recettes'])
-          && request.resource.data.recettes is list && request.resource.data.recettes.size() <= 300;
+          && request.resource.data.keys().hasOnly(['recettes', 'envies'])
+          && request.resource.data.get('recettes', []) is list && request.resource.data.get('recettes', []).size() <= 300
+          && request.resource.data.get('envies', []) is list && request.resource.data.get('envies', []).size() <= 300;
       }
     }
   }

@@ -23,6 +23,7 @@ import '../../suggestions/data/suggestion_repository.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../profile/profile_providers.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
+import '../../cuisine_choice/ui/cuisine_photo_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -350,7 +351,7 @@ String _greeting(BuildContext context, DateTime now, String name) {
   };
 }
 
-/// Flags of every cuisine, one tap to its dishes: the world in one row.
+/// Every cuisine by its most famous dish, one tap to its table: the world in one row.
 class _CuisineStrip extends ConsumerWidget {
   const _CuisineStrip();
 
@@ -373,14 +374,17 @@ class _CuisineStrip extends ConsumerWidget {
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
-                  child: _CuisineTile(
-                    flag: c.drapeau,
-                    name: c.nomIn(context.lang),
-                    favourite: favourites.contains(c.id),
-                    onTap: () {
-                      ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': c.id, 'depuis': 'accueil'});
-                      context.push('/plats?cuisine=${c.id}');
-                    },
+                  child: SizedBox(
+                    width: 132 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+                    height: 156 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+                    child: CuisinePhotoCard(
+                      cuisine: c,
+                      favourite: favourites.contains(c.id),
+                      onTap: () {
+                        ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': c.id, 'depuis': 'accueil'});
+                        context.push('/cuisine/${c.id}');
+                      },
+                    ),
                   ),
                 ),
             ],
@@ -396,51 +400,6 @@ class _CuisineStrip extends ConsumerWidget {
       ),
       _ => const SizedBox(height: 104, child: Center(child: CircularProgressIndicator())),
     };
-  }
-}
-
-class _CuisineTile extends StatelessWidget {
-  const _CuisineTile({required this.flag, required this.name, required this.onTap, this.favourite = false});
-
-  final String flag;
-  final String name;
-  final bool favourite;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Material(
-      color: favourite ? p.mangoSoft : p.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: favourite ? p.mango : p.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: SizedBox(
-          width: 92 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6,
-              children: [
-                Text(flag.isEmpty ? '🍽️' : flag, style: const TextStyle(fontSize: 32, height: 1)),
-                Text(
-                  name,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.15),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

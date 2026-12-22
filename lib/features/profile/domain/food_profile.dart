@@ -79,6 +79,36 @@ enum CookingLevel {
   static CookingLevel? fromId(Object? id) => values.where((l) => l.id == id).firstOrNull;
 }
 
+/// What the person wants from their meals. No weight-loss goal: that belongs with a health professional.
+enum Goal {
+  balanced(
+    'equilibre',
+    'Bien manger',
+    'Eat well',
+    'De tout, sans se compliquer la vie.',
+    'A bit of everything, no fuss.',
+  ),
+  muscle(
+    'prise_de_masse',
+    'Prise de masse',
+    'Build muscle',
+    'Les plats les plus riches en protéines d’abord.',
+    'Dishes highest in protein first.',
+  );
+
+  const Goal(this.id, this.label, this.labelEn, this.line, this.lineEn);
+  final String id;
+  final String label;
+  final String labelEn;
+  final String line;
+  final String lineEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
+  String lineIn(Lang lang) => lang.t(line, lineEn);
+
+  static Goal fromId(Object? id) => values.where((g) => g.id == id).firstOrNull ?? Goal.balanced;
+}
+
 /// What Ribo knows about how this person eats. Stored in users/{uid}.preferences.
 @immutable
 class FoodProfile {
@@ -86,6 +116,8 @@ class FoodProfile {
     this.allergies = const {},
     this.diet = Diet.everything,
     this.cuisines = const {},
+    this.excluded = const {},
+    this.goal = Goal.balanced,
     this.household = 2,
     this.level,
     this.reminder,
@@ -95,6 +127,10 @@ class FoodProfile {
 
   final Set<Allergen> allergies;
   final Diet diet;
+
+  /// Ids of ingredients the person does not eat, for any other reason: treated like an allergy.
+  final Set<String> excluded;
+  final Goal goal;
 
   /// Favourite cuisines, shown first.
   final Set<String> cuisines;
@@ -112,6 +148,8 @@ class FoodProfile {
     Set<Allergen>? allergies,
     Diet? diet,
     Set<String>? cuisines,
+    Set<String>? excluded,
+    Goal? goal,
     int? household,
     CookingLevel? level,
     TimeOfDay? Function()? reminder,
@@ -121,6 +159,8 @@ class FoodProfile {
     allergies: allergies ?? this.allergies,
     diet: diet ?? this.diet,
     cuisines: cuisines ?? this.cuisines,
+    excluded: excluded ?? this.excluded,
+    goal: goal ?? this.goal,
     household: household ?? this.household,
     level: level ?? this.level,
     reminder: reminder != null ? reminder() : this.reminder,
@@ -128,13 +168,15 @@ class FoodProfile {
     completed: completed ?? this.completed,
   );
 
-  /// Has an allergy or a diet that excludes something.
+  /// Has an allergy or a diet, both read from an ingredient's tags ([excluded] only needs its id).
   bool get restricted => allergies.isNotEmpty || diet != Diet.everything;
 
   Map<String, Object?> toMap() => {
     'allergies': [for (final a in allergies) a.id],
     'regime': diet.id,
     'cuisines': cuisines.toList(),
+    'exclus': excluded.toList(),
+    'objectif': goal.id,
     'foyer': household,
     'niveau': level?.id,
     'rappel': reminder == null ? null : reminder!.hour * 60 + reminder!.minute,
@@ -146,12 +188,15 @@ class FoodProfile {
     if (value is! Map) return const FoodProfile();
     final allergies = value['allergies'];
     final cuisines = value['cuisines'];
+    final excluded = value['exclus'];
     final minutes = value['rappel'];
     final household = value['foyer'];
     return FoodProfile(
       allergies: {if (allergies is List) ...allergies.map(Allergen.fromId).nonNulls},
       diet: Diet.fromId(value['regime']),
       cuisines: {if (cuisines is List) ...cuisines.whereType<String>()},
+      excluded: {if (excluded is List) ...excluded.whereType<String>()},
+      goal: Goal.fromId(value['objectif']),
       household: household is num ? household.toInt().clamp(1, 12) : 2,
       level: CookingLevel.fromId(value['niveau']),
       reminder: minutes is num ? TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes.toInt() % 60) : null,
@@ -166,6 +211,8 @@ class FoodProfile {
       _sameSet(other.allergies, allergies) &&
       other.diet == diet &&
       _sameSet(other.cuisines, cuisines) &&
+      _sameSet(other.excluded, excluded) &&
+      other.goal == goal &&
       other.household == household &&
       other.level == level &&
       other.reminder == reminder &&
@@ -177,6 +224,8 @@ class FoodProfile {
     Object.hashAllUnordered(allergies),
     diet,
     Object.hashAllUnordered(cuisines),
+    Object.hashAllUnordered(excluded),
+    goal,
     household,
     level,
     reminder,
