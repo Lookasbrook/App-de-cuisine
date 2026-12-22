@@ -26,10 +26,15 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
   const reports = await db.collection("signalements").where("auteurId", "==", uid).get();
   const cuisines = await db.collection("cuisines").where("ressourcesIds", "array-contains", uid).get();
   const recipes = await db.collection("recettes").where("validee_par", "==", uid).get();
+  // Notes a cook wrote for the agent stay with the recipe, signed with the name they chose; the uid goes.
+  const notes = await db.collectionGroup("notes").where("auteurId", "==", uid).get();
+  const ratings = await db.collection("questionsAgent").where("noteePar", "==", uid).get();
   const writer = db.bulkWriter();
   for (const doc of reports.docs) void writer.update(doc.ref, { auteurId: FieldValue.delete() });
   for (const doc of cuisines.docs) void writer.update(doc.ref, { ressourcesIds: FieldValue.arrayRemove(uid) });
   for (const doc of recipes.docs) void writer.update(doc.ref, { validee_par: null });
+  for (const doc of notes.docs) void writer.update(doc.ref, { auteurId: null });
+  for (const doc of ratings.docs) void writer.update(doc.ref, { noteePar: null });
   await writer.close();
 
   await deps.bucket().deleteFiles({ prefix: `photos/${uid}/` });

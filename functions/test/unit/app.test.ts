@@ -17,3 +17,18 @@ describe("app Firebase par défaut", () => {
     expect(defaultApp()).toBe(defaultApp());
   });
 });
+
+describe("choix de l'IA", async () => {
+  const { chooseProvider, PLACEHOLDER_KEY } = await import("../../src/ia/config.js");
+  it("l'émulateur et un projet de développement sans vraie clé utilisent l'IA de démonstration", () => {
+    expect(chooseProvider(true, "demo-app-cuisine", "")).toBe("demo");
+    expect(chooseProvider(false, "app-cuisine-dev-4c96", PLACEHOLDER_KEY)).toBe("demo");
+    expect(chooseProvider(false, "app-cuisine-dev-4c96", "")).toBe("demo");
+  });
+  it("avec une vraie clé, ou en production même sans clé, c'est Gemini", () => {
+    expect(chooseProvider(false, "app-cuisine-dev-4c96", "AIza-vraie")).toBe("gemini");
+    expect(chooseProvider(false, "app-cuisine", PLACEHOLDER_KEY)).toBe("gemini");
+    expect(chooseProvider(false, "app-cuisine-prod", "")).toBe("gemini");
+    expect(chooseProvider(false, "", PLACEHOLDER_KEY)).toBe("gemini");
+  });
+});

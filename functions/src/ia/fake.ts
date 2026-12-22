@@ -18,6 +18,24 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     reconnu: true, catalogueId: null, nom: (request.content ?? "Gaufrier").slice(0, 40), type: "cuisson", fonctions: ["griller"],
   }),
   interpreter_reponse: () => ({ ids: [] }),
+  // Answers from the cooks' notes first, then from the current step: enough to show the agent learning in the emulator.
+  repondre_question: (request) => {
+    const data = JSON.parse(request.content ?? "{}") as {
+      etapes?: { texte: string }[]; notes?: { id: string; texte: string; etape: number | null }[]; etapeCourante?: number | null;
+    };
+    const note = data.notes?.[0];
+    if (note) return { reponse: note.texte, etape: note.etape, horsFiche: false, notesUtilisees: [note.id] };
+    const index = data.etapeCourante ?? null;
+    const step = index === null ? undefined : data.etapes?.[index];
+    if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };
+    return { reponse: `D'après l'étape ${index! + 1} : ${step.texte}`, etape: index, horsFiche: false, notesUtilisees: [] };
+  },
+  juger_reponse: (request) => {
+    const data = JSON.parse(request.content ?? "{}") as { attendu?: string; obtenu?: string };
+    const simple = (t?: string) => (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const conforme = simple(data.obtenu).includes(simple(data.attendu));
+    return { conforme, raison: conforme ? "La réponse reprend l'attendu." : "La réponse ne reprend pas l'attendu." };
+  },
 };
 
 export class FakeProvider implements AiProvider {

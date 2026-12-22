@@ -20,6 +20,7 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 | F12 | `signalements` : lus par la ressource de la cuisine et l'admin ; seul `statut` change | ressource du Sénégal lit et résout | ressource du Québec lit ; utilisateur lit ; ressource change le message |
 | F13 | `candidatures/{uid}` : création par soi, statut `nouvelle` ; remplacement seulement si la précédente est traitée ; lue par soi et l'admin | candidater ; recommencer après un refus | se mettre `acceptee` ; remplacer une candidature en attente ; lire celle d'un autre |
 | F14 | `quotas` et toute autre collection : refusé | | utilisateur lit ou remet à zéro son quota |
+| F15 | `questionsAgent`, `testsAgent` et `recettes/{id}/notes` : lus par la ressource de la cuisine et l'admin ; écrits par les fonctions `repondreQuestion` et `noterReponse` seulement | ressource du Sénégal lit et liste les questions à noter | ressource du Québec ou utilisateur lit ; ressource note en écrivant directement le document |
 
 ## Storage
 

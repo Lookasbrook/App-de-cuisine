@@ -12,10 +12,13 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/chime.dart';
 import '../../../core/clock.dart';
 import '../../../core/failure.dart';
+import '../../../core/firebase/feature_flags.dart';
 import '../../../core/screen_awake.dart';
+import '../../../core/voice.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
+import '../../agent/ui/ask_agent_sheet.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../kitchen/data/kitchen_repository.dart';
@@ -151,6 +154,9 @@ class _Cooking extends ConsumerStatefulWidget {
 class _CookingState extends ConsumerState<_Cooking> {
   int _index = 0;
   bool _finished = false;
+
+  /// Each new step is read aloud once the person asks for it, until they stop it.
+  bool _readAloud = false;
   final _timers = <_RunningTimer>[];
   Timer? _ticker;
 
@@ -159,7 +165,10 @@ class _CookingState extends ConsumerState<_Cooking> {
     super.initState();
     ref.read(analyticsProvider).log('cuisson_commencee', {'recette': widget.recipe.id});
     _awake = ref.read(screenAwakeProvider)..keepOn(true);
+    _speaker = ref.read(speakerProvider);
   }
+
+  late final Speaker _speaker;
 
   /// Kept to switch the screen back to normal in dispose, when ref can no longer be read.
   late final ScreenAwake _awake;
@@ -168,6 +177,7 @@ class _CookingState extends ConsumerState<_Cooking> {
   void dispose() {
     _ticker?.cancel();
     _awake.keepOn(false);
+    _speaker.stop();
     super.dispose();
   }
 
@@ -198,11 +208,24 @@ class _CookingState extends ConsumerState<_Cooking> {
     if (index >= widget.recipe.etapes.length) {
       ref.read(analyticsProvider).log('cuisson_terminee', {'recette': widget.recipe.id});
       HapticFeedback.mediumImpact();
+      _speaker.stop();
       return setState(() => _finished = true);
     }
     ref.read(analyticsProvider).log('cuisson_etape', {'etape': index + 1});
     HapticFeedback.selectionClick();
     setState(() => _index = index);
+    if (_readAloud) _speakStep();
+  }
+
+  void _speakStep() => _speaker.speak(
+    context.t('Étape ${_index + 1}. ', 'Step ${_index + 1}. ') + widget.recipe.etapes[_index].texte,
+    context.lang,
+  );
+
+  void _toggleReadAloud() {
+    setState(() => _readAloud = !_readAloud);
+    ref.read(analyticsProvider).log('lecture_voix', {'actif': _readAloud ? 1 : 0});
+    _readAloud ? _speakStep() : _speaker.stop();
   }
 
   @override
@@ -290,6 +313,32 @@ class _CookingState extends ConsumerState<_Cooking> {
                           ),
                         ),
                       ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (ref.watch(agentEnabledProvider))
+                          FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                            onPressed: () {
+                              _speaker.stop();
+                              showAskAgent(context, recipe: widget.recipe, step: _index, onGoToStep: _go);
+                            },
+                            icon: const Icon(Icons.forum_outlined),
+                            label: Text(context.t('Une question ?', 'A question?')),
+                          ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                          onPressed: _toggleReadAloud,
+                          icon: Icon(_readAloud ? Icons.volume_off_outlined : Icons.volume_up_outlined),
+                          label: Text(
+                            _readAloud
+                                ? context.t('Arrêter la lecture', 'Stop reading')
+                                : context.t('Lire à voix haute', 'Read aloud'),
+                          ),
+                        ),
+                      ],
+                    ),
                     ReportButton(recipe: widget.recipe, etape: _index),
                   ],
                 ),

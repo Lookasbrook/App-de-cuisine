@@ -1,6 +1,8 @@
 import { fail } from "../common.js";
 
-export type AiTask = "analyse_photo" | "structurer_recette" | "reconnaitre_appareil" | "interpreter_reponse";
+export type AiTask =
+  | "analyse_photo" | "structurer_recette" | "reconnaitre_appareil" | "interpreter_reponse"
+  | "repondre_question" | "juger_reponse";
 
 export interface AiRequest {
   task: AiTask;

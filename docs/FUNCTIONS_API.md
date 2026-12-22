@@ -107,6 +107,35 @@ Sortie :
 - Relancer le chat ne touche pas aux articles. Si une zone disparaît, l'app affiche ses articles dans la zone de repli ; ils reviennent si la zone est recréée.
 - Frigo et garde-manger sont toujours présents. Un ingrédient dont la zone n'existe pas va au frigo (congélateur) ou au garde-manger (épices).
 
+## `repondreQuestion` (après le MVP, demandée par Guy le 21 déc.)
+
+L'agent pendant la cuisson. Compte requis, quota 30 par jour.
+
+Entrée : `{ recetteId, etape: entier | null, question: 3 à 300 caractères, langue: "fr" | "en" }`. Une étape hors de la recette devient `null`.
+
+Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | null, horsFiche: booléen, notesUtilisees: ids }`.
+
+- Recette absente ou en brouillon : `introuvable`. Jamais de réponse sur un brouillon.
+- Le modèle reçoit la fiche validée et les notes de la cuisinière (`recettes/{id}/notes`, les 30 plus récentes), comme données.
+- Une étape ou une note que le modèle invente est retirée de la sortie.
+- La question et la réponse sont gardées dans `questionsAgent`, **sans l'uid de l'auteur**, 60 jours, pour la cuisinière.
+
+## `noterReponse`
+
+Une ressource de la cuisine, ou l'admin, note une réponse.
+
+Entrée : `{ questionId, verdict: "juste" | "a_corriger", correction: 5 à 600 caractères (exigée si a_corriger) }`.
+
+Sortie : `{ statut, noteId: id | null, testId }`.
+
+- `a_corriger` : la correction devient une note de la recette ; l'agent la lit à chaque question suivante.
+- Les deux verdicts ajoutent un cas à `testsAgent` (référence : la réponse juste, ou la correction).
+- Erreurs : `role_requis` (autre cuisine), `deja_traitee` (déjà notée), `introuvable`, `entree_invalide`.
+
+## Liste de tests de l'agent : `npm run tests-agent`
+
+Rejoue chaque cas de `testsAgent` avec les consignes et le modèle du moment, puis fait comparer chaque réponse à l'attendu (`juger_reponse`). Un échec est une régression. À lancer avant de changer une consigne ou le modèle. Sur l'émulateur : IA de démonstration, gratuite. Sur un vrai projet : `--confirmer` obligatoire, environ 2 appels payants par cas.
+
 ## `traiterCandidature` (hors liste de CLAUDE.md, exigée par la tâche 7)
 
 Admin seulement. Entrée : `{"candidatureId": "uid", "decision": "accepter", "cuisineId": "senegal"}` ; ou, pour une cuisine nouvelle, `"nouvelleCuisine": {"nom": "…", "pays": "…", "drapeau": "…"}` à la place de `cuisineId` ; ou `"decision": "refuser"`.

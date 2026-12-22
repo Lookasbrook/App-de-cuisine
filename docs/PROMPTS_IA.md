@@ -71,6 +71,25 @@ CHOIX
 {{choix}}
 ```
 
+## `repondreQuestion` : l'agent pendant la cuisson
+
+Consigne : `answerQuestionPrompt(langue)` dans `functions/src/prompts/index.ts`. Données : la fiche validée (ingrédients, substituts, étapes), les notes de la cuisinière, l'étape en cours et la question, en JSON.
+
+- Répond seulement depuis la fiche et les notes ; les notes passent avant tout.
+- Rien dans la fiche : `horsFiche: true`, il le dit et propose « Signaler une erreur ». Il n'invente ni recette, ni quantité, ni temps, ni substitut.
+- Allergies et santé : aucun conseil, renvoi vers l'étiquette ou un professionnel.
+- Cite l'étape (`etape`) et les notes utilisées.
+
+**Comment l'agent progresse** : il n'est jamais réentraîné. Chaque correction d'une cuisinière devient une note lue à chaque question suivante sur cette recette, et chaque réponse notée devient un cas de test. Avant de changer une consigne ou le modèle, `npm run tests-agent` doit réussir.
+
+## `juger_reponse` : vérifier un cas de test
+
+Consigne : `judgeAnswerPrompt()`. Compare la réponse obtenue à l'attendu de la cuisinière : conforme si même fond, sans contradiction ni information de cuisine ajoutée.
+
+## IA de démonstration
+
+Sur l'émulateur, et sur un projet de développement (`…-dev…`) tant que le secret `GEMINI_API_KEY` vaut `pas-encore-de-cle`, les fonctions utilisent `FakeProvider` : réponses fixes, gratuites. L'agent y répond par la première note de la cuisinière, sinon par le texte de l'étape en cours. La production appelle toujours Gemini (`chooseProvider`, testé).
+
 ## Banc d'essai de la vision
 
 `banc_essai/` : 30 photos, un fichier `attendus.json` (ids attendus par photo), un script qui mesure la précision, le rappel et le score F1. **Critère proposé** pour « 80 % de bonnes réponses » : F1 global d'au moins 0,80. Compter seulement les ingrédients trouvés récompenserait un modèle qui cite tout. Le banc fait 30 appels payants ; le script demande une confirmation explicite. À exécuter par Guy.

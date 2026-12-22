@@ -1,5 +1,7 @@
 export { analyserPhoto } from "./analyserPhoto.js";
 export { assistantCuisine } from "./assistantCuisine.js";
+export { noterReponse } from "./noterReponse.js";
+export { repondreQuestion } from "./repondreQuestion.js";
 export { proposerPlats } from "./proposerPlats.js";
 export { purgerPhotos } from "./purgerPhotos.js";
 export { structurerRecette } from "./structurerRecette.js";

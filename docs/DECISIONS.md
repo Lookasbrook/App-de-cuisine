@@ -44,3 +44,15 @@
 | Un compte de test `testeur@app-cuisine.test`, mot de passe aléatoire donné à Guy, hors de git | `demo-1234` serait public sur un projet en ligne |
 | Configuration de l'app : `config/dev.json` (ignoré par git) ; `.firebaserc` porte l'alias `dev` | Les clés d'API Firebase identifient le projet ; elles ne sont pas des secrets, mais restent hors de git par règle du projet |
 
+## Agent pendant la cuisson, voix et notation (21 déc., à la demande de Guy)
+
+Guy a demandé ces fonctions maintenant ; CLAUDE.md §11 les plaçait après le MVP. Sa demande lève cette limite pour elles.
+
+| Décision | Raison |
+| --- | --- |
+| L'agent progresse par les cuisinières, pas par réentraînement : une correction devient une note de la recette, chaque réponse notée un cas de test | Choix de Guy (« avec les cuisinières »). Reste fidèle à « l'IA n'invente jamais » : il ne sait que ce qu'une cuisinière a validé |
+| Questions gardées 60 jours sans l'uid de l'auteur ; l'écran le dit à l'utilisateur | La cuisinière juge la réponse, pas la personne ; Loi 25 |
+| Lecture à voix haute et dictée avec `flutter_tts` 4.2.5 et `speech_to_text` 7.5.0 (validés par Guy, documentation lue) | Voix du téléphone : gratuit, sans serveur |
+| Une question dictée reçoit sa réponse lue à voix haute ; une question écrite non | Les mains sont prises quand on dicte |
+| Interrupteur à distance `agent_actif` (Remote Config) | Couper l'agent sans nouvelle version si les réponses ou le coût posent problème |
+| Sur le projet dev, IA de démonstration tant que la clé Gemini manque | Tester tout le parcours sur l'iPhone sans clé ni frais ; jamais en production |

@@ -1,0 +1,119 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/l10n/lang.dart';
+import '../../../core/firebase/firebase_bootstrap.dart';
+import '../../../core/json.dart';
+
+/// What the agent said about a question on the recipe being cooked.
+class AgentAnswer {
+  const AgentAnswer({
+    required this.questionId,
+    required this.reponse,
+    this.etape,
+    this.horsFiche = false,
+    this.fromNotes = false,
+  });
+
+  factory AgentAnswer.fromMap(Map<String, dynamic> map) => AgentAnswer(
+    questionId: readString(map['questionId']),
+    reponse: readString(map['reponse']),
+    etape: map['etape'] is num ? readInt(map['etape']) : null,
+    horsFiche: map['horsFiche'] == true,
+    fromNotes: (map['notesUtilisees'] as List?)?.isNotEmpty ?? false,
+  );
+
+  final String questionId;
+  final String reponse;
+
+  /// Zero-based step the answer comes from.
+  final int? etape;
+
+  /// The recipe does not say: the agent declines instead of inventing.
+  final bool horsFiche;
+
+  /// The answer uses a correction a cook made earlier.
+  final bool fromNotes;
+}
+
+/// A question waiting for a cook's verdict.
+class AgentQuestion {
+  const AgentQuestion({
+    required this.id,
+    required this.recetteId,
+    required this.recetteTitre,
+    required this.question,
+    required this.reponse,
+    this.etape,
+    this.horsFiche = false,
+  });
+
+  final String id;
+  final String recetteId;
+  final String recetteTitre;
+  final String question;
+  final String reponse;
+  final int? etape;
+  final bool horsFiche;
+}
+
+abstract interface class AgentRepository {
+  Future<AgentAnswer> ask({required String recipeId, required int? step, required String question, required Lang lang});
+  Stream<List<AgentQuestion>> watchPending(String cuisineId);
+
+  /// [correction] is required when the answer is wrong: it becomes a note the agent uses from then on.
+  Future<void> rate(String questionId, {required bool right, String? correction});
+}
+
+class FirebaseAgentRepository implements AgentRepository {
+  final _questions = FirebaseFirestore.instance.collection('questionsAgent');
+
+  @override
+  Future<AgentAnswer> ask({
+    required String recipeId,
+    required int? step,
+    required String question,
+    required Lang lang,
+  }) async {
+    final result = await appFunctions.httpsCallable('repondreQuestion').call<Object?>({
+      'recetteId': recipeId,
+      'etape': step,
+      'question': question,
+      'langue': lang.code,
+    });
+    return AgentAnswer.fromMap(Map<String, dynamic>.from(result.data! as Map));
+  }
+
+  @override
+  Stream<List<AgentQuestion>> watchPending(String cuisineId) => _questions
+      .where('cuisineId', isEqualTo: cuisineId)
+      .where('statut', isEqualTo: 'a_noter')
+      .orderBy('creeLe', descending: true)
+      .limit(50)
+      .snapshots()
+      .map(
+        (s) => [
+          for (final d in s.docs)
+            AgentQuestion(
+              id: d.id,
+              recetteId: readString(d['recetteId']),
+              recetteTitre: readString(d['recetteTitre']),
+              question: readString(d['question']),
+              reponse: readString(d['reponse']),
+              etape: d['etapeCitee'] is num ? readInt(d['etapeCitee']) : null,
+              horsFiche: d['horsFiche'] == true,
+            ),
+        ],
+      );
+
+  @override
+  Future<void> rate(String questionId, {required bool right, String? correction}) => appFunctions
+      .httpsCallable('noterReponse')
+      .call<Object?>({'questionId': questionId, 'verdict': right ? 'juste' : 'a_corriger', 'correction': ?correction});
+}
+
+final agentRepositoryProvider = Provider<AgentRepository>((ref) => FirebaseAgentRepository());
+
+final pendingAgentQuestionsProvider = StreamProvider.autoDispose.family<List<AgentQuestion>, String>(
+  (ref, cuisineId) => ref.watch(agentRepositoryProvider).watchPending(cuisineId),
+);

@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:app_cuisine/app/app.dart';
 import 'package:app_cuisine/core/analytics/analytics.dart';
 import 'package:app_cuisine/core/screen_awake.dart';
+import 'package:app_cuisine/core/voice.dart';
+import 'package:app_cuisine/features/agent/data/agent_repository.dart';
 import 'package:app_cuisine/app/l10n/lang.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
@@ -115,6 +117,9 @@ Widget testApp({
   FakeReports? reports,
   FakeApplications? applications,
   FakeScreenAwake? screenAwake,
+  FakeAgent? agent,
+  FakeSpeaker? speaker,
+  FakeDictation? dictation,
   Lang? lang = Lang.fr,
   List<Override> overrides = const [],
 }) => ProviderScope(
@@ -130,6 +135,9 @@ Widget testApp({
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
     screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
+    agentRepositoryProvider.overrideWithValue(agent ?? FakeAgent()),
+    speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
+    dictationProvider.overrideWithValue(dictation ?? FakeDictation()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     ...overrides,
   ],
@@ -401,4 +409,77 @@ class FakeScreenAwake implements ScreenAwake {
 
   @override
   Future<void> keepOn(bool on) async => calls.add(on);
+}
+
+class FakeSpeaker implements Speaker {
+  final spoken = <String>[];
+  int stops = 0;
+
+  @override
+  Future<void> speak(String text, Lang lang) async => spoken.add(text);
+  @override
+  Future<void> stop() async => stops++;
+}
+
+/// [say] plays the words the person would speak, as the recognizer reports them.
+class FakeDictation implements Dictation {
+  FakeDictation({this.available = true});
+
+  final bool available;
+  void Function(String words, bool done)? _onWords;
+  bool listening = false;
+
+  void say(String words, {bool done = true}) {
+    _onWords?.call(words, done);
+    if (done) listening = false;
+  }
+
+  @override
+  Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords}) async {
+    if (!available) return false;
+    _onWords = onWords;
+    return listening = true;
+  }
+
+  @override
+  Future<void> stop() async => listening = false;
+}
+
+class FakeAgent implements AgentRepository {
+  FakeAgent({List<AgentQuestion> pending = const []}) : pending = [...pending];
+
+  final List<AgentQuestion> pending;
+  final asked = <({String recipeId, int? step, String question})>[];
+  final ratings = <({String id, bool right, String? correction})>[];
+  AgentAnswer nextAnswer = const AgentAnswer(questionId: 'q1', reponse: 'Six citrons verts.', etape: 0);
+  Object? nextError;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Future<AgentAnswer> ask({
+    required String recipeId,
+    required int? step,
+    required String question,
+    required Lang lang,
+  }) async {
+    asked.add((recipeId: recipeId, step: step, question: question));
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return nextAnswer;
+  }
+
+  @override
+  Stream<List<AgentQuestion>> watchPending(String cuisineId) async* {
+    yield [...pending];
+    yield* _changes.stream.map((_) => [...pending]);
+  }
+
+  @override
+  Future<void> rate(String questionId, {required bool right, String? correction}) async {
+    ratings.add((id: questionId, right: right, correction: correction));
+    pending.removeWhere((q) => q.id == questionId);
+    _changes.add(null);
+  }
 }

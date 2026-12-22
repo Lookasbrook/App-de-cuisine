@@ -1,3 +1,4 @@
+import { isDevProject } from "./common.js";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
@@ -50,10 +51,6 @@ export async function seedDemoUsers(db: Firestore): Promise<void> {
   }
 }
 
-/** `app-cuisine-dev-4c96`: development. Anything else, production included, is treated as real. */
-export function isDevProject(projectId: string): boolean {
-  return /-dev(-|$)/.test(projectId);
-}
 
 async function main(): Promise<void> {
   const demo = Boolean(process.env.FIRESTORE_EMULATOR_HOST);

@@ -136,6 +136,27 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 
 `n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement.
 
+## `questionsAgent/{auto}` ➕
+
+Questions posées à l'agent, en attente de la cuisinière. Écrites par `repondreQuestion` seulement ; lues par la ressource de la cuisine et l'admin (F15). TTL : `expireLe`, 60 jours.
+
+`recetteId`, `recetteTitre`, `cuisineId`, `etapeCourante` (int | null), `question`, `reponse`, `etapeCitee` (int | null), `horsFiche`, `notesUtilisees` (string[]), `langue`, `versionConsignes`, `statut` (`a_noter`, `juste`, `a_corriger`), `correction`, `noteePar` (uid, mis à null si le compte est supprimé), `noteeLe`, `creeLe`, `expireLe`. **Aucun uid de l'auteur de la question.**
+
+```json
+{"recetteId": "yassa-poulet", "cuisineId": "senegal", "question": "Combien de citrons ?", "reponse": "D'après l'étape 1 : …",
+ "etapeCitee": 0, "horsFiche": false, "statut": "a_noter"}
+```
+
+## `recettes/{id}/notes/{auto}` ➕
+
+Précisions validées par la cuisinière, lues par l'agent avant de répondre. Écrites par `noterReponse` seulement.
+
+`texte`, `etape` (int | null), `question` (celle qui l'a fait naître), `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `questionId`, `creeLe`.
+
+## `testsAgent/{auto}` ➕
+
+Liste de tests de l'agent, construite par les notations. `recetteId`, `cuisineId`, `question`, `etape`, `langue`, `attendu`, `reponseRefusee` (null si juste), `origine` (`juste`, `a_corriger`), `questionId`, `creeLe`.
+
 ## Index composites
 
 | Collection | Champs | Usage |
@@ -145,3 +166,5 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 | candidatures | statut ↑, creeLe ↑ | tableau de bord admin |
 
 `recettes` par `cuisineId` et `statut` (égalités seules) n'a pas besoin d'index composite.
+
+Index ajoutés pour l'agent : `questionsAgent` (cuisineId, statut, creeLe desc) ; `notes.auteurId` en portée collection et groupe de collections (suppression de compte).

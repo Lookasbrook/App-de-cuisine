@@ -156,14 +156,14 @@ void main() {
       ),
     );
     await open(tester, '/ressource/recette/nouvelle?cuisine=senegal');
-    await tapText(tester, 'Coller mon explication');
+    await tapText(tester, 'Dicter ou coller mon explication');
     await tester.enterText(find.byType(TextField).last, 'Tu émincés les oignons et tu laisses cuire.');
     await tapText(tester, 'Mettre en fiche');
     expect(find.textContaining('À compléter : les portions, les quantités.'), findsOneWidget);
     expect(find.textContaining('baobab'), findsOneWidget);
     expect(tester.widget<TextField>(field('Portions')).controller!.text, isEmpty);
     expect(recipes.recipes, isEmpty);
-    expect(find.text('Coller mon explication'), findsNothing);
+    expect(find.text('Dicter ou coller mon explication'), findsNothing);
     await tapText(tester, 'Valider et publier');
     expect(find.textContaining('Indique la quantité'), findsOneWidget);
     expect(recipes.recipes, isEmpty);

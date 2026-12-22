@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parsePhoto, parseRecipe } from "../../src/model.js";
 import { seedAppliances, seedCuisines, seedIngredients, seedRecipes } from "../../src/seedData.js";
-import { isDevProject } from "../../src/seed.js";
+import { isDevProject } from "../../src/common.js";
 
 const ingredients = seedIngredients();
 const ids = new Set(ingredients.map((i) => i.id));

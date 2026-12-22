@@ -75,6 +75,22 @@ service cloud.firestore {
         && request.resource.data.cuisineId == resource.data.cuisineId
         && request.resource.data.version == resource.data.version + 1
         && validRecipe(request.resource.data);
+
+      // Cooks' notes for the agent: written by the noterReponse function only.
+      match /notes/{noteId} {
+        allow read: if canManage(resource.data.cuisineId);
+        allow write: if false;
+      }
+    }
+
+    // Agent questions waiting for a cook, and the test list built from rated answers: server writes only.
+    match /questionsAgent/{id} {
+      allow read: if canManage(resource.data.cuisineId);
+      allow write: if false;
+    }
+    match /testsAgent/{id} {
+      allow read: if canManage(resource.data.cuisineId);
+      allow write: if false;
     }
 
     match /signalements/{id} {

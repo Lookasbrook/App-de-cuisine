@@ -15,6 +15,7 @@ import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../domain/recipe_checks.dart';
 import '../structuring.dart';
+import '../../../../core/voice.dart';
 import '../../../../app/l10n/lang.dart';
 
 /// Loads the recipe once: the form must not change under the cook's fingers.
@@ -321,7 +322,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _structure,
                   icon: const Icon(Icons.notes),
-                  label: Text(context.t('Coller mon explication', 'Paste my explanation')),
+                  label: Text(context.t('Dicter ou coller mon explication', 'Say or paste my explanation')),
                 ),
               if (_busy) LinearProgressIndicator(semanticsLabel: context.t('Chargement', 'Loading')),
               if (_notices.isNotEmpty)
@@ -528,20 +529,65 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   );
 }
 
-class _ExplanationDialog extends StatefulWidget {
+class _ExplanationDialog extends ConsumerStatefulWidget {
   const _ExplanationDialog();
 
   @override
-  State<_ExplanationDialog> createState() => _ExplanationDialogState();
+  ConsumerState<_ExplanationDialog> createState() => _ExplanationDialogState();
 }
 
-class _ExplanationDialogState extends State<_ExplanationDialog> {
+class _ExplanationDialogState extends ConsumerState<_ExplanationDialog> {
   final _text = TextEditingController();
+  late final Dictation _dictation;
+  bool _listening = false;
+  String? _micError;
+
+  /// What was written before this dictation: the words heard so far are added after it.
+  String _before = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _dictation = ref.read(dictationProvider);
+  }
 
   @override
   void dispose() {
+    _dictation.stop();
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _dictate() async {
+    if (_listening) {
+      await _dictation.stop();
+      return setState(() => _listening = false);
+    }
+    _before = _text.text.trim();
+    setState(() {
+      _listening = true;
+      _micError = null;
+    });
+    ref.read(analyticsProvider).log('recette_dictee');
+    final started = await _dictation.start(
+      lang: context.lang,
+      onWords: (words, done) {
+        if (!mounted) return;
+        setState(() {
+          _text.text = [_before, words].where((t) => t.isNotEmpty).join(' ');
+          if (done) _listening = false;
+        });
+      },
+    );
+    if (!started && mounted) {
+      setState(() {
+        _listening = false;
+        _micError = context.t(
+          'Le micro n’est pas disponible. Autorise-le dans les réglages, ou écris ton explication.',
+          'The microphone isn’t available. Allow it in Settings, or type your explanation.',
+        );
+      });
+    }
   }
 
   @override
@@ -549,19 +595,39 @@ class _ExplanationDialogState extends State<_ExplanationDialog> {
     title: Text(context.t('Explique ta recette', 'Explain your recipe')),
     content: SizedBox(
       width: 480,
-      child: TextField(
-        controller: _text,
-        autofocus: true,
-        minLines: 6,
-        maxLines: 12,
-        maxLength: 8000,
-        decoration: InputDecoration(
-          hintText: context.t(
-            'Comme tu la dirais à une amie. Je la mets en fiche, tu corriges.',
-            'As you would tell a friend. I turn it into a recipe card, you correct it.',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          TextField(
+            controller: _text,
+            autofocus: true,
+            minLines: 6,
+            maxLines: 12,
+            maxLength: 8000,
+            decoration: InputDecoration(
+              hintText: context.t(
+                'Comme tu la dirais à une amie. Écris-la ou dicte-la : je la mets en fiche, tu corriges.',
+                'As you would tell a friend. Type it or say it: I turn it into a recipe card, you correct it.',
+              ),
+            ),
+            onChanged: (_) => setState(() {}),
           ),
-        ),
-        onChanged: (_) => setState(() {}),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _dictate,
+              icon: Icon(_listening ? Icons.stop : Icons.mic_none),
+              label: Text(
+                _listening
+                    ? context.t('J’écoute… Touche pour arrêter', 'Listening… Tap to stop')
+                    : context.t('Dicter', 'Dictate'),
+              ),
+            ),
+          ),
+          if (_micError case final error?) Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        ],
       ),
     ),
     actions: [

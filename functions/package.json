@@ -13,7 +13,8 @@
     "test:emulator": "npm run build && firebase emulators:exec --config ../firebase.json --project demo-app-cuisine --only auth,firestore,storage,functions \"vitest run test/emulator\"",
     "seed": "npm run build && node lib/seed.js",
     "seed:demo": "npm run build && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-app-cuisine node lib/seed.js",
-    "banc": "npm run build && node lib/bench.js"
+    "banc": "npm run build && node lib/bench.js",
+    "tests-agent": "npm run build && node lib/testsAgent.js"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

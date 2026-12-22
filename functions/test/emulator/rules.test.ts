@@ -202,6 +202,36 @@ describe("signalements et candidatures (F11 à F13)", () => {
   });
 });
 
+describe("agent : questions, notes et tests (F15)", () => {
+  const seed = () => env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore() as unknown as Firestore;
+    await setDoc(doc(db, "questionsAgent", "q1"), { cuisineId: "senegal", recetteId: "publiee", question: "Combien de citrons ?", statut: "a_noter" });
+    await setDoc(doc(db, "recettes", "publiee", "notes", "n1"), { cuisineId: "senegal", texte: "4 citrons", etape: 0 });
+    await setDoc(doc(db, "testsAgent", "t1"), { cuisineId: "senegal", recetteId: "publiee", question: "Combien de citrons ?", attendu: "4" });
+  });
+  const paths = ["questionsAgent/q1", "recettes/publiee/notes/n1", "testsAgent/t1"];
+
+  it("F15 seule une ressource de la cuisine, ou l'admin, lit les questions, notes et tests de l'agent", async () => {
+    await seed();
+    for (const path of paths) {
+      await assertSucceeds(getDoc(doc(as(SENEGAL), path)));
+      await assertSucceeds(getDoc(doc(as(ADMIN), path)));
+      await assertFails(getDoc(doc(as(QUEBEC), path)));
+      await assertFails(getDoc(doc(as(USER), path)));
+    }
+    await assertSucceeds(getDocs(query(collection(as(SENEGAL), "questionsAgent"), where("cuisineId", "==", "senegal"),
+      where("statut", "==", "a_noter"), orderBy("creeLe", "desc"))));
+  });
+  it("F15 personne n'écrit ces documents depuis l'app, même la ressource", async () => {
+    await seed();
+    for (const path of paths) {
+      await assertFails(setDoc(doc(as(SENEGAL), path), { cuisineId: "senegal", texte: "faux" }));
+      await assertFails(deleteDoc(doc(as(ADMIN), path)));
+    }
+    await assertFails(updateDoc(doc(as(SENEGAL), "questionsAgent/q1"), { statut: "juste" }));
+  });
+});
+
 describe("Storage (S1 à S4)", () => {
   const bytes = (size: number) => new Uint8Array(size);
   const put = (uid: string | null, path: string, size = 1000, contentType = "image/jpeg") => {

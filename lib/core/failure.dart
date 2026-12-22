@@ -62,6 +62,13 @@ class Failure implements Exception {
     'Cette cuisine existe déjà : choisis-la dans la liste.': 'This cuisine already exists: choose it from the list.',
     'Cuisine introuvable.': 'Cuisine not found.',
     'Demande invalide.': 'Invalid request.',
+    "Cette recette n'existe plus.": 'This recipe no longer exists.',
+    'Champ invalide : question.': 'Your question must be 3 to 300 characters long.',
+    'Champ invalide : correction.': 'The correction must be 5 to 600 characters long.',
+    "Cette question n'existe plus.": 'This question no longer exists.',
+    'Cette réponse a déjà été notée.': 'This answer has already been rated.',
+    'Seule une personne ressource de cette cuisine peut noter cette réponse.':
+        'Only a cook of this cuisine can rate this answer.',
   };
 
   static const _generic = 'Quelque chose n’a pas marché. Réessaie.';

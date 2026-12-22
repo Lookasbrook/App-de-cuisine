@@ -17,6 +17,7 @@ import '../features/ingredients/ui/ingredients_screen.dart';
 import '../features/kitchen/ui/kitchen_screen.dart';
 import '../features/kitchen_setup/ui/setup_screen.dart';
 import '../features/recipe/ui/recipe_screen.dart';
+import '../features/agent/ui/agent_review_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
@@ -86,6 +87,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RessourceScreen(),
         routes: [
           GoRoute(path: 'signalements', builder: (_, _) => const ReviewQueueScreen()),
+          GoRoute(path: 'assistant', builder: (_, _) => const AgentReviewScreen()),
           GoRoute(
             path: 'recette/:id',
             builder: (_, state) {

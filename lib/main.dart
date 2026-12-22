@@ -19,7 +19,7 @@ Future<void> main() async {
   await bootstrapFirebase(config);
   final reporter = await createCrashReporter(config);
   installErrorHandlers(reporter);
-  final photoEnabled = await loadPhotoEnabled(config);
+  final flags = await loadFlags(config);
   final ingredientImages = await loadIngredientImages();
   LanguageStore languages;
   try {
@@ -34,7 +34,8 @@ Future<void> main() async {
     retry: (_, _) => null,
     overrides: [
       appConfigProvider.overrideWithValue(config),
-      photoEnabledProvider.overrideWithValue(photoEnabled),
+      photoEnabledProvider.overrideWithValue(flags.photo),
+      agentEnabledProvider.overrideWithValue(flags.agent),
       crashReporterProvider.overrideWithValue(reporter),
       languageStoreProvider.overrideWithValue(languages),
       ingredientImagesProvider.overrideWithValue(ingredientImages),

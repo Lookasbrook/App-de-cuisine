@@ -32,6 +32,11 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
     appBar: AppBar(
       title: Text(context.t('Mes recettes', 'My recipes')),
       actions: [
+        IconButton(
+          tooltip: context.t('Réponses de l’assistant', 'Assistant answers'),
+          onPressed: () => context.push('/ressource/assistant'),
+          icon: const Icon(Icons.forum_outlined),
+        ),
         TextButton.icon(
           onPressed: () => context.push('/ressource/signalements'),
           icon: const Icon(Icons.flag_outlined),

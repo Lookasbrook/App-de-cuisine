@@ -4,6 +4,20 @@ import { HttpsError, type CallableRequest, type FunctionsErrorCode } from "fireb
 
 export const REGION = "northamerica-northeast1";
 
+/** `app-cuisine-dev-4c96`: development. Anything else, production included, is treated as real. */
+export function isDevProject(projectId: string): boolean {
+  return /-dev(-|$)/.test(projectId);
+}
+
+/** The Firebase project these functions run in. */
+export function currentProjectId(): string {
+  try {
+    return process.env.GCLOUD_PROJECT ?? (JSON.parse(process.env.FIREBASE_CONFIG ?? "{}") as { projectId?: string }).projectId ?? "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * The default app, created on first use. Not `getApps().length === 0`: in production the functions SDK keeps a
  * named app of its own, so that test passed while no default app existed ("The default Firebase app does not exist").
