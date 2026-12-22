@@ -17,28 +17,21 @@ Une cuisine claire et chaleureuse, pas un tableau de bord. On lit l'app avec des
 | mangoSoft / mangoInk | `#FCEBCB` / `#7A4600` | urgence douce : à utiliser vite, il te faudrait, brouillon |
 | chili | `#B3372B` | erreurs et produits périmés seulement |
 | ink / muted | `#17211D` / `#56645E` | texte / texte secondaire |
-| line | `#DDE4DF` | bordures décoratives, séparateurs |
+| line | `#E6DFD3` | bordures décoratives, séparateurs |
 | control | `#76847E` | contours qui portent un état (cases à cocher, « pas encore à toi ») : 3:1 ou plus sur tous les fonds |
-| ground / card | `#F4F6F3` / blanc | fond d'écran / cartes |
+| ground / sunken / card | `#FAF7F2` / `#F2ECE2` / blanc | fond d'écran (farine, lin) / zones en creux / cartes |
 
 Règle : le rouge ne sert jamais à dire « il manque quelque chose ». Un manque, c'est de la mangue ; le rouge, c'est une erreur ou un produit périmé.
 
 Couleurs des zones (`ZoneLook`) : frigo bleu, congélateur indigo, garde-manger sable, épices terre cuite. Elles reviennent partout où une zone apparaît (accueil, Ma cuisine, vue 3D, liste à cocher).
 
-### Mode sombre
+### Pas de mode sombre
 
-L'app suit le réglage du téléphone (`ThemeMode.system`) ; il n'y a pas d'interrupteur dans l'app. `Palette` est une `ThemeExtension` avec deux jeux de valeurs, `Palette.light` et `Palette.dark` ; un widget lit toujours `context.palette.x`, jamais une couleur fixe.
+Décidé avec Guy le 21 décembre 2026, sur l'avis de la revue Gemini : l'app reste claire, même quand le téléphone est en mode sombre (`ThemeMode.light`). Une cuisine est éclairée, et les photos de plats se lisent mieux sur un fond chaud. Le fond est passé d'un gris vert à un blanc cassé chaud (`#FAF7F2`).
 
-| Nom | Sombre | Note |
-| --- | --- | --- |
-| ground / card / sunken | `#0E1412` / `#161E1B` / `#1E2723` | trois niveaux d'élévation, pas un simple négatif |
-| ink / muted | `#E6ECE8` / `#A4B2AB` | blanc cassé, jamais blanc pur |
-| leaf / onLeaf | `#7FC8A6` / `#0B2A1F` | vert désaturé, texte foncé dessus |
-| hero / onHero | `#173A2D` / `#EFF5F1` | bandeau de l'accueil et barre du minuteur |
-| mango / onMango | `#F0A030` / `#17211D` | inchangée : texte foncé dessus dans les deux modes |
-| chili | `#FF8F80` | plus clair pour garder le contraste |
+Contraste mesuré sur le nouveau fond : `muted` 5,8:1 sur `ground` et 5,3:1 sur `sunken` ; `control` 3,7:1 sur `ground` et 3,3:1 sur `sunken` (contours, seuil 3:1) ; `leaf` 7,5:1 ; `mangoInk` 7,3:1 ; `chili` 5,6:1.
 
-Toutes les paires texte et fond dépassent 4,5:1 dans les deux modes (la plus basse : `muted` sur `card` en sombre, 6,7:1) ; `control` sur `card` fait 5,2:1. Le bouton Apple passe en blanc sur fond sombre.
+Les couleurs restent lues dans `context.palette` : changer la palette se fait en un seul endroit.
 
 ## Images
 
@@ -51,9 +44,11 @@ Toutes les paires texte et fond dépassent 4,5:1 dans les deux modes (la plus ba
 
 - Ma cuisine s'ouvre sur la pièce en perspective (`kitchen_scene.dart`) ; la liste reste à un toucher (« Vue 3D / Liste »).
 - Dessinée en Flutter seul : une petite projection 3D sur un `CustomPaint`, sans paquet. Un meuble par zone : frigo, congélateur, garde-manger, étagère à épices. Un comptoir neutre et une fenêtre servent seulement à faire « cuisine ».
-- Chaque meuble porte une étiquette (nom, nombre) et une pastille rouge pour les produits à utiliser vite. Les étiquettes s'écartent seules pour ne jamais se couvrir.
+- Chaque meuble porte un petit rond avec son nombre d'ingrédients, et un point : mangue quand un produit est à utiliser vite, rouge seulement quand un produit est périmé. Les ronds s'écartent seuls pour ne jamais se couvrir.
+- Sous la pièce, une rangée de puces (« Frigo 5 », « Congélateur 1 »…) aux couleurs des zones ouvre les mêmes contenus : une cible sûre pour qui ne pense pas à toucher le dessin.
+- Cuisine vide : une phrase au-dessus de la pièce invite à cocher ce qu'on a.
 - Glisser tourne la pièce ; toucher un meuble ouvre son contenu dans une feuille du bas, triée par date.
-- Accessibilité : chaque meuble est un bouton pour le lecteur d'écran (« Frigo : 5 ingrédients, 4 à utiliser vite »). L'entrée animée (900 ms) est supprimée si le téléphone demande moins d'animations.
+- Accessibilité : chaque meuble est un bouton pour le lecteur d'écran (« Frigo : 5 ingrédients, 1 périmé, 3 à utiliser vite »). L'entrée animée (900 ms) est supprimée si le téléphone demande moins d'animations.
 
 ## Typographie
 
@@ -88,5 +83,7 @@ Toutes les paires texte et fond dépassent 4,5:1 dans les deux modes (la plus ba
 6. Mouvement rare et court : le changement d'étape du mode cuisine (220 ms) et l'arrivée de la vue 3D (900 ms) ; rien ne bouge si le téléphone demande moins d'animations.
 7. Retour tactile seulement sur les moments forts : étape suivante, plat terminé, minuteur sonné.
 8. Le bouton Apple est noir avec le logo Apple, de la même taille que les autres : un bouton Apple personnalisé doit se reconnaître au premier coup d'œil (App Review le contrôle).
-9. Une couleur se lit dans `context.palette`, jamais dans une constante : sinon elle ne passe pas en mode sombre.
-10. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.
+9. Une couleur se lit dans `context.palette`, jamais dans une constante : la palette change en un seul endroit.
+10. Une suppression se rattrape : retirer un ingrédient affiche « Annuler » quelques secondes ; se déconnecter demande une confirmation.
+11. Les quantités se lisent comme en cuisine : « 1,25 kg », « 1 L », jamais « 1250 g ».
+12. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.
