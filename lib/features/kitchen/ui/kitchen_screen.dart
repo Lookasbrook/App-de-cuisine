@@ -63,6 +63,44 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     );
   }
 
+  Widget _zoneChip(SceneZone z) {
+    final ink = z.zone.inkOf(context);
+    return Material(
+      color: z.zone.tintOf(context),
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openZone(z.zone),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Icon(z.zone.icon, size: context.iconSize(18), color: ink),
+                Text(
+                  '${z.zone.label} ${z.count}',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                ),
+                if (z.urgent > 0)
+                  Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: z.expired > 0 ? context.palette.chili : context.palette.mango,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _sceneCard(Kitchen kitchen) {
     final today = ref.read(clockProvider)();
     final zones = [
@@ -70,13 +108,14 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
         SceneZone(
           zone: zone,
           count: kitchen.inZone(zone).length,
-          urgent: kitchen
-              .inZone(zone)
-              .values
-              .where((i) => (i.daysLeft(today) ?? useSoonDays + 1) <= useSoonDays)
-              .length,
+          expired: kitchen.inZone(zone).values.where((i) => i.isExpired(today)).length,
+          soon: kitchen.inZone(zone).values.where((i) {
+            final days = i.daysLeft(today);
+            return days != null && days >= 0 && days <= useSoonDays;
+          }).length,
         ),
     ];
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Card(
@@ -85,11 +124,30 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
           child: Column(
             children: [
+              if (kitchen.articles.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                  child: Text(
+                    'Tes meubles sont vides. Coche ce que tu as : chaque ingrédient va à sa place.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
               KitchenScene(zones: zones, onOpen: _openZone),
+              // The same zones as chips: a sure target for anyone who does not think of touching the furniture.
+              ExcludeSemantics(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [for (final z in zones) _zoneChip(z)],
+                ),
+              ),
+              const SizedBox(height: 10),
               Text(
                 'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
               ),
             ],
           ),
@@ -98,11 +156,14 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     );
   }
 
-  Future<void> _write(Future<void> Function(KitchenRepository repository, String uid) action) async {
+  /// Runs a write; on failure says why and returns false.
+  Future<bool> _write(Future<void> Function(KitchenRepository repository, String uid) action) async {
     try {
       await action(ref.read(kitchenRepositoryProvider), ref.read(currentUidProvider));
+      return true;
     } catch (error) {
       if (mounted) showMessage(context, Failure.from(error).message);
+      return false;
     }
   }
 
@@ -151,6 +212,15 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: SegmentedButton<bool>(
+                    style: SegmentedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      side: BorderSide(color: context.palette.line, width: 1.5),
+                      backgroundColor: context.palette.card,
+                      selectedBackgroundColor: context.palette.leafSoft,
+                      selectedForegroundColor: context.palette.leafDeep,
+                      foregroundColor: context.palette.muted,
+                      minimumSize: const Size(0, 48),
+                    ),
                     segments: const [
                       ButtonSegment(value: true, icon: Icon(Icons.view_in_ar_outlined), label: Text('Vue 3D')),
                       ButtonSegment(value: false, icon: Icon(Icons.view_list_outlined), label: Text('Liste')),
@@ -279,9 +349,25 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             IconButton(
               tooltip: 'Retirer $name',
               icon: Icon(Icons.close, size: context.iconSize(20), color: context.palette.muted),
-              onPressed: () {
+              onPressed: () async {
                 ref.read(analyticsProvider).log('article_retire');
-                _write((repository, uid) => repository.updateArticles(uid, remove: [id]));
+                // A wet finger or a scroll can hit the cross: removing is undoable for a few seconds.
+                final messenger = ScaffoldMessenger.of(context);
+                if (!await _write((repository, uid) => repository.updateArticles(uid, remove: [id]))) return;
+                messenger
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text('$name retiré de ta cuisine'),
+                      action: SnackBarAction(
+                        label: 'Annuler',
+                        onPressed: () {
+                          ref.read(analyticsProvider).log('article_retire_annule');
+                          _write((repository, uid) => repository.updateArticles(uid, set: {id: item}));
+                        },
+                      ),
+                    ),
+                  );
               },
             ),
           ],

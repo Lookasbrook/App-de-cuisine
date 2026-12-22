@@ -9,26 +9,34 @@ import '../../ingredients/domain/ingredient.dart';
 /// What the scene shows for one storage zone.
 @immutable
 class SceneZone {
-  const SceneZone({required this.zone, required this.count, required this.urgent});
+  const SceneZone({required this.zone, required this.count, this.soon = 0, this.expired = 0});
 
   final Zone zone;
   final int count;
 
-  /// Items past or close to their date: they get a badge on the furniture.
-  final int urgent;
+  /// Items close to their date (mango dot) and items past it (red dot).
+  final int soon;
+  final int expired;
+
+  int get urgent => soon + expired;
 
   String get semanticLabel {
     final items = count == 0 ? 'vide' : '$count ingrédient${count > 1 ? 's' : ''}';
-    final soon = urgent == 0 ? '' : ', $urgent à utiliser vite';
-    return '${zone.label} : $items$soon';
+    final late = expired == 0 ? '' : ', $expired périmé${expired > 1 ? 's' : ''}';
+    final close = soon == 0 ? '' : ', $soon à utiliser vite';
+    return '${zone.label} : $items$late$close';
   }
 
   @override
   bool operator ==(Object other) =>
-      other is SceneZone && other.zone == zone && other.count == count && other.urgent == urgent;
+      other is SceneZone &&
+      other.zone == zone &&
+      other.count == count &&
+      other.soon == soon &&
+      other.expired == expired;
 
   @override
-  int get hashCode => Object.hash(zone, count, urgent);
+  int get hashCode => Object.hash(zone, count, soon, expired);
 }
 
 /// The kitchen drawn as a small room in perspective: each zone is a piece of furniture.
@@ -87,10 +95,9 @@ class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final textStyle = Theme.of(context).textTheme.labelLarge!;
     return AspectRatio(
-      aspectRatio: 1.2,
+      aspectRatio: 1.3,
       child: GestureDetector(
         onTapUp: (details) => _tap(details.localPosition),
         onHorizontalDragStart: (_) => _intro.stop(),
@@ -101,7 +108,6 @@ class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderSt
             zones: widget.zones,
             yaw: _yaw,
             palette: palette,
-            dark: dark,
             textStyle: textStyle,
             textScaler: MediaQuery.textScalerOf(context),
             onFrame: (frame) => _lastFrame = frame,
@@ -161,7 +167,7 @@ class _Projection {
     ];
     final left = corners.map((p) => p.dx).reduce(math.min), right = corners.map((p) => p.dx).reduce(math.max);
     final top = corners.map((p) => p.dy).reduce(math.min), bottom = corners.map((p) => p.dy).reduce(math.max);
-    const pad = 14.0, labelRoom = 30.0;
+    const pad = 14.0, labelRoom = 14.0;
     _scale = math.min((size.width - 2 * pad) / (right - left), (size.height - 2 * pad - labelRoom) / (bottom - top));
     _offset = Offset(
       (size.width - (right - left) * _scale) / 2 - left * _scale,
@@ -221,7 +227,6 @@ class _ScenePainter extends CustomPainter {
     required this.zones,
     required this.yaw,
     required this.palette,
-    required this.dark,
     required this.textStyle,
     required this.textScaler,
     required this.onFrame,
@@ -231,7 +236,6 @@ class _ScenePainter extends CustomPainter {
   final List<SceneZone> zones;
   final double yaw;
   final Palette palette;
-  final bool dark;
   final TextStyle textStyle;
   final TextScaler textScaler;
   final ValueChanged<_Projection> onFrame;
@@ -239,8 +243,8 @@ class _ScenePainter extends CustomPainter {
 
   _Projection? _frame;
 
-  Color _top(Color c) => Color.lerp(c, Colors.white, dark ? 0.10 : 0.35)!;
-  Color _side(Color c) => Color.lerp(c, Colors.black, dark ? 0.30 : 0.16)!;
+  Color _top(Color c) => Color.lerp(c, Colors.white, 0.35)!;
+  Color _side(Color c) => Color.lerp(c, Colors.black, 0.16)!;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -266,14 +270,14 @@ class _ScenePainter extends CustomPainter {
       }
       if (zone == null) _cooktop(canvas, p, box);
     }
-    // Labels last, so furniture never hides them; lowest anchors first, each pushed up past the ones placed.
+    // Badges last, so furniture never hides them; lowest first, each lifted past the ones placed.
     final placed = <Rect>[];
-    final labelled = [
+    final badged = [
       for (final (zone, box) in boxes)
         if (zone != null) (shown[zone]!, box),
     ]..sort((a, b) => _anchor(p, b.$1, b.$2).dy.compareTo(_anchor(p, a.$1, a.$2).dy));
-    for (final (info, box) in labelled) {
-      placed.add(_label(canvas, p, info, box, placed, size));
+    for (final (info, box) in badged) {
+      placed.add(_badge(canvas, p, info, box, placed));
     }
     onFrame(p);
   }
@@ -289,9 +293,9 @@ class _ScenePainter extends CustomPainter {
   Color _ink(Zone zone) => palette.zoneInks[zone.index];
 
   void _room(Canvas canvas, _Projection p) {
-    final wall = dark ? Color.lerp(palette.card, Colors.white, 0.03)! : Color.lerp(palette.card, palette.sunken, 0.7)!;
+    final wall = Color.lerp(palette.card, palette.sunken, 0.7)!;
     final sideWall = _side(wall);
-    final floor = dark ? palette.sunken : Color.lerp(palette.sunken, palette.line, 0.35)!;
+    final floor = Color.lerp(palette.sunken, palette.line, 0.35)!;
     final line = Paint()
       ..color = palette.line
       ..style = PaintingStyle.stroke
@@ -325,8 +329,8 @@ class _ScenePainter extends CustomPainter {
       canvas.drawLine(p(_V3(x, 2.5, 0)), p(_V3(x, 3.3, 0)), line);
     }
     // A window on the side wall: light comes in, the room feels lived in.
-    final win = [_V3(sx, 2.9, 2.0), _V3(sx, 2.9, 4.6), _V3(sx, 5.0, 4.6), _V3(sx, 5.0, 2.0)];
-    canvas.drawPath(p.face(win), Paint()..color = Color.lerp(palette.zoneTints[0], Colors.white, dark ? 0.05 : 0.45)!);
+    final win = [_V3(sx, 2.9, 1.8), _V3(sx, 2.9, 4.0), _V3(sx, 5.0, 4.0), _V3(sx, 5.0, 1.8)];
+    canvas.drawPath(p.face(win), Paint()..color = Color.lerp(palette.zoneTints[0], Colors.white, 0.45)!);
     canvas.drawPath(p.face(win), line..strokeWidth = 2);
     canvas.drawLine(p(_V3(sx, 2.9, 2.9)), p(_V3(sx, 5.0, 2.9)), line);
     canvas.drawLine(p(_V3(sx, 3.95, 1.8)), p(_V3(sx, 3.95, 4.0)), line);
@@ -343,7 +347,7 @@ class _ScenePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.black.withValues(alpha: dark ? 0.35 : 0.12)
+        ..color = Colors.black.withValues(alpha: 0.12)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
   }
@@ -426,92 +430,53 @@ class _ScenePainter extends CustomPainter {
     }
   }
 
+  /// The badge sits on the top front corner of each piece of furniture (above the jars for the spice shelf).
   Offset _anchor(_Projection p, SceneZone info, _Box b) =>
-      p(b.at(0.5, 1, 1) + _V3(0, info.zone == Zone.spices ? 0.95 : 0.15, 0));
+      p(b.at(0.82, 1, 1) + _V3(0, info.zone == Zone.spices ? 0.95 : 0.1, 0));
 
-  Rect _label(Canvas canvas, _Projection p, SceneZone info, _Box b, List<Rect> placed, Size size) {
-    final anchor = _anchor(p, info, b);
-    final text = TextPainter(
+  /// A small round count, and a dot when something needs using: mango soon, red only when expired.
+  Rect _badge(Canvas canvas, _Projection p, SceneZone info, _Box b, List<Rect> placed) {
+    final count = TextPainter(
       text: TextSpan(
-        text: info.zone.label,
-        style: textStyle.copyWith(color: palette.ink, fontWeight: FontWeight.w600),
-        children: [
-          TextSpan(
-            text: '  ${info.count}',
-            style: textStyle.copyWith(color: _ink(info.zone), fontWeight: FontWeight.w800),
-          ),
-        ],
+        text: '${info.count}',
+        style: textStyle.copyWith(color: _ink(info.zone), fontWeight: FontWeight.w800, fontSize: 15),
       ),
       textDirection: TextDirection.ltr,
       textScaler: textScaler.clamp(maxScaleFactor: 1.3),
-      maxLines: 1,
     )..layout();
-    const padX = 10.0, padY = 5.0;
-    final width = text.width + 2 * padX, height = text.height + 2 * padY;
-    var rect = Rect.fromCenter(center: anchor.translate(0, -height / 2 - 6), width: width, height: height);
-    // Stay inside the canvas, then climb above any label already there.
-    rect = rect.shift(
-      Offset((4 - rect.left).clamp(0, double.infinity) - (rect.right - size.width + 4).clamp(0, double.infinity), 0),
-    );
-    // The urgent badge sits on the label's top-right corner: it counts as part of the label.
-    Rect reach(Rect r) => info.urgent > 0 ? Rect.fromLTRB(r.left, r.top - 12, r.right + 12, r.bottom) : r;
+    final radius = math.max(14.0, count.width / 2 + 8);
+    var center = _anchor(p, info, b);
     for (var moved = true; moved;) {
       moved = false;
       for (final other in placed) {
-        if (other.inflate(3).overlaps(reach(rect))) {
-          rect = rect.shift(Offset(0, other.top - 4 - rect.bottom));
+        if (other.overlaps(Rect.fromCircle(center: center, radius: radius + 3))) {
+          center = Offset(center.dx, other.top - radius - 4);
           moved = true;
         }
       }
     }
-    if (reach(rect).top < 2) rect = rect.shift(Offset(0, 2 - reach(rect).top));
-    final pill = RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2));
-    canvas.drawRRect(
-      pill.shift(const Offset(0, 2)),
-      Paint()..color = Colors.black.withValues(alpha: dark ? 0.4 : 0.10),
-    );
-    canvas.drawRRect(pill, Paint()..color = palette.card);
-    canvas.drawRRect(
-      pill,
+    canvas.drawCircle(center.translate(0, 1.5), radius, Paint()..color = Colors.black.withValues(alpha: 0.12));
+    canvas.drawCircle(center, radius, Paint()..color = palette.card);
+    canvas.drawCircle(
+      center,
+      radius,
       Paint()
-        ..color = _ink(info.zone).withValues(alpha: 0.5)
-        ..style = PaintingStyle.stroke,
+        ..color = _ink(info.zone)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
     );
-    text.paint(canvas, Offset(rect.left + padX, rect.top + padY));
-    // A pointer from the label down to the furniture.
-    canvas.drawLine(
-      rect.bottomCenter,
-      anchor,
-      Paint()
-        ..color = _ink(info.zone).withValues(alpha: 0.6)
-        ..strokeWidth = 1.2,
-    );
-
+    count.paint(canvas, center - Offset(count.width / 2, count.height / 2));
     if (info.urgent > 0) {
-      final badge = TextPainter(
-        text: TextSpan(
-          text: '${info.urgent}',
-          style: textStyle.copyWith(color: palette.ground, fontWeight: FontWeight.w800, fontSize: 12),
-        ),
-        textDirection: TextDirection.ltr,
-        textScaler: TextScaler.noScaling,
-      )..layout();
-      final r = math.max(10.0, badge.width / 2 + 5);
-      final c = rect.topRight.translate(-2, 2);
-      canvas.drawCircle(c, r + 2, Paint()..color = palette.card);
-      canvas.drawCircle(c, r, Paint()..color = palette.chili);
-      badge.paint(canvas, c - Offset(badge.width / 2, badge.height / 2));
+      final dot = center + Offset(radius * 0.72, -radius * 0.72);
+      canvas.drawCircle(dot, 6.5, Paint()..color = palette.card);
+      canvas.drawCircle(dot, 5, Paint()..color = info.expired > 0 ? palette.chili : palette.mango);
     }
-    return reach(rect);
+    return Rect.fromCircle(center: center, radius: radius + 6);
   }
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.yaw != yaw ||
-      old.palette != palette ||
-      old.dark != dark ||
-      !_same(old.zones, zones) ||
-      old.textStyle != textStyle;
+      old.yaw != yaw || old.palette != palette || !_same(old.zones, zones) || old.textStyle != textStyle;
 
   bool _same(List<SceneZone> a, List<SceneZone> b) =>
       a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((s) => s);

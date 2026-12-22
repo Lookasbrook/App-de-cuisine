@@ -34,7 +34,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await openKitchen(tester);
     expect(tester.takeException(), isNull);
-    expect(find.semantics.byLabel('Frigo : 2 ingrédients, 1 à utiliser vite'), findsOne);
+    expect(find.semantics.byLabel('Frigo : 2 ingrédients, 1 périmé'), findsOne);
     expect(find.semantics.byLabel('Congélateur : vide'), findsOne);
     expect(find.semantics.byLabel('Garde-manger : 1 ingrédient'), findsOne);
     expect(find.semantics.byLabel('Épices : 1 ingrédient'), findsOne);
