@@ -51,7 +51,7 @@ void main() {
     expect((applications.accepted['awa']! as ExistingCuisine).id, 'senegal');
 
     await tapText(tester, 'Accepter');
-    await tester.enterText(find.widgetWithText(TextField, 'Drapeau (emoji)'), '🇲🇱');
+    await tester.enterText(find.widgetWithText(TextField, 'Drapeau (emoji, obligatoire)'), '🇲🇱');
     await tester.pump();
     await tapText(tester, 'Donner le rôle');
     expect((applications.accepted['bob']! as NewCuisine).drapeau, '🇲🇱');

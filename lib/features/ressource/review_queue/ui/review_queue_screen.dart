@@ -11,13 +11,14 @@ import '../../../cuisine_choice/data/cuisine_repository.dart';
 import '../../../report/data/report_repository.dart';
 import '../../managed_cuisines.dart';
 import '../../recipe_editor/ui/ressource_screen.dart';
+import '../../../../app/l10n/lang.dart';
 
 class ReviewQueueScreen extends ConsumerWidget {
   const ReviewQueueScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Signalements')),
+    appBar: AppBar(title: Text(context.t('Signalements', 'Reports'))),
     body: PageBody(
       maxWidth: 800,
       child: AsyncView(
@@ -26,7 +27,10 @@ class ReviewQueueScreen extends ConsumerWidget {
         builder: (managed) {
           final cuisine = ref.currentCuisine(managed);
           if (cuisine == null) {
-            return const MessageView(icon: Icons.flag_outlined, message: 'Aucune cuisine ne t’est encore confiée.');
+            return MessageView(
+              icon: Icons.flag_outlined,
+              message: context.t('Aucune cuisine ne t’est encore confiée.', 'No cuisine has been given to you yet.'),
+            );
           }
           final provider = cuisineReportsProvider(cuisine.id);
           return Column(
@@ -38,7 +42,10 @@ class ReviewQueueScreen extends ConsumerWidget {
                   onRetry: () => ref.invalidate(provider),
                   builder: (reports) {
                     if (reports.isEmpty) {
-                      return const MessageView(icon: Icons.flag_outlined, message: 'Aucun signalement.');
+                      return MessageView(
+                        icon: Icons.flag_outlined,
+                        message: context.t('Aucun signalement.', 'No reports.'),
+                      );
                     }
                     final sorted = [...reports.where((r) => !r.resolu), ...reports.where((r) => r.resolu)];
                     return ListView(
@@ -88,7 +95,7 @@ class _ReportCard extends ConsumerWidget {
                   MetaPill(
                     icon: done ? Icons.check : Icons.flag_outlined,
                     tone: done ? PillTone.good : PillTone.urgent,
-                    label: done ? 'Réglé' : 'À regarder',
+                    label: done ? context.t('Réglé', 'Fixed') : context.t('À regarder', 'To look at'),
                   ),
                 ],
               ),
@@ -109,7 +116,7 @@ class _ReportCard extends ConsumerWidget {
                 TextButton.icon(
                   onPressed: () => context.push('/ressource/recette/${report.recetteId}'),
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Corriger'),
+                  label: Text(context.t('Corriger', 'Fix')),
                 ),
                 TextButton.icon(
                   onPressed: () async {
@@ -121,7 +128,9 @@ class _ReportCard extends ConsumerWidget {
                     }
                   },
                   icon: Icon(done ? Icons.undo : Icons.check_circle_outline),
-                  label: Text(done ? 'Rouvrir' : 'Marquer comme réglé'),
+                  label: Text(
+                    done ? context.t('Rouvrir', 'Reopen') : context.t('Marquer comme réglé', 'Mark as fixed'),
+                  ),
                 ),
               ],
             ),

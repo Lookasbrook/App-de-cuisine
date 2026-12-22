@@ -1,3 +1,4 @@
+import 'package:app_cuisine/app/l10n/lang.dart';
 import 'package:app_cuisine/core/failure.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
@@ -34,6 +35,16 @@ void main() {
     await open(tester, '/ressource');
     expect(find.text('Yassa au poulet'), findsOneWidget);
     expect(find.text('Pâté chinois'), findsNothing);
+  });
+
+  testWidgets('en anglais : les écrans de la ressource et ses messages parlent anglais', (tester) async {
+    await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes(seedRecipes()), lang: Lang.en));
+    await open(tester, '/ressource');
+    expect(find.text('My recipes'), findsOneWidget);
+    expect(find.text('Yassa au poulet'), findsOneWidget, reason: 'les recettes gardent les mots de la cuisinière');
+    expect(publishProblems(_draft, nom: '', knownIngredients: {'couscous_mil'}, lang: Lang.en), [
+      'Write your name: it shows on the checked recipe.',
+    ]);
   });
 
   testWidgets('créer une recette, l’enregistrer puis la publier', (tester) async {

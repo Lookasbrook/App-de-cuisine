@@ -10,27 +10,34 @@ import '../../contribute/data/application_repository.dart';
 import '../../contribute/domain/application.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../cuisine_choice/domain/cuisine.dart';
+import '../../../app/l10n/lang.dart';
 
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Candidatures')),
+    appBar: AppBar(title: Text(context.t('Candidatures', 'Applications'))),
     body: PageBody(
       maxWidth: 800,
       child: AsyncView(
         value: ref.watch(pendingApplicationsProvider),
         onRetry: () => ref.invalidate(pendingApplicationsProvider),
         builder: (pending) => pending.isEmpty
-            ? const MessageView(icon: Icons.inbox_outlined, message: 'Aucune candidature en attente.')
+            ? MessageView(
+                icon: Icons.inbox_outlined,
+                message: context.t('Aucune candidature en attente.', 'No pending applications.'),
+              )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                     child: Text(
-                      '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
+                      context.t(
+                        '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
+                        '${pending.length} pending application${pending.length > 1 ? 's' : ''}',
+                      ),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
                     ),
                   ),
@@ -79,10 +86,13 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Refuser ${widget.application.nom} ?'),
+        title: Text(context.t('Refuser ${widget.application.nom} ?', 'Turn down ${widget.application.nom}?')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Confirmer le refus')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.t('Confirmer le refus', 'Turn down')),
+          ),
         ],
       ),
     );
@@ -139,10 +149,13 @@ class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
               spacing: 10,
               children: [
                 Expanded(
-                  child: OutlinedButton(onPressed: _busy ? null : _refuse, child: const Text('Refuser')),
+                  child: OutlinedButton(
+                    onPressed: _busy ? null : _refuse,
+                    child: Text(context.t('Refuser', 'Turn down')),
+                  ),
                 ),
                 Expanded(
-                  child: FilledButton(onPressed: _busy ? null : _accept, child: const Text('Accepter')),
+                  child: FilledButton(onPressed: _busy ? null : _accept, child: Text(context.t('Accepter', 'Accept'))),
                 ),
               ],
             ),
@@ -182,7 +195,9 @@ class _TargetDialogState extends State<_TargetDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('Quelle cuisine pour ${widget.application.nom} ?'),
+    title: Text(
+      context.t('Quelle cuisine pour ${widget.application.nom} ?', 'Which cuisine for ${widget.application.nom}?'),
+    ),
     content: SizedBox(
       width: 420,
       child: SingleChildScrollView(
@@ -196,12 +211,12 @@ class _TargetDialogState extends State<_TargetDialog> {
               children: [
                 for (final c in widget.cuisines)
                   ChoiceChip(
-                    label: Text('${c.drapeau} ${c.nom}'),
+                    label: Text('${c.drapeau} ${c.nomIn(context.lang)}'),
                     selected: _existing == c.id,
                     onSelected: (_) => setState(() => _existing = c.id),
                   ),
                 ChoiceChip(
-                  label: const Text('Nouvelle cuisine'),
+                  label: Text(context.t('Nouvelle cuisine', 'New cuisine')),
                   selected: _existing == null,
                   onSelected: (_) => setState(() => _existing = null),
                 ),
@@ -209,9 +224,9 @@ class _TargetDialogState extends State<_TargetDialog> {
             ),
             if (_existing == null)
               for (final (controller, label, max) in [
-                (_name, 'Nom affiché', 80),
-                (_country, 'Pays', 80),
-                (_flag, 'Drapeau (emoji)', 16),
+                (_name, context.t('Nom affiché', 'Display name'), 80),
+                (_country, context.t('Pays', 'Country'), 80),
+                (_flag, context.t('Drapeau (emoji, obligatoire)', 'Flag (emoji, required)'), 16),
               ])
                 TextField(
                   controller: controller,
@@ -224,7 +239,7 @@ class _TargetDialogState extends State<_TargetDialog> {
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
       TextButton(
         onPressed: !_complete
             ? null
@@ -234,7 +249,7 @@ class _TargetDialogState extends State<_TargetDialog> {
                     ? ExistingCuisine(_existing!)
                     : NewCuisine(nom: _name.text.trim(), pays: _country.text.trim(), drapeau: _flag.text.trim()),
               ),
-        child: const Text('Donner le rôle'),
+        child: Text(context.t('Donner le rôle', 'Give the role')),
       ),
     ],
   );

@@ -15,6 +15,7 @@ import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../domain/recipe_checks.dart';
 import '../structuring.dart';
+import '../../../../app/l10n/lang.dart';
 
 /// Loads the recipe once: the form must not change under the cook's fingers.
 final _initialRecipeProvider = FutureProvider.autoDispose.family<Recipe?, String>(
@@ -49,7 +50,7 @@ class RecipeEditorScreen extends ConsumerWidget {
         value: ref.watch(_initialRecipeProvider(id)),
         onRetry: () => ref.invalidate(_initialRecipeProvider(id)),
         builder: (recipe) => recipe == null
-            ? const MessageView(icon: Icons.search_off, message: 'Recette introuvable.')
+            ? MessageView(icon: Icons.search_off, message: context.t('Recette introuvable.', 'Recipe not found.'))
             : AsyncView(
                 value: ingredients,
                 onRetry: () => ref.invalidate(ingredientsProvider),
@@ -67,7 +68,7 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Fiche recette')),
+    appBar: AppBar(title: Text(context.t('Fiche recette', 'Recipe card'))),
     body: PageBody(maxWidth: 800, child: child),
   );
 }
@@ -202,8 +203,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     final recipe = _read();
     final name = _name.text.trim();
     final problems = publish
-        ? publishProblems(recipe, nom: name, knownIngredients: {for (final i in widget.all) i.id})
-        : draftProblems(recipe);
+        ? publishProblems(recipe, nom: name, knownIngredients: {for (final i in widget.all) i.id}, lang: context.lang)
+        : draftProblems(recipe, context.lang);
     setState(() => _problems = problems);
     if (problems.isNotEmpty) return;
 
@@ -224,7 +225,12 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _saved = saved;
         _dirty = false;
       });
-      showMessage(context, publish ? 'Publiée. Elle est visible dans l’app.' : 'Brouillon enregistré.');
+      showMessage(
+        context,
+        publish
+            ? context.t('Publiée. Elle est visible dans l’app.', 'Published. It now shows in the app.')
+            : context.t('Brouillon enregistré.', 'Draft saved.'),
+      );
     } catch (error) {
       if (mounted) setState(() => _problems = [failureText(context, error)]);
     } finally {
@@ -246,7 +252,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _fill(result.recipe);
         if (result.toComplete.contains('portionsDeBase')) _servings.clear();
         if (result.toComplete.contains('temps')) _time.clear();
-        _notices = result.notices;
+        _notices = result.notices(context.lang);
       });
     } catch (error) {
       if (mounted) setState(() => _notices = [failureText(context, error)]);
@@ -268,11 +274,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Quitter sans enregistrer ?'),
-        content: const Text('Tes derniers changements seront perdus.'),
+        title: Text(context.t('Quitter sans enregistrer ?', 'Leave without saving?')),
+        content: Text(context.t('Tes derniers changements seront perdus.', 'Your latest changes will be lost.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Rester')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Quitter')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Rester', 'Stay'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.t('Quitter', 'Leave'))),
         ],
       ),
     );
@@ -305,7 +311,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 child: MetaPill(
                   icon: _saved.validee ? Icons.verified_outlined : Icons.edit_note,
                   tone: _saved.validee ? PillTone.good : PillTone.urgent,
-                  label: _saved.validee ? 'Validée : visible dans l’app' : 'Brouillon : invisible dans l’app',
+                  label: _saved.validee
+                      ? context.t('Validée : visible dans l’app', 'Checked: shown in the app')
+                      : context.t('Brouillon : invisible dans l’app', 'Draft: not shown in the app'),
                 ),
               ),
               // Only on an empty form: it must never replace what the cook already wrote.
@@ -313,9 +321,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _structure,
                   icon: const Icon(Icons.notes),
-                  label: const Text('Coller mon explication'),
+                  label: Text(context.t('Coller mon explication', 'Paste my explanation')),
                 ),
-              if (_busy) const LinearProgressIndicator(semanticsLabel: 'Chargement'),
+              if (_busy) LinearProgressIndicator(semanticsLabel: context.t('Chargement', 'Loading')),
               if (_notices.isNotEmpty)
                 Semantics(
                   liveRegion: true,
@@ -324,14 +332,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               TextField(
                 controller: _title,
                 maxLength: 120,
-                decoration: const InputDecoration(labelText: 'Titre'),
+                decoration: InputDecoration(labelText: context.t('Titre', 'Title')),
                 onChanged: _markDirty,
               ),
               Row(
                 spacing: 12,
                 children: [
-                  Expanded(child: _number(_servings, 'Portions')),
-                  Expanded(child: _number(_time, 'Temps (min)')),
+                  Expanded(child: _number(_servings, context.t('Portions', 'Servings'))),
+                  Expanded(child: _number(_time, context.t('Temps (min)', 'Time (min)'))),
                 ],
               ),
               Wrap(
@@ -345,7 +353,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                     ),
                 ],
               ),
-              Text('Équipement nécessaire', style: headline),
+              Text(context.t('Équipement nécessaire', 'Equipment needed'), style: headline),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -358,27 +366,29 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                     ),
                 ],
               ),
-              Text('Ingrédients', style: headline),
-              if (_ingredients.isEmpty) const Text('Aucun ingrédient.'),
+              Text(context.t('Ingrédients', 'Ingredients'), style: headline),
+              if (_ingredients.isEmpty) Text(context.t('Aucun ingrédient.', 'No ingredients.')),
               for (final row in _ingredients) _ingredientCard(row, names[row.ingredientId]),
               OutlinedButton.icon(
                 onPressed: _addIngredient,
                 icon: const Icon(Icons.add),
-                label: const Text('Ajouter un ingrédient'),
+                label: Text(context.t('Ajouter un ingrédient', 'Add an ingredient')),
               ),
-              Text('Étapes', style: headline),
-              if (_steps.isEmpty) const Text('Aucune étape.'),
+              Text(context.t('Étapes', 'Steps'), style: headline),
+              if (_steps.isEmpty) Text(context.t('Aucune étape.', 'No steps.')),
               for (final (index, row) in _steps.indexed) _stepCard(index, row),
               OutlinedButton.icon(
                 onPressed: () => _change(() => _steps.add(_StepRow())),
                 icon: const Icon(Icons.add),
-                label: const Text('Ajouter une étape'),
+                label: Text(context.t('Ajouter une étape', 'Add a step')),
               ),
-              Text('Ta signature', style: headline),
+              Text(context.t('Ta signature', 'Your signature'), style: headline),
               TextField(
                 controller: _name,
                 maxLength: 80,
-                decoration: const InputDecoration(labelText: 'Ton nom, affiché sur la fiche'),
+                decoration: InputDecoration(
+                  labelText: context.t('Ton nom, affiché sur la fiche', 'Your name, shown on the recipe'),
+                ),
               ),
               if (_problems.isNotEmpty)
                 Semantics(
@@ -387,12 +397,17 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 ),
               FilledButton(
                 onPressed: _busy ? null : () => _save(publish: true),
-                child: const Text('Valider et publier'),
+                child: Text(context.t('Valider et publier', 'Check and publish')),
               ),
               OutlinedButton(
                 onPressed: _busy ? null : () => _save(publish: false),
                 child: Text(
-                  _saved.validee ? 'Enregistrer en brouillon (retire la recette de l’app)' : 'Enregistrer le brouillon',
+                  _saved.validee
+                      ? context.t(
+                          'Enregistrer en brouillon (retire la recette de l’app)',
+                          'Save as draft (removes the recipe from the app)',
+                        )
+                      : context.t('Enregistrer le brouillon', 'Save draft'),
                 ),
               ),
             ],
@@ -418,9 +433,17 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(name ?? 'Ingrédient retiré de la liste (${row.ingredientId})')),
+              Expanded(
+                child: Text(
+                  name ??
+                      context.t(
+                        'Ingrédient retiré de la liste (${row.ingredientId})',
+                        'Ingredient no longer on the list (${row.ingredientId})',
+                      ),
+                ),
+              ),
               IconButton(
-                tooltip: 'Retirer ${name ?? row.ingredientId}',
+                tooltip: context.t('Retirer ${name ?? row.ingredientId}', 'Remove ${name ?? row.ingredientId}'),
                 onPressed: () => _change(() => _ingredients.remove(row)),
                 icon: const Icon(Icons.close),
               ),
@@ -434,7 +457,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 child: TextField(
                   controller: row.quantity,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Quantité'),
+                  decoration: InputDecoration(labelText: context.t('Quantité', 'Quantity')),
                   onChanged: _markDirty,
                 ),
               ),
@@ -445,7 +468,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               ),
               Flexible(
                 child: FilterChip(
-                  label: const Text('Optionnel'),
+                  label: Text(context.t('Optionnel', 'Optional')),
                   selected: row.optional,
                   onSelected: (on) => _change(() => row.optional = on),
                 ),
@@ -466,14 +489,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Étape ${index + 1}')),
+              Expanded(child: Text(context.t('Étape ${index + 1}', 'Step ${index + 1}'))),
               IconButton(
-                tooltip: 'Monter l’étape ${index + 1}',
+                tooltip: context.t('Monter l’étape ${index + 1}', 'Move step ${index + 1} up'),
                 onPressed: index == 0 ? null : () => _change(() => _steps.insert(index - 1, _steps.removeAt(index))),
                 icon: const Icon(Icons.arrow_upward),
               ),
               IconButton(
-                tooltip: 'Retirer l’étape ${index + 1}',
+                tooltip: context.t('Retirer l’étape ${index + 1}', 'Remove step ${index + 1}'),
                 onPressed: () => _change(() => _steps.removeAt(index)),
                 icon: const Icon(Icons.close),
               ),
@@ -485,7 +508,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               controller: row.text,
               minLines: 2,
               maxLines: 6,
-              decoration: const InputDecoration(labelText: 'Quoi faire'),
+              decoration: InputDecoration(labelText: context.t('Quoi faire', 'What to do')),
               onChanged: _markDirty,
             ),
           ),
@@ -495,7 +518,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             child: TextField(
               controller: row.minutes,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Minuteur (min)'),
+              decoration: InputDecoration(labelText: context.t('Minuteur (min)', 'Timer (min)')),
               onChanged: _markDirty,
             ),
           ),
@@ -523,7 +546,7 @@ class _ExplanationDialogState extends State<_ExplanationDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Explique ta recette'),
+    title: Text(context.t('Explique ta recette', 'Explain your recipe')),
     content: SizedBox(
       width: 480,
       child: TextField(
@@ -532,15 +555,20 @@ class _ExplanationDialogState extends State<_ExplanationDialog> {
         minLines: 6,
         maxLines: 12,
         maxLength: 8000,
-        decoration: const InputDecoration(hintText: 'Comme tu la dirais à une amie. Je la mets en fiche, tu corriges.'),
+        decoration: InputDecoration(
+          hintText: context.t(
+            'Comme tu la dirais à une amie. Je la mets en fiche, tu corriges.',
+            'As you would tell a friend. I turn it into a recipe card, you correct it.',
+          ),
+        ),
         onChanged: (_) => setState(() {}),
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
       TextButton(
         onPressed: _text.text.trim().length < 20 ? null : () => Navigator.pop(context, _text.text.trim()),
-        child: const Text('Mettre en fiche'),
+        child: Text(context.t('Mettre en fiche', 'Make the recipe card')),
       ),
     ],
   );

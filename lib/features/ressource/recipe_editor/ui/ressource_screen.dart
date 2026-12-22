@@ -11,6 +11,7 @@ import '../../../cuisine_choice/domain/cuisine.dart';
 import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../../managed_cuisines.dart';
+import '../../../../app/l10n/lang.dart';
 
 class RessourceScreen extends ConsumerStatefulWidget {
   const RessourceScreen({super.key});
@@ -29,12 +30,12 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Mes recettes'),
+      title: Text(context.t('Mes recettes', 'My recipes')),
       actions: [
         TextButton.icon(
           onPressed: () => context.push('/ressource/signalements'),
           icon: const Icon(Icons.flag_outlined),
-          label: const Text('Signalements'),
+          label: Text(context.t('Signalements', 'Reports')),
         ),
       ],
     ),
@@ -46,9 +47,9 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
         builder: (managed) {
           final cuisine = ref.currentCuisine(managed);
           if (cuisine == null) {
-            return const MessageView(
+            return MessageView(
               icon: Icons.menu_book_outlined,
-              message: 'Aucune cuisine ne t’est encore confiée.',
+              message: context.t('Aucune cuisine ne t’est encore confiée.', 'No cuisine has been given to you yet.'),
             );
           }
           return Column(
@@ -103,8 +104,10 @@ class _RecipeList extends ConsumerWidget {
       builder: (recipes) => recipes.isEmpty
           ? MessageView(
               icon: Icons.menu_book_outlined,
-              message: 'Aucune recette pour ${cuisine.nom}.',
-              actions: [FilledButton(onPressed: create, child: const Text('Créer une recette'))],
+              message: context.t('Aucune recette pour ${cuisine.nom}.', 'No recipes for ${cuisine.nom} yet.'),
+              actions: [
+                FilledButton(onPressed: create, child: Text(context.t('Créer une recette', 'Create a recipe'))),
+              ],
             )
           : Builder(
               builder: (context) {
@@ -135,8 +138,11 @@ class _RecipeList extends ConsumerWidget {
                                 Text(recipe.titre, style: theme.textTheme.titleMedium),
                                 Text(
                                   recipe.validee
-                                      ? 'Validée par ${recipe.valideeParNom ?? ''}'
-                                      : 'Brouillon, invisible dans l’app',
+                                      ? context.t(
+                                          'Validée par ${recipe.valideeParNom ?? ''}',
+                                          'Checked by ${recipe.valideeParNom ?? ''}',
+                                        )
+                                      : context.t('Brouillon, invisible dans l’app', 'Draft, not shown in the app'),
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ],
@@ -157,7 +163,7 @@ class _RecipeList extends ConsumerWidget {
                         children: [
                           if (drafts.isNotEmpty) ...[
                             SectionTitle(
-                              'Brouillons',
+                              context.t('Brouillons', 'Drafts'),
                               trailing: Text(
                                 '${drafts.length}',
                                 style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted),
@@ -167,7 +173,7 @@ class _RecipeList extends ConsumerWidget {
                           ],
                           if (published.isNotEmpty) ...[
                             SectionTitle(
-                              'Publiées',
+                              context.t('Publiées', 'Published'),
                               trailing: Text(
                                 '${published.length}',
                                 style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted),
@@ -182,7 +188,7 @@ class _RecipeList extends ConsumerWidget {
                       child: FilledButton.icon(
                         onPressed: create,
                         icon: const Icon(Icons.add),
-                        label: const Text('Créer une recette'),
+                        label: Text(context.t('Créer une recette', 'Create a recipe')),
                       ),
                     ),
                   ],

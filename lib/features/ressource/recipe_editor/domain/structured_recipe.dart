@@ -1,4 +1,5 @@
 import '../../../../core/json.dart';
+import '../../../../core/lang.dart';
 import '../../../recipe/domain/recipe.dart';
 
 /// A cook's explanation put in shape by the AI, to be corrected before saving.
@@ -19,16 +20,23 @@ class StructuredRecipe {
   }
 
   static const _labels = {
-    'titre': 'le titre',
-    'portionsDeBase': 'les portions',
-    'temps': 'le temps',
-    'niveau': 'le niveau',
-    'ingredients': 'les quantités',
-    'etapes': 'les étapes',
+    'titre': ('le titre', 'the title'),
+    'portionsDeBase': ('les portions', 'the servings'),
+    'temps': ('le temps', 'the time'),
+    'niveau': ('le niveau', 'the level'),
+    'ingredients': ('les quantités', 'the quantities'),
+    'etapes': ('les étapes', 'the steps'),
   };
 
-  List<String> get notices => [
-    if (toComplete.isNotEmpty) 'À compléter : ${toComplete.map((k) => _labels[k] ?? k).join(', ')}.',
-    if (unknown.isNotEmpty) 'Absents de la liste, donc non ajoutés : ${unknown.join(', ')}.',
-  ];
+  List<String> notices([Lang lang = Lang.fr]) {
+    final missing = toComplete.map((k) => _labels[k] == null ? k : lang.t(_labels[k]!.$1, _labels[k]!.$2)).join(', ');
+    return [
+      if (toComplete.isNotEmpty) lang.t('À compléter : $missing.', 'To fill in: $missing.'),
+      if (unknown.isNotEmpty)
+        lang.t(
+          'Absents de la liste, donc non ajoutés : ${unknown.join(', ')}.',
+          'Not on the list, so not added: ${unknown.join(', ')}.',
+        ),
+    ];
+  }
 }
