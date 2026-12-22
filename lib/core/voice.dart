@@ -14,6 +14,7 @@ abstract interface class Speaker {
 /// Turns the voice into text with the phone's recognizer. Short phrases only: a question, a few sentences.
 abstract interface class Dictation {
   /// False when the phone has no recognizer or the person refused the microphone.
+  /// [onWords] always ends with one call where done is true: after the last words, a silence, a timeout or an error.
   Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords});
   Future<void> stop();
 }
@@ -27,7 +28,10 @@ class DeviceSpeaker implements Speaker {
   Future<void> speak(String text, Lang lang) async {
     try {
       await _tts.stop();
-      await _tts.setLanguage(_locale(lang));
+      // Not every phone has a Canadian voice: fall back to any voice of the language.
+      final locale = _locale(lang);
+      final available = await _tts.isLanguageAvailable(locale) == true;
+      await _tts.setLanguage(available ? locale : (lang == Lang.en ? 'en-US' : 'fr-FR'));
       await _tts.speak(text);
     } catch (error) {
       // A comfort: the text stays on screen when the voice fails.
@@ -39,21 +43,51 @@ class DeviceSpeaker implements Speaker {
   Future<void> stop() async {
     try {
       await _tts.stop();
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('[voix] $error');
+    }
   }
 }
 
 class DeviceDictation implements Dictation {
   final _speech = SpeechToText();
   bool _ready = false;
+  void Function(String words, bool done)? _onWords;
+  String _last = '';
+
+  // Silence, timeout and errors end listening without a final result: close the session here, once.
+  void _finish() {
+    final onWords = _onWords;
+    _onWords = null;
+    onWords?.call(_last, true);
+  }
 
   @override
   Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords}) async {
     try {
-      _ready = _ready || await _speech.initialize();
+      _ready =
+          _ready ||
+          await _speech.initialize(
+            onError: (error) {
+              debugPrint('[dictée] ${error.errorMsg}');
+              _finish();
+            },
+            onStatus: (status) {
+              if (status == SpeechToText.doneStatus || status == SpeechToText.notListeningStatus) _finish();
+            },
+          );
       if (!_ready) return false;
+      _onWords = onWords;
+      _last = '';
       await _speech.listen(
-        onResult: (result) => onWords(result.recognizedWords, result.finalResult),
+        onResult: (result) {
+          _last = result.recognizedWords;
+          if (result.finalResult) {
+            _finish();
+          } else {
+            _onWords?.call(_last, false);
+          }
+        },
         listenOptions: SpeechListenOptions(
           localeId: _locale(lang).replaceAll('-', '_'),
           partialResults: true,
@@ -71,9 +105,12 @@ class DeviceDictation implements Dictation {
 
   @override
   Future<void> stop() async {
+    _onWords = null;
     try {
       await _speech.stop();
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('[dictée] $error');
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -8,9 +9,20 @@ import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/voice.dart';
+import '../../../core/widgets/chat.dart';
+import '../../../core/widgets/ui.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../report/ui/report_sheet.dart';
 import '../data/agent_repository.dart';
+
+/// One completed question-answer exchange in the cook-mode assistant thread.
+@immutable
+class AgentExchange {
+  const AgentExchange({required this.question, required this.answer});
+
+  final String question;
+  final AgentAnswer answer;
+}
 
 /// Opens the agent over the current step. [onGoToStep] moves cook mode to the step the answer quotes.
 Future<void> showAskAgent(
@@ -18,20 +30,24 @@ Future<void> showAskAgent(
   required Recipe recipe,
   required int step,
   required void Function(int step) onGoToStep,
+  List<AgentExchange>? history,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => AskAgentSheet(recipe: recipe, step: step, onGoToStep: onGoToStep),
+  builder: (_) => AskAgentSheet(recipe: recipe, step: step, onGoToStep: onGoToStep, history: history),
 );
 
 class AskAgentSheet extends ConsumerStatefulWidget {
-  const AskAgentSheet({super.key, required this.recipe, required this.step, required this.onGoToStep});
+  const AskAgentSheet({super.key, required this.recipe, required this.step, required this.onGoToStep, this.history});
 
   final Recipe recipe;
   final int step;
   final void Function(int step) onGoToStep;
+
+  /// Optional list owned by the parent cook screen so the thread survives closing the sheet.
+  final List<AgentExchange>? history;
 
   @override
   ConsumerState<AskAgentSheet> createState() => _AskAgentSheetState();
@@ -39,6 +55,9 @@ class AskAgentSheet extends ConsumerStatefulWidget {
 
 class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
   final _question = TextEditingController();
+  final _scroll = ScrollController();
+  late final List<AgentExchange> _exchanges = widget.history ?? <AgentExchange>[];
+
   // Read once here: dispose must stop them when ref can no longer be read.
   late final Speaker _speaker;
   late final Dictation _dictation;
@@ -47,7 +66,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
 
   /// A question asked by voice gets its answer read aloud: the hands are usually busy.
   bool _byVoice = false;
-  AgentAnswer? _answer;
+  String? _pendingQuestion;
   String? _error;
 
   @override
@@ -62,7 +81,20 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
     _dictation.stop();
     _speaker.stop();
     _question.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final target = _scroll.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(target);
+      } else {
+        _scroll.animateTo(target, duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic);
+      }
+    });
   }
 
   Future<void> _listen() async {
@@ -73,6 +105,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
     final lang = context.lang;
     await _speaker.stop();
     if (!mounted) return;
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _listening = true;
       _error = null;
@@ -103,27 +136,41 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
   Future<void> _send([String? preset]) async {
     final question = (preset ?? _question.text).trim();
     if (question.length < 3 || _busy) return;
-    if (preset != null) _question.text = preset;
+    final byVoice = preset == null && _byVoice;
     final lang = context.lang;
     final analytics = ref.read(analyticsProvider)
-      ..log('agent_question', {'recette': widget.recipe.id, 'voix': _byVoice ? 1 : 0});
+      ..log('agent_question', {'recette': widget.recipe.id, 'voix': byVoice ? 1 : 0});
+    unawaited(HapticFeedback.selectionClick());
+    _question.clear();
     setState(() {
       _busy = true;
       _error = null;
-      _answer = null;
+      _pendingQuestion = question;
+      _byVoice = false;
     });
+    _scrollToBottom();
     try {
       final answer = await ref
           .read(agentRepositoryProvider)
           .ask(recipeId: widget.recipe.id, step: widget.step, question: question, lang: lang);
       analytics.log('agent_reponse', {'hors_fiche': answer.horsFiche ? 1 : 0, 'notes': answer.fromNotes ? 1 : 0});
       if (!mounted) return;
-      setState(() => _answer = answer);
-      if (_byVoice) unawaited(_speaker.speak(answer.reponse, lang));
+      setState(() {
+        _exchanges.add(AgentExchange(question: question, answer: answer));
+        _pendingQuestion = null;
+      });
+      _scrollToBottom();
+      if (byVoice) unawaited(_speaker.speak(answer.reponse, lang));
     } catch (error) {
       final failure = Failure.from(error);
       analytics.log('agent_erreur', {'raison': failure.reason});
-      if (mounted) setState(() => _error = failure.messageIn(lang));
+      if (mounted) {
+        _question.text = question;
+        setState(() {
+          _pendingQuestion = null;
+          _error = failure.messageIn(lang);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -132,102 +179,163 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final answer = _answer;
+    final p = context.palette;
     final cook = widget.recipe.valideeParNom;
-    final examples = [
-      context.t('Je peux remplacer un ingrédient ?', 'Can I replace an ingredient?'),
-      context.t('Comment savoir si c’est prêt ?', 'How do I know it’s done?'),
-      context.t('Je peux préparer ça à l’avance ?', 'Can I make this ahead?'),
+    final totalSteps = widget.recipe.etapes.length;
+    final starters = [
+      (
+        icon: Icons.swap_horiz_rounded,
+        title: context.t('Je peux remplacer un ingrédient ?', 'Can I replace an ingredient?'),
+        subtitle: context.t('Trouver un substitut compatible', 'Find a safe substitute'),
+      ),
+      (
+        icon: Icons.local_fire_department_outlined,
+        title: context.t('Comment savoir si c’est prêt ?', 'How do I know it’s done?'),
+        subtitle: context.t('Repères visuels et cuisson', 'Visual cues and doneness'),
+      ),
+      (
+        icon: Icons.schedule_outlined,
+        title: context.t('Je peux préparer ça à l’avance ?', 'Can I make this ahead?'),
+        subtitle: context.t('Organisation et conservation', 'Prep ahead and storage'),
+      ),
     ];
+
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.84;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
           children: [
-            Text(context.t('Une question ?', 'A question?'), style: theme.textTheme.titleLarge),
-            Text(
-              context.t(
-                'Je réponds seulement avec la fiche${cook == null ? '' : ' de $cook'} et ses précisions. '
-                    'Tes questions, sans ton nom, sont relues par la cuisinière pour m’améliorer.',
-                'I only answer from ${cook == null ? 'the recipe' : '$cook’s recipe'} and the cook’s notes. '
-                    'Your questions, without your name, are reviewed by the cook to improve me.',
-              ),
-              style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _question,
-                    enabled: !_busy,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 300,
-                    textInputAction: TextInputAction.send,
-                    onChanged: (_) => _byVoice = false,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(
-                      hintText: _listening
-                          ? context.t('Je t’écoute…', 'I’m listening…')
-                          : context.t('Écris ou dicte ta question', 'Type or say your question'),
-                      counterText: '',
-                    ),
-                  ),
-                ),
-                IconButton.filledTonal(
-                  tooltip: _listening
-                      ? context.t('Arrêter la dictée', 'Stop dictation')
-                      : context.t('Poser la question à voix haute', 'Ask out loud'),
-                  isSelected: _listening,
-                  onPressed: _busy ? null : _listen,
-                  icon: Icon(_listening ? Icons.stop : Icons.mic_none),
-                  constraints: const BoxConstraints.tightFor(width: 52, height: 52),
-                ),
-                IconButton.filled(
-                  tooltip: context.t('Envoyer', 'Send'),
-                  onPressed: _busy ? null : _send,
-                  icon: const Icon(Icons.arrow_upward),
-                  constraints: const BoxConstraints.tightFor(width: 52, height: 52),
-                ),
-              ],
-            ),
-            if (_busy)
-              Row(
-                spacing: 12,
-                children: [
-                  const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                  Text(context.t('Je relis la fiche…', 'Reading the recipe…')),
-                ],
-              )
-            else if (_error case final error?)
-              Semantics(
-                liveRegion: true,
-                child: Text(error, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.error)),
-              )
-            else if (answer != null)
-              _AnswerCard(
-                answer: answer,
-                recipe: widget.recipe,
-                currentStep: widget.step,
-                onListen: () => _speaker.speak(answer.reponse, context.lang),
-                onGoToStep: (step) {
-                  Navigator.of(context).pop();
-                  widget.onGoToStep(step);
-                },
-              )
-            else
-              Wrap(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 8,
-                runSpacing: 8,
                 children: [
-                  for (final example in examples) ActionChip(label: Text(example), onPressed: () => _send(example)),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      IconBadge(icon: Icons.auto_awesome, background: p.leafSoft, foreground: p.leafDeep, size: 40),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(context.t('Une question ?', 'A question?'), style: theme.textTheme.titleLarge),
+                            Text(
+                              totalSteps > 0
+                                  ? context.t(
+                                      'Étape ${widget.step + 1} sur $totalSteps · ${widget.recipe.titre}',
+                                      'Step ${widget.step + 1} of $totalSteps · ${widget.recipe.titre}',
+                                    )
+                                  : widget.recipe.titre,
+                              style: theme.textTheme.labelMedium?.copyWith(color: p.leafDeep),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    context.t(
+                      'Je réponds seulement avec la fiche${cook == null ? '' : ' de $cook'} et ses précisions. '
+                          'Tes questions, sans ton nom, sont relues par la cuisinière pour m’améliorer.',
+                      'I only answer from ${cook == null ? 'the recipe' : '$cook’s recipe'} and the cook’s notes. '
+                          'Your questions, without your name, are reviewed by the cook to improve me.',
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
+                  ),
                 ],
               ),
+            ),
+            const Divider(),
+            Flexible(
+              child: ListView(
+                controller: _scroll,
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                children: [
+                  if (_exchanges.isEmpty && !_busy && _pendingQuestion == null) ...[
+                    Text(
+                      context.t('Idées de questions', 'Suggested questions'),
+                      style: theme.textTheme.labelMedium?.copyWith(color: p.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    for (final starter in starters)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _StarterCard(
+                          icon: starter.icon,
+                          title: starter.title,
+                          subtitle: starter.subtitle,
+                          onTap: () => _send(starter.title),
+                        ),
+                      ),
+                  ],
+                  for (final exchange in _exchanges) ...[
+                    ChatBubble(
+                      mine: true,
+                      child: Text(exchange.question, style: theme.textTheme.bodyLarge?.copyWith(color: p.onLeaf)),
+                    ),
+                    _AnswerBubble(
+                      answer: exchange.answer,
+                      recipe: widget.recipe,
+                      currentStep: widget.step,
+                      onListen: () => _speaker.speak(exchange.answer.reponse, context.lang),
+                      onGoToStep: (step) {
+                        Navigator.of(context).pop();
+                        widget.onGoToStep(step);
+                      },
+                    ),
+                  ],
+                  if (_pendingQuestion case final pending?)
+                    ChatBubble(
+                      mine: true,
+                      child: Text(pending, style: theme.textTheme.bodyLarge?.copyWith(color: p.onLeaf)),
+                    ),
+                  if (_busy) ThinkingIndicator(label: context.t('Je relis la fiche…', 'Reading the recipe…')),
+                  if (_error case final error?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(color: p.chiliSoft, borderRadius: BorderRadius.circular(14)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Text(error, style: theme.textTheme.bodyMedium?.copyWith(color: p.chili)),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            ChatComposer(
+              controller: _question,
+              enabled: !_busy,
+              hintText: _listening
+                  ? context.t('Je t’écoute…', 'I’m listening…')
+                  : context.t('Écris ou dicte ta question', 'Type or say your question'),
+              sendTooltip: context.t('Envoyer', 'Send'),
+              onChanged: (_) => _byVoice = false,
+              onSend: _send,
+              trailingExtra: IconButton.filledTonal(
+                tooltip: _listening
+                    ? context.t('Arrêter la dictée', 'Stop dictation')
+                    : context.t('Poser la question à voix haute', 'Ask out loud'),
+                isSelected: _listening,
+                onPressed: _busy ? null : _listen,
+                style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                icon: Icon(_listening ? Icons.stop : Icons.mic_none, size: 20),
+              ),
+            ),
           ],
         ),
       ),
@@ -235,8 +343,49 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
   }
 }
 
-class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({
+class _StarterCard extends StatelessWidget {
+  const _StarterCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            spacing: 12,
+            children: [
+              IconBadge(icon: icon, background: p.sunken, foreground: p.leaf, size: 36),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: p.muted)),
+                  ],
+                ),
+              ),
+              Icon(Icons.north_east, size: 16, color: p.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AnswerBubble extends StatelessWidget {
+  const _AnswerBubble({
     required this.answer,
     required this.recipe,
     required this.currentStep,
@@ -253,43 +402,45 @@ class _AnswerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = context.palette;
     final step = answer.etape;
     return Semantics(
       liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
-        decoration: BoxDecoration(color: context.palette.ground, borderRadius: BorderRadius.circular(16)),
+      child: ChatBubble(
+        mine: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: 6,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(answer.reponse, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 19, height: 1.4)),
-            ),
+            Text(answer.reponse, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18, height: 1.4)),
             if (answer.fromNotes)
-              Text(
-                context.t('Précision ajoutée par la cuisinière', 'Note added by the cook'),
-                style: theme.textTheme.labelMedium?.copyWith(color: context.palette.leaf),
+              MetaPill(
+                icon: Icons.verified_outlined,
+                tone: PillTone.good,
+                label: context.t('Précision ajoutée par la cuisinière', 'Note added by the cook'),
               ),
-            Wrap(
-              spacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                TextButton.icon(
-                  onPressed: onListen,
-                  icon: const Icon(Icons.volume_up_outlined),
-                  label: Text(context.t('Écouter', 'Listen')),
-                ),
-                if (step != null && step != currentStep)
-                  TextButton.icon(
-                    onPressed: () => onGoToStep(step),
-                    icon: const Icon(Icons.arrow_forward),
-                    label: Text(context.t('Aller à l’étape ${step + 1}', 'Go to step ${step + 1}')),
-                  ),
-                if (answer.horsFiche) ReportButton(recipe: recipe, etape: currentStep),
-              ],
+            if (answer.demo)
+              MetaPill(icon: Icons.science_outlined, label: context.t('Réponse de démonstration', 'Demo answer')),
+          ],
+        ),
+        footer: Wrap(
+          spacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: onListen,
+              icon: const Icon(Icons.volume_up_outlined, size: 18),
+              label: Text(context.t('Écouter', 'Listen')),
+              style: TextButton.styleFrom(foregroundColor: p.leaf),
             ),
+            if (step != null && step != currentStep)
+              TextButton.icon(
+                onPressed: () => onGoToStep(step),
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: Text(context.t('Aller à l’étape ${step + 1}', 'Go to step ${step + 1}')),
+                style: TextButton.styleFrom(foregroundColor: p.leafDeep),
+              ),
+            if (answer.horsFiche) ReportButton(recipe: recipe, etape: currentStep),
           ],
         ),
       ),

@@ -1,11 +1,11 @@
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { REGION, asId, asObject, asText, database, fail, requireUid } from "./common.js";
-import { aiProvider, aiSecrets } from "./ia/config.js";
+import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { isOneOf, strings } from "./model.js";
 import { PROMPT_VERSION, answerQuestionPrompt } from "./prompts/index.js";
-import { consumeQuota } from "./quota.js";
+import { consumeQuota, refundQuota } from "./quota.js";
 
 type Lang = "fr" | "en";
 const LANGS = ["fr", "en"] as const;
@@ -31,7 +31,7 @@ export interface AgentAnswer {
   notesUtilisees: string[];
 }
 export interface AskResult extends AgentAnswer {
-  questionId: string;
+  questionId: string | null;
 }
 
 export interface Deps {
@@ -73,9 +73,13 @@ export function parseSteps(value: unknown): Step[] {
 }
 
 /** The cooks' validated notes on a recipe, newest first. */
-export async function loadNotes(db: Firestore, recipeId: string): Promise<Note[]> {
+/** A cook's notes on this version of the recipe: once she edits it, notes written for the old steps stop counting. */
+export async function loadNotes(db: Firestore, recipeId: string, version?: unknown): Promise<Note[]> {
   const snapshot = await db.collection(`recettes/${recipeId}/notes`).orderBy("creeLe", "desc").limit(MAX_NOTES).get();
-  return snapshot.docs.map((d) => ({
+  return snapshot.docs.filter((d) => {
+    const noted = d.get("versionRecette");
+    return noted === undefined || noted === null || version === undefined || noted === version;
+  }).map((d) => ({
     id: d.id,
     texte: String(d.get("texte") ?? ""),
     etape: Number.isInteger(d.get("etape")) ? (d.get("etape") as number) : null,
@@ -95,7 +99,7 @@ export async function loadRecipeContext(db: Firestore, recipeId: string): Promis
   const snapshot = await db.doc(`recettes/${recipeId}`).get();
   const data = snapshot.data();
   if (!data || data.statut !== "validee") throw fail("introuvable", "Cette recette n'existe plus.");
-  return { titre: String(data.titre ?? ""), cuisineId: String(data.cuisineId ?? ""), data, steps: parseSteps(data.etapes), notes: await loadNotes(db, recipeId) };
+  return { titre: String(data.titre ?? ""), cuisineId: String(data.cuisineId ?? ""), data, steps: parseSteps(data.etapes), notes: await loadNotes(db, recipeId, data.version) };
 }
 
 /** The model sees the recipe and the notes as data, apart from the instructions. */
@@ -131,21 +135,39 @@ export async function askQuestion(deps: Deps, uid: string, data: unknown): Promi
   const context = await loadRecipeContext(deps.db, recipeId);
   const raw = input.etape;
   const currentStep = Number.isInteger(raw) && (raw as number) >= 0 && (raw as number) < context.steps.length ? (raw as number) : null;
+  // Remote switch, checked here because an old app or a direct call would ignore the app's own flag.
+  if ((await deps.db.doc("config/app").get()).get("agentActif") === false) {
+    throw fail("agent_coupe", "L'assistant fait une pause. La recette reste complète : suis les étapes.");
+  }
   await consumeQuota(deps.db, uid, "repondreQuestion");
-  const result = await answer(deps.ai(), context, currentStep, question, lang);
+  let result: AgentAnswer;
+  try {
+    result = await answer(deps.ai(), context, currentStep, question, lang);
+  } catch (error) {
+    await refundQuota(deps.db, uid, "repondreQuestion").catch((e: unknown) => console.error("quota_refund", { error: (e as Error).name }));
+    throw error;
+  }
   // Kept without the author's id: the cook reviews the question, not the person.
+  // A failed log must not cost the person an answer already made.
   const ref = await deps.db.collection("questionsAgent").add({
     recetteId: recipeId, recetteTitre: context.titre, cuisineId: context.cuisineId,
     etapeCourante: currentStep, question, reponse: result.reponse, etapeCitee: result.etape, horsFiche: result.horsFiche,
     notesUtilisees: result.notesUtilisees, langue: lang, versionConsignes: PROMPT_VERSION,
     statut: "a_noter", creeLe: FieldValue.serverTimestamp(),
     expireLe: Timestamp.fromMillis(Date.now() + QUESTION_TTL_DAYS * 86_400_000),
+  }).catch((error: unknown) => {
+    console.error("question_agent_log", { error: (error as Error).name });
+    return null;
   });
   console.info("question_agent", { version: PROMPT_VERSION, horsFiche: result.horsFiche, notes: result.notesUtilisees.length });
-  return { questionId: ref.id, ...result };
+  return { questionId: ref?.id ?? null, ...result };
 }
 
 export const repondreQuestion = onCall(
   { region: REGION, secrets: aiSecrets, timeoutSeconds: 60, memory: "512MiB", maxInstances: 10 },
-  (request) => askQuestion({ db: database(), ai: aiProvider }, requireUid(request), request.data),
+  async (request) => ({
+    ...(await askQuestion({ db: database(), ai: aiProvider }, requireUid(request), request.data)),
+    // Shown in the app as « réponse de démonstration », so nobody mistakes it for the real assistant.
+    demo: usesDemoAi(),
+  }),
 );

@@ -9,6 +9,9 @@ export function isDevProject(projectId: string): boolean {
   return /-dev(-|$)/.test(projectId);
 }
 
+/** The only projects allowed to answer with the demo AI. Exact ids: a name pattern could catch a real project. */
+export const DEMO_AI_PROJECTS: readonly string[] = ["app-cuisine-dev-4c96"];
+
 /** The Firebase project these functions run in. */
 export function currentProjectId(): string {
   try {
@@ -32,7 +35,7 @@ export function database(): Firestore {
 
 export type Reason =
   | "non_connecte" | "role_requis" | "entree_invalide" | "introuvable"
-  | "quota_atteint" | "ia_indisponible" | "deja_traitee";
+  | "quota_atteint" | "ia_indisponible" | "deja_traitee" | "agent_coupe";
 
 const CODES: Record<Reason, FunctionsErrorCode> = {
   non_connecte: "unauthenticated",
@@ -42,7 +45,14 @@ const CODES: Record<Reason, FunctionsErrorCode> = {
   quota_atteint: "resource-exhausted",
   ia_indisponible: "unavailable",
   deja_traitee: "failed-precondition",
+  agent_coupe: "unavailable",
 };
+
+/** The reason a function failed with, when it failed through fail(). */
+export function reasonOf(error: unknown): Reason | null {
+  const details = (error as { details?: { raison?: unknown } } | null)?.details;
+  return typeof details?.raison === "string" ? (details.raison as Reason) : null;
+}
 
 export function fail(raison: Reason, message: string): HttpsError {
   return new HttpsError(CODES[raison], message, { raison });

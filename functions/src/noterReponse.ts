@@ -36,6 +36,7 @@ export async function rateAnswer(db: Firestore, uid: string, data: unknown): Pro
     }
     if (question.get("statut") !== "a_noter") throw fail("deja_traitee", "Cette réponse a déjà été notée.");
     const recipeId = String(question.get("recetteId"));
+    const recipeVersion = (await transaction.get(db.doc(`recettes/${recipeId}`))).get("version") ?? null;
     const step = (question.get("etapeCitee") ?? question.get("etapeCourante") ?? null) as number | null;
 
     let noteId: string | null = null;
@@ -45,7 +46,7 @@ export async function rateAnswer(db: Firestore, uid: string, data: unknown): Pro
       transaction.set(noteRef, {
         texte: correction, etape: step, question: question.get("question"), cuisineId,
         auteurId: uid, auteurNom: typeof author === "string" ? author.slice(0, 80) : null,
-        questionId, creeLe: FieldValue.serverTimestamp(),
+        questionId, versionRecette: recipeVersion, creeLe: FieldValue.serverTimestamp(),
       });
     }
     const testRef = db.collection("testsAgent").doc();

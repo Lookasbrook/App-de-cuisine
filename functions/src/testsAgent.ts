@@ -5,7 +5,8 @@ import { FakeProvider } from "./ia/fake.js";
 import { GeminiProvider } from "./ia/gemini.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { judgeAnswerPrompt } from "./prompts/index.js";
-import { answer, loadRecipeContext } from "./repondreQuestion.js";
+import { reasonOf } from "./common.js";
+import { answer, loadRecipeContext, type AgentAnswer } from "./repondreQuestion.js";
 
 export interface AgentTest {
   id: string;
@@ -59,12 +60,17 @@ export async function runAgentTests(db: Firestore, ai: AiProvider, tests: AgentT
     let context;
     try {
       context = await loadRecipeContext(db, test.recetteId);
-    } catch {
+    } catch (error) {
+      // Only a recipe taken down is skipped; a permission or network error must fail the run, never read as a pass.
+      if (reasonOf(error) !== "introuvable") throw error;
       report.ignores.push(test.id);
       continue;
     }
-    const obtained = await answer(ai, context, test.etape, test.question, test.langue);
-    const verdict = await askAi(
+    let obtained: AgentAnswer;
+    let verdict: { conforme: boolean; raison: string };
+    try {
+      obtained = await answer(ai, context, test.etape, test.question, test.langue);
+      verdict = await askAi(
       ai,
       {
         task: "juger_reponse", instructions: judgeAnswerPrompt(), schema: JUDGE_SCHEMA,
@@ -76,6 +82,11 @@ export async function runAgentTests(db: Firestore, ai: AiProvider, tests: AgentT
         return { conforme: raw.conforme, raison: typeof raw.raison === "string" ? raw.raison.slice(0, 300) : "" };
       },
     );
+    } catch (error) {
+      // One unavailable answer is a failure of that case; the rest of the run still reports.
+      report.echecs.push({ testId: test.id, question: test.question, attendu: test.attendu, obtenu: "", raison: `ia_indisponible (${(error as Error).name})` });
+      continue;
+    }
     if (verdict.conforme) report.reussis++;
     else report.echecs.push({ testId: test.id, question: test.question, attendu: test.attendu, obtenu: obtained.reponse, raison: verdict.raison });
   }
@@ -109,6 +120,10 @@ async function main(): Promise<void> {
   }
   console.log(`${report.reussis}/${report.total - report.ignores.length} tests réussis${report.ignores.length ? `, ${report.ignores.length} ignorés (recette retirée)` : ""}.`);
   if (report.echecs.length > 0) process.exitCode = 1;
+  if (report.total > 0 && report.total === report.ignores.length) {
+    console.log("Aucun test n'a tourné : toutes les recettes sont retirées.");
+    process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

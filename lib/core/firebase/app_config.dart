@@ -20,7 +20,8 @@ class AppConfig {
   /// The emulator fakes every provider.
   bool get googleSignIn =>
       isEmulator ||
-      (googleClientIdWeb != null && (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || googleClientIdIos != null));
+      (googleClientIdWeb != null &&
+          (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || googleClientIdIos != null));
 
   /// Sign in with Apple is native on iPhone only; Android and the web would need an Apple Services ID.
   bool get appleSignIn => isEmulator || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);

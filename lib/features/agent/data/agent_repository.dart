@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n/lang.dart';
+import '../../../core/failure.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
 import '../../../core/json.dart';
 
@@ -13,6 +14,7 @@ class AgentAnswer {
     this.etape,
     this.horsFiche = false,
     this.fromNotes = false,
+    this.demo = false,
   });
 
   factory AgentAnswer.fromMap(Map<String, dynamic> map) => AgentAnswer(
@@ -21,6 +23,7 @@ class AgentAnswer {
     etape: map['etape'] is num ? readInt(map['etape']) : null,
     horsFiche: map['horsFiche'] == true,
     fromNotes: (map['notesUtilisees'] as List?)?.isNotEmpty ?? false,
+    demo: map['demo'] == true,
   );
 
   final String questionId;
@@ -31,6 +34,9 @@ class AgentAnswer {
 
   /// The recipe does not say: the agent declines instead of inventing.
   final bool horsFiche;
+
+  /// Answered by the free demo AI of the development project, not by the real assistant.
+  final bool demo;
 
   /// The answer uses a correction a cook made earlier.
   final bool fromNotes;
@@ -81,7 +87,16 @@ class FirebaseAgentRepository implements AgentRepository {
       'question': question,
       'langue': lang.code,
     });
-    return AgentAnswer.fromMap(Map<String, dynamic>.from(result.data! as Map));
+    final answer = AgentAnswer.fromMap(Map<String, dynamic>.from(result.data! as Map));
+    // An empty card would look like an answer; say it failed instead.
+    if (answer.reponse.trim().isEmpty) {
+      throw const Failure(
+        'L’assistant ne répond pas en ce moment. Réessaie, ou continue sans lui.',
+        en: 'The assistant isn’t answering right now. Try again, or continue without it.',
+        reason: 'ia_indisponible',
+      );
+    }
+    return answer;
   }
 
   @override

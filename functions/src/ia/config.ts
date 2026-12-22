@@ -1,5 +1,5 @@
 import { defineSecret, defineString } from "firebase-functions/params";
-import { currentProjectId, isDevProject } from "../common.js";
+import { currentProjectId, DEMO_AI_PROJECTS } from "../common.js";
 import { FakeProvider } from "./fake.js";
 import { GeminiProvider } from "./gemini.js";
 import type { AiProvider } from "./provider.js";
@@ -20,12 +20,17 @@ export const PLACEHOLDER_KEY = "pas-encore-de-cle";
  */
 export function chooseProvider(inEmulatorNow: boolean, projectId: string, key: string): "demo" | "gemini" {
   if (inEmulatorNow) return "demo";
-  return isDevProject(projectId) && (key === "" || key === PLACEHOLDER_KEY) ? "demo" : "gemini";
+  return DEMO_AI_PROJECTS.includes(projectId) && (key === "" || key === PLACEHOLDER_KEY) ? "demo" : "gemini";
+}
+
+/** True when this call is answered by the demo AI, so testers can tell it from Gemini. */
+export function usesDemoAi(): boolean {
+  return inEmulator || chooseProvider(false, currentProjectId(), geminiKey.value()) === "demo";
 }
 
 export function aiProvider(): AiProvider {
   const key = inEmulator ? "" : geminiKey.value();
-  return chooseProvider(inEmulator, currentProjectId(), key) === "demo"
-    ? new FakeProvider()
-    : new GeminiProvider(key, geminiModel.value());
+  if (chooseProvider(inEmulator, currentProjectId(), key) === "gemini") return new GeminiProvider(key, geminiModel.value());
+  if (!inEmulator) console.warn("ia_demo", { projectId: currentProjectId() });
+  return new FakeProvider();
 }

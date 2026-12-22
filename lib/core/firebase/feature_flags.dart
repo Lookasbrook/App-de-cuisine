@@ -20,7 +20,8 @@ Future<Flags> loadFlags(AppConfig config) async {
     await remote.setDefaults(const {'photo_active': true, 'agent_actif': true});
     // Last known values now, fresh ones for the next start: never delay the launch.
     await remote.activate();
-    remote.fetch().ignore();
+    // The server enforces the agent switch too (config/app.agentActif): a stale value here only shows a button.
+    remote.fetch().catchError((Object error) => debugPrint('[remote config] fetch $error')).ignore();
     return (photo: remote.getBool('photo_active'), agent: remote.getBool('agent_actif'));
   } catch (error) {
     debugPrint('[remote config] $error');

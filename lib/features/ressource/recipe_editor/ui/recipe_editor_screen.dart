@@ -572,7 +572,7 @@ class _ExplanationDialogState extends ConsumerState<_ExplanationDialog> {
     final started = await _dictation.start(
       lang: context.lang,
       onWords: (words, done) {
-        if (!mounted) return;
+        if (!mounted || !_listening) return;
         setState(() {
           _text.text = [_before, words].where((t) => t.isNotEmpty).join(' ');
           if (done) _listening = false;
@@ -602,6 +602,8 @@ class _ExplanationDialogState extends ConsumerState<_ExplanationDialog> {
         children: [
           TextField(
             controller: _text,
+            // While the voice writes, typing would be overwritten by the next words.
+            readOnly: _listening,
             autofocus: true,
             minLines: 6,
             maxLines: 12,

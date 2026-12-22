@@ -52,6 +52,19 @@ class Failure implements Exception {
 
   /// English for the messages our functions write in French (functions/src). Others fall back to French.
   static const _serverEn = {
+    "L'assistant fait une pause. La recette reste complète : suis les étapes.":
+        'The assistant is taking a break. The recipe is complete: follow the steps.',
+    'Cette candidature est déjà traitée.': 'This application has already been handled.',
+    'Décision invalide.': 'Invalid decision.',
+    'Étape inconnue.': 'Unknown step.',
+    'Verdict inconnu.': 'Unknown verdict.',
+    "Je n'ai pas réussi à lire la réponse. Réessaie, ou continue sans l'assistant.":
+        'I couldn’t read the answer. Try again, or continue without the assistant.',
+    "L'assistant ne répond pas en ce moment. Réessaie, ou continue sans lui.":
+        'The assistant isn’t answering right now. Try again, or continue without it.',
+    'Candidature introuvable.': 'Application not found.',
+    "Réservé à l'administrateur.": 'For the administrator only.',
+    'Réservé à la personne ressource de cette cuisine.': 'For this cuisine’s cook only.',
     "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.":
         'You’ve reached today’s limit. Come back tomorrow, or continue without the assistant.',
     'Connecte-toi pour continuer.': 'Sign in to continue.',
