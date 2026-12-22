@@ -141,7 +141,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
     final error = _micError ?? chat.failure?.messageIn(context.lang);
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 20,
+        titleSpacing: 16,
         title: Text(context.t('Cuisiner', 'Cook')),
         actions: [
           if (chat.messages.isNotEmpty)
@@ -165,7 +165,6 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                         controller: _scroll,
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         children: [
-                          if (chat.messages.any((m) => m.reply?.demo ?? false)) const _DemoNote(),
                           for (final (index, message) in chat.messages.indexed)
                             _Message(key: ValueKey(index), message: message),
                           if (chat.busy)
@@ -192,19 +191,14 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                                 ],
                               ),
                             ),
+                          if (chat.messages.any((m) => m.reply?.demo ?? false)) const _DemoNote(),
                           if (!chat.busy && last != null && last.suggestions.isNotEmpty)
                             Wrap(
                               spacing: 8,
                               runSpacing: 4,
                               children: [
                                 for (final s in last.suggestions)
-                                  ActionChip(
-                                    label: Text(s),
-                                    onPressed: () => _send(s),
-                                    side: BorderSide(color: p.leaf),
-                                    backgroundColor: p.card,
-                                    labelStyle: TextStyle(color: p.leafDeep, fontWeight: FontWeight.w600),
-                                  ),
+                                  ActionChip(label: Text(s), onPressed: () => _send(s), side: BorderSide.none),
                               ],
                             ),
                         ],
@@ -331,16 +325,29 @@ class _DemoNote extends StatelessWidget {
   const _DemoNote();
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 14),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(12)),
-    child: Text(
-      context.t(
-        'Mode démonstration : l’IA n’est pas encore branchée, la recherche suit des règles simples.',
-        'Demo mode: the AI isn’t connected yet, search follows simple rules.',
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Container(
+              width: 7,
+              height: 7,
+              margin: const EdgeInsets.only(right: 8),
+              decoration: BoxDecoration(color: context.palette.mango, shape: BoxShape.circle),
+            ),
+          ),
+          TextSpan(
+            text: context.t(
+              'Mode démonstration\u00A0: l’IA n’est pas encore branchée, la recherche suit des règles simples.',
+              'Demo mode: the AI isn’t connected yet, search follows simple rules.',
+            ),
+          ),
+        ],
       ),
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.mangoInk),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.muted),
     ),
   );
 }
@@ -417,24 +424,18 @@ class _Welcome extends StatelessWidget {
         for (final (index, (icon, title, line, open)) in ways.indexed)
           Entrance(
             index: index + 1,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Material(
-                color: p.card,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: p.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  leading: Icon(icon, color: p.leaf, size: 28),
+            child: Column(
+              children: [
+                if (index > 0) const Divider(indent: 42),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                  leading: Icon(icon, color: p.leaf, size: context.iconSize(26)),
                   title: Text(title, style: theme.textTheme.titleMedium),
                   subtitle: Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
                   trailing: Icon(Icons.chevron_right, color: p.muted),
                   onTap: open,
                 ),
-              ),
+              ],
             ),
           ),
         SectionTitle(context.t('Ou écris ce que tu cherches', 'Or type what you’re after')),
@@ -443,13 +444,7 @@ class _Welcome extends StatelessWidget {
           runSpacing: 4,
           children: [
             for (final idea in ideas)
-              ActionChip(
-                label: Text(idea),
-                onPressed: () => onAsk(idea),
-                side: BorderSide(color: p.leaf),
-                backgroundColor: p.card,
-                labelStyle: TextStyle(color: p.leafDeep, fontWeight: FontWeight.w600),
-              ),
+              ActionChip(label: Text(idea), onPressed: () => onAsk(idea), side: BorderSide.none),
           ],
         ),
       ],

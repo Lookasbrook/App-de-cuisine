@@ -21,12 +21,7 @@ class ApplianceImage extends StatelessWidget {
     errorBuilder: (context, _, _) => SizedBox.square(
       dimension: size,
       child: Center(
-        child: IconBadge(
-          icon: Icons.blender_outlined,
-          background: context.palette.leafSoft,
-          foreground: context.palette.leaf,
-          size: size * 0.62,
-        ),
+        child: LeadIcon(icon: Icons.blender_outlined, color: context.palette.leaf),
       ),
     ),
   );
@@ -36,7 +31,16 @@ typedef ApplianceChoice = ({String id, String name});
 
 /// Appliances to pick by their look: a picture, its name, a check once chosen.
 class ApplianceGrid extends StatelessWidget {
-  const ApplianceGrid({super.key, required this.choices, required this.selected, required this.onToggle});
+  const ApplianceGrid({
+    super.key,
+    required this.choices,
+    required this.selected,
+    required this.onToggle,
+    this.fadeOthers = false,
+  });
+
+  /// In one's own kitchen: what is not there steps back. Not while choosing, where everything is on offer.
+  final bool fadeOthers;
 
   final List<ApplianceChoice> choices;
   final Set<String> selected;
@@ -60,6 +64,7 @@ class ApplianceGrid extends StatelessWidget {
               child: _ApplianceTile(
                 choice: choice,
                 selected: selected.contains(choice.id),
+                faded: fadeOthers && !selected.contains(choice.id),
                 imageSize: (width - 20).clamp(56, 120),
                 onToggle: (on) => onToggle(choice.id, on),
               ),
@@ -71,10 +76,17 @@ class ApplianceGrid extends StatelessWidget {
 }
 
 class _ApplianceTile extends StatelessWidget {
-  const _ApplianceTile({required this.choice, required this.selected, required this.imageSize, required this.onToggle});
+  const _ApplianceTile({
+    required this.choice,
+    required this.selected,
+    required this.faded,
+    required this.imageSize,
+    required this.onToggle,
+  });
 
   final ApplianceChoice choice;
   final bool selected;
+  final bool faded;
   final double imageSize;
   final ValueChanged<bool> onToggle;
 
@@ -90,9 +102,8 @@ class _ApplianceTile extends StatelessWidget {
         curve: Curves.easeOutCubic,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: selected ? p.leafSoft : p.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? p.leaf : p.line, width: selected ? 2 : 1.5),
+          color: faded ? p.card.withValues(alpha: 0) : p.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -116,7 +127,11 @@ class _ApplianceTile extends StatelessWidget {
                           scale: selected ? 1 : 0.92,
                           duration: duration,
                           curve: Curves.easeOutBack,
-                          child: ApplianceImage(choice.id, size: imageSize),
+                          child: AnimatedOpacity(
+                            opacity: faded ? 0.5 : 1,
+                            duration: duration,
+                            child: ApplianceImage(choice.id, size: imageSize),
+                          ),
                         ),
                         // Two lines reserved: tiles of a row stay the same height.
                         ConstrainedBox(
@@ -128,7 +143,7 @@ class _ApplianceTile extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(fontSize: 13, height: 1.2, color: selected ? p.leafDeep : p.ink),
+                                  ?.copyWith(fontSize: 13, height: 1.2, color: faded ? p.muted : p.ink),
                             ),
                           ),
                         ),

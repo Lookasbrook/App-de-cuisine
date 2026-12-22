@@ -28,10 +28,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(find.text('Garde-manger'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        find.textContaining('Garde-manger'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(tester.takeException(), isNull);
       // The zone label is drawn at least at the requested size, never shrunk to fit.
-      final label = tester.renderObject<RenderParagraph>(find.text('Garde-manger'));
+      final label = tester.renderObject<RenderParagraph>(find.textContaining('Garde-manger'));
       expect(label.textScaler.scale(14), greaterThanOrEqualTo(14 * scale - 0.01));
 
       await open(tester, '/recette/yassa-poulet');

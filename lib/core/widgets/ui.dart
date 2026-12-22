@@ -26,6 +26,33 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
+/// The link at the end of a section title, on the same margin as the content below it.
+class SectionLink extends StatelessWidget {
+  const SectionLink({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      padding: const EdgeInsets.only(left: 12),
+      minimumSize: const Size(48, 48),
+      alignment: AlignmentDirectional.centerEnd,
+    ),
+    onPressed: onPressed,
+    child: Text(label),
+  );
+}
+
+/// Under white words on a photo: only the bottom darkens, the dish keeps its own light.
+const photoShade = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  stops: [0.4, 0.75, 1],
+  colors: [Color(0x00000000), Color(0x99000000), Color(0xCC000000)],
+);
+
 /// Small piece of information next to a title: time, level, portions.
 class MetaPill extends StatelessWidget {
   const MetaPill({super.key, required this.icon, required this.label, this.tone = PillTone.neutral});
@@ -109,21 +136,18 @@ extension ZoneLook on Zone {
   Color inkOf(BuildContext context) => context.palette.zoneInks[index];
 }
 
-/// A rounded square holding an icon, tinted by its context.
-class IconBadge extends StatelessWidget {
-  const IconBadge({super.key, required this.icon, required this.background, required this.foreground, this.size = 44});
+/// An icon at the head of a row, in its own column so that texts line up. No tinted tile behind it (DESIGN.md).
+class LeadIcon extends StatelessWidget {
+  const LeadIcon({super.key, required this.icon, required this.color, this.width = 28});
 
   final IconData icon;
-  final Color background;
-  final Color foreground;
-  final double size;
+  final Color color;
+  final double width;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(size * 0.3)),
-    child: Icon(icon, color: foreground, size: size * 0.5),
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Icon(icon, color: color, size: context.iconSize(24)),
   );
 }
 
@@ -160,70 +184,30 @@ class ScaledIcons extends StatelessWidget {
 }
 
 /// A dish or cuisine picture: an app asset, an https image, or, when there is none or it fails to load,
-/// a drawn placeholder in the app's colors so a card never shows a broken image.
+/// a plain surface in the app's colours so a card never shows a broken image.
 class DishPhoto extends StatelessWidget {
-  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 16, this.icon, this.flag});
+  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 14, this.icon});
 
   final String? photo;
   final double aspectRatio;
   final double radius;
 
-  /// Shown on the placeholder; a plate by default.
+  /// Shown on the empty surface; cutlery by default.
   final IconData? icon;
-
-  /// The cuisine's flag, drawn on the placeholder when there is no photo yet.
-  final String? flag;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final flagText = flag;
-    final placeholder = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [p.leafSoft, p.mangoSoft],
-        ),
-      ),
+    final placeholder = ColoredBox(
+      color: p.sunken,
       child: LayoutBuilder(
-        builder: (context, box) {
-          final side = box.biggest.shortestSide;
-          final hasFlag = flagText != null && flagText.isNotEmpty && side >= 40;
-          if (!hasFlag) {
-            return Center(
-              child: Icon(
-                icon ?? Icons.restaurant,
-                size: (side * 0.42).clamp(18, 64),
-                color: p.leafDeep.withValues(alpha: 0.55),
-              ),
-            );
-          }
-          // An empty plate waiting for its dish, with the country in the middle.
-          final plate = (side * 0.62).clamp(28.0, 150.0);
-          return Center(
-            child: Container(
-              width: plate,
-              height: plate,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.card,
-                shape: BoxShape.circle,
-                boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 6))],
-              ),
-              child: Container(
-                width: plate * 0.68,
-                height: plate * 0.68,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: p.line, width: 1.5),
-                ),
-                child: Text(flagText, style: TextStyle(fontSize: plate * 0.3, height: 1)),
-              ),
-            ),
-          );
-        },
+        builder: (context, box) => Center(
+          child: Icon(
+            icon ?? Icons.restaurant,
+            size: (box.biggest.shortestSide * 0.3).clamp(18, 44),
+            color: p.leafDeep.withValues(alpha: 0.4),
+          ),
+        ),
       ),
     );
     final source = photo;

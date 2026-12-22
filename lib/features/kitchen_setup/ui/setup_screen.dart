@@ -328,13 +328,7 @@ class _Bubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 8,
         children: [
-          if (!mine)
-            IconBadge(
-              icon: Icons.restaurant,
-              background: context.palette.leafSoft,
-              foreground: context.palette.leaf,
-              size: 30,
-            ),
+          if (!mine) LeadIcon(icon: Icons.restaurant, color: context.palette.leaf),
           Flexible(child: bubble),
         ],
       ),

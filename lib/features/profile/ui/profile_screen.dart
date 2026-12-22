@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../usage/data/usage_repository.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
@@ -103,19 +102,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  Future<void> _setUsageStats(FoodProfile food, bool on) async {
-    await _save(food.copyWith(usageStats: on), 'mesure');
-    final session = ref.read(sessionProvider);
-    if (on || session is! SignedIn || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final lang = context.lang;
-    try {
-      // Saying no also erases what was counted before.
-      await ref.read(usageRepositoryProvider).forget(session.uid);
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
-    }
-  }
+  /// Turning it off also erases what was counted: see screenTimeProvider.
+  Future<void> _setUsageStats(FoodProfile food, bool on) => _save(food.copyWith(usageStats: on), 'mesure');
 
   Future<void> _setReminder(FoodProfile food, bool on) async {
     if (!on) return _save(food.copyWith(reminder: () => null), 'rappel');
@@ -186,7 +174,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final names = ref.watch(ingredientsByIdProvider).value ?? const {};
     final favourites = [
       for (final c in cuisines)
-        if (food.cuisines.contains(c.id)) '${c.drapeau} ${c.nomIn(lang)}',
+        if (food.cuisines.contains(c.id)) c.nomIn(lang),
     ];
     return Scaffold(
       appBar: AppBar(titleSpacing: 16, title: Text(context.t('Profil', 'Profile'))),
@@ -206,13 +194,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       radius: 24,
                       backgroundColor: p.mangoSoft,
                       foregroundColor: p.mangoInk,
-                      child: Text(
-                        profile.nom.isEmpty ? '🙂' : profile.nom.characters.first.toUpperCase(),
-                        style: theme.textTheme.titleLarge?.copyWith(color: p.mangoInk),
-                      ),
+                      child: profile.nom.isEmpty
+                          ? const Icon(Icons.person_outline)
+                          : Text(
+                              profile.nom.characters.first.toUpperCase(),
+                              style: theme.textTheme.titleLarge?.copyWith(color: p.mangoInk),
+                            ),
                     ),
                     title: Text(
-                      profile.nom.isEmpty ? context.t('Ajouter mon prénom', 'Add my first name') : profile.nom,
+                      profile.nom.isEmpty
+                          ? context.t('Ajouter mon prénom', 'Add my first name')
+                          : capitalize(profile.nom),
                       style: theme.textTheme.titleMedium,
                     ),
                     subtitle: Text(food.level?.labelIn(lang) ?? context.t('Cuisine à la maison', 'Home cook')),
@@ -224,7 +216,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _Group(
                   children: [
                     _Row(
-                      icon: Icons.health_and_safety_outlined,
                       title: context.t('Allergies', 'Allergies'),
                       value: food.allergies.isEmpty
                           ? context.t('Aucune', 'None')
@@ -243,7 +234,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     _Row(
-                      icon: food.diet.icon,
                       title: context.t('Alimentation', 'Diet'),
                       value: food.diet.labelIn(lang),
                       onTap: () => _edit<Diet>(
@@ -255,7 +245,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     _Row(
-                      icon: Icons.block,
                       title: context.t('Je n’en mange pas', 'I don’t eat'),
                       value: food.excluded.isEmpty
                           ? context.t('Rien à écarter', 'Nothing to leave out')
@@ -276,7 +265,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     _Row(
-                      icon: Icons.fitness_center,
                       title: context.t('Objectif', 'Goal'),
                       value: food.goal.labelIn(lang),
                       highlight: food.goal != Goal.balanced,
@@ -293,7 +281,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     _Row(
-                      icon: Icons.favorite_outline,
                       title: context.t('Cuisines préférées', 'Favourite cuisines'),
                       value: favourites.isEmpty ? context.t('Toutes', 'All of them') : favourites.join(', '),
                       onTap: () => _edit<Set<String>>(
@@ -306,7 +293,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     _Row(
-                      icon: Icons.group_outlined,
                       title: context.t('Je cuisine pour', 'I cook for'),
                       value: food.household == 1
                           ? context.t('Moi seul·e', 'Just me')
@@ -330,12 +316,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _Group(
                   children: [
                     SwitchListTile(
-                      secondary: IconBadge(
-                        icon: Icons.notifications_active_outlined,
-                        background: p.leafSoft,
-                        foreground: p.leaf,
-                        size: 40,
-                      ),
                       title: Text(context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?')),
                       subtitle: Text(
                         food.reminder == null
@@ -352,12 +332,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onChanged: (on) => _setReminder(food, on),
                     ),
                     SwitchListTile(
-                      secondary: IconBadge(
-                        icon: Icons.event_busy_outlined,
-                        background: p.mangoSoft,
-                        foreground: p.mangoInk,
-                        size: 40,
-                      ),
                       title: Text(context.t('Alertes de péremption', 'Expiry alerts')),
                       subtitle: Text(
                         context.t(
@@ -373,26 +347,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 SectionTitle(context.t('Réglages', 'Settings')),
                 _Group(
                   children: [
+                    _Row(title: context.t('Langue', 'Language'), value: lang.name, onTap: _chooseLanguage),
                     _Row(
-                      icon: Icons.translate,
-                      title: context.t('Langue', 'Language'),
-                      value: lang.name,
-                      onTap: _chooseLanguage,
-                    ),
-                    _Row(
-                      icon: Icons.replay,
                       title: context.t('Refaire les questions d’accueil', 'Redo the welcome questions'),
                       value: context.t('Allergies, goûts, objectif, rappels', 'Allergies, tastes, goal, reminders'),
                       onTap: () => context.push('/bienvenue?refaire=1'),
                     ),
                     _Row(
-                      icon: Icons.play_circle_outline,
                       title: context.t('Revoir la présentation', 'Watch the intro again'),
                       value: context.t('Comment ça marche', 'How it works'),
                       onTap: () => context.push('/decouvrir?revoir=1'),
                     ),
                     _Row(
-                      icon: Icons.photo_library_outlined,
                       title: context.t('Crédits des photos', 'Photo credits'),
                       value: context.t('Les photographes de nos plats', 'The people who shot our dishes'),
                       onTap: () => context.push('/credits'),
@@ -419,28 +385,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _Group(
                   children: [
                     _Row(
-                      icon: Icons.public,
                       title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
                       value: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
                       onTap: () => context.push('/contribuer'),
                     ),
                     if (profile.roles.canOpenRessource)
                       _Row(
-                        icon: Icons.menu_book_outlined,
                         title: context.t('Mes recettes à valider', 'My recipes to review'),
                         value: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
                         onTap: () => context.push('/ressource'),
                       ),
                     if (profile.roles.admin)
                       _Row(
-                        icon: Icons.timer_outlined,
                         title: context.t('Temps par section', 'Time per section'),
                         value: context.t('Où les gens passent leur temps', 'Where people spend their time'),
                         onTap: () => context.push('/admin/temps'),
                       ),
                     if (profile.roles.admin)
                       _Row(
-                        icon: Icons.admin_panel_settings_outlined,
                         title: context.t('Tableau de bord', 'Dashboard'),
                         value: context.t('Candidatures en attente', 'Pending applications'),
                         onTap: () => context.push('/admin'),
@@ -451,17 +413,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _Group(
                   children: [
                     ListTile(
-                      leading: IconBadge(icon: Icons.logout, background: p.leafSoft, foreground: p.leaf, size: 40),
                       title: Text(context.t('Me déconnecter', 'Sign out')),
                       onTap: () => confirmSignOut(context, ref),
                     ),
                     ListTile(
-                      leading: IconBadge(
-                        icon: Icons.delete_outline,
-                        background: p.chiliSoft,
-                        foreground: p.chili,
-                        size: 40,
-                      ),
                       title: Text(
                         context.t('Supprimer mon compte', 'Delete my account'),
                         style: TextStyle(color: p.chili),
@@ -596,22 +551,15 @@ class _Group extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: [
-        for (final (index, child) in children.indexed) ...[if (index > 0) const Divider(indent: 72), child],
+        for (final (index, child) in children.indexed) ...[if (index > 0) const Divider(indent: 16), child],
       ],
     ),
   );
 }
 
 class _Row extends StatelessWidget {
-  const _Row({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.highlight = false,
-  });
+  const _Row({required this.title, required this.value, required this.onTap, this.highlight = false});
 
-  final IconData icon;
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -620,17 +568,23 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final theme = Theme.of(context);
+    // A short answer sits at the end of the line, a sentence goes under the title.
+    final short = value.length <= 18 && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    final style = theme.textTheme.bodyMedium?.copyWith(color: highlight ? p.mangoInk : p.muted);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: IconBadge(
-        icon: icon,
-        background: highlight ? p.mangoSoft : p.leafSoft,
-        foreground: highlight ? p.mangoInk : p.leaf,
-        size: 40,
-      ),
+      minTileHeight: 60,
+      contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
       title: Text(title),
-      subtitle: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: Icon(Icons.chevron_right, color: p.muted),
+      subtitle: short ? null : Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (short) Text(value, style: style),
+          Icon(Icons.chevron_right, color: p.muted, size: context.iconSize(20)),
+        ],
+      ),
       onTap: onTap,
     );
   }

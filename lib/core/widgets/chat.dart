@@ -50,7 +50,7 @@ class ChatBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 8,
         children: [
-          if (!mine) IconBadge(icon: avatarIcon, background: p.leafSoft, foreground: p.leaf, size: 32),
+          if (!mine) LeadIcon(icon: avatarIcon, color: p.leaf),
           Flexible(child: bubble),
         ],
       ),

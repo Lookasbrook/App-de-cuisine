@@ -52,12 +52,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.textContaining('Ta cuisine est vide'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.textContaining('Ta cuisine est vide'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Installer ma cuisine'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Installer ma cuisine'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Trouver un plat'), -300, scrollable: find.byType(Scrollable).first);
 
     await tapText(tester, 'Trouver un plat');
@@ -78,7 +74,7 @@ void main() {
     expect(find.text('Il te faudrait : plaque de cuisson'), findsOneWidget);
 
     await tapText(tester, 'Crêpes');
-    expect(find.text('Fiche de démonstration : une cuisinière doit encore la valider.'), findsOneWidget);
+    expect(find.text('Fiche de démonstration\u00A0: une cuisinière doit encore la valider.'), findsOneWidget);
     expect(find.text('Tu l’as'), findsOneWidget);
     await tapText(tester, 'Commencer à cuisiner');
     for (var i = 0; i < 4; i++) {
@@ -195,13 +191,25 @@ void main() {
       ),
     );
     await open(tester, '/recette/yassa-poulet');
-    expect(find.text('Tu as : lime (même résultat)'), findsOneWidget);
+    final swap = find.textContaining('tu as lime');
+    await tester.ensureVisible(swap);
+    await tester.pumpAndSettle();
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    expect(find.text('Même résultat'), findsOneWidget);
+    expect(find.text('tu l’as'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
     expect(find.text('Supermarché'), findsOneWidget);
+    final fewer = find.byTooltip('Moins de portions');
+    await tester.scrollUntilVisible(fewer, -200, scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 200));
+    await tester.pumpAndSettle();
     for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byTooltip('Moins de portions'));
+      await tester.tap(fewer);
       await tester.pumpAndSettle();
     }
-    expect(find.text('1 portion'), findsOneWidget);
+    expect(find.text('Pour 1 personne'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('1 ¼'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('1 ¼'), findsOneWidget);
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove)).onPressed, isNull);

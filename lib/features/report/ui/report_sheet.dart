@@ -20,7 +20,8 @@ class ReportButton extends StatelessWidget {
   final int? etape;
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: context.palette.muted),
     onPressed: () async {
       final sent = await showModalBottomSheet<bool>(
         context: context,
@@ -32,8 +33,7 @@ class ReportButton extends StatelessWidget {
         showMessage(context, context.t('Merci. La cuisinière va regarder.', 'Thank you. The cook will take a look.'));
       }
     },
-    icon: const Icon(Icons.flag_outlined),
-    label: Text(context.t('Signaler une erreur', 'Report a mistake')),
+    child: Text(context.t('Signaler une erreur', 'Report a mistake')),
   );
 }
 
@@ -87,12 +87,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         Row(
           spacing: 12,
           children: [
-            IconBadge(
-              icon: Icons.flag_outlined,
-              background: context.palette.mangoSoft,
-              foreground: context.palette.mangoInk,
-              size: 44,
-            ),
+            LeadIcon(icon: Icons.flag_outlined, color: context.palette.mangoInk),
             Expanded(
               child: Text(
                 widget.etape == null

@@ -49,7 +49,7 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
     final recipe = _recipe ??= value.value;
     return Scaffold(
       appBar: AppBar(
-        title: Text(recipe?.titre ?? ''),
+        title: Text(typeset(recipe?.titre ?? '')),
         actions: [
           // Checking a quantity must not mean leaving: going back would drop the running timers.
           if (recipe != null && recipe.ingredients.isNotEmpty)
@@ -294,10 +294,10 @@ class _CookingState extends ConsumerState<_Cooking> {
                       style: theme.textTheme.labelLarge?.copyWith(color: context.palette.leaf),
                     ),
                     Text(
-                      step.texte,
+                      typeset(step.texte),
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontSize: 26,
-                        height: 1.4,
+                        height: 1.3,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -317,44 +317,44 @@ class _CookingState extends ConsumerState<_Cooking> {
                           ),
                         ),
                       ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if (ref.watch(agentEnabledProvider))
-                          FilledButton.tonalIcon(
-                            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                            onPressed: () {
-                              _speaker.stop();
-                              showAskAgent(
-                                context,
-                                recipe: widget.recipe,
-                                step: _index,
-                                onGoToStep: _go,
-                                servings: widget.servings,
-                                history: _asked,
-                              );
-                            },
-                            icon: const Icon(Icons.forum_outlined),
-                            label: Text(context.t('Une question ?', 'A question?')),
-                          ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                          onPressed: _toggleReadAloud,
-                          icon: Icon(_readAloud ? Icons.volume_off_outlined : Icons.volume_up_outlined),
-                          label: Text(
-                            _readAloud
-                                ? context.t('Arrêter la lecture', 'Stop reading')
-                                : context.t('Lire à voix haute', 'Read aloud'),
-                          ),
-                        ),
-                      ],
-                    ),
                     ReportButton(recipe: widget.recipe, etape: _index),
                   ],
                 ),
               ),
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: _QuietButton(
+                  onPressed: _toggleReadAloud,
+                  icon: _readAloud ? Icons.volume_off_outlined : Icons.volume_up_outlined,
+                  label: _readAloud ? context.t('Arrêter', 'Stop') : context.t('Lire', 'Read aloud'),
+                ),
+              ),
+              if (ref.watch(agentEnabledProvider))
+                Expanded(
+                  child: _QuietButton(
+                    onPressed: () {
+                      _speaker.stop();
+                      showAskAgent(
+                        context,
+                        recipe: widget.recipe,
+                        step: _index,
+                        onGoToStep: _go,
+                        servings: widget.servings,
+                        history: _asked,
+                      );
+                    },
+                    icon: Icons.forum_outlined,
+                    label: context.t('Question', 'Question'),
+                  ),
+                ),
+            ],
           ),
         ),
         BottomAction(
@@ -431,6 +431,28 @@ class _CookingState extends ConsumerState<_Cooking> {
   }
 }
 
+/// Useful at any step, never louder than « next step ».
+class _QuietButton extends StatelessWidget {
+  const _QuietButton({required this.onPressed, required this.icon, required this.label});
+
+  final VoidCallback onPressed;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    style: TextButton.styleFrom(
+      minimumSize: const Size(0, 48),
+      backgroundColor: context.palette.sunken,
+      foregroundColor: context.palette.ink,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    onPressed: onPressed,
+    icon: Icon(icon, size: context.iconSize(20)),
+    label: Text(label),
+  );
+}
+
 String formatCountdown(Duration left) {
   // Rounded up: "0:00" only shows when the time is really over.
   final total = (left.inMilliseconds / 1000).ceil();
@@ -481,20 +503,11 @@ class _FinishedState extends ConsumerState<_Finished> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             children: [
-              Center(
-                child: IconBadge(
-                  icon: Icons.restaurant,
-                  background: context.palette.mangoSoft,
-                  foreground: context.palette.mangoInk,
-                  size: 72,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.t('Bon appétit !', 'Enjoy your meal!'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium,
-              ),
+              if (widget.recipe.photo case final photo?) ...[
+                DishPhoto(photo: photo, aspectRatio: 4 / 3, radius: 12),
+                const SizedBox(height: 20),
+              ],
+              Text(context.t('Bon appétit !', 'Enjoy your meal!'), style: theme.textTheme.headlineMedium),
               if (items.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -502,7 +515,6 @@ class _FinishedState extends ConsumerState<_Finished> {
                     'Coche ce que tu as fini : je le retire de ta cuisine.',
                     'Check what you used up: it leaves your kitchen.',
                   ),
-                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                 ),
                 const SizedBox(height: 20),

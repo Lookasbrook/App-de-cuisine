@@ -10,7 +10,6 @@ import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/living_photo.dart';
-import '../../../core/widgets/ui.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/ui/ingredient_image.dart';
@@ -46,7 +45,7 @@ class RiboDishes extends ConsumerWidget {
             return SizedBox(
               width: 230 * scale,
               child: Material(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
                 clipBehavior: Clip.antiAlias,
                 color: context.palette.sunken,
                 child: Stack(
@@ -56,7 +55,6 @@ class RiboDishes extends ConsumerWidget {
                       photo: dish.photo,
                       aspectRatio: 230 / 200,
                       steam: ref.watch(servedHotProvider(dish.recetteId)),
-                      flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
                       shade: true,
                       delay: Duration(milliseconds: 200 * index),
                     ),
@@ -75,7 +73,7 @@ class RiboDishes extends ConsumerWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('il manque $missing', '$missing missing')}',
+                            '${formatMinutes(dish.temps)} · ${missing == 0 ? context.t('tu as tout', 'you have it all') : context.t('$missing à acheter', '$missing to buy')}',
                             style: theme.textTheme.labelMedium?.copyWith(color: const Color(0xE6FFFFFF)),
                           ),
                         ],
@@ -226,70 +224,58 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
     final names = ref.watch(ingredientsByIdProvider).value ?? const {};
     String name(String id) =>
         action.kind == RiboActionKind.allergy ? Allergen.fromId(id)?.labelIn(lang) ?? '' : names[id]?.nomIn(lang) ?? '';
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Row(
-              spacing: 12,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          if (action.kind.hasIds)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                IconBadge(icon: icon, background: p.leafSoft, foreground: p.leaf, size: 38),
-                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+                for (final id in action.ids)
+                  // A name not loaded yet is never shown as a technical id.
+                  if (name(id).isNotEmpty)
+                    FilterChip(
+                      avatar: action.kind == RiboActionKind.allergy || !ref.watch(ingredientImagesProvider).contains(id)
+                          ? null
+                          : IngredientImage(id, size: 26),
+                      label: Text(name(id)),
+                      selected: _kept.contains(id),
+                      showCheckmark: false,
+                      selectedColor: p.leafSoft,
+                      side: BorderSide.none,
+                      onSelected: _done || _busy ? null : (on) => setState(() => on ? _kept.add(id) : _kept.remove(id)),
+                    ),
               ],
             ),
-            if (action.kind.hasIds)
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final id in action.ids)
-                    // A name not loaded yet is never shown as a technical id.
-                    if (name(id).isNotEmpty)
-                      FilterChip(
-                        avatar:
-                            action.kind == RiboActionKind.allergy || !ref.watch(ingredientImagesProvider).contains(id)
-                            ? null
-                            : IngredientImage(id, size: 26),
-                        label: Text(name(id)),
-                        selected: _kept.contains(id),
-                        showCheckmark: false,
-                        selectedColor: p.leafSoft,
-                        side: BorderSide(color: _kept.contains(id) ? p.leaf : p.line),
-                        onSelected: _done || _busy
-                            ? null
-                            : (on) => setState(() => on ? _kept.add(id) : _kept.remove(id)),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            child: _done
+                ? Row(
+                    key: const ValueKey('done'),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Icon(Icons.check_circle, color: p.leaf),
+                      Flexible(
+                        child: Text(done, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: p.leafDeep)),
                       ),
-                ],
-              ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              child: _done
-                  ? Row(
-                      key: const ValueKey('done'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Icon(Icons.check_circle, color: p.leaf),
-                        Flexible(
-                          child: Text(done, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: p.leafDeep)),
-                        ),
-                      ],
-                    )
-                  : SizedBox(
-                      key: const ValueKey('ask'),
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _busy || (action.kind.hasIds && _kept.isEmpty) ? null : _confirm,
-                        child: Text(button),
-                      ),
+                    ],
+                  )
+                : SizedBox(
+                    key: const ValueKey('ask'),
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _busy || (action.kind.hasIds && _kept.isEmpty) ? null : _confirm,
+                      child: Text(button),
                     ),
-            ),
-          ],
-        ),
+                  ),
+          ),
+        ],
       ),
     );
   }

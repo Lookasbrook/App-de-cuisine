@@ -89,7 +89,7 @@ class PictureTile extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             clipBehavior: Clip.antiAlias,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -216,8 +216,8 @@ class AnswerCard extends StatelessWidget {
           duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 180),
           decoration: BoxDecoration(
             color: selected ? p.leafSoft : p.card,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? p.leaf : p.line, width: selected ? 2 : 1.5),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: selected ? p.leaf : p.card, width: 2),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -233,11 +233,7 @@ class AnswerCard extends StatelessWidget {
                 child: Row(
                   spacing: 14,
                   children: [
-                    IconBadge(
-                      icon: icon,
-                      background: selected ? p.leaf : p.sunken,
-                      foreground: selected ? p.onLeaf : p.leaf,
-                    ),
+                    LeadIcon(icon: icon, color: p.leaf),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +276,7 @@ class CuisinePicker extends StatelessWidget {
   }
 }
 
-/// A country by its dish, not by its flag alone.
+/// A country by its dish.
 class _CountryTile extends StatelessWidget {
   const _CountryTile({required this.cuisine, required this.selected, required this.onTap});
 
@@ -300,40 +296,23 @@ class _CountryTile extends StatelessWidget {
           duration: duration,
           height: 118,
           padding: EdgeInsets.all(selected ? 4 : 0),
-          decoration: BoxDecoration(color: selected ? p.leaf : p.line, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: selected ? p.leaf : p.line, borderRadius: BorderRadius.circular(14)),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(selected ? 16 : 20),
+            borderRadius: BorderRadius.circular(selected ? 10 : 14),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                DishPhoto(photo: cuisine.photo, flag: cuisine.drapeau, aspectRatio: 3 / 2, radius: 0),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.3, 1],
-                      colors: [Color(0x00000000), Color(0xC7000000)],
-                    ),
-                  ),
-                ),
+                DishPhoto(photo: cuisine.photo, aspectRatio: 3 / 2, radius: 0),
+                const DecoratedBox(decoration: BoxDecoration(gradient: photoShade)),
                 PositionedDirectional(
                   start: 12,
                   end: 8,
                   bottom: 10,
-                  child: Row(
-                    spacing: 7,
-                    children: [
-                      ExcludeSemantics(child: Text(cuisine.drapeau, style: const TextStyle(fontSize: 18))),
-                      Expanded(
-                        child: Text(
-                          cuisine.nomIn(context.lang),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.1),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    cuisine.nomIn(context.lang),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.1),
                   ),
                 ),
                 PositionedDirectional(
@@ -438,8 +417,9 @@ class ChoiceRow<T> extends StatelessWidget {
   );
 }
 
-String formatTime(BuildContext context, TimeOfDay time) =>
-    MaterialLocalizations.of(context).formatTimeOfDay(time, alwaysUse24HourFormat: context.lang == Lang.fr);
+String formatTime(BuildContext context, TimeOfDay time) => context.lang == Lang.fr && time.minute == 0
+    ? '${time.hour}\u00A0h'
+    : MaterialLocalizations.of(context).formatTimeOfDay(time, alwaysUse24HourFormat: context.lang == Lang.fr);
 
 /// Lunch, late afternoon, evening, or a time picked on the clock; null means no reminder.
 class ReminderPicker extends StatelessWidget {

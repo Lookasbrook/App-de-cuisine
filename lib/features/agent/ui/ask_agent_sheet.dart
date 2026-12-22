@@ -238,7 +238,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                   Row(
                     spacing: 12,
                     children: [
-                      IconBadge(icon: Icons.auto_awesome, background: p.leafSoft, foreground: p.leafDeep, size: 40),
+                      LeadIcon(icon: Icons.auto_awesome, color: p.leafDeep),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,7 +383,7 @@ class _StarterCard extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              IconBadge(icon: icon, background: p.sunken, foreground: p.leaf, size: 36),
+              LeadIcon(icon: icon, color: p.leaf),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

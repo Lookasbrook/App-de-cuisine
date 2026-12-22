@@ -68,43 +68,39 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     );
   }
 
-  Widget _zoneChip(SceneZone z) {
-    final ink = z.zone.inkOf(context);
-    return Material(
-      color: z.zone.tintOf(context),
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openZone(z.zone),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 6,
-              children: [
-                Icon(z.zone.icon, size: context.iconSize(18), color: ink),
-                Text(
-                  '${z.zone.labelIn(context.lang)} ${z.count}',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
-                ),
-                if (z.urgent > 0)
-                  Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: z.expired > 0 ? context.palette.chili : context.palette.mango,
-                    ),
+  Widget _zoneChip(SceneZone z) => Material(
+    color: context.palette.card,
+    borderRadius: BorderRadius.circular(10),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => _openZone(z.zone),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Text(
+                z.count == 0 ? z.zone.labelIn(context.lang) : '${z.zone.labelIn(context.lang)} ${z.count}',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              if (z.urgent > 0)
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: z.expired > 0 ? context.palette.chili : context.palette.mango,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _sceneCard(Kitchen kitchen) {
     final today = ref.read(clockProvider)();
@@ -150,8 +146,8 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
           const SizedBox(height: 10),
           Text(
             context.t(
-              'Glisse pour tourner la pièce. Touche un meuble pour l’ouvrir.',
-              'Swipe to turn the room. Tap a cupboard to open it.',
+              'Glisse pour tourner, touche un meuble pour l’ouvrir.',
+              'Swipe to turn, tap a cupboard to open it.',
             ),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
@@ -194,10 +190,9 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                   spacing: 10,
                   children: [
                     Expanded(
-                      child: FilledButton.icon(
+                      child: FilledButton(
                         onPressed: () => context.push('/ingredients'),
-                        icon: const Icon(Icons.checklist),
-                        label: Text(context.t('Cocher ce que j’ai', 'Check what I have')),
+                        child: Text(context.t('Cocher ce que j’ai', 'Check what I have')),
                       ),
                     ),
                     if (ref.watch(photoEnabledProvider))
@@ -224,19 +219,11 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       selectedBackgroundColor: context.palette.leafSoft,
                       selectedForegroundColor: context.palette.leafDeep,
                       foregroundColor: context.palette.muted,
-                      minimumSize: const Size(0, 48),
+                      minimumSize: const Size(0, 40),
                     ),
                     segments: [
-                      ButtonSegment(
-                        value: true,
-                        icon: const Icon(Icons.view_in_ar_outlined),
-                        label: Text(context.t('Vue 3D', '3D view')),
-                      ),
-                      ButtonSegment(
-                        value: false,
-                        icon: const Icon(Icons.view_list_outlined),
-                        label: Text(context.t('Liste', 'List')),
-                      ),
+                      ButtonSegment(value: true, label: Text(context.t('Vue 3D', '3D view'))),
+                      ButtonSegment(value: false, label: Text(context.t('Liste', 'List'))),
                     ],
                     selected: {_scene},
                     showSelectedIcon: false,
@@ -252,10 +239,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
+                  child: TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     onPressed: () => context.push('/installation'),
-                    icon: const Icon(Icons.chat_bubble_outline),
-                    label: Text(
+                    child: Text(
                       kitchen.config == null
                           ? context.t('Installer avec l’assistant', 'Set up with the assistant')
                           : context.t('Refaire l’installation', 'Redo the setup'),
@@ -296,12 +283,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               child: Row(
                 spacing: 12,
                 children: [
-                  IconBadge(
-                    icon: zone.icon,
-                    background: zone.tintOf(context),
-                    foreground: zone.inkOf(context),
-                    size: 40,
-                  ),
+                  LeadIcon(icon: zone.icon, color: zone.inkOf(context)),
                   Expanded(
                     child: Semantics(
                       header: true,
@@ -323,7 +305,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
             if (items.isEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(68, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(56, 0, 16, 16),
                 child: Text(
                   context.t('Rien ici.', 'Nothing here.'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
@@ -428,6 +410,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
           for (final a in [...catalogue, ...config.appareilsPerso]) (id: a.id, name: a.nomIn(context.lang)),
         ],
         selected: config.equipement.toSet(),
+        fadeOthers: config.equipement.isNotEmpty,
         onToggle: (id, on) {
           ref.read(analyticsProvider).log('equipement_modifie');
           final owned = [...config.equipement.where((e) => e != id), if (on) id];

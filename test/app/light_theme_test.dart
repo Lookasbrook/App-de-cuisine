@@ -21,7 +21,7 @@ void main() {
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.light);
     expect(Theme.of(context).scaffoldBackgroundColor, Palette.light.ground);
-    expect(Palette.light.ground, const Color(0xFFF7F8F6));
+    expect(Palette.light.ground, const Color(0xFFF4F5F2));
   });
 
   for (final photo in [null, 'assets/photos/absente.jpg', 'ftp://exemple/plat.jpg']) {

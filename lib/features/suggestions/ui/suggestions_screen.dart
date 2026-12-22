@@ -219,7 +219,6 @@ class _DishCard extends ConsumerWidget {
                       aspectRatio: best ? 4 / 3 : 16 / 9,
                       radius: 0,
                       steam: ref.watch(servedHotProvider(dish.recetteId)),
-                      flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
                     ),
                   ),
                   if (best)
@@ -250,18 +249,14 @@ class _DishCard extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        MetaPill(icon: Icons.schedule, label: formatMinutes(dish.temps)),
-                        MetaPill(icon: Icons.signal_cellular_alt, label: dish.niveau.labelIn(context.lang)),
+                    Text(
+                      [
+                        formatMinutes(dish.temps),
+                        dish.niveau.labelIn(context.lang),
                         if (muscle && dish.proteines > 0)
-                          MetaPill(
-                            icon: Icons.fitness_center,
-                            label: context.t('≈ ${dish.proteines} g de protéines', '≈ ${dish.proteines} g protein'),
-                          ),
-                      ],
+                          context.t('≈ ${dish.proteines} g de protéines', '≈ ${dish.proteines} g protein'),
+                      ].join('  ·  '),
+                      style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                     ),
                     const SizedBox(height: 14),
                     _Line(

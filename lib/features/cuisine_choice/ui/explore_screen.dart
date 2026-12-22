@@ -61,14 +61,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           children: [
                             Text(
                               context.t('Le monde dans ta cuisine', 'The world in your kitchen'),
-                              style: theme.textTheme.headlineSmall,
+                              style: theme.textTheme.headlineMedium,
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              context.t(
-                                '${cuisines.length} cuisines, des plats validés par celles et ceux qui les cuisinent.',
-                                '${cuisines.length} cuisines, dishes checked by the people who cook them.',
-                              ),
+                              context.t('Choisis un pays pour voir ses plats.', 'Pick a country to see its dishes.'),
                               style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted),
                             ),
                             const _Favourites(),
@@ -88,7 +85,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           ),
                         ),
                       )
-                    else
+                    else ...[
+                      // One to look at first, then the others side by side.
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        sliver: SliverToBoxAdapter(
+                          child: AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: _CuisineCard(
+                              cuisine: cuisines.first,
+                              favourite: favouriteCuisines.contains(cuisines.first.id),
+                            ),
+                          ),
+                        ),
+                      ),
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                         sliver: SliverGrid.builder(
@@ -98,13 +108,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                             crossAxisSpacing: 12,
                             mainAxisExtent: 168 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
                           ),
-                          itemCount: cuisines.length,
+                          itemCount: cuisines.length - 1,
                           itemBuilder: (context, index) => _CuisineCard(
-                            cuisine: cuisines[index],
-                            favourite: favouriteCuisines.contains(cuisines[index].id),
+                            cuisine: cuisines[index + 1],
+                            favourite: favouriteCuisines.contains(cuisines[index + 1].id),
                           ),
                         ),
                       ),
+                    ],
                   ],
                 );
               },
@@ -124,13 +135,9 @@ class _CuisineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dishes = cuisine.specialites.length;
     return CuisinePhotoCard(
       cuisine: cuisine,
       favourite: favourite,
-      caption: dishes == 0
-          ? context.t('Voir les plats', 'See dishes')
-          : context.t('$dishes spécialités', '$dishes specialities'),
       onTap: () {
         ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': cuisine.id, 'depuis': 'explorer'});
         context.push('/cuisine/${cuisine.id}');
@@ -173,7 +180,6 @@ class _FavouriteCard extends ConsumerWidget {
     final Recipe? recipe = ref.watch(recipeProvider(recipeId)).value;
     // A recipe taken back to draft disappears from favourites instead of showing a broken card.
     if (recipe == null) return const SizedBox.shrink();
-    final flag = ref.watch(cuisinesProvider).value?.where((c) => c.id == recipe.cuisineId).firstOrNull?.drapeau;
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: SizedBox(
@@ -186,7 +192,7 @@ class _FavouriteCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DishPhoto(photo: recipe.photo, aspectRatio: 16 / 10, radius: 0, flag: flag),
+                DishPhoto(photo: recipe.photo, aspectRatio: 16 / 10, radius: 0),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                   child: Text(

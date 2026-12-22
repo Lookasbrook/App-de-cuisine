@@ -116,12 +116,6 @@ class _FormState extends ConsumerState<_Form> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 12,
                     children: [
-                      IconBadge(
-                        icon: Icons.public,
-                        background: context.palette.mango,
-                        foreground: context.palette.onMango,
-                        size: 48,
-                      ),
                       Text(
                         context.t('Partage la cuisine de ton pays', 'Share your country’s cuisine'),
                         style: theme.textTheme.headlineSmall,

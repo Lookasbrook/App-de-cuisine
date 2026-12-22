@@ -32,11 +32,6 @@ final cuisinesProvider = StreamProvider<List<Cuisine>>((ref) {
       .map((all) => [...all]..sort((a, b) => rank(a) == rank(b) ? a.nom.compareTo(b.nom) : rank(a) - rank(b)));
 });
 
-/// A cuisine's flag, drawn on dishes that have no photo yet.
-final cuisineFlagProvider = Provider.family<String?, String>(
-  (ref, id) => ref.watch(cuisinesProvider).value?.where((c) => c.id == id).firstOrNull?.drapeau,
-);
-
 /// Whether a recipe's dish is served hot, from its cuisine's list of specialities.
 final servedHotProvider = Provider.family<bool, String>(
   (ref, recipeId) => (ref.watch(cuisinesProvider).value ?? const []).any(

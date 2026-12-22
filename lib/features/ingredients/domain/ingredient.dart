@@ -76,7 +76,7 @@ class Ingredient {
   final String? nomEn;
   final List<String> synonymes;
 
-  String nomIn(Lang lang) => lang == Lang.en ? (nomEn ?? nom) : nom;
+  String nomIn(Lang lang) => typeset(lang == Lang.en ? (nomEn ?? nom) : nom);
   final Aisle rayon;
   final Zone zone;
   final List<Substitute> substituts;

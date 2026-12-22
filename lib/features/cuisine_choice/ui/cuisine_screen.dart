@@ -87,12 +87,18 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
         ),
       );
     }
-    final dishes = dishesOf(cuisine, recipes.value!);
-    final ready = dishes.where((d) => d.recipe != null).length;
+    final found = dishesOf(cuisine, recipes.value!);
+    final dishes = [
+      ...found.where((d) => d.recipe != null),
+      ...found.where((d) => d.recipe == null && d.dish.photo != null),
+      ...found.where((d) => d.recipe == null && d.dish.photo == null),
+    ];
+    final ready = found.where((d) => d.recipe != null).length;
+    final pictured = found.where((d) => d.recipe != null || d.dish.photo != null).length;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          _Header(cuisine: cuisine, photo: cuisine.photo ?? dishes.firstOrNull?.dish.photo),
+          _Header(cuisine: cuisine, photo: _headerPhoto(cuisine, dishes)),
           SliverToBoxAdapter(
             child: _Centered(
               child: Padding(
@@ -102,13 +108,12 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
                   spacing: 14,
                   children: [
                     if (ready > 0)
-                      FilledButton.icon(
+                      FilledButton(
                         onPressed: () {
                           ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': cuisine.id, 'depuis': 'pays'});
                           context.push('/plats?cuisine=${cuisine.id}');
                         },
-                        icon: const Icon(Icons.auto_awesome),
-                        label: Text(context.t('Avec ce que j’ai chez moi', 'With what I have at home')),
+                        child: Text(context.t('Avec ce que j’ai chez moi', 'With what I have at home')),
                       ),
                     Text(
                       _summary(context, ready, dishes.length - ready),
@@ -137,7 +142,9 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
             ],
             if (ready < dishes.length) ...[
               if (ready > 0) _heading(context.t('Bientôt à table', 'Coming to the table')),
-              _grid(cuisine, dishes, ready, dishes.length),
+              // A dish with its photo is worth a card; without one, its name says more than an empty square.
+              if (pictured > ready) _grid(cuisine, dishes, ready, pictured),
+              if (pictured < dishes.length) _names(cuisine, dishes.sublist(pictured), pictured),
             ],
           ],
           SliverPadding(padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom)),
@@ -145,6 +152,35 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
       ),
     );
   }
+
+  /// Not the dish shown right below it, when there is another one to show.
+  String? _headerPhoto(Cuisine cuisine, List<CuisineDish> dishes) {
+    String? of(CuisineDish d) => d.recipe?.photo ?? d.dish.photo;
+    final first = dishes.isEmpty ? null : of(dishes.first);
+    final photos = [cuisine.photo, ...dishes.reversed.map(of)].nonNulls;
+    return photos.where((p) => p != first).firstOrNull ?? photos.firstOrNull;
+  }
+
+  Widget _names(Cuisine cuisine, List<CuisineDish> dishes, int from) => SliverToBoxAdapter(
+    child: _Centered(
+      child: Column(
+        children: [
+          for (final (i, entry) in dishes.indexed) ...[
+            if (i > 0) const Divider(indent: 16, endIndent: 16),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              title: Text(entry.dish.nomIn(context.lang)),
+              trailing: Text(
+                context.t('Bientôt', 'Soon'),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+              ),
+              onTap: () => openCuisineDish(context, ref, entry, from + i),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 
   Widget _heading(String text) => SliverToBoxAdapter(
     child: _Centered(child: SectionTitle(text, padding: const EdgeInsets.fromLTRB(16, 12, 16, 12))),
@@ -155,7 +191,14 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
       final side = ((constraints.crossAxisExtent - 760) / 2).clamp(16.0, double.infinity);
       // One wide card per row when the text is much larger.
       final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
-      return SliverPadding(
+      // An odd number on two columns leaves a hole: the first dish takes the whole width instead.
+      final wide = !large && constraints.crossAxisExtent < 520 && (to - from).isOdd;
+      final start = wide ? from + 1 : from;
+      Widget card(int index) => Entrance(
+        index: index - from,
+        child: _DishCard(cuisine: cuisine, entry: dishes[index], index: index),
+      );
+      final grid = SliverPadding(
         padding: EdgeInsets.fromLTRB(side, 0, side, 12),
         sliver: SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -164,12 +207,21 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
             crossAxisSpacing: 12,
             childAspectRatio: large ? 1.25 : 0.8,
           ),
-          itemCount: to - from,
-          itemBuilder: (context, index) => Entrance(
-            index: index,
-            child: _DishCard(cuisine: cuisine, entry: dishes[from + index], index: from + index),
-          ),
+          itemCount: to - start,
+          itemBuilder: (context, index) => card(start + index),
         ),
+      );
+      if (!wide) return grid;
+      return SliverMainAxisGroup(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(side, 0, side, 12),
+            sliver: SliverToBoxAdapter(
+              child: AspectRatio(aspectRatio: 16 / 10, child: card(from)),
+            ),
+          ),
+          if (start < to) grid,
+        ],
       );
     },
   );
@@ -219,7 +271,7 @@ class _Header extends StatelessWidget {
       systemOverlayStyle: SystemUiOverlayStyle.light,
       leading: Navigator.canPop(context) ? const PhotoBackButton() : null,
       flexibleSpace: PhotoTitleBar(
-        title: '${cuisine.drapeau} ${cuisine.nomIn(context.lang)}'.trim(),
+        title: cuisine.nomIn(context.lang),
         expandedHeight: height,
         background: LayoutBuilder(
           builder: (context, box) =>
@@ -259,7 +311,6 @@ class _DishCard extends ConsumerWidget {
         photo: recipe?.photo ?? dish.photo,
         aspectRatio: box.maxWidth / box.maxHeight,
         steam: dish.chaud,
-        flag: cuisine.drapeau,
         shade: true,
         // Neighbours do not breathe in step.
         delay: Duration(milliseconds: 160 * (index % 5)),
@@ -269,7 +320,7 @@ class _DishCard extends ConsumerWidget {
       button: true,
       child: Pressable(
         child: Material(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           color: context.palette.sunken,
           child: Stack(
@@ -313,7 +364,7 @@ class _DishCard extends ConsumerWidget {
                 const PositionedDirectional(top: 10, end: 10, child: _RoundBadge(icon: Icons.shield_outlined)),
               Material(
                 type: MaterialType.transparency,
-                child: InkWell(onTap: () => _open(context, ref)),
+                child: InkWell(onTap: () => openCuisineDish(context, ref, entry, index)),
               ),
             ],
           ),
@@ -321,26 +372,27 @@ class _DishCard extends ConsumerWidget {
       ),
     );
   }
+}
 
-  void _open(BuildContext context, WidgetRef ref) {
-    final recipe = entry.recipe;
-    HapticFeedback.lightImpact();
-    ref.read(analyticsProvider).log(recipe == null ? 'plat_en_attente_vu' : 'plat_choisi', {
-      if (recipe == null) 'plat': entry.dish.id else 'recette': recipe.id,
-      'rang': index + 1,
-    });
-    if (recipe != null) {
-      context.push('/recette/${recipe.id}');
-      return;
-    }
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => PendingDishSheet(dish: entry.dish, flag: cuisine.drapeau),
-    );
+/// The recipe when a cook has checked it; otherwise what the dish is, and how to ask for it.
+void openCuisineDish(BuildContext context, WidgetRef ref, CuisineDish entry, int index) {
+  final recipe = entry.recipe;
+  HapticFeedback.lightImpact();
+  ref.read(analyticsProvider).log(recipe == null ? 'plat_en_attente_vu' : 'plat_choisi', {
+    if (recipe == null) 'plat': entry.dish.id else 'recette': recipe.id,
+    'rang': index + 1,
+  });
+  if (recipe != null) {
+    context.push('/recette/${recipe.id}');
+    return;
   }
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => PendingDishSheet(dish: entry.dish),
+  );
 }
 
 class _RoundBadge extends StatelessWidget {
@@ -358,10 +410,9 @@ class _RoundBadge extends StatelessWidget {
 
 /// A dish everyone knows whose recipe no cook has validated yet: say so, and let the person ask for it.
 class PendingDishSheet extends ConsumerWidget {
-  const PendingDishSheet({super.key, required this.dish, this.flag});
+  const PendingDishSheet({super.key, required this.dish});
 
   final Specialty dish;
-  final String? flag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -372,7 +423,7 @@ class PendingDishSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LivingPhoto(photo: dish.photo, steam: dish.chaud, flag: flag, aspectRatio: 4 / 3, radius: 24),
+          LivingPhoto(photo: dish.photo, steam: dish.chaud, aspectRatio: 4 / 3, radius: 12),
           const SizedBox(height: 16),
           Text(dish.nomIn(context.lang), style: theme.textTheme.headlineSmall),
           const SizedBox(height: 6),
@@ -382,25 +433,12 @@ class PendingDishSheet extends ConsumerWidget {
             Text(dish.ligneIn(context.lang), style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.muted)),
           ],
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(14)),
-            child: Row(
-              spacing: 12,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.hourglass_top_rounded, color: context.palette.mangoInk),
-                Expanded(
-                  child: Text(
-                    context.t(
-                      'La recette est en attente : une cuisinière doit encore l’écrire et la valider. L’app n’en invente pas.',
-                      'The recipe is on its way: a cook still has to write and check it. The app never makes recipes up.',
-                    ),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
-                  ),
-                ),
-              ],
+          Text(
+            context.t(
+              'La recette est en attente : une cuisinière doit encore l’écrire et la valider. L’app n’en invente pas.',
+              'The recipe is on its way: a cook still has to write and check it. The app never makes recipes up.',
             ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(

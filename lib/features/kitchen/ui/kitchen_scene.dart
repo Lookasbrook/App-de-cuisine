@@ -265,6 +265,19 @@ class _RoomPainter extends CustomPainter {
     if (shown == null) {
       _placeholder(canvas, size);
     } else {
+      // The room was rendered on #F8F8F8: brought to white, then multiplied, it stands on the page itself.
+      const lift = 255 / 248;
+      canvas.saveLayer(
+        Offset.zero & size,
+        Paint()
+          ..blendMode = BlendMode.multiply
+          ..colorFilter = const ColorFilter.matrix([
+            lift, 0, 0, 0, 0, //
+            0, lift, 0, 0, 0, //
+            0, 0, lift, 0, 0, //
+            0, 0, 0, 1, 0,
+          ]),
+      );
       final paint = Paint()..filterQuality = FilterQuality.medium;
       final image = images['f$shown']!;
       canvas.drawImageRect(
@@ -283,6 +296,7 @@ class _RoomPainter extends CustomPainter {
       }
       if (steps != null) _layer(canvas, images['porte_${opening!.id}'], steps[step - 1], scale, paint);
       _onIsland.where(appliances.contains).forEach(appliance);
+      canvas.restore();
     }
     if (door == 0) {
       for (final z in zones) {
@@ -312,13 +326,14 @@ class _RoomPainter extends CustomPainter {
   void _label(Canvas canvas, Size size, SceneZone z) {
     final text = TextPainter(
       text: TextSpan(
-        text: '${z.zone.labelIn(lang)}  ',
+        text: z.count == 0 ? z.zone.labelIn(lang) : '${z.zone.labelIn(lang)}  ',
         style: textStyle.copyWith(fontSize: 12.5, height: 1.1, color: palette.ink, fontWeight: FontWeight.w600),
         children: [
-          TextSpan(
-            text: '${z.count}',
-            style: TextStyle(color: palette.leaf, fontWeight: FontWeight.w800),
-          ),
+          if (z.count > 0)
+            TextSpan(
+              text: '${z.count}',
+              style: TextStyle(color: palette.leaf, fontWeight: FontWeight.w800),
+            ),
         ],
       ),
       textDirection: TextDirection.ltr,

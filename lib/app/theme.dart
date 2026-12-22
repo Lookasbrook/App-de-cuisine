@@ -85,8 +85,8 @@ class Palette extends ThemeExtension<Palette> {
     muted: Color(0xFF56645E),
     control: Color(0xFF76847E),
     line: Color(0xFFE0E4DE),
-    ground: Color(0xFFF7F8F6),
-    sunken: Color(0xFFEDF0EB),
+    ground: Color(0xFFF4F5F2),
+    sunken: Color(0xFFE9EDE7),
     card: Colors.white,
     zoneTints: [Color(0xFFDDEBF2), Color(0xFFE3E6F5), Color(0xFFF3E9D8), Color(0xFFF6E1D9)],
     zoneInks: [Color(0xFF1F4E66), Color(0xFF33407A), Color(0xFF6B4A12), Color(0xFF7D3420)],
@@ -139,8 +139,15 @@ ThemeData buildTheme() {
     letterSpacing: spacing,
     color: p.ink,
   );
-  TextStyle text(double size, FontWeight weight, {double height = 1.45, Color? color}) =>
-      TextStyle(fontFamily: Fonts.text, fontSize: size, fontWeight: weight, height: height, color: color ?? p.ink);
+  TextStyle text(double size, FontWeight weight, {double height = 1.45, Color? color}) => TextStyle(
+    fontFamily: Fonts.text,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    // Material's own default spreads the letters of small text; DM Sans is drawn to be set tight.
+    letterSpacing: 0,
+    color: color ?? p.ink,
+  );
 
   final textTheme = TextTheme(
     displaySmall: display(36, FontWeight.w800, height: 1.05, spacing: -0.8),
@@ -158,7 +165,7 @@ ThemeData buildTheme() {
   );
 
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
-  const buttonText = TextStyle(fontFamily: Fonts.text, fontSize: 16, fontWeight: FontWeight.w600);
+  const buttonText = TextStyle(fontFamily: Fonts.text, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0);
 
   return ThemeData(
     colorScheme: scheme,
@@ -185,8 +192,8 @@ ThemeData buildTheme() {
       color: p.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
+        // White on the page's ground is enough: no outline around every block.
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: p.line),
       ),
     ),
     dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
@@ -226,6 +233,19 @@ ThemeData buildTheme() {
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       side: BorderSide(color: p.control, width: 1.8),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      // One sign for « you are here »: the filled icon and its name in green.
+      indicatorColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => text(
+          12,
+          states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          height: 1.2,
+          color: states.contains(WidgetState.selected) ? p.leaf : p.muted,
+        ),
+      ),
+      iconTheme: WidgetStatePropertyAll(IconThemeData(color: p.muted, size: 24)),
     ),
     listTileTheme: ListTileThemeData(
       titleTextStyle: text(16, FontWeight.w500, height: 1.3),

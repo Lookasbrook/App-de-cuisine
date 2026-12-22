@@ -129,11 +129,9 @@ class _RecipeList extends ConsumerWidget {
                       child: Row(
                         spacing: 14,
                         children: [
-                          IconBadge(
+                          LeadIcon(
                             icon: recipe.validee ? Icons.verified_outlined : Icons.edit_note,
-                            background: recipe.validee ? context.palette.leafSoft : context.palette.mangoSoft,
-                            foreground: recipe.validee ? context.palette.leaf : context.palette.mangoInk,
-                            size: 44,
+                            color: recipe.validee ? context.palette.leaf : context.palette.mangoInk,
                           ),
                           Expanded(
                             child: Column(

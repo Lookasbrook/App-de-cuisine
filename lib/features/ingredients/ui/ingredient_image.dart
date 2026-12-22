@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/widgets/ui.dart';
+import '../data/ingredient_repository.dart';
 
 const _folder = 'assets/ingredients/';
 
@@ -17,8 +19,8 @@ Future<Set<String>> loadIngredientImages([AssetBundle? bundle]) async {
   };
 }
 
-/// A small rounded picture of an ingredient. Without its image: an empty space of the same size, so that names
-/// stay aligned with their neighbours; nothing at all while the app ships no images.
+/// A small rounded picture of an ingredient. Without its image: the same tile with the place it is kept in, very
+/// faint, so that a list never shows holes; nothing at all while the app ships no images.
 class IngredientImage extends ConsumerWidget {
   const IngredientImage(this.id, {super.key, this.size = 40});
 
@@ -29,7 +31,18 @@ class IngredientImage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final images = ref.watch(ingredientImagesProvider);
     if (images.isEmpty) return const SizedBox.shrink();
-    if (!images.contains(id)) return SizedBox.square(dimension: size);
+    if (!images.contains(id)) {
+      final zone = ref.watch(ingredientsByIdProvider).value?[id]?.zone;
+      return Container(
+        width: size,
+        height: size,
+        // The background of the pictures themselves.
+        decoration: BoxDecoration(color: const Color(0xFFFAF6F1), borderRadius: BorderRadius.circular(size / 4)),
+        child: zone == null
+            ? null
+            : Icon(zone.icon, size: size * 0.5, color: context.palette.muted.withValues(alpha: 0.45)),
+      );
+    }
     final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(size / 4),

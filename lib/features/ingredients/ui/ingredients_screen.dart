@@ -237,7 +237,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       child: Row(
         spacing: 10,
         children: [
-          IconBadge(icon: zone.icon, background: zone.tintOf(context), foreground: zone.inkOf(context), size: 32),
+          LeadIcon(icon: zone.icon, color: zone.inkOf(context)),
           Expanded(
             child: Semantics(
               header: true,

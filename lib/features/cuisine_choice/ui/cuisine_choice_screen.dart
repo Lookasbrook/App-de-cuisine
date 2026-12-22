@@ -60,7 +60,6 @@ class CuisineChoiceScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _CuisineTile(
                       photo: cuisine.photo,
-                      flag: cuisine.drapeau,
                       label: cuisine.nomIn(context.lang),
                       onTap: () => choose(cuisine.id),
                     ),
@@ -76,10 +75,9 @@ class CuisineChoiceScreen extends ConsumerWidget {
 }
 
 class _CuisineTile extends StatelessWidget {
-  const _CuisineTile({required this.flag, required this.label, required this.onTap, this.photo});
+  const _CuisineTile({required this.label, required this.onTap, this.photo});
 
   final String? photo;
-  final String flag;
   final String label;
   final VoidCallback onTap;
 
@@ -97,13 +95,6 @@ class _CuisineTile extends StatelessWidget {
             child: Row(
               spacing: 14,
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: context.palette.sunken, borderRadius: BorderRadius.circular(14)),
-                  child: ExcludeSemantics(child: Text(flag, style: const TextStyle(fontSize: 26))),
-                ),
                 Expanded(child: Text(label, style: Theme.of(context).textTheme.headlineSmall)),
                 Icon(Icons.arrow_forward, color: context.palette.leaf),
               ],

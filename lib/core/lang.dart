@@ -13,6 +13,9 @@ enum Lang {
   static Lang? fromCode(String? code) => values.where((l) => l.code == code).firstOrNull;
 }
 
+/// Straight apostrophes typed on a keyboard, shown as printed ones.
+String typeset(String text) => text.replaceAll("'", '’');
+
 extension LangText on Lang {
   /// The French text and its English translation side by side, so a translator sees both.
   String t(String fr, String en) => this == Lang.en ? en : fr;

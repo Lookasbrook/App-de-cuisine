@@ -13,7 +13,7 @@ void main() {
 
   Future<void> openQuestion(WidgetTester tester) async {
     await open(tester, '/recette/crepes/cuisiner');
-    await tester.tap(find.text('Une question ?'));
+    await tester.tap(find.text('Question'));
     await tester.pumpAndSettle();
   }
 
@@ -56,7 +56,7 @@ void main() {
       ),
     );
     Future<void> ask(String question) async {
-      await tester.tap(find.text('Une question ?'));
+      await tester.tap(find.text('Question'));
       await tester.pumpAndSettle();
       await tester.enterText(questionField(), question);
       await tester.tap(find.byTooltip('Envoyer'));
@@ -162,13 +162,13 @@ void main() {
       ),
     );
     await open(tester, '/recette/crepes/cuisiner');
-    await tester.tap(find.text('Lire à voix haute'));
+    await tester.tap(find.text('Lire'));
     await tester.pumpAndSettle();
     expect(speaker.spoken.single, startsWith('Étape 1. '));
     await tester.tap(find.text('Étape suivante'));
     await tester.pumpAndSettle();
     expect(speaker.spoken.last, startsWith('Étape 2. '));
-    await tester.tap(find.text('Arrêter la lecture'));
+    await tester.tap(find.text('Arrêter'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Étape suivante'));
     await tester.pumpAndSettle();
@@ -184,8 +184,8 @@ void main() {
       ),
     );
     await open(tester, '/recette/crepes/cuisiner');
-    expect(find.text('Une question ?'), findsNothing);
-    expect(find.text('Lire à voix haute'), findsOneWidget);
+    expect(find.text('Question'), findsNothing);
+    expect(find.text('Lire'), findsOneWidget);
   });
 
   group('la cuisinière note les réponses', () {

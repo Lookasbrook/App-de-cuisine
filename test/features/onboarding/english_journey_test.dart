@@ -27,15 +27,15 @@ void main() {
     );
     await open(tester, '/');
     expect(find.textContaining('What’s cooking'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Fridge'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Fridge'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('Fridge'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('Fridge'), findsOneWidget);
     expect(find.text('My kitchen'), findsOneWidget);
 
     await open(tester, '/recette/crepes?portions=8');
     expect(find.textContaining('This recipe is in French'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Egg'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Egg'), findsOneWidget);
-    expect(find.text('Easy'), findsOneWidget);
+    expect(find.textContaining('Easy'), findsOneWidget);
     expect(find.text('Start cooking'), findsOneWidget);
   });
 

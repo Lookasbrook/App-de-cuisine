@@ -11,6 +11,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
+import '../../ingredients/ui/ingredient_image.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
@@ -112,32 +113,33 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
 
   Widget _empty(BuildContext context) {
     final p = context.palette;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        // What a full basket looks like.
+        Row(
+          spacing: 8,
           children: [
-            IconBadge(icon: Icons.shopping_basket_outlined, background: p.leafSoft, foreground: p.leaf, size: 72),
-            Text(context.t('Ta liste est vide', 'Your list is empty'), style: Theme.of(context).textTheme.titleLarge),
-            Text(
-              context.t(
-                'Sur une recette, un tap ajoute ce qui te manque.',
-                'On a recipe, one tap adds what you’re missing.',
-              ),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: p.muted),
-            ),
-            const SizedBox(height: 4),
-            FilledButton.icon(
-              onPressed: () => context.push('/cuisines'),
-              icon: const Icon(Icons.restaurant_menu),
-              label: Text(context.t('Trouver un plat', 'Find a dish')),
-            ),
+            for (final id in ['tomate', 'oignon', 'citron', 'riz_long'])
+              Expanded(child: FittedBox(child: IngredientImage(id, size: 80))),
           ],
         ),
-      ),
+        const SizedBox(height: 24),
+        Text(context.t('Ta liste est vide', 'Your list is empty'), style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 6),
+        Text(
+          context.t(
+            'Ouvre une recette et ajoute d’un geste ce qui te manque.',
+            'Open a recipe and add what you’re missing in one tap.',
+          ),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: p.muted),
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: () => context.push('/cuisines'),
+          child: Text(context.t('Trouver un plat', 'Find a dish')),
+        ),
+      ],
     );
   }
 

@@ -96,21 +96,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
                 SectionTitle(
                   context.t('Cuisines du monde', 'World cuisines'),
-                  trailing: TextButton(
+                  trailing: SectionLink(
+                    label: context.t('Tout voir', 'See all'),
                     onPressed: () => context.go('/explorer'),
-                    child: Text(context.t('Explorer', 'Explore')),
                   ),
                 ),
                 const _CuisineStrip(),
-                SectionTitle(
-                  context.t('Ma cuisine', 'My kitchen'),
-                  trailing: TextButton(
-                    onPressed: () => context.go('/ma-cuisine'),
-                    child: Text(context.t('Tout voir', 'See all')),
+                // Nothing to sum up while it is empty: the button above already says what to do.
+                if (!(kitchen.value?.articles.isEmpty ?? false))
+                  SectionTitle(
+                    context.t('Ma cuisine', 'My kitchen'),
+                    trailing: SectionLink(
+                      label: context.t('Ouvrir', 'Open'),
+                      onPressed: () => context.go('/ma-cuisine'),
+                    ),
                   ),
-                ),
                 switch (kitchen) {
-                  AsyncValue(hasValue: true, :final value!) => _KitchenSummary(kitchen: value),
+                  AsyncValue(hasValue: true, :final value!) =>
+                    value.articles.isEmpty ? const SizedBox.shrink() : _KitchenSummary(kitchen: value),
                   AsyncValue(:final error?) => Card(
                     child: ErrorView(error: error, onRetry: ref.retryKitchen),
                   ),
@@ -141,7 +144,7 @@ class _Hero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       // The worktop runs from one side of the card to the other.
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: p.hero, borderRadius: BorderRadius.circular(28)),
+      decoration: BoxDecoration(color: p.hero, borderRadius: BorderRadius.circular(24)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -149,10 +152,7 @@ class _Hero extends StatelessWidget {
           if (empty) ...[
             const SizedBox(height: 8),
             Text(
-              context.t(
-                'Montre ce que tu as : 3 plats faisables, validés par de vraies cuisinières.',
-                'Show what you have: 3 dishes you can make, checked by real home cooks.',
-              ),
+              context.t('Montre ce que tu as, on te propose 3 plats.', 'Show what you have, get 3 dishes to make.'),
               style: theme.textTheme.bodyLarge?.copyWith(color: p.heroSub),
             ),
           ],
@@ -162,11 +162,10 @@ class _Hero extends StatelessWidget {
             spacing: 10,
             children: [
               Expanded(
-                child: FilledButton.icon(
+                child: FilledButton(
                   onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
                   style: FilledButton.styleFrom(backgroundColor: p.onHero, foregroundColor: p.hero),
-                  icon: const Icon(Icons.restaurant_menu),
-                  label: Text(context.t('Trouver un plat', 'Find a dish')),
+                  child: Text(context.t('Trouver un plat', 'Find a dish')),
                 ),
               ),
               if (photo)
@@ -196,20 +195,29 @@ class _SetupBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: context.palette.sunken,
+    color: context.palette.card,
     borderRadius: BorderRadius.circular(16),
+    clipBehavior: Clip.antiAlias,
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
         child: Row(
           spacing: 14,
           children: [
-            IconBadge(
-              icon: Icons.kitchen_outlined,
-              background: context.palette.leaf,
-              foreground: context.palette.onLeaf,
+            // The room they are about to furnish.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/kitchen/f0.webp',
+                width: 84,
+                height: 64,
+                cacheWidth: 340,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
             Expanded(
               child: Column(
@@ -221,10 +229,7 @@ class _SetupBanner extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
-                    context.t(
-                      'Tes appareils et tes rangements, en 1 minute.',
-                      'Your appliances and storage, in 1 minute.',
-                    ),
+                    context.t('Appareils et rangements', 'Appliances and storage'),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                   ),
                 ],
@@ -260,63 +265,46 @@ class _KitchenSummary extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                count == 0
-                    ? context.t(
-                        'Ta cuisine est vide. Ajoute ce que tu as.',
-                        'Your kitchen is empty. Add what you have.',
-                      )
-                    : context.t('$count ingrédient${count > 1 ? 's' : ''}', '$count ingredient${count > 1 ? 's' : ''}'),
-                style: count == 0 ? theme.textTheme.bodyLarge : theme.textTheme.titleMedium,
+                context.t('$count ingrédient${count > 1 ? 's' : ''}', '$count ingredient${count > 1 ? 's' : ''}'),
+                style: theme.textTheme.titleMedium,
               ),
-              const SizedBox(height: 14),
-              if (kitchen.articles.isNotEmpty)
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    // Two columns normally; one when text is very large, so labels grow instead of shrinking.
-                    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.5 ? 1 : 2;
-                    final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
-                    return Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final zone in Zone.values.where(kitchen.zones.contains))
-                          SizedBox(
-                            width: width,
-                            child: _ZoneCount(zone: zone, count: kitchen.inZone(zone).length),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+              const SizedBox(height: 2),
+              Text(
+                [
+                  for (final zone in Zone.values.where(kitchen.zones.contains))
+                    if (kitchen.inZone(zone).length case final n when n > 0) '${zone.labelIn(context.lang)} $n',
+                ].join('  ·  '),
+                style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+              ),
               // Wait for the names: never show a technical id such as "poulet_cuisses".
               if (soon.isNotEmpty && names.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  context.t('À utiliser vite', 'Use soon'),
-                  style: theme.textTheme.labelMedium?.copyWith(color: context.palette.mangoInk),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final MapEntry(:key, :value) in soon.take(6))
-                      if (value.daysLeft(today)! < 0)
-                        MetaPill(
-                          icon: Icons.delete_outline,
-                          tone: PillTone.alert,
-                          label:
-                              '${names[key]?.nomIn(context.lang) ?? capitalize(key.replaceAll('_', ' '))} · ${context.t('périmé', 'expired')}',
-                        )
-                      else
-                        MetaPill(
-                          icon: Icons.schedule,
-                          tone: PillTone.urgent,
-                          label:
-                              '${names[key]?.nomIn(context.lang) ?? capitalize(key.replaceAll('_', ' '))} · ${_when(context, value.daysLeft(today)!)}',
+                const Divider(height: 28),
+                for (final MapEntry(:key, :value) in soon.take(4))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            names[key]?.nomIn(context.lang) ?? capitalize(key.replaceAll('_', ' ')),
+                            style: theme.textTheme.bodyLarge,
+                          ),
                         ),
-                  ],
-                ),
+                        Text(
+                          value.daysLeft(today)! < 0
+                              ? context.t('périmé', 'expired')
+                              : context.t(
+                                  'à utiliser ${_when(context, value.daysLeft(today)!)}',
+                                  'use ${_when(context, value.daysLeft(today)!)}',
+                                ),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: value.daysLeft(today)! < 0 ? context.palette.chili : context.palette.mangoInk,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ],
           ),
@@ -332,47 +320,9 @@ class _KitchenSummary extends ConsumerWidget {
   };
 }
 
-class _ZoneCount extends StatelessWidget {
-  const _ZoneCount({required this.zone, required this.count});
-
-  final Zone zone;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: '${zone.labelIn(context.lang)} : $count',
-    excludeSemantics: true,
-    child: Container(
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(color: zone.tintOf(context), borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          Row(
-            children: [
-              Icon(zone.icon, size: context.iconSize(20), color: zone.inkOf(context)),
-              const Spacer(),
-              Text(
-                '$count',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: zone.inkOf(context), height: 1),
-              ),
-            ],
-          ),
-          Text(
-            zone.labelIn(context.lang),
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: zone.inkOf(context)),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 String _question(BuildContext context, String name) => name.isEmpty
     ? context.t('On mange quoi\u00A0?', 'What’s cooking?')
-    : context.t('On mange quoi, $name\u00A0?', 'What’s cooking, $name?');
+    : context.t('On mange quoi, ${capitalize(name)}\u00A0?', 'What’s cooking, ${capitalize(name)}?');
 
 /// Every cuisine by its most famous dish, one tap to its table: the world in one row.
 class _CuisineStrip extends ConsumerWidget {
@@ -482,7 +432,7 @@ class _TodayDish extends ConsumerWidget {
       child: Pressable(
         child: Material(
           color: context.palette.sunken,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,
@@ -492,7 +442,6 @@ class _TodayDish extends ConsumerWidget {
                   photo: dish.photo,
                   aspectRatio: box.maxWidth / box.maxHeight,
                   steam: ref.watch(servedHotProvider(dish.recetteId)),
-                  flag: ref.watch(cuisineFlagProvider(dish.cuisineId)),
                   shade: true,
                   delay: Duration(milliseconds: 250 * (rank - 1)),
                 ),

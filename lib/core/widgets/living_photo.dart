@@ -13,7 +13,6 @@ class LivingPhoto extends StatefulWidget {
     this.steam = false,
     this.aspectRatio = 16 / 10,
     this.radius = 20,
-    this.flag,
     this.shade = false,
     this.delay = Duration.zero,
   });
@@ -22,7 +21,6 @@ class LivingPhoto extends StatefulWidget {
   final bool steam;
   final double aspectRatio;
   final double radius;
-  final String? flag;
 
   /// Darkens the bottom so that white text reads on top of it.
   final bool shade;
@@ -60,7 +58,7 @@ class _LivingPhotoState extends State<LivingPhoto> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final photo = DishPhoto(photo: widget.photo, aspectRatio: widget.aspectRatio, radius: 0, flag: widget.flag);
+    final photo = DishPhoto(photo: widget.photo, aspectRatio: widget.aspectRatio, radius: 0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
       child: AspectRatio(
@@ -87,8 +85,15 @@ class _LivingPhotoState extends State<LivingPhoto> with SingleTickerProviderStat
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: [0, 0.3, 1],
-                    colors: [Color(0x59000000), Color(0x00000000), Color(0xC7000000)],
+                    // A little at the top for the clock and the back button, then the words at the bottom.
+                    stops: [0, 0.22, 0.45, 0.78, 1],
+                    colors: [
+                      Color(0x40000000),
+                      Color(0x00000000),
+                      Color(0x00000000),
+                      Color(0x99000000),
+                      Color(0xCC000000),
+                    ],
                   ),
                 ),
               ),

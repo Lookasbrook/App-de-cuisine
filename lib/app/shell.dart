@@ -62,7 +62,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: shell.currentIndex,
           backgroundColor: p.card,
-          indicatorColor: p.leafSoft,
           onDestinationSelected: (index) {
             ref.read(analyticsProvider).log('onglet_ouvert', {'onglet': _tabs[index]});
             // A message about the previous tab must not cover the next one's buttons.
@@ -84,7 +83,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             // In the middle, always coloured: from an ingredient or a craving to a dish.
             NavigationDestination(
               icon: const _CookIcon(),
-              selectedIcon: const _CookIcon(selected: true),
               label: context.t('Cuisiner', 'Cook'),
               tooltip: context.t('Trouver quoi cuisiner', 'Find what to cook'),
             ),
@@ -114,18 +112,16 @@ class _AppShellState extends ConsumerState<AppShell> {
 }
 
 class _CookIcon extends StatelessWidget {
-  const _CookIcon({this.selected = false});
-
-  final bool selected;
+  const _CookIcon();
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return DecoratedBox(
-      decoration: BoxDecoration(color: selected ? p.leaf : p.mango, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: p.mango, shape: BoxShape.circle),
       child: Padding(
         padding: const EdgeInsets.all(5),
-        child: Icon(Icons.soup_kitchen_outlined, size: 20, color: selected ? p.onLeaf : p.onMango),
+        child: Icon(Icons.soup_kitchen_outlined, size: 20, color: p.onMango),
       ),
     );
   }

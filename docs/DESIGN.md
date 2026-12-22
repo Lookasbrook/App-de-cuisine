@@ -19,11 +19,11 @@ Une cuisine claire et chaleureuse, pas un tableau de bord. On lit l'app avec des
 | ink / muted | `#17211D` / `#56645E` | texte / texte secondaire |
 | line | `#E6DFD3` | bordures décoratives, séparateurs |
 | control | `#76847E` | contours qui portent un état (cases à cocher, « pas encore à toi ») : 3:1 ou plus sur tous les fonds |
-| ground / sunken / card | `#F7F8F6` / `#EDF0EB` / blanc | fond d'écran (blanc neutre) / zones en creux / cartes |
+| ground / sunken / card | `#F4F5F2` / `#E9EDE7` / blanc | fond d'écran (blanc neutre) / zones en creux / cartes |
 
 Règle : le rouge ne sert jamais à dire « il manque quelque chose ». Un manque, c'est de la mangue ; le rouge, c'est une erreur ou un produit périmé.
 
-Couleurs des zones (`ZoneLook`) : frigo bleu, congélateur indigo, garde-manger sable, épices terre cuite. Elles reviennent partout où une zone apparaît (accueil, Ma cuisine, vue 3D, liste à cocher).
+Couleurs des zones (`ZoneLook`) : frigo bleu, congélateur indigo, garde-manger sable, épices terre cuite. Elles servent d'icône ou de point, jamais de fond de pastille.
 
 ### Pas de mode sombre
 
@@ -46,18 +46,18 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 ## Images
 
 - Chaque recette et chaque cuisine peut avoir une `photo` : un fichier de l'app (`assets/photos/…`) ou une image `https`. Rien d'autre n'est accepté, ni par le serveur (`parsePhoto`) ni par les règles Firestore.
-- `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, un fond dégradé feuille-mangue avec une icône la remplace. Jamais d'image cassée.
+- `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, un fond uni avec des couverts discrets la remplace. Jamais d'image cassée. Dans la page d'un pays, un plat sans photo est une ligne de texte (« Eru · Bientôt »), pas une carte vide.
 - Où : en tête des cartes de plats (4:3 pour le plus faisable, 16:9 pour les autres), en tête de la fiche, sur la page d'un pays, dans les résultats de « Cuisiner ».
 - `LivingPhoto` : la photo s'approche lentement une seule fois et les plats chauds fument. Rien ne bouge si le téléphone demande moins d'animations.
-- Toutes les photos passent par `tool/dish_photos.py` : même cadrage 4:3, même lumière, un peu plus chaude. La liste choisie à l'œil est dans `tool/dish_photos.json`. Un plat sans photo juste garde le fond dégradé : mieux vaut pas de photo qu'un autre plat.
+- Toutes les photos passent par `tool/dish_photos.py` : même cadrage 4:3, même lumière, un peu plus chaude. La liste choisie à l'œil est dans `tool/dish_photos.json`. Un plat sans photo juste reste une ligne de texte : mieux vaut pas de photo qu'un autre plat.
 - Les photos de démo viennent de Wikimedia Commons, sous licence libre ; auteur et licence dans `assets/photos/CREDITS.md` et dans l'app (Profil, « Crédits des photos »). Chaque photo est regardée avant d'être ajoutée, et elle montre le plat annoncé (un yassa au poulet, pas au mouton). Avant la sortie, chaque cuisine pourra les remplacer par les photos de sa cuisinière.
 
 ## Vue 3D de la cuisine
 
 - Ma cuisine s'ouvre sur la pièce en perspective (`kitchen_scene.dart`) ; la liste reste à un toucher (« Vue 3D / Liste »).
 - Dessinée en Flutter seul : une petite projection 3D sur un `CustomPaint`, sans paquet. Un meuble par zone : frigo, congélateur, garde-manger, étagère à épices. Un comptoir neutre et une fenêtre servent seulement à faire « cuisine ».
-- Chaque meuble porte un petit rond avec son nombre d'ingrédients, et un point : mangue quand un produit est à utiliser vite, rouge seulement quand un produit est périmé. Les ronds s'écartent seuls pour ne jamais se couvrir.
-- Sous la pièce, une rangée de puces (« Frigo 5 », « Congélateur 1 »…) aux couleurs des zones ouvre les mêmes contenus : une cible sûre pour qui ne pense pas à toucher le dessin.
+- Chaque meuble porte son nom et, s'il contient quelque chose, son nombre d'ingrédients (jamais « 0 »), et un point : mangue quand un produit est à utiliser vite, rouge seulement quand un produit est périmé. Les ronds s'écartent seuls pour ne jamais se couvrir.
+- Sous la pièce, une rangée de puces blanches (« Frigo 5 », « Congélateur 1 »…) ouvre les mêmes contenus : une cible sûre pour qui ne pense pas à toucher le dessin.
 - Cuisine vide : une phrase au-dessus de la pièce invite à cocher ce qu'on a.
 - Glisser tourne la pièce ; toucher un meuble ouvre son contenu dans une feuille du bas, triée par date.
 - Toucher un meuble ouvre d'abord sa porte (320 ms : intérieur sombre, trois étagères, quelques produits colorés), puis la feuille. Garde-manger à deux portes ; frigo et congélateur gonds à droite pour qu'on voie l'intérieur sous l'angle de départ. Pas de porte pour les épices. Sans animation si le téléphone en demande moins.
@@ -66,7 +66,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 ## Images des ingrédients
 
 - Une vignette de 40 pt, coins arrondis, à gauche du nom : Ma cuisine (liste), liste à cocher, recherche d'ingrédient, fiche recette.
-- Sans image pour cet ingrédient : un espace vide de la même taille, pour garder les noms alignés (ni case grise ni icône de remplacement) ; rien du tout tant que l'app n'a aucune image. Les images arrivent par planches de 9 (prompt dans `docs/reviews/prompt-gemini-images-ingredients.md`), découpées par `tool/slice_ingredients.py` en `assets/ingredients/<id>.webp` (256 px).
+- Sans image pour cet ingrédient : la même vignette crème avec l'icône de sa zone, très pâle, pour qu'une liste n'ait jamais de trou ; rien du tout tant que l'app n'a aucune image. Les images arrivent par planches de 9 (prompt dans `docs/reviews/prompt-gemini-images-ingredients.md`), découpées par `tool/slice_ingredients.py` en `assets/ingredients/<id>.webp` (256 px).
 - Même style partout : vue à 45°, lumière douce en haut à gauche, fond `#FAF7F2`, même petit bol blanc pour le vrac.
 - Accessibilité : chaque meuble est un bouton pour le lecteur d'écran (« Frigo : 5 ingrédients, 1 périmé, 3 à utiliser vite »). L'entrée animée (900 ms) est supprimée si le téléphone demande moins d'animations.
 
@@ -79,7 +79,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 
 ## Formes et espacements
 
-- Cartes : rayon 16, bordure `line`, pas d'ombre.
+- Cartes : rayon 16, blanches sur le fond gris-blanc, sans bordure ni ombre. Photos : 12. Puces : 10.
 - Boutons : hauteur 54, rayon 14.
 - Feuilles du bas : rayon 24.
 - Marges d'écran : 16 à 20 px. Grille de 4 px.
@@ -89,7 +89,9 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 - `SectionTitle` : titre de section avec action à droite.
 - `MetaPill` (neutral, good, urgent, alert) : temps, niveau, péremption, statut.
 - `BottomAction` : barre blanche fixée en bas, pour l'action principale de l'écran.
-- `IconBadge` : pastille d'icône colorée.
+- `LeadIcon` : icône seule, au trait. Jamais dans un carré ou un rond de couleur.
+- `SectionLink` : lien au bout d'un titre, aligné sur la marge.
+- `photoShade` : dégradé sous un texte blanc, sur le bas de la photo seulement.
 - `DishPhoto` : photo de plat ou de cuisine, avec fond de remplacement.
 - `MessageView` (`async_view.dart`) : tous les états vides et d'erreur.
 
@@ -107,6 +109,20 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 10. Une suppression se rattrape : retirer un ingrédient affiche « Annuler » quelques secondes ; se déconnecter demande une confirmation.
 11. Les quantités se lisent comme en cuisine : « 1,25 kg », « 1 L », jamais « 1250 g ».
 12. Les tests de widgets tournent à la taille d'un téléphone (412 × 915, `test/flutter_test_config.dart`) : un débordement fait échouer le test.
+
+## Ce qui faisait « app générée », et qu'on ne refait pas (22 décembre 2026)
+
+Revue externe demandée par Guy, écran par écran.
+
+1. Pas d'icône dans une tuile colorée. Une icône n'est là que si elle aide à choisir.
+2. Une information courte est une ligne de texte (« 1 h 15 · Moyen · 10 à acheter »), pas une rangée de pastilles. Les pastilles restent pour ce qui est urgent.
+3. Pas d'emoji ni de drapeau en décor : un pays se reconnaît à son plat.
+4. Pas de compteur à zéro, pas de bloc vide : on cache ce qui n'a rien à dire.
+5. Pas d'espacement ajouté entre les lettres.
+6. Un remplacement tient en une ligne sous l'ingrédient (« ou riz basmati + 1 ») ; le détail s'ouvre d'un toucher.
+7. On n'annonce pas « validé par des cuisinières » tant que les fiches sont des démonstrations.
+8. Les allergies de la personne restent en évidence (rouge, gras), même dans une ligne de texte.
+9. Apostrophes courbes à l'affichage (`typeset`), espace insécable avant « : », « ? » et « ! ».
 
 ## Premiers écrans : la scène de cuisine
 
