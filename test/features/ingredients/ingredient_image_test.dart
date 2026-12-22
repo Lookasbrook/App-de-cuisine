@@ -33,6 +33,16 @@ void main() {
     expect(imageOf('oeuf'), findsOneWidget);
   });
 
+  testWidgets('un ingrédient sans image garde la place vide : les noms restent alignés', (tester) async {
+    await tester.pumpWidget(app({'beurre'}));
+    await open(tester, '/ma-cuisine');
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
+    expect(imageOf('oeuf'), findsNothing);
+    final slot = find.descendant(of: find.byType(IngredientImage), matching: find.byType(SizedBox));
+    expect(tester.getSize(slot.first), const Size(40, 40));
+  });
+
   testWidgets('sans image, la ligne reste comme avant', (tester) async {
     await tester.pumpWidget(app({}));
     await open(tester, '/ma-cuisine');

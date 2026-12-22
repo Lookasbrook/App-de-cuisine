@@ -25,6 +25,14 @@ class FirestoreRecipeRepository implements RecipeRepository {
     try {
       await for (final snapshot in _recipes.doc(id).snapshots()) {
         final data = snapshot.data();
+        // Offline and never opened: the cache knows nothing, which is not the same as "removed".
+        if (data == null && snapshot.metadata.isFromCache) {
+          throw const Failure(
+            'Pas de connexion. Vérifie ton réseau et réessaie.',
+            en: 'No connection. Check your network and try again.',
+            reason: 'hors_ligne',
+          );
+        }
         yield data == null ? null : Recipe.fromMap(id, data);
       }
     } on FirebaseException catch (error) {

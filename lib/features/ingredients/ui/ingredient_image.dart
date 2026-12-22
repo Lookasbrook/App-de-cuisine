@@ -15,7 +15,8 @@ Future<Set<String>> loadIngredientImages([AssetBundle? bundle]) async {
   };
 }
 
-/// A small rounded picture of an ingredient; nothing at all when it has no image yet.
+/// A small rounded picture of an ingredient. Without its image: an empty space of the same size, so that names
+/// stay aligned with their neighbours; nothing at all while the app ships no images.
 class IngredientImage extends ConsumerWidget {
   const IngredientImage(this.id, {super.key, this.size = 40});
 
@@ -24,7 +25,9 @@ class IngredientImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(ingredientImagesProvider).contains(id)) return const SizedBox.shrink();
+    final images = ref.watch(ingredientImagesProvider);
+    if (images.isEmpty) return const SizedBox.shrink();
+    if (!images.contains(id)) return SizedBox.square(dimension: size);
     final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(size / 4),

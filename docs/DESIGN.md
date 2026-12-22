@@ -64,7 +64,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 ## Images des ingrédients
 
 - Une vignette de 40 pt, coins arrondis, à gauche du nom : Ma cuisine (liste), liste à cocher, recherche d'ingrédient, fiche recette.
-- Rien n'est affiché tant que l'image n'existe pas : ni case grise ni icône de remplacement. Les images arrivent par planches de 9 (prompt dans `docs/reviews/prompt-gemini-images-ingredients.md`), découpées par `tool/slice_ingredients.py` en `assets/ingredients/<id>.webp` (256 px).
+- Sans image pour cet ingrédient : un espace vide de la même taille, pour garder les noms alignés (ni case grise ni icône de remplacement) ; rien du tout tant que l'app n'a aucune image. Les images arrivent par planches de 9 (prompt dans `docs/reviews/prompt-gemini-images-ingredients.md`), découpées par `tool/slice_ingredients.py` en `assets/ingredients/<id>.webp` (256 px).
 - Même style partout : vue à 45°, lumière douce en haut à gauche, fond `#FAF7F2`, même petit bol blanc pour le vrac.
 - Accessibilité : chaque meuble est un bouton pour le lecteur d'écran (« Frigo : 5 ingrédients, 1 périmé, 3 à utiliser vite »). L'entrée animée (900 ms) est supprimée si le téléphone demande moins d'animations.
 
