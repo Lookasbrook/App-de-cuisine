@@ -162,7 +162,7 @@ class ScaledIcons extends StatelessWidget {
 /// A dish or cuisine picture: an app asset, an https image, or, when there is none or it fails to load,
 /// a drawn placeholder in the app's colors so a card never shows a broken image.
 class DishPhoto extends StatelessWidget {
-  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 16, this.icon});
+  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 16, this.icon, this.flag});
 
   final String? photo;
   final double aspectRatio;
@@ -171,9 +171,13 @@ class DishPhoto extends StatelessWidget {
   /// Shown on the placeholder; a plate by default.
   final IconData? icon;
 
+  /// The cuisine's flag, drawn on the placeholder when there is no photo yet.
+  final String? flag;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final flagText = flag;
     final placeholder = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -182,7 +186,20 @@ class DishPhoto extends StatelessWidget {
           colors: [p.leafSoft, p.mangoSoft],
         ),
       ),
-      child: Center(child: Icon(icon ?? Icons.restaurant, size: 40, color: p.leafDeep.withValues(alpha: 0.55))),
+      child: LayoutBuilder(
+        builder: (context, box) => Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              icon ?? Icons.restaurant,
+              size: (box.biggest.shortestSide * 0.42).clamp(18, 64),
+              color: p.leafDeep.withValues(alpha: flagText == null ? 0.55 : 0.18),
+            ),
+            if (flagText != null && flagText.isNotEmpty && box.biggest.shortestSide >= 40)
+              Text(flagText, style: TextStyle(fontSize: (box.biggest.shortestSide * 0.3).clamp(16, 44), height: 1)),
+          ],
+        ),
+      ),
     );
     final source = photo;
     final Widget image = switch (source) {

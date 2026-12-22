@@ -22,7 +22,12 @@ import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
 import '../features/suggestions/ui/suggestions_screen.dart';
+import '../features/cuisine_choice/ui/explore_screen.dart';
+import '../features/lists/ui/shopping_screen.dart';
+import '../features/profile/ui/profile_screen.dart';
+import '../features/profile/ui/welcome_screen.dart';
 import 'guard.dart';
+import 'shell.dart';
 import 'l10n/lang.dart';
 import '../features/onboarding/ui/language_screen.dart';
 
@@ -53,10 +58,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => LanguageScreen(next: state.uri.queryParameters['de'] ?? '/'),
       ),
       GoRoute(path: '/connexion', builder: (_, _) => const SignInScreen()),
-      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/bienvenue', builder: (_, _) => const WelcomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/explorer', builder: (_, _) => const ExploreScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/ma-cuisine', builder: (_, _) => const KitchenScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/courses', builder: (_, _) => const ShoppingScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen())],
+          ),
+        ],
+      ),
       GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
       GoRoute(path: '/installation', builder: (_, _) => const SetupScreen()),
-      GoRoute(path: '/ma-cuisine', builder: (_, _) => const KitchenScreen()),
       GoRoute(
         path: '/ingredients',
         builder: (_, state) => IngredientsScreen(

@@ -95,3 +95,25 @@ describe("lecture défensive", () => {
     expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
   });
 });
+
+describe("allergies et régimes", async () => {
+  const { parseEatingProfile, unsafeFor } = await import("../../src/model.js");
+  const soy = parseEatingProfile({ allergies: ["soja"] });
+  const unsafe = new Set([...ingredients.keys()].filter((id) => unsafeFor(ingredients.get(id), soy)));
+  it("un substitut allergène n'est jamais proposé", () => {
+    const result = scoreRecipe(recipe(["sauce_poisson"]), { ...context({ sauce_soya: null }), unsafe });
+    expect(result.remplaces).toEqual([]);
+    expect(result.manquants).toEqual(["sauce_poisson"]);
+  });
+  it("un ingrédient sans étiquettes est refusé dès qu'il y a une restriction", () => {
+    expect(unsafeFor({ id: "x", nom: "X", synonymes: [], rayon: "supermarche", zoneParDefaut: "frigo", substituts: [] }, soy)).toBe(true);
+    expect(unsafeFor(undefined, parseEatingProfile({ regime: "vegetarien" }))).toBe(true);
+    expect(unsafeFor(undefined, parseEatingProfile({}))).toBe(false);
+  });
+  it("le régime végétarien écarte la viande et le poisson, pas les œufs", () => {
+    const veg = parseEatingProfile({ regime: "vegetarien" });
+    expect(unsafeFor(ingredients.get("poulet_cuisses"), veg)).toBe(true);
+    expect(unsafeFor(ingredients.get("sauce_poisson"), veg)).toBe(true);
+    expect(unsafeFor(ingredients.get("oeuf"), veg)).toBe(false);
+  });
+});

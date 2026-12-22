@@ -110,6 +110,7 @@ if __name__ == "__main__":
     icon = full_icon()
     flat = icon.convert("RGB")  # iOS refuses transparency
     save(flat, "assets/brand/ribo-icon-1024.png", 1024)
+    save(flat, "assets/brand/ribo-mark.png", 256)  # in-app mark (BrandMark)
     # iOS: every size listed in the asset catalogue.
     import json
     ios = "ios/Runner/Assets.xcassets/AppIcon.appiconset"

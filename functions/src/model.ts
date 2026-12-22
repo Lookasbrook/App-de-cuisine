@@ -54,7 +54,12 @@ export function dietExcludes(regime: Diet, animal: string | null | undefined): b
 
 /** True when this person must not eat it. */
 export function unsafeFor(ingredient: Ingredient | undefined, profile: EatingProfile): boolean {
-  if (!ingredient) return false;
+  const restricted = profile.allergies.size > 0 || profile.regime !== "tout";
+  if (!restricted) return false;
+  // Fail closed: an ingredient whose tags were never checked is not offered to someone with a restriction.
+  if (!ingredient) return true;
+  if (profile.allergies.size > 0 && !Array.isArray(ingredient.allergenes)) return true;
+  if (profile.regime !== "tout" && ingredient.animal === undefined) return true;
   return (ingredient.allergenes ?? []).some((a) => profile.allergies.has(a)) || dietExcludes(profile.regime, ingredient.animal);
 }
 

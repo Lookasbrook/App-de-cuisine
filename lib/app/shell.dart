@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/analytics/analytics.dart';
+import '../features/lists/data/lists_repository.dart';
+import 'l10n/lang.dart';
+import 'theme.dart';
+
+/// The five places of the app, one thumb away.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  static const _tabs = ['accueil', 'explorer', 'ma_cuisine', 'courses', 'profil'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final toBuy = ref.watch(shoppingProvider).value?.values.where((i) => !i.done).length ?? 0;
+    final p = context.palette;
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        backgroundColor: p.card,
+        indicatorColor: p.leafSoft,
+        onDestinationSelected: (index) {
+          ref.read(analyticsProvider).log('onglet_ouvert', {'onglet': _tabs[index]});
+          // Tapping the open tab again brings it back to its start.
+          shell.goBranch(index, initialLocation: index == shell.currentIndex);
+        },
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: p.leaf),
+            label: context.t('Accueil', 'Home'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.public_outlined),
+            selectedIcon: Icon(Icons.public, color: p.leaf),
+            label: context.t('Explorer', 'Explore'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.kitchen_outlined),
+            selectedIcon: Icon(Icons.kitchen, color: p.leaf),
+            label: context.t('Ma cuisine', 'Kitchen'),
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: toBuy > 0,
+              label: Text('$toBuy'),
+              child: const Icon(Icons.shopping_basket_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: toBuy > 0,
+              label: Text('$toBuy'),
+              child: Icon(Icons.shopping_basket, color: p.leaf),
+            ),
+            label: context.t('Courses', 'Shopping'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person, color: p.leaf),
+            label: context.t('Profil', 'Profile'),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../auth/auth_providers.dart';
+import '../../lists/data/lists_repository.dart';
+import '../../lists/domain/shopping_item.dart';
+import '../../profile/domain/food_profile.dart';
+import '../../profile/profile_providers.dart';
 import '../../../app/l10n/lang.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,7 +71,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+    appBar: AppBar(
+      actions: [
+        _FavouriteButton(recipeId: widget.recipeId),
+        const SizedBox(width: 4),
+      ],
+    ),
     body: PageBody(
       child: AsyncView(
         value: ref.watch(recipeProvider(widget.recipeId)),
@@ -87,7 +97,16 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final servings = _servings ?? recipe.portionsDeBase;
     // The recipe stays readable when the kitchen cannot be loaded.
     final available = ref.watch(kitchenProvider).value?.available(ref.watch(clockProvider)()) ?? const <String>{};
-    final groups = groupIngredients(recipe, list, available);
+    final food = ref.watch(foodProfileProvider);
+    final groups = groupIngredients(recipe, list, available, food);
+    final contains = {
+      for (final i in recipe.ingredients)
+        if (!i.optionnel) ...?list[i.ingredientId]?.allergenes,
+    };
+    final risky = [
+      for (final i in recipe.ingredients)
+        if (list[i.ingredientId] case final ing? when ing.unsafeFor(food)) (ingredient: ing, optional: i.optionnel),
+    ];
     final factor = servings / recipe.portionsDeBase;
     final toBuy = groups.toBuy;
     return Column(
@@ -118,6 +137,38 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   ),
                 ],
               ),
+              if (risky.any((r) => !r.optional))
+                _SafetyBanner(
+                  danger: true,
+                  text: context.t(
+                    'Attention : ce plat contient ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, que tu ne manges pas.',
+                    'Careful: this dish contains ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, which you don’t eat.',
+                  ),
+                )
+              else if (risky.isNotEmpty)
+                _SafetyBanner(
+                  text: context.t(
+                    'Fais-le sans ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))} : c’est facultatif, et tu n’en manges pas.',
+                    'Make it without ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))}: it’s optional, and you don’t eat it.',
+                  ),
+                ),
+              if (contains.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(context.t('Contient :', 'Contains:'), style: theme.textTheme.labelLarge),
+                    for (final a in Allergen.values.where(contains.contains))
+                      MetaPill(
+                        icon: Icons.warning_amber_rounded,
+                        tone: food.allergies.contains(a) ? PillTone.urgent : PillTone.neutral,
+                        label: a.labelIn(context.lang),
+                      ),
+                  ],
+                ),
+              ],
               if (recipe.valideeParNom != null) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -220,6 +271,17 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                 groups.specialty,
                 factor,
               ),
+              if (toBuy > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: _AddToShopping(
+                    recipeId: recipe.id,
+                    ids: [
+                      for (final n in [...groups.supermarket, ...groups.specialty])
+                        if (!n.item.optionnel && !n.substitutes.any((s) => s.owned)) n.item.ingredientId,
+                    ],
+                  ),
+                ),
               SectionTitle(context.t('Étapes', 'Steps')),
               for (final (index, step) in recipe.etapes.indexed)
                 Padding(
@@ -358,6 +420,115 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+String _names(Iterable<String> names) {
+  final list = names.toSet().toList();
+  return list.length < 2 ? list.join() : '${list.sublist(0, list.length - 1).join(', ')} et ${list.last}';
+}
+
+/// Allergies and diet come before anything else on the card.
+class _SafetyBanner extends StatelessWidget {
+  const _SafetyBanner({required this.text, this.danger = false});
+
+  final String text;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: danger ? p.chiliSoft : p.leafSoft, borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        spacing: 12,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(danger ? Icons.report_gmailerrorred : Icons.shield_outlined, color: danger ? p.chili : p.leaf),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: danger ? p.chili : p.leafDeep, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FavouriteButton extends ConsumerWidget {
+  const _FavouriteButton({required this.recipeId});
+
+  final String recipeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favourites = ref.watch(favouritesProvider);
+    final on = favourites.value?.contains(recipeId) ?? false;
+    return IconButton(
+      tooltip: on
+          ? context.t('Retirer de mes favoris', 'Remove from favourites')
+          : context.t('Ajouter à mes favoris', 'Add to favourites'),
+      onPressed: favourites.hasValue
+          ? () {
+              ref.read(analyticsProvider).log(on ? 'favori_retire' : 'favori_ajoute', {'recette': recipeId});
+              ref.read(listsRepositoryProvider).setFavourite(ref.read(currentUidProvider), recipeId, !on);
+            }
+          : null,
+      icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? context.palette.chili : null),
+    );
+  }
+}
+
+/// What is missing goes to the shopping list in one tap.
+class _AddToShopping extends ConsumerWidget {
+  const _AddToShopping({required this.recipeId, required this.ids});
+
+  final String recipeId;
+  final List<String> ids;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(shoppingProvider).value ?? const {};
+    final pending = ids.where((id) => !list.containsKey(id)).toList();
+    if (pending.isEmpty) {
+      return OutlinedButton.icon(
+        onPressed: () => context.go('/courses'),
+        icon: const Icon(Icons.checklist),
+        label: Text(context.t('Dans ma liste de courses', 'On my shopping list')),
+      );
+    }
+    return FilledButton.tonalIcon(
+      onPressed: () async {
+        ref.read(analyticsProvider).log('courses_ajoutees', {'recette': recipeId, 'nb': pending.length});
+        await ref
+            .read(listsRepositoryProvider)
+            .updateShopping(
+              ref.read(currentUidProvider),
+              set: {for (final id in pending) id: ShoppingItem(recetteId: recipeId)},
+            );
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.t(
+                '${pending.length} ajouté${pending.length > 1 ? 's' : ''} à ta liste',
+                '${pending.length} added to your list',
+              ),
+            ),
+            action: SnackBarAction(label: context.t('Voir', 'View'), onPressed: () => context.go('/courses')),
+          ),
+        );
+      },
+      icon: const Icon(Icons.add_shopping_cart),
+      label: Text(
+        context.t('Ajouter à ma liste de courses (${pending.length})', 'Add to my shopping list (${pending.length})'),
+      ),
     );
   }
 }

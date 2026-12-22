@@ -18,7 +18,7 @@ void main() {
         expect(content[key], map[key], reason: '${recipe.id}.$key');
       }
     }
-    expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(150));
+    expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(166));
     // Every ingredient has an English name (shown when the person chose English).
     final noEnglish = [
       for (final i in seed('ingredients'))

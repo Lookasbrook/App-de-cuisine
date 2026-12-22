@@ -81,6 +81,7 @@ flutter:
     - assets/minuteur.wav
     - assets/photos/
     - assets/brand/google-g.png
+    - assets/brand/ribo-mark.png
     - assets/ingredients/
   fonts:
     - family: Bricolage

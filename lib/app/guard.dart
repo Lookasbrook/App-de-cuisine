@@ -16,6 +16,14 @@ String? guard(Session session, Uri uri, {bool languageChosen = true}) {
     case SignedOut():
       return path == '/connexion' ? null : withTarget('/connexion');
     case SignedIn(:final profile):
+      // A new account first tells Ribo how it eats (once; « Plus tard » counts). The web desk of cooks skips it.
+      final desk =
+          _isUnder(wanted, '/ressource') ||
+          _isUnder(wanted, '/admin') ||
+          _isUnder(path, '/ressource') ||
+          _isUnder(path, '/admin');
+      if (profile.needsWelcome && !desk) return path == '/bienvenue' ? null : '/bienvenue';
+      if (path == '/bienvenue') return '/';
       if (waiting) return wanted;
       if (_isUnder(path, '/admin') && !profile.roles.admin) return '/';
       if (_isUnder(path, '/ressource') && !profile.roles.canOpenRessource) return '/';

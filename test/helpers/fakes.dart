@@ -1,4 +1,10 @@
 import 'dart:async';
+
+import 'package:app_cuisine/core/reminders.dart';
+import 'package:app_cuisine/features/lists/data/lists_repository.dart';
+import 'package:app_cuisine/features/lists/domain/shopping_item.dart';
+import 'package:app_cuisine/features/profile/domain/food_profile.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -93,7 +99,13 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> sendPasswordReset(String email) async => calls.add('reset $email');
   @override
-  Future<void> updateName(String uid, String name) async => setProfile(Profile(nom: name, roles: _profile.roles));
+  Future<void> updateName(String uid, String name) async => setProfile(_profile.copyWith(nom: name));
+  @override
+  Future<void> updateFoodProfile(String uid, FoodProfile profile) async {
+    calls.add('food');
+    setProfile(_profile.copyWith(food: profile, needsWelcome: false));
+  }
+
   @override
   Future<void> signOut() async => _uids.add(_uid = null);
   @override
@@ -120,6 +132,8 @@ Widget testApp({
   FakeAgent? agent,
   FakeSpeaker? speaker,
   FakeDictation? dictation,
+  FakeLists? lists,
+  FakeReminders? reminders,
   Lang? lang = Lang.fr,
   List<Override> overrides = const [],
 }) => ProviderScope(
@@ -138,6 +152,8 @@ Widget testApp({
     agentRepositoryProvider.overrideWithValue(agent ?? FakeAgent()),
     speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
     dictationProvider.overrideWithValue(dictation ?? FakeDictation()),
+    listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
+    remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     ...overrides,
   ],
@@ -482,4 +498,66 @@ class FakeAgent implements AgentRepository {
     pending.removeWhere((q) => q.id == questionId);
     _changes.add(null);
   }
+}
+
+class FakeLists implements ListsRepository {
+  FakeLists({Map<String, ShoppingItem> shopping = const {}, List<String> favourites = const []})
+    : shopping = {...shopping},
+      favourites = [...favourites];
+
+  final Map<String, ShoppingItem> shopping;
+  final List<String> favourites;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<Map<String, ShoppingItem>> watchShopping(String uid) async* {
+    yield {...shopping};
+    yield* _changes.stream.map((_) => {...shopping});
+  }
+
+  @override
+  Future<void> updateShopping(
+    String uid, {
+    Map<String, ShoppingItem> set = const {},
+    Iterable<String> remove = const [],
+  }) async {
+    shopping
+      ..addAll(set)
+      ..removeWhere((id, _) => remove.contains(id));
+    _changes.add(null);
+  }
+
+  @override
+  Stream<List<String>> watchFavourites(String uid) async* {
+    yield [...favourites];
+    yield* _changes.stream.map((_) => [...favourites]);
+  }
+
+  @override
+  Future<void> setFavourite(String uid, String recipeId, bool favourite) async {
+    favourites.remove(recipeId);
+    if (favourite) favourites.add(recipeId);
+    _changes.add(null);
+  }
+}
+
+class FakeReminders implements Reminders {
+  final calls = <String>[];
+  bool grant = true;
+
+  @override
+  Future<bool> requestPermission() async {
+    calls.add('permission');
+    return grant;
+  }
+
+  @override
+  Future<void> scheduleDaily({required TimeOfDay time, required String title, required String body}) async =>
+      calls.add('daily ${time.hour}:${time.minute} $body');
+
+  @override
+  Future<void> cancelDaily() async => calls.add('cancel');
+
+  @override
+  Future<void> scheduleExpiry(List<ExpiryAlert> alerts) async => calls.add('expiry ${alerts.length}');
 }

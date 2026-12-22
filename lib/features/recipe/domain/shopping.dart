@@ -1,4 +1,5 @@
 import '../../ingredients/domain/ingredient.dart';
+import '../../profile/domain/food_profile.dart';
 import 'recipe.dart';
 
 class NeededIngredient {
@@ -26,7 +27,13 @@ class IngredientGroups {
       [...supermarket, ...specialty].where((n) => !n.item.optionnel && !n.substitutes.any((s) => s.owned)).length;
 }
 
-IngredientGroups groupIngredients(Recipe recipe, Map<String, Ingredient> list, Set<String> available) {
+/// [profile]: an owned item or a substitute this person must not eat is never offered.
+IngredientGroups groupIngredients(
+  Recipe recipe,
+  Map<String, Ingredient> list,
+  Set<String> available, [
+  FoodProfile profile = const FoodProfile(),
+]) {
   final owned = <NeededIngredient>[];
   final supermarket = <NeededIngredient>[];
   final specialty = <NeededIngredient>[];
@@ -38,7 +45,7 @@ IngredientGroups groupIngredients(Recipe recipe, Map<String, Ingredient> list, S
     }
     final substitutes = [
       for (final s in ingredient?.substituts ?? const <Substitute>[])
-        if (list[s.ingredientId] case final found?)
+        if (list[s.ingredientId] case final found? when !found.unsafeFor(profile))
           (ingredient: found, level: s.level, owned: available.contains(s.ingredientId)),
     ]..sort((a, b) => a.owned == b.owned ? a.level.index - b.level.index : (a.owned ? -1 : 1));
     (ingredient?.rayon == Aisle.specialty ? specialty : supermarket).add(

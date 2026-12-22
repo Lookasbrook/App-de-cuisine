@@ -23,10 +23,11 @@ class BrandMark extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(size * 0.24),
           child: Image.asset(
-            'assets/brand/ribo-icon-1024.png',
+            'assets/brand/ribo-mark.png',
             width: size,
             height: size,
             cacheWidth: (size * 3).round(),
+            errorBuilder: (_, _, _) => SizedBox.square(dimension: size, child: ColoredBox(color: context.palette.leaf)),
           ),
         ),
         if (showName)

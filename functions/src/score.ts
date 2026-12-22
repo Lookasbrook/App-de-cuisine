@@ -29,6 +29,8 @@ export interface ScoringContext {
   /** Cooking functions the user has, or null when equipment was never declared. */
   functions: Set<string> | null;
   today: string;
+  /** Ingredients this person must not eat: never counted as owned, never offered as a substitute. */
+  unsafe?: Set<string>;
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
@@ -37,6 +39,7 @@ export function scoreRecipe(recipe: Recipe, context: ScoringContext): Suggestion
   const { pantry, today } = context;
   const usable = (id: string) => {
     const item = pantry.get(id);
+    if (context.unsafe?.has(id)) return false;
     return item !== undefined && (item.peremption === null || item.peremption >= today);
   };
   const requested = new Set(recipe.ingredients.map((i) => i.ingredientId));

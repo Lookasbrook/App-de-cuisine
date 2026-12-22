@@ -40,6 +40,7 @@ export async function suggestDishes(
     pantry: parsePantry(articles.get("articles")),
     functions: ownedFunctions(config, catalogue),
     today: montrealDay(now),
+    unsafe: new Set([...ingredients.keys()].filter((id) => unsafeFor(ingredients.get(id), eating))),
   };
   const all = validated.docs
     .map((d) => parseRecipe(d.id, d.data()))

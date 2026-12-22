@@ -87,8 +87,7 @@ class Ingredient {
   final AnimalKind? animal;
 
   /// Why this person should not eat it, if any.
-  bool unsafeFor(FoodProfile profile) =>
-      allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);
+  bool unsafeFor(FoodProfile profile) => allergenes.any(profile.allergies.contains) || profile.diet.excludes(animal);
 
   factory Ingredient.fromMap(String id, Map<String, dynamic> map) => Ingredient(
     id: id,

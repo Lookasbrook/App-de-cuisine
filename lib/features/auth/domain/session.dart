@@ -18,7 +18,12 @@ class Roles {
 }
 
 class Profile {
-  const Profile({this.nom = '', this.roles = const Roles(), this.food = const FoodProfile(), this.needsWelcome = false});
+  const Profile({
+    this.nom = '',
+    this.roles = const Roles(),
+    this.food = const FoodProfile(),
+    this.needsWelcome = false,
+  });
 
   final String nom;
   final Roles roles;
@@ -27,8 +32,12 @@ class Profile {
   /// A new account that has not told Ribo how it eats yet: the welcome conversation comes first.
   final bool needsWelcome;
 
-  Profile copyWith({String? nom, FoodProfile? food, bool? needsWelcome}) =>
-      Profile(nom: nom ?? this.nom, roles: roles, food: food ?? this.food, needsWelcome: needsWelcome ?? this.needsWelcome);
+  Profile copyWith({String? nom, FoodProfile? food, bool? needsWelcome}) => Profile(
+    nom: nom ?? this.nom,
+    roles: roles,
+    food: food ?? this.food,
+    needsWelcome: needsWelcome ?? this.needsWelcome,
+  );
 }
 
 sealed class Session {

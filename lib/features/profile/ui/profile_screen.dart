@@ -1,0 +1,516 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/l10n/lang.dart';
+import '../../../app/theme.dart';
+import '../../../core/analytics/analytics.dart';
+import '../../../core/failure.dart';
+import '../../../core/firebase/app_config.dart';
+import '../../../core/firebase/crash_reporter.dart';
+import '../../../core/reminders.dart';
+import '../../../core/widgets/ui.dart';
+import '../../auth/auth_providers.dart';
+import '../../auth/domain/session.dart';
+import '../../cuisine_choice/data/cuisine_repository.dart';
+import '../domain/food_profile.dart';
+import '../reminder_planner.dart';
+import 'food_choices.dart';
+
+/// Everything about the person: how they eat, when Ribo checks in, language and account.
+class ProfileScreen extends ConsumerStatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(analyticsProvider).log('profil_vu');
+  }
+
+  Future<void> _save(FoodProfile food, String what) async {
+    final session = ref.read(sessionProvider);
+    if (session is! SignedIn) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = context.lang;
+    try {
+      await ref.read(authRepositoryProvider).updateFoodProfile(session.uid, food.copyWith(completed: true));
+      ref.read(analyticsProvider).log('profil_modifie', {'champ': what});
+      unawaited(ref.read(reminderPlannerProvider).applyProfile(food, lang));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
+    }
+  }
+
+  Future<void> _edit<T>({
+    required String title,
+    String? subtitle,
+    required T initial,
+    required Widget Function(T value, ValueChanged<T> set) builder,
+    required FoodProfile Function(T value) apply,
+    required String what,
+  }) async {
+    final result = await showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _EditSheet<T>(title: title, subtitle: subtitle, initial: initial, builder: builder),
+    );
+    if (result != null) await _save(apply(result), what);
+  }
+
+  Future<void> _editName(Profile profile, String uid) async {
+    final controller = TextEditingController(text: profile.nom);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.t('Ton prénom', 'Your first name')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(context.t('Enregistrer', 'Save')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim() == profile.nom || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = context.lang;
+    try {
+      await ref.read(authRepositoryProvider).updateName(uid, name.trim());
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(Failure.from(error).messageIn(lang))));
+    }
+  }
+
+  Future<void> _setReminder(FoodProfile food, bool on) async {
+    if (!on) return _save(food.copyWith(reminder: () => null), 'rappel');
+    final time = await showTimePicker(
+      context: context,
+      initialTime: food.reminder ?? const TimeOfDay(hour: 17, minute: 0),
+    );
+    if (time == null || !mounted) return;
+    final granted = await ref.read(remindersProvider).requestPermission();
+    if (!mounted) return;
+    if (!granted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.t(
+              'Les notifications sont refusées. Active-les dans les réglages du téléphone, puis réessaie.',
+              'Notifications are off. Turn them on in the phone settings, then try again.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    await _save(food.copyWith(reminder: () => time), 'rappel');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    if (session is! SignedIn) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final profile = session.profile;
+    final food = profile.food;
+    final lang = context.lang;
+    final theme = Theme.of(context);
+    final p = context.palette;
+    final cuisines = ref.watch(cuisinesProvider).value ?? const [];
+    final favourites = [
+      for (final c in cuisines)
+        if (food.cuisines.contains(c.id)) '${c.drapeau} ${c.nomIn(lang)}',
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t('Profil', 'Profile'))),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+              children: [
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                    leading: CircleAvatar(
+                      radius: 24,
+                      backgroundColor: p.mangoSoft,
+                      foregroundColor: p.mangoInk,
+                      child: Text(
+                        profile.nom.isEmpty ? '🙂' : profile.nom.characters.first.toUpperCase(),
+                        style: theme.textTheme.titleLarge?.copyWith(color: p.mangoInk),
+                      ),
+                    ),
+                    title: Text(
+                      profile.nom.isEmpty ? context.t('Ajouter mon prénom', 'Add my first name') : profile.nom,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    subtitle: Text(food.level?.labelIn(lang) ?? context.t('Cuisinier·ère Ribo', 'Ribo cook')),
+                    trailing: Icon(Icons.edit_outlined, color: p.muted),
+                    onTap: () => _editName(profile, session.uid),
+                  ),
+                ),
+                SectionTitle(context.t('Ce que je mange', 'How I eat')),
+                _Group(
+                  children: [
+                    _Row(
+                      icon: Icons.health_and_safety_outlined,
+                      title: context.t('Allergies', 'Allergies'),
+                      value: food.allergies.isEmpty
+                          ? context.t('Aucune', 'None')
+                          : food.allergies.map((a) => a.labelIn(lang)).join(', '),
+                      highlight: food.allergies.isNotEmpty,
+                      onTap: () => _edit<Set<Allergen>>(
+                        title: context.t('Mes allergies', 'My allergies'),
+                        subtitle: context.t(
+                          'Ribo ne te proposera jamais un plat qui en contient.',
+                          'Ribo will never suggest a dish that contains them.',
+                        ),
+                        initial: food.allergies,
+                        builder: (value, set) => AllergyPicker(selected: value, onChanged: set),
+                        apply: (value) => food.copyWith(allergies: value),
+                        what: 'allergies',
+                      ),
+                    ),
+                    _Row(
+                      icon: food.diet.icon,
+                      title: context.t('Alimentation', 'Diet'),
+                      value: food.diet.labelIn(lang),
+                      onTap: () => _edit<Diet>(
+                        title: context.t('Mon alimentation', 'My diet'),
+                        initial: food.diet,
+                        builder: (value, set) => DietPicker(selected: value, onChanged: set),
+                        apply: (value) => food.copyWith(diet: value),
+                        what: 'regime',
+                      ),
+                    ),
+                    _Row(
+                      icon: Icons.favorite_outline,
+                      title: context.t('Cuisines préférées', 'Favourite cuisines'),
+                      value: favourites.isEmpty ? context.t('Toutes', 'All of them') : favourites.join(', '),
+                      onTap: () => _edit<Set<String>>(
+                        title: context.t('Mes cuisines préférées', 'My favourite cuisines'),
+                        subtitle: context.t('Elles passent en premier.', 'They come first.'),
+                        initial: food.cuisines,
+                        builder: (value, set) => CuisinePicker(selected: value, cuisines: cuisines, onChanged: set),
+                        apply: (value) => food.copyWith(cuisines: value),
+                        what: 'cuisines',
+                      ),
+                    ),
+                    _Row(
+                      icon: Icons.group_outlined,
+                      title: context.t('Je cuisine pour', 'I cook for'),
+                      value: food.household == 1
+                          ? context.t('Moi seul·e', 'Just me')
+                          : context.t('${food.household} personnes', '${food.household} people'),
+                      onTap: () => _edit<int>(
+                        title: context.t('Je cuisine pour', 'I cook for'),
+                        initial: food.household,
+                        builder: (value, set) => ChoiceRow<int>(
+                          options: const [1, 2, 3, 4, 5, 6, 8],
+                          selected: value,
+                          label: (n) => n == 1 ? context.t('1', '1') : '$n',
+                          onChosen: set,
+                        ),
+                        apply: (value) => food.copyWith(household: value),
+                        what: 'foyer',
+                      ),
+                    ),
+                  ],
+                ),
+                SectionTitle(context.t('Rappels', 'Reminders')),
+                _Group(
+                  children: [
+                    SwitchListTile(
+                      secondary: IconBadge(
+                        icon: Icons.notifications_active_outlined,
+                        background: p.leafSoft,
+                        foreground: p.leaf,
+                        size: 40,
+                      ),
+                      title: Text(context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?')),
+                      subtitle: Text(
+                        food.reminder == null
+                            ? context.t(
+                                'Un message par jour, avec un plat pour ton frigo',
+                                'One message a day, with a dish for your fridge',
+                              )
+                            : context.t(
+                                'Chaque jour à ${formatTime(context, food.reminder!)}',
+                                'Every day at ${formatTime(context, food.reminder!)}',
+                              ),
+                      ),
+                      value: food.reminder != null,
+                      onChanged: (on) => _setReminder(food, on),
+                    ),
+                    SwitchListTile(
+                      secondary: IconBadge(
+                        icon: Icons.event_busy_outlined,
+                        background: p.mangoSoft,
+                        foreground: p.mangoInk,
+                        size: 40,
+                      ),
+                      title: Text(context.t('Alertes de péremption', 'Expiry alerts')),
+                      subtitle: Text(
+                        context.t(
+                          'La veille, quand un ingrédient va se perdre',
+                          'The day before an ingredient goes off',
+                        ),
+                      ),
+                      value: food.expiryAlerts,
+                      onChanged: (on) => _save(food.copyWith(expiryAlerts: on), 'alertes'),
+                    ),
+                  ],
+                ),
+                SectionTitle(context.t('Langue', 'Language')),
+                SegmentedButton<Lang>(
+                  segments: [for (final l in Lang.values) ButtonSegment(value: l, label: Text(l.name))],
+                  selected: {lang},
+                  onSelectionChanged: (choice) {
+                    ref.read(analyticsProvider).log('langue_changee', {'langue': choice.first.code});
+                    ref.read(languageProvider.notifier).choose(choice.first);
+                  },
+                ),
+                SectionTitle(context.t('Partager', 'Share')),
+                _Group(
+                  children: [
+                    _Row(
+                      icon: Icons.public,
+                      title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
+                      value: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
+                      onTap: () => context.push('/contribuer'),
+                    ),
+                    if (profile.roles.canOpenRessource)
+                      _Row(
+                        icon: Icons.menu_book_outlined,
+                        title: context.t('Mes recettes à valider', 'My recipes to review'),
+                        value: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
+                        onTap: () => context.push('/ressource'),
+                      ),
+                    if (profile.roles.admin)
+                      _Row(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: context.t('Tableau de bord', 'Dashboard'),
+                        value: context.t('Candidatures en attente', 'Pending applications'),
+                        onTap: () => context.push('/admin'),
+                      ),
+                  ],
+                ),
+                SectionTitle(context.t('Compte', 'Account')),
+                _Group(
+                  children: [
+                    ListTile(
+                      leading: IconBadge(icon: Icons.logout, background: p.leafSoft, foreground: p.leaf, size: 40),
+                      title: Text(context.t('Me déconnecter', 'Sign out')),
+                      onTap: () => confirmSignOut(context, ref),
+                    ),
+                    ListTile(
+                      leading: IconBadge(
+                        icon: Icons.delete_outline,
+                        background: p.chiliSoft,
+                        foreground: p.chili,
+                        size: 40,
+                      ),
+                      title: Text(
+                        context.t('Supprimer mon compte', 'Delete my account'),
+                        style: TextStyle(color: p.chili),
+                      ),
+                      onTap: () => confirmDeleteAccount(context, ref),
+                    ),
+                  ],
+                ),
+                if (ref.watch(appConfigProvider).env != AppEnv.prod)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: TextButton(
+                      onPressed: ref.read(crashReporterProvider).testCrash,
+                      style: TextButton.styleFrom(foregroundColor: p.muted),
+                      child: Text(context.t('Plantage de test (dev)', 'Test crash (dev)')),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditSheet<T> extends StatefulWidget {
+  const _EditSheet({required this.title, required this.initial, required this.builder, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final T initial;
+  final Widget Function(T value, ValueChanged<T> set) builder;
+
+  @override
+  State<_EditSheet<T>> createState() => _EditSheetState<T>();
+}
+
+class _EditSheetState<T> extends State<_EditSheet<T>> {
+  late T _value = widget.initial;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          if (widget.subtitle case final subtitle?)
+            Text(subtitle, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
+          widget.builder(_value, (v) => setState(() => _value = v)),
+          FilledButton(onPressed: () => Navigator.pop(context, _value), child: Text(context.t('Enregistrer', 'Save'))),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (index, child) in children.indexed) ...[if (index > 0) const Divider(indent: 72), child],
+      ],
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.highlight = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: IconBadge(
+        icon: icon,
+        background: highlight ? p.mangoSoft : p.leafSoft,
+        foreground: highlight ? p.mangoInk : p.leaf,
+        size: 40,
+      ),
+      title: Text(title),
+      subtitle: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: Icon(Icons.chevron_right, color: p.muted),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Required by Apple and Quebec's Law 25: one confirmation, then everything that is the person's is erased.
+Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final palette = context.palette;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.t('Supprimer ton compte ?', 'Delete your account?')),
+      content: Text(
+        context.t(
+          'Ta cuisine, tes photos et ta candidature seront effacées pour de bon. Les recettes déjà publiées restent dans l’app.',
+          'Your kitchen, your photos and your application will be erased for good. Recipes already published stay in the app.',
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: TextButton.styleFrom(foregroundColor: palette.chili),
+          child: Text(context.t('Supprimer', 'Delete')),
+        ),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.t('La suppression a échoué', 'Deleting failed');
+  final lang = context.lang;
+  ref.read(analyticsProvider).log('compte_suppression_demandee');
+  // Closed in `finally`; not awaited, or the deletion would wait for it.
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    ),
+  );
+  try {
+    await ref.read(authRepositoryProvider).deleteAccount();
+    // Nothing of a deleted account should ring on the phone.
+    final reminders = ref.read(remindersProvider);
+    await reminders.cancelDaily();
+    await reminders.scheduleExpiry(const []);
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text('$failed : ${Failure.from(error).messageIn(lang)}')));
+  } finally {
+    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
+/// Signing out by accident costs a password: ask first.
+Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.t('Te déconnecter ?', 'Sign out?')),
+      content: Text(
+        context.t(
+          'Ta cuisine reste enregistrée. Tu pourras te reconnecter quand tu veux.',
+          'Your kitchen stays saved. You can sign back in anytime.',
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.t('Me déconnecter', 'Sign out'))),
+      ],
+    ),
+  );
+  if (yes != true) return;
+  final reminders = ref.read(remindersProvider);
+  await reminders.cancelDaily();
+  await reminders.scheduleExpiry(const []);
+  await ref.read(authRepositoryProvider).signOut();
+}

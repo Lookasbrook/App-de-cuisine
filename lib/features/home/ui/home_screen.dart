@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../../app/brand.dart';
 
 import 'package:flutter/material.dart';
@@ -12,9 +10,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
-import '../../../core/failure.dart';
-import '../../../core/firebase/app_config.dart';
-import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
@@ -24,6 +19,10 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
+import '../../suggestions/data/suggestion_repository.dart';
+import '../../recipe/domain/recipe.dart';
+import '../../profile/profile_providers.dart';
+import '../../cuisine_choice/data/cuisine_repository.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -43,34 +42,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
     if (session is! SignedIn) return const Scaffold();
-    final roles = session.profile.roles;
     final kitchen = ref.watch(kitchenProvider);
     final empty = kitchen.value?.articles.isEmpty ?? true;
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: const BrandMark(size: 32),
-        actions: [
-          // The language chosen at first launch can change here, in one tap: each name is written in its own language.
-          TextButton(
-            onPressed: () {
-              final other = context.lang == Lang.fr ? Lang.en : Lang.fr;
-              ref.read(analyticsProvider).log('langue_changee', {'langue': other.code});
-              ref.read(languageProvider.notifier).choose(other);
-            },
-            child: Text(
-              context.lang == Lang.fr ? 'English' : 'Français',
-              semanticsLabel: context.t('Passer en anglais', 'Switch to French'),
-            ),
-          ),
-          IconButton(
-            tooltip: context.t('Me déconnecter', 'Sign out'),
-            onPressed: () => _confirmSignOut(context, ref),
-            icon: const Icon(Icons.logout),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(titleSpacing: 20, title: const BrandMark(size: 32)),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -79,15 +54,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                  child: Text(
+                    _greeting(context, ref.watch(clockProvider)(), session.profile.nom),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
+                  ),
+                ),
                 _Hero(empty: empty, photo: ref.watch(photoEnabledProvider)),
                 if (kitchen.hasValue && kitchen.value!.config == null) ...[
                   const SizedBox(height: 12),
                   _SetupBanner(onTap: () => context.push('/installation')),
                 ],
                 SectionTitle(
+                  context.t('Cuisines du monde', 'World cuisines'),
+                  trailing: TextButton(
+                    onPressed: () => context.go('/explorer'),
+                    child: Text(context.t('Explorer', 'Explore')),
+                  ),
+                ),
+                const _CuisineStrip(),
+                SectionTitle(
                   context.t('Ma cuisine', 'My kitchen'),
                   trailing: TextButton(
-                    onPressed: () => context.push('/ma-cuisine'),
+                    onPressed: () => context.go('/ma-cuisine'),
                     child: Text(context.t('Tout voir', 'See all')),
                   ),
                 ),
@@ -98,50 +88,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   _ => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
                 },
-                SectionTitle(context.t('Partager', 'Share')),
-                _LinkGroup(
-                  children: [
-                    _LinkRow(
-                      icon: Icons.public,
-                      title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
-                      subtitle: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
-                      onTap: () => context.push('/contribuer'),
-                    ),
-                    if (roles.canOpenRessource)
-                      _LinkRow(
-                        icon: Icons.menu_book_outlined,
-                        title: context.t('Mes recettes à valider', 'My recipes to review'),
-                        subtitle: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
-                        onTap: () => context.push('/ressource'),
-                      ),
-                    if (roles.admin)
-                      _LinkRow(
-                        icon: Icons.admin_panel_settings_outlined,
-                        title: context.t('Tableau de bord', 'Dashboard'),
-                        subtitle: context.t('Candidatures en attente', 'Pending applications'),
-                        onTap: () => context.push('/admin'),
-                      ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: Center(
-                    child: TextButton(
-                      onPressed: () => _confirmDeleteAccount(context, ref),
-                      style: TextButton.styleFrom(foregroundColor: context.palette.muted),
-                      child: Text(context.t('Supprimer mon compte', 'Delete my account')),
-                    ),
-                  ),
-                ),
-                if (ref.watch(appConfigProvider).env != AppEnv.prod)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 24),
-                    child: TextButton(
-                      onPressed: ref.read(crashReporterProvider).testCrash,
-                      style: TextButton.styleFrom(foregroundColor: context.palette.muted),
-                      child: Text(context.t('Plantage de test (dev)', 'Test crash (dev)')),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -168,7 +114,7 @@ class _Hero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.t('Qu’est-ce qu’on cuisine ?', 'What are we cooking?'),
+            context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?'),
             style: theme.textTheme.headlineMedium?.copyWith(color: context.palette.onHero),
           ),
           const SizedBox(height: 8),
@@ -179,11 +125,12 @@ class _Hero extends StatelessWidget {
                     'Tell me what you have. I’ll suggest 3 dishes checked by real home cooks.',
                   )
                 : context.t(
-                    'Trois plats faisables avec ce que tu as, validés par de vraies cuisinières.',
-                    'Three dishes you can make with what you have, checked by real home cooks.',
+                    'Avec ce qui reste dans ton frigo, voici ce que tu pourrais manger :',
+                    'With what’s left in your fridge, here’s what you could eat:',
                   ),
             style: theme.textTheme.bodyLarge?.copyWith(color: context.palette.heroSub),
           ),
+          if (!empty) const _TodayDishes(),
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: () => context.push(empty ? '/ingredients?suite=cuisines' : '/cuisines'),
@@ -277,7 +224,7 @@ class _KitchenSummary extends ConsumerWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/ma-cuisine'),
+        onTap: () => context.go('/ma-cuisine'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -394,104 +341,186 @@ class _ZoneCount extends StatelessWidget {
   );
 }
 
-/// Secondary links, grouped in one block instead of one card each.
-class _LinkGroup extends StatelessWidget {
-  const _LinkGroup({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      children: [
-        for (final (index, child) in children.indexed) ...[if (index > 0) const Divider(indent: 72), child],
-      ],
-    ),
-  );
+String _greeting(BuildContext context, DateTime now, String name) {
+  final who = name.isEmpty ? '' : ' $name';
+  return switch (now.hour) {
+    < 5 || >= 18 => context.t('Bonsoir$who', 'Good evening$who'),
+    < 12 => context.t('Bonjour$who', 'Good morning$who'),
+    _ => context.t('Bon après-midi$who', 'Good afternoon$who'),
+  };
 }
 
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.icon, required this.title, required this.subtitle, required this.onTap});
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+/// Flags of every cuisine, one tap to its dishes: the world in one row.
+class _CuisineStrip extends ConsumerWidget {
+  const _CuisineStrip();
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    leading: IconBadge(icon: icon, background: context.palette.leafSoft, foreground: context.palette.leaf, size: 40),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    trailing: Icon(Icons.chevron_right, color: context.palette.muted),
-    onTap: onTap,
-  );
-}
-
-/// Required by Apple and Quebec's Law 25: one confirmation, then everything that is the person's is erased.
-Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
-  final palette = context.palette;
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.t('Supprimer ton compte ?', 'Delete your account?')),
-      content: Text(
-        context.t(
-          'Ta cuisine, tes photos et ta candidature seront effacées pour de bon. Les recettes déjà publiées restent dans l’app.',
-          'Your kitchen, your photos and your application will be erased for good. Recipes already published stay in the app.',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cuisines = ref.watch(cuisinesProvider);
+    final favourites = ref.watch(foodProfileProvider).cuisines;
+    return switch (cuisines) {
+      AsyncValue(hasValue: true, :final value!) when value.any((c) => c.actif) => SizedBox(
+        // Grows with the text size, so names are never cut at 200 %.
+        height: 104 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2.2),
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          children: [
+            for (final c in [
+              ...value.where((c) => c.actif && favourites.contains(c.id)),
+              ...value.where((c) => c.actif && !favourites.contains(c.id)),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _CuisineTile(
+                  flag: c.drapeau,
+                  name: c.nomIn(context.lang),
+                  favourite: favourites.contains(c.id),
+                  onTap: () {
+                    ref.read(analyticsProvider).log('cuisine_choisie', {'cuisine': c.id, 'depuis': 'accueil'});
+                    context.push('/plats?cuisine=${c.id}');
+                  },
+                ),
+              ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          style: TextButton.styleFrom(foregroundColor: palette.chili),
-          child: Text(context.t('Supprimer', 'Delete')),
-        ),
-      ],
-    ),
-  );
-  if (yes != true || !context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
-  final failed = context.t('La suppression a échoué', 'Deleting failed');
-  final lang = context.lang;
-  ref.read(analyticsProvider).log('compte_suppression_demandee');
-  // Closed in `finally`; not awaited, or the deletion would wait for it.
-  unawaited(
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    ),
-  );
-  try {
-    await ref.read(authRepositoryProvider).deleteAccount();
-  } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text('$failed : ${Failure.from(error).messageIn(lang)}')));
-  } finally {
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+      AsyncValue(hasValue: true) => Text(
+        context.t('Les cuisines arrivent bientôt.', 'Cuisines are coming soon.'),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+      ),
+      AsyncValue(:final error?) => Card(
+        child: ErrorView(error: error, onRetry: () => ref.invalidate(cuisinesProvider)),
+      ),
+      _ => const SizedBox(height: 104, child: Center(child: CircularProgressIndicator())),
+    };
   }
 }
 
-/// Signing out by accident costs a password: ask first.
-Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.t('Te déconnecter ?', 'Sign out?')),
-      content: Text(
-        context.t(
-          'Ta cuisine reste enregistrée. Tu pourras te reconnecter quand tu veux.',
-          'Your kitchen stays saved. You can sign back in anytime.',
+class _CuisineTile extends StatelessWidget {
+  const _CuisineTile({required this.flag, required this.name, required this.onTap, this.favourite = false});
+
+  final String flag;
+  final String name;
+  final bool favourite;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: favourite ? p.mangoSoft : p.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: favourite ? p.mango : p.line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: SizedBox(
+          width: 92,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
+              children: [
+                Text(flag.isEmpty ? '🍽️' : flag, style: const TextStyle(fontSize: 32, height: 1)),
+                Text(
+                  name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.15),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.t('Me déconnecter', 'Sign out'))),
-      ],
-    ),
-  );
-  if (yes == true) await ref.read(authRepositoryProvider).signOut();
+    );
+  }
+}
+
+/// Today's best dishes across every cuisine, straight from the kitchen.
+class _TodayDishes extends ConsumerWidget {
+  const _TodayDishes();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final today = ref.watch(suggestionsProvider(null));
+    Widget note(String text) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.heroSub)),
+    );
+    return switch (today) {
+      AsyncValue(hasValue: true, :final value!) when value.plats.isNotEmpty => Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Column(
+          spacing: 8,
+          children: [
+            for (final (index, dish) in value.plats.take(2).indexed)
+              Material(
+                color: const Color(0x1AFFFFFF),
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () {
+                    ref.read(analyticsProvider).log('plat_du_jour_choisi', {
+                      'recette': dish.recetteId,
+                      'rang': index + 1,
+                    });
+                    context.push('/recette/${dish.recetteId}');
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        SizedBox.square(dimension: 52, child: DishPhoto(photo: dish.photo, aspectRatio: 1, radius: 12)),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(
+                                dish.titre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: p.onHero),
+                              ),
+                              Text(
+                                dish.manquants.isEmpty
+                                    ? '${formatMinutes(dish.temps)} · ${context.t('tu as tout', 'you have it all')}'
+                                    : '${formatMinutes(dish.temps)} · ${context.t('il manque ${dish.manquants.length}', '${dish.manquants.length} missing')}',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: p.heroSub),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: p.heroSub),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      AsyncValue(hasValue: true) => note(
+        context.t('Ajoute quelques ingrédients pour des idées.', 'Add a few ingredients for ideas.'),
+      ),
+      AsyncValue(hasError: true) => note(
+        context.t(
+          'Les idées du jour ne sont pas disponibles pour l’instant.',
+          'Today’s ideas aren’t available right now.',
+        ),
+      ),
+      _ => const Padding(
+        padding: EdgeInsets.only(top: 16),
+        child: LinearProgressIndicator(minHeight: 2, color: Color(0xCCFFFFFF), backgroundColor: Color(0x33FFFFFF)),
+      ),
+    };
+  }
 }
