@@ -408,6 +408,8 @@ class _AnswerBubble extends StatelessWidget {
       liveRegion: true,
       child: ChatBubble(
         mine: false,
+        // The answer reads first in the code as on screen; the footer holds its actions.
+        // ignore: sort_child_properties_last
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 6,

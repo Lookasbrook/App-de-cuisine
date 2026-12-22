@@ -17,13 +17,18 @@ export async function consumeQuota(
   });
 }
 
+export const MAX_DAILY_REFUNDS = 5;
+
 /** Gives back a call that the model never answered: an outage must not cost the person their questions. */
 export async function refundQuota(
   db: Firestore, uid: string, name: keyof typeof DAILY_LIMITS, now: Date = new Date(),
 ): Promise<void> {
   const ref = db.doc(`quotas/${uid}_${name}_${montrealDay(now)}`);
   await db.runTransaction(async (transaction) => {
-    const count = ((await transaction.get(ref)).get("n") as number | undefined) ?? 0;
-    if (count > 0) transaction.update(ref, { n: count - 1 });
+    const snapshot = await transaction.get(ref);
+    const count = (snapshot.get("n") as number | undefined) ?? 0;
+    const refunds = (snapshot.get("rendus") as number | undefined) ?? 0;
+    // Capped: questions built to make the model fail must not turn into unlimited free calls.
+    if (count > 0 && refunds < MAX_DAILY_REFUNDS) transaction.update(ref, { n: count - 1, rendus: refunds + 1 });
   });
 }
