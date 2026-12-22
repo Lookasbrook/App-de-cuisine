@@ -9,6 +9,7 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/chime.dart';
 import '../../../core/clock.dart';
 import '../../../core/failure.dart';
+import '../../../core/screen_awake.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
@@ -151,11 +152,16 @@ class _CookingState extends ConsumerState<_Cooking> {
   void initState() {
     super.initState();
     ref.read(analyticsProvider).log('cuisson_commencee', {'recette': widget.recipe.id});
+    _awake = ref.read(screenAwakeProvider)..keepOn(true);
   }
+
+  /// Kept to switch the screen back to normal in dispose, when ref can no longer be read.
+  late final ScreenAwake _awake;
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _awake.keepOn(false);
     super.dispose();
   }
 

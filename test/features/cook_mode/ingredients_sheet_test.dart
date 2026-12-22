@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -39,5 +40,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pour 4 portions'), findsOneWidget);
     expect(find.text('500 ml'), findsOneWidget);
+  });
+  testWidgets('mode cuisine : l’écran reste allumé, puis redevient normal en sortant', (tester) async {
+    final awake = FakeScreenAwake();
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        recipes: FakeRecipes(seedRecipes()),
+        screenAwake: awake,
+      ),
+    );
+    await open(tester, '/recette/crepes/cuisiner');
+    expect(awake.on, isTrue);
+    // Leaving cook mode disposes it.
+    await tester.pumpWidget(const SizedBox());
+    expect(awake.calls, [true, false]);
   });
 }

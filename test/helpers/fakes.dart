@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:app_cuisine/app/app.dart';
 import 'package:app_cuisine/core/analytics/analytics.dart';
+import 'package:app_cuisine/core/screen_awake.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
@@ -103,6 +104,7 @@ Widget testApp({
   FakeSuggestions? suggestions,
   FakeReports? reports,
   FakeApplications? applications,
+  FakeScreenAwake? screenAwake,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -116,6 +118,7 @@ Widget testApp({
     suggestionRepositoryProvider.overrideWithValue(suggestions ?? FakeSuggestions()),
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
+    screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
     ...overrides,
   ],
   child: const App(),
@@ -377,4 +380,13 @@ class FakeApplications implements ApplicationRepository {
     refused.add(uid);
     _treat(uid);
   }
+}
+
+/// Records whether the screen is asked to stay on.
+class FakeScreenAwake implements ScreenAwake {
+  final calls = <bool>[];
+  bool get on => calls.isNotEmpty && calls.last;
+
+  @override
+  Future<void> keepOn(bool on) async => calls.add(on);
 }
