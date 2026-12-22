@@ -169,10 +169,20 @@ class TileGrid extends StatelessWidget {
     builder: (context, box) {
       final n = MediaQuery.textScalerOf(context).scale(1) > 1.4 ? math.max(1, columns - 1) : columns;
       final width = (box.maxWidth - 10 * (n - 1)) / n;
-      return Wrap(
+      return Column(
+        mainAxisSize: MainAxisSize.min,
         spacing: 10,
-        runSpacing: 10,
-        children: [for (final c in children) SizedBox(width: width.floorToDouble(), child: c)],
+        children: [
+          // One height per row, however long the names.
+          for (var i = 0; i < children.length; i += n)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [for (final c in children.skip(i).take(n)) SizedBox(width: width.floorToDouble(), child: c)],
+              ),
+            ),
+        ],
       );
     },
   );
@@ -436,34 +446,45 @@ class ReminderPicker extends StatelessWidget {
 
   final ValueChanged<TimeOfDay?> onChosen;
 
-  static const presets = [
-    TimeOfDay(hour: 11, minute: 0),
-    TimeOfDay(hour: 16, minute: 30),
-    TimeOfDay(hour: 18, minute: 0),
-  ];
-
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    spacing: 10,
     children: [
-      for (final t in presets)
-        _Choice(
-          label: formatTime(context, t),
-          leading: const Icon(Icons.notifications_active_outlined, size: 18),
-          selected: false,
-          onTap: () => onChosen(t),
+      for (final (hour, minute, icon, line) in [
+        (11, 0, Icons.wb_sunny_outlined, context.t('Pour le repas de midi.', 'For lunch.')),
+        (
+          16,
+          30,
+          Icons.shopping_basket_outlined,
+          context.t('À temps pour passer au magasin.', 'In time to stop by the store.'),
         ),
-      _Choice(
-        label: context.t('Autre heure', 'Other time'),
-        leading: const Icon(Icons.schedule, size: 18),
-        selected: false,
-        onTap: () async {
-          final picked = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 17, minute: 0));
-          if (picked != null) onChosen(picked);
-        },
+        (18, 0, Icons.nightlight_outlined, context.t('Juste avant de cuisiner.', 'Right before cooking.')),
+      ])
+        AnswerCard(
+          icon: icon,
+          title: formatTime(context, TimeOfDay(hour: hour, minute: minute)),
+          line: line,
+          selected: false,
+          onTap: () => onChosen(TimeOfDay(hour: hour, minute: minute)),
+        ),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _Choice(
+            label: context.t('Autre heure', 'Other time'),
+            leading: const Icon(Icons.schedule, size: 18),
+            selected: false,
+            onTap: () async {
+              final picked = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 17, minute: 0));
+              if (picked != null) onChosen(picked);
+            },
+          ),
+          _Choice(label: context.t('Non merci', 'No thanks'), selected: false, onTap: () => onChosen(null)),
+        ],
       ),
-      _Choice(label: context.t('Non merci', 'No thanks'), selected: false, onTap: () => onChosen(null)),
     ],
   );
 }

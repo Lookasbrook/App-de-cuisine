@@ -2735,7 +2735,7 @@
  {
   "id": "frittata-courgette",
   "titre": "Frittata aux courgettes",
-  "photo": null,
+  "photo": "assets/photos/frittata-courgette.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
   "temps": 25,

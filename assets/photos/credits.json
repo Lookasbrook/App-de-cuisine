@@ -71,10 +71,10 @@
  },
  {
   "fichier": "brochettes.jpg",
-  "titre": "Des brochettes du Faso",
-  "auteur": "Plume HIEN",
-  "licence": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Des_brochettes_du_Faso.jpg"
+  "titre": "Brochettes de bœuf",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "bun-bo-hue.jpg",
@@ -196,6 +196,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Foutou_sauce_graine_et_queue_de_boeuf.jpg"
  },
  {
+  "fichier": "frittata-courgette.jpg",
+  "titre": "Frittata aux courgettes",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
+ },
+ {
   "fichier": "garba.jpg",
   "titre": "Un plat de garba 1",
   "auteur": "Modjou",
@@ -225,10 +232,10 @@
  },
  {
   "fichier": "gonre.jpg",
-  "titre": "Au palais du GONRE",
-  "auteur": "Jacoma226",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Au_palais_du_GONRE.jpg"
+  "titre": "Gonré",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "griot.jpg",
@@ -306,6 +313,20 @@
   "auteur": "Sebleouf",
   "licence": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Maf%C3%A9_au_b%C5%93uf_dans_un_restaurant_africain_%C3%A0_Lyon_(2019).jpg"
+ },
+ {
+  "fichier": "manakich.jpg",
+  "titre": "Manakich au zaatar",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
+ },
+ {
+  "fichier": "masala-dosa.jpg",
+  "titre": "Masala dosa",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "mbongo-tchobi.jpg",
@@ -427,6 +448,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Cette_de_poisson_brais%C3%A9_plus_frites.jpg"
  },
  {
+  "fichier": "pouding-chomeur.jpg",
+  "titre": "Pouding chômeur",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
+ },
+ {
   "fichier": "poul-an-sos.jpg",
   "titre": "Poul an Sòs",
   "auteur": "Aliceba",
@@ -439,6 +467,13 @@
   "auteur": "Vis M",
   "licence": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_City_Grill_Kottayam.jpg"
+ },
+ {
+  "fichier": "poulet-braise-burkina.jpg",
+  "titre": "Poulet braisé et alloco",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "poulet-citronnelle.jpg",
@@ -467,6 +502,20 @@
   "auteur": "Isaacvp",
   "licence": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Pozole_en_Apizaco,_Tlaxcala.jpg"
+ },
+ {
+  "fichier": "ragout-de-boulettes.jpg",
+  "titre": "Ragoût de boulettes",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
+ },
+ {
+  "fichier": "ragout-igname.jpg",
+  "titre": "Ragoût d’igname",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "rfissa.jpg",
@@ -502,6 +551,13 @@
   "auteur": "Gaurav Dhwaj Khadka",
   "licence": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Samosa_and_Pakauda.jpg"
+ },
+ {
+  "fichier": "samsa.jpg",
+  "titre": "Samsa",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "sauce-arachide-cameroun.jpg",
@@ -567,6 +623,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Senegalese_Thieboudienne.JPG"
  },
  {
+  "fichier": "thiou.jpg",
+  "titre": "Thiou",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
+ },
+ {
   "fichier": "tiramisu.jpg",
   "titre": "A serving of tiramisu dusted with cacao",
   "auteur": "Hungry Dudes",
@@ -575,10 +638,10 @@
  },
  {
   "fichier": "to-sauce-gombo.jpg",
-  "titre": "Le to bio du Burkina",
-  "auteur": "Royaume Saraï",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Le_to_bio_du_Burkina.jpg"
+  "titre": "Tô, sauce gombo",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": ""
  },
  {
   "fichier": "tourtiere.jpg",

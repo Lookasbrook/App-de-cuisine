@@ -1,6 +1,6 @@
 # Crédits des photos
 
-Écrit par `tool/dish_photos.py` : ne pas modifier à la main. Toutes les photos viennent de Wikimedia Commons, sous licence libre, recadrées, redimensionnées et ajustées en couleur. Les photos sous CC BY-SA, une fois modifiées, restent sous la même licence. La licence complète est liée depuis la page de chaque photo.
+Écrit par `tool/dish_photos.py` : ne pas modifier à la main. Les photos viennent de Wikimedia Commons, sous licence libre, recadrées, redimensionnées et ajustées en couleur, sauf celles marquées « Image créée par IA ». Les photos sous CC BY-SA, une fois modifiées, restent sous la même licence. La licence complète est liée depuis la page de chaque photo.
 
 Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par celles de sa personne ressource.
 
@@ -16,7 +16,7 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | banh-xeo.jpg | [Bánh xèo with pork sausage and shrimp served with various garnishes.jpg](https://commons.wikimedia.org/wiki/File:B%C3%A1nh_x%C3%A8o_with_pork_sausage_and_shrimp_served_with_various_garnishes.jpg) | Ser Amantio di Nicolao | CC BY-SA 4.0 |
 | bannann-peze.jpg | [Tostones (49717562193).jpg](https://commons.wikimedia.org/wiki/File:Tostones_(49717562193).jpg) | やましこ | CC BY-SA 2.0 |
 | biryani.jpg | [Biryani with Chicken Golek.jpg](https://commons.wikimedia.org/wiki/File:Biryani_with_Chicken_Golek.jpg) | Vee Satayamas | CC BY 4.0 |
-| brochettes.jpg | [Des brochettes du Faso.jpg](https://commons.wikimedia.org/wiki/File:Des_brochettes_du_Faso.jpg) | Plume HIEN | CC BY 4.0 |
+| brochettes.jpg | Brochettes de bœuf | Image créée par IA (Gemini) | image d’illustration |
 | bun-bo-hue.jpg | [Bún bò Huế (39838132032).jpg](https://commons.wikimedia.org/wiki/File:B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_(39838132032).jpg) | Vinnie Cartabiano | CC BY 2.0 |
 | bun-cha.jpg | [Bún chả Thụy Khuê.jpg](https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_Th%E1%BB%A5y_Khu%C3%AA.jpg) | Viethavvh | CC BY-SA 4.0 |
 | carbonara.jpg | [Carbonara alla gricia.jpg](https://commons.wikimedia.org/wiki/File:Carbonara_alla_gricia.jpg) | Misaochan | CC BY-SA 3.0 |
@@ -34,11 +34,12 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | fattouche.jpg | [Arab Salad.jpg](https://commons.wikimedia.org/wiki/File:Arab_Salad.jpg) | smart mohsin12 from Pixabay | CC0 |
 | feves-au-lard.jpg | [Binnes.JPG](https://commons.wikimedia.org/wiki/File:Binnes.JPG) | Amqui | CC BY-SA 3.0 |
 | foutou-sauce-graine.jpg | [Foutou sauce graine et queue de boeuf.jpg](https://commons.wikimedia.org/wiki/File:Foutou_sauce_graine_et_queue_de_boeuf.jpg) | Cyriac Gbogou | CC BY-SA 4.0 |
+| frittata-courgette.jpg | Frittata aux courgettes | Image créée par IA (Gemini) | image d’illustration |
 | garba.jpg | [Un plat de garba 1.jpg](https://commons.wikimedia.org/wiki/File:Un_plat_de_garba_1.jpg) | Modjou | CC BY-SA 4.0 |
 | gnocchi.jpg | [Gnocchi mac and cheese, Crabby Joe's, London, Ontario, 2026-08-01 01.jpg](https://commons.wikimedia.org/wiki/File:Gnocchi_mac_and_cheese,_Crabby_Joe%27s,_London,_Ontario,_2026-08-01_01.jpg) | Chris Woodrich | CC BY-SA 4.0 |
 | gnomi.jpg | [Galettes de petit mil.jpg](https://commons.wikimedia.org/wiki/File:Galettes_de_petit_mil.jpg) | Marina Ingrid | CC BY-SA 4.0 |
 | goi-cuon.jpg | [Rice paper roll (15824647160).jpg](https://commons.wikimedia.org/wiki/File:Rice_paper_roll_(15824647160).jpg) | pelican from Tokyo, Japan | CC BY-SA 2.0 |
-| gonre.jpg | [Au palais du GONRE.jpg](https://commons.wikimedia.org/wiki/File:Au_palais_du_GONRE.jpg) | Jacoma226 | CC BY-SA 4.0 |
+| gonre.jpg | Gonré | Image créée par IA (Gemini) | image d’illustration |
 | griot.jpg | [Griot haïtien (42675563925).jpg](https://commons.wikimedia.org/wiki/File:Griot_ha%C3%AFtien_(42675563925).jpg) | Lëa-Kim Châteauneuf | CC BY-SA 2.0 |
 | guacamole.jpg | [Lindo Mexico II - November 3 2023 - Sarah Stierch 02.jpg](https://commons.wikimedia.org/wiki/File:Lindo_Mexico_II_-_November_3_2023_-_Sarah_Stierch_02.jpg) | Missvain | CC BY 4.0 |
 | harira.jpg | [Harira..JPG](https://commons.wikimedia.org/wiki/File:Harira..JPG) | Miansari66 | CC0 |
@@ -50,6 +51,8 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | lasagnes.jpg | [Лазањи со месо.jpg](https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D0%B7%D0%B0%D1%9A%D0%B8_%D1%81%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE.jpg) | Sentimentalna | CC BY-SA 4.0 |
 | legim.jpg | [Food at T'chaka in Oakland.jpg](https://commons.wikimedia.org/wiki/File:Food_at_T%27chaka_in_Oakland.jpg) | Mx. Granger | CC0 |
 | mafe-boeuf.jpg | [Mafé au bœuf dans un restaurant africain à Lyon (2019).jpg](https://commons.wikimedia.org/wiki/File:Maf%C3%A9_au_b%C5%93uf_dans_un_restaurant_africain_%C3%A0_Lyon_(2019).jpg) | Sebleouf | CC BY-SA 4.0 |
+| manakich.jpg | Manakich au zaatar | Image créée par IA (Gemini) | image d’illustration |
+| masala-dosa.jpg | Masala dosa | Image créée par IA (Gemini) | image d’illustration |
 | mbongo-tchobi.jpg | [Mbongo tchobi et banae plantin malxé.jpg](https://commons.wikimedia.org/wiki/File:Mbongo_tchobi_et_banae_plantin_malx%C3%A9.jpg) | Coco lago | CC BY-SA 4.0 |
 | mole-poblano.jpg | [Feria Gastronomica de la Enchilada 48.jpg](https://commons.wikimedia.org/wiki/File:Feria_Gastronomica_de_la_Enchilada_48.jpg) | Fer.goiba | CC BY-SA 4.0 |
 | moudjaddara.jpg | [Mujaddara.jpg](https://commons.wikimedia.org/wiki/File:Mujaddara.jpg) | Bazel | CC BY-SA 3.0 |
@@ -67,17 +70,22 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | pizza-margherita.jpg | [Margherita - Five50 Aria.jpg](https://commons.wikimedia.org/wiki/File:Margherita_-_Five50_Aria.jpg) | pelican | CC BY-SA 2.0 |
 | placali.jpg | [Placali - Sauce Côpê.jpg](https://commons.wikimedia.org/wiki/File:Placali_-_Sauce_C%C3%B4p%C3%AA.jpg) | Marckandy | CC BY-SA 4.0 |
 | poisson-braise.jpg | [Cette de poisson braisé plus frites.jpg](https://commons.wikimedia.org/wiki/File:Cette_de_poisson_brais%C3%A9_plus_frites.jpg) | Kalsoum17 | CC BY-SA 4.0 |
+| pouding-chomeur.jpg | Pouding chômeur | Image créée par IA (Gemini) | image d’illustration |
 | poul-an-sos.jpg | [Poul an Sòs.jpg](https://commons.wikimedia.org/wiki/File:Poul_an_S%C3%B2s.jpg) | Aliceba | CC BY-SA 4.0 |
 | poulet-beurre.jpg | [Butter Chicken, City Grill Kottayam.jpg](https://commons.wikimedia.org/wiki/File:Butter_Chicken,_City_Grill_Kottayam.jpg) | Vis M | CC BY-SA 4.0 |
+| poulet-braise-burkina.jpg | Poulet braisé et alloco | Image créée par IA (Gemini) | image d’illustration |
 | poulet-citronnelle.jpg | [Bún with Lemongrass Chicken.jpg](https://commons.wikimedia.org/wiki/File:B%C3%BAn_with_Lemongrass_Chicken.jpg) | Steve Dunham | CC BY 2.0 |
 | poulet-dg.jpg | [Poulet DG.JPG](https://commons.wikimedia.org/wiki/File:Poulet_DG.JPG) | Affirebecca | CC BY-SA 3.0 |
 | poutine.jpg | [Poutine! (422692736).jpg](https://commons.wikimedia.org/wiki/File:Poutine!_(422692736).jpg) | Joe Shlabotnik from Forest Hills, Queens, USA | CC BY 2.0 |
 | pozole.jpg | [Pozole en Apizaco, Tlaxcala.jpg](https://commons.wikimedia.org/wiki/File:Pozole_en_Apizaco,_Tlaxcala.jpg) | Isaacvp | CC BY-SA 4.0 |
+| ragout-de-boulettes.jpg | Ragoût de boulettes | Image créée par IA (Gemini) | image d’illustration |
+| ragout-igname.jpg | Ragoût d’igname | Image créée par IA (Gemini) | image d’illustration |
 | rfissa.jpg | [ERrfisa.jpg](https://commons.wikimedia.org/wiki/File:ERrfisa.jpg) | مصطفى ملو | CC BY-SA 4.0 |
 | risotto-champignons.jpg | [Mushroom and Leek Risotto (49535206656).jpg](https://commons.wikimedia.org/wiki/File:Mushroom_and_Leek_Risotto_(49535206656).jpg) | spurekar | CC BY 2.0 |
 | riz-colle-pois.jpg | [Rizcolléavecpoulet.jpg](https://commons.wikimedia.org/wiki/File:Rizcoll%C3%A9avecpoulet.jpg) | Elischa Joseph | CC BY-SA 4.0 |
 | riz-gras.jpg | [Du riz gras à la guineenne.JPG](https://commons.wikimedia.org/wiki/File:Du_riz_gras_%C3%A0_la_guineenne.JPG) | Lamahks88 | CC BY-SA 4.0 |
 | samosa.jpg | [Samosa and Pakauda.jpg](https://commons.wikimedia.org/wiki/File:Samosa_and_Pakauda.jpg) | Gaurav Dhwaj Khadka | CC BY-SA 3.0 |
+| samsa.jpg | Samsa | Image créée par IA (Gemini) | image d’illustration |
 | sauce-arachide-cameroun.jpg | [Sauce d'Arachide 03.jpg](https://commons.wikimedia.org/wiki/File:Sauce_d%27Arachide_03.jpg) | Akouete | CC BY-SA 4.0 |
 | soupe-aux-pois.jpg | [Andersens Pea Soup.jpg](https://commons.wikimedia.org/wiki/File:Andersens_Pea_Soup.jpg) | Eric Polk | CC BY-SA 4.0 |
 | taboule.jpg | [Traditional Tabbouleh.JPG](https://commons.wikimedia.org/wiki/File:Traditional_Tabbouleh.JPG) | Artusername | CC BY-SA 3.0 |
@@ -87,8 +95,9 @@ Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par c
 | tandoori.jpg | [ChickenTandoori-Nashik-Maharashtra-002.jpg](https://commons.wikimedia.org/wiki/File:ChickenTandoori-Nashik-Maharashtra-002.jpg) | Kavi3d | CC BY-SA 4.0 |
 | tarte-au-sucre.jpg | [Jielbeaumadier tarte au sucre 2011.jpg](https://commons.wikimedia.org/wiki/File:Jielbeaumadier_tarte_au_sucre_2011.jpg) | Jiel Beaumadier | CC BY-SA 3.0 |
 | thieboudienne.jpg | [Senegalese Thieboudienne.JPG](https://commons.wikimedia.org/wiki/File:Senegalese_Thieboudienne.JPG) | Mariel.cg | CC BY-SA 4.0 |
+| thiou.jpg | Thiou | Image créée par IA (Gemini) | image d’illustration |
 | tiramisu.jpg | [A serving of tiramisu dusted with cacao.jpg](https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_dusted_with_cacao.jpg) | Hungry Dudes | CC BY 2.0 |
-| to-sauce-gombo.jpg | [Le to bio du Burkina.jpg](https://commons.wikimedia.org/wiki/File:Le_to_bio_du_Burkina.jpg) | Royaume Saraï | CC BY-SA 4.0 |
+| to-sauce-gombo.jpg | Tô, sauce gombo | Image créée par IA (Gemini) | image d’illustration |
 | tourtiere.jpg | [Tourtière gâteau 2.JPG](https://commons.wikimedia.org/wiki/File:Tourti%C3%A8re_g%C3%A2teau_2.JPG) | Jibi44 | CC BY-SA 3.0 |
 | yassa-poulet.jpg | [Poulet yassa 01.jpg](https://commons.wikimedia.org/wiki/File:Poulet_yassa_01.jpg) | Arnaud 25 | CC0 |
 | zaalouk.jpg | [Zaalouk-01.JPG](https://commons.wikimedia.org/wiki/File:Zaalouk-01.JPG) | Tamorlan | CC BY-SA 3.0 |

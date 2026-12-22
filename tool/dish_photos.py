@@ -60,6 +60,8 @@ def main():
     entries = json.loads((ROOT / 'tool/dish_photos.json').read_text())
     only = set(sys.argv[1:])
     for dish, e in entries.items():
+        if e.get('generated'):  # made by AI, added by hand: see `generated` in the JSON
+            continue
         assert re.match(r'(CC0|CC BY( |-SA )[\d.]+|Public domain)', e['licence']), (dish, e['licence'])
         out = PHOTOS / f'{dish}.jpg'
         if e.get('kept') or (dish not in only if only else out.exists()):
@@ -77,12 +79,12 @@ def main():
     ]
     lines = [
         '# Crédits des photos', '',
-        'Écrit par `tool/dish_photos.py` : ne pas modifier à la main. Toutes les photos viennent de Wikimedia Commons, '
-        'sous licence libre, recadrées, redimensionnées et ajustées en couleur. Les photos sous CC BY-SA, une fois '
+        'Écrit par `tool/dish_photos.py` : ne pas modifier à la main. Les photos viennent de Wikimedia Commons, '
+        'sous licence libre, recadrées, redimensionnées et ajustées en couleur, sauf celles marquées « Image créée par IA ». Les photos sous CC BY-SA, une fois '
         'modifiées, restent sous la même licence. La licence complète est liée depuis la page de chaque photo.', '',
         'Ce sont des photos de démonstration : chaque cuisine pourra les remplacer par celles de sa personne ressource.', '',
         '| Fichier | Photo | Auteur | Licence |', '| --- | --- | --- | --- |',
-        *(f"| {c['fichier']} | [{c['titre'].removeprefix('File:').replace('|', '-')}]({c['page']}) "
+        *(f"| {c['fichier']} | {'[' + c['titre'].removeprefix('File:').replace('|', '-') + '](' + c['page'] + ')' if c['page'] else c['titre']} "
           f"| {c['auteur'].replace('|', '-')} | {c['licence']} |" for c in credits),
     ]
     (PHOTOS / 'CREDITS.md').write_text('\n'.join(lines) + '\n')

@@ -182,7 +182,7 @@ void main() {
     await tapText(tester, 'Œuf');
     await tapText(tester, 'Continuer avec 2 ingrédients');
     // The third preset is 18:00, whatever the locale's time format.
-    await tester.tap(find.byIcon(Icons.notifications_active_outlined).at(2));
+    await tester.tap(find.byIcon(Icons.nightlight_outlined));
     await tester.pumpAndSettle();
     expect(reminders.calls, contains('permission'));
     expect(find.text('À table, Awa !'), findsOneWidget);

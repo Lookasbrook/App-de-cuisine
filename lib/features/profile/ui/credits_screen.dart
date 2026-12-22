@@ -64,8 +64,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     if (index == 0) {
                       return Text(
                         context.t(
-                          'Photos de Wikimedia Commons, sous licence libre, recadrées et ajustées en couleur. Merci à leurs auteurs.',
-                          'Photos from Wikimedia Commons under free licences, cropped and colour-adjusted. Thanks to their authors.',
+                          'Photos de Wikimedia Commons, sous licence libre, recadrées et ajustées en couleur. Merci à leurs auteurs. Certaines images sont créées par IA, en attendant les photos de nos cuisinières ; c’est écrit sous chacune.',
+                          'Photos from Wikimedia Commons under free licences, cropped and colour-adjusted. Thanks to their authors. Some pictures are made by AI until our cooks send theirs; each one says so.',
                         ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       );
@@ -93,7 +93,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                             children: [
                               Text(c.author, style: Theme.of(context).textTheme.titleSmall),
                               Text('${c.title} · ${c.licence}', style: muted),
-                              SelectableText(c.page, style: muted, maxLines: 2),
+                              if (c.page.isNotEmpty) SelectableText(c.page, style: muted, maxLines: 2),
                             ],
                           ),
                         ),

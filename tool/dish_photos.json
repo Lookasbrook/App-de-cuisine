@@ -65,15 +65,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Biryani_with_Chicken_Golek.jpg"
  },
  "brochettes": {
-  "titre": "File:Des brochettes du Faso.jpg",
-  "auteur": "Plume HIEN",
-  "licence": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Des_brochettes_du_Faso.jpg",
-  "recrop": [
-   0.5,
-   0.62,
-   1.32
-  ]
+  "titre": "Brochettes de bœuf",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "bun-bo-hue": {
   "titre": "File:Bún bò Huế (39838132032).jpg",
@@ -213,15 +209,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Rice_paper_roll_(15824647160).jpg"
  },
  "gonre": {
-  "titre": "File:Au palais du GONRE.jpg",
-  "auteur": "Jacoma226",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Au_palais_du_GONRE.jpg",
-  "recrop": [
-   0.6,
-   0.7,
-   2.1
-  ]
+  "titre": "Gonré",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "griot": {
   "titre": "File:Griot haïtien (42675563925).jpg",
@@ -551,10 +543,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_dusted_with_cacao.jpg"
  },
  "to-sauce-gombo": {
-  "titre": "File:Le to bio du Burkina.jpg",
-  "auteur": "Royaume Saraï",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Le_to_bio_du_Burkina.jpg"
+  "titre": "Tô, sauce gombo",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "tourtiere": {
   "titre": "File:Tourtière gâteau 2.JPG",
@@ -574,5 +567,68 @@
   "auteur": "Tamorlan",
   "licence": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Zaalouk-01.JPG"
+ },
+ "ragout-igname": {
+  "titre": "Ragoût d’igname",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "samsa": {
+  "titre": "Samsa",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "poulet-braise-burkina": {
+  "titre": "Poulet braisé et alloco",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "thiou": {
+  "titre": "Thiou",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "frittata-courgette": {
+  "titre": "Frittata aux courgettes",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "manakich": {
+  "titre": "Manakich au zaatar",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "masala-dosa": {
+  "titre": "Masala dosa",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "pouding-chomeur": {
+  "titre": "Pouding chômeur",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "ragout-de-boulettes": {
+  "titre": "Ragoût de boulettes",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  }
 }
