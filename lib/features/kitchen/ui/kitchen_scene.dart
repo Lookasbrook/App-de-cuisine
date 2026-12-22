@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -44,25 +45,30 @@ class SceneZone {
 }
 
 /// The kitchen drawn as a small room in perspective: each zone is a piece of furniture.
-/// Drag sideways to turn the room; tap a piece of furniture to open it.
-/// Pure Flutter: a hand-rolled 3D projection painted on a canvas, no package.
+/// Drag sideways to turn the room; tap a piece of furniture: its door swings open, then its content shows.
+/// The person's own appliances stand on the counter. Pure Flutter: a hand-rolled 3D projection, no package.
 class KitchenScene extends StatefulWidget {
-  const KitchenScene({super.key, required this.zones, required this.onOpen});
+  const KitchenScene({super.key, required this.zones, required this.onOpen, this.appliances = const []});
 
   final List<SceneZone> zones;
   final ValueChanged<Zone> onOpen;
+
+  /// Catalog ids of the appliances the person has (`KitchenConfig.equipement`).
+  final List<String> appliances;
 
   @override
   State<KitchenScene> createState() => _KitchenSceneState();
 }
 
-class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderStateMixin {
+class _KitchenSceneState extends State<KitchenScene> with TickerProviderStateMixin {
   static const _restYaw = 0.38;
   static const _maxYaw = 0.62;
 
   late final AnimationController _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  late final AnimationController _door = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
   double _yaw = _restYaw;
   _Projection? _lastFrame;
+  Zone? _opening;
 
   @override
   void initState() {
@@ -88,12 +94,26 @@ class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderSt
   @override
   void dispose() {
     _intro.dispose();
+    _door.dispose();
     super.dispose();
   }
 
   void _tap(Offset position) {
     final zone = _lastFrame?.hit(position);
-    if (zone != null) widget.onOpen(zone);
+    if (zone != null) _open(zone);
+  }
+
+  /// The door swings open, then the content shows; straight to the content for the open shelf or less motion.
+  Future<void> _open(Zone zone) async {
+    if (_door.isAnimating) return;
+    if (zone == Zone.spices || MediaQuery.disableAnimationsOf(context)) return widget.onOpen(zone);
+    setState(() => _opening = zone);
+    await _door.animateTo(1, curve: Curves.easeOutCubic);
+    if (!mounted) return;
+    widget.onOpen(zone);
+    // Closed again behind the sheet, ready for the next visit.
+    _door.value = 0;
+    setState(() => _opening = null);
   }
 
   @override
@@ -107,16 +127,23 @@ class _KitchenSceneState extends State<KitchenScene> with SingleTickerProviderSt
         onHorizontalDragStart: (_) => _intro.stop(),
         onHorizontalDragUpdate: (details) =>
             setState(() => _yaw = (_yaw - details.delta.dx / 260).clamp(-_maxYaw, _maxYaw)),
-        child: CustomPaint(
-          painter: _ScenePainter(
-            zones: widget.zones,
-            yaw: _yaw,
-            palette: palette,
-            textStyle: textStyle,
-            textScaler: MediaQuery.textScalerOf(context),
-            onFrame: (frame) => _lastFrame = frame,
-            onOpen: widget.onOpen,
-            lang: context.lang,
+        child: AnimatedBuilder(
+          animation: _door,
+          builder: (context, child) => CustomPaint(
+            painter: _ScenePainter(
+              zones: widget.zones,
+              appliances: widget.appliances,
+              opening: _opening,
+              openAmount: _door.value,
+              yaw: _yaw,
+              palette: palette,
+              textStyle: textStyle,
+              textScaler: MediaQuery.textScalerOf(context),
+              onFrame: (frame) => _lastFrame = frame,
+              onOpen: widget.onOpen,
+              lang: context.lang,
+            ),
+            child: child,
           ),
           child: const SizedBox.expand(),
         ),
@@ -237,9 +264,15 @@ class _ScenePainter extends CustomPainter {
     required this.onFrame,
     required this.onOpen,
     this.lang = Lang.fr,
+    this.appliances = const [],
+    this.opening,
+    this.openAmount = 0,
   });
 
   final Lang lang;
+  final List<String> appliances;
+  final Zone? opening;
+  final double openAmount;
 
   final List<SceneZone> zones;
   final double yaw;
@@ -275,8 +308,10 @@ class _ScenePainter extends CustomPainter {
         // The spice shelf is thin: its jars count as part of it for a finger.
         p.targets.add((zone, zone == Zone.spices ? _spiceTarget(p, box) : outline));
         _details(canvas, p, zone, box, ink);
+        if (zone == opening && openAmount > 0) _openDoor(canvas, p, zone, box, base, ink);
+        if (zone == Zone.freezer) _countertopAppliances(canvas, p, box);
       }
-      if (zone == null) _cooktop(canvas, p, box);
+      if (zone == null) _stove(canvas, p, box);
     }
     // Badges last, so furniture never hides them; lowest first, each lifted past the ones placed.
     final placed = <Rect>[];
@@ -342,6 +377,14 @@ class _ScenePainter extends CustomPainter {
     canvas.drawPath(p.face(win), line..strokeWidth = 2);
     canvas.drawLine(p(_V3(sx, 2.9, 2.9)), p(_V3(sx, 5.0, 2.9)), line);
     canvas.drawLine(p(_V3(sx, 3.95, 1.8)), p(_V3(sx, 3.95, 4.0)), line);
+    // Daylight from the window, falling softly on the floor.
+    final inward = rightSide ? -1.0 : 1.0;
+    canvas.drawPath(
+      p.face([_V3(sx, 0, 1.6), _V3(sx, 0, 4.3), _V3(sx + inward * 3.2, 0, 4.9), _V3(sx + inward * 3.2, 0, 2.2)]),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.42)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
   }
 
   void _shadow(Canvas canvas, _Projection p, _Box b) {
@@ -397,8 +440,8 @@ class _ScenePainter extends CustomPainter {
     switch (zone) {
       case Zone.fridge:
         _seg(canvas, p, b.at(0, 0.68, 1), b.at(1, 0.68, 1), seam);
-        _seg(canvas, p, b.at(0.86, 0.74, 1), b.at(0.86, 0.9, 1), handle);
-        _seg(canvas, p, b.at(0.86, 0.42, 1), b.at(0.86, 0.62, 1), handle);
+        _seg(canvas, p, b.at(0.14, 0.74, 1), b.at(0.14, 0.9, 1), handle);
+        _seg(canvas, p, b.at(0.14, 0.42, 1), b.at(0.14, 0.62, 1), handle);
       case Zone.freezer:
         _seg(canvas, p, b.at(0, 0.82, 1), b.at(1, 0.82, 1), seam);
         _seg(canvas, p, b.at(0.35, 0.72, 1), b.at(0.65, 0.72, 1), handle);
@@ -420,6 +463,155 @@ class _ScenePainter extends CustomPainter {
         // Brackets under the shelf.
         _seg(canvas, p, b.at(0.12, 0, 0), b.at(0.12, -1.6, 0), seam);
         _seg(canvas, p, b.at(0.88, 0, 0), b.at(0.88, -1.6, 0), seam);
+    }
+  }
+
+  /// Shelves behind the door, a few things on them, and the door swung out towards the viewer.
+  void _openDoor(Canvas canvas, _Projection p, Zone zone, _Box b, Color base, Color ink) {
+    final inside = Color.lerp(base, palette.ink, 0.28)!;
+    canvas.drawPath(p.face([b.at(0, 0, 1), b.at(1, 0, 1), b.at(1, 1, 1), b.at(0, 1, 1)]), Paint()..color = inside);
+    final shelf = Paint()
+      ..color = Color.lerp(base, Colors.white, 0.5)!
+      ..strokeWidth = 2;
+    final things = [palette.chili, palette.mango, palette.leaf, palette.card, palette.mangoInk];
+    for (final (row, v) in [0.08, 0.38, 0.68].indexed) {
+      _seg(canvas, p, b.at(0.04, v, 1), b.at(0.96, v, 1), shelf);
+      for (var i = 0; i < 3; i++) {
+        final u = 0.12 + i * 0.28 + (row.isOdd ? 0.08 : 0);
+        final top = v + 0.1 + 0.06 * ((row + i) % 2);
+        canvas.drawPath(
+          p.face([b.at(u, v, 1), b.at(u + 0.16, v, 1), b.at(u + 0.16, top, 1), b.at(u, top, 1)]),
+          Paint()..color = things[(row * 3 + i) % things.length],
+        );
+      }
+    }
+    final angle = openAmount * 1.75;
+    final edge = Paint()
+      ..color = ink.withValues(alpha: 0.5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    void door(double hingeU, double width, double towards) {
+      final hinge = b.at(hingeU, 0, 1);
+      final dx = towards * width * b.w * math.cos(angle), dz = width * b.w * math.sin(angle);
+      final panel = p.face([
+        hinge,
+        _V3(hinge.x + dx, b.y, hinge.z + dz),
+        _V3(hinge.x + dx, b.y + b.h, hinge.z + dz),
+        _V3(hinge.x, b.y + b.h, hinge.z),
+      ]);
+      canvas.drawPath(panel, Paint()..color = Color.lerp(base, _side(base), openAmount)!);
+      canvas.drawPath(panel, edge);
+    }
+
+    if (zone == Zone.pantry) {
+      door(0, 0.5, 1);
+      door(1, 0.5, -1);
+    } else {
+      // Hinged on the right: from the room's resting angle the open door doesn't hide the shelves.
+      door(1, 1, -1);
+    }
+  }
+
+  /// Small appliances on the freezer top, which doubles as a counter: up to three, the most telling first.
+  void _countertopAppliances(Canvas canvas, _Projection p, _Box freezer) {
+    const order = [
+      'micro_ondes',
+      'air_fryer',
+      'mijoteuse',
+      'riz_cuiseur',
+      'autocuiseur',
+      'grille_pain',
+      'mixeur',
+      'robot',
+    ];
+    final shown = [
+      for (final id in order)
+        if (appliances.contains(id)) id,
+    ].take(3).toList();
+    final body = palette.card, ink = palette.control;
+    final dark = Color.lerp(palette.ink, palette.control, 0.3)!;
+    final line = Paint()
+      ..color = ink
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (final (i, id) in shown.indexed) {
+      final x = freezer.x + 0.12 + i * 0.84, y = freezer.y + freezer.h, z = freezer.z + 0.55;
+      switch (id) {
+        case 'micro_ondes':
+          final m = _Box(x, y, z, 0.78, 0.5, 0.6);
+          _box(canvas, p, m, body, ink);
+          canvas.drawPath(
+            p.face([m.at(0.08, 0.18, 1), m.at(0.66, 0.18, 1), m.at(0.66, 0.82, 1), m.at(0.08, 0.82, 1)]),
+            Paint()..color = dark,
+          );
+          _seg(canvas, p, m.at(0.82, 0.3, 1), m.at(0.82, 0.7, 1), line);
+        case 'air_fryer':
+          final f = _Box(x + 0.08, y, z, 0.58, 0.68, 0.55);
+          _box(canvas, p, f, Color.lerp(body, palette.ink, 0.75)!, ink);
+          _seg(
+            canvas,
+            p,
+            f.at(0.05, 0.45, 1),
+            f.at(0.95, 0.45, 1),
+            Paint()
+              ..color = palette.line
+              ..strokeWidth = 1.2,
+          );
+          _seg(
+            canvas,
+            p,
+            f.at(0.35, 0.25, 1),
+            f.at(0.65, 0.25, 1),
+            Paint()
+              ..color = palette.line
+              ..strokeWidth = 2.4,
+          );
+        case 'mijoteuse' || 'riz_cuiseur' || 'autocuiseur':
+          final pot = _Box(x + 0.06, y, z, 0.62, 0.42, 0.55);
+          final tint = id == 'mijoteuse' ? Color.lerp(body, palette.mangoInk, 0.35)! : body;
+          _box(canvas, p, pot, tint, ink);
+          final lid = _Box(pot.x + 0.06, pot.y + pot.h, pot.z + 0.05, pot.w - 0.12, 0.1, pot.d - 0.1);
+          _box(canvas, p, lid, Color.lerp(body, palette.line, 0.6)!, ink);
+          _box(
+            canvas,
+            p,
+            _Box(lid.x + lid.w / 2 - 0.06, lid.y + lid.h, lid.z + lid.d / 2 - 0.05, 0.12, 0.06, 0.1),
+            ink,
+            ink,
+          );
+        case 'grille_pain':
+          final t = _Box(x + 0.12, y, z + 0.08, 0.55, 0.38, 0.36);
+          _box(canvas, p, t, Color.lerp(body, palette.line, 0.4)!, ink);
+          _seg(canvas, p, t.at(0.15, 1, 0.35), t.at(0.85, 1, 0.35), line);
+          _seg(canvas, p, t.at(0.15, 1, 0.68), t.at(0.85, 1, 0.68), line);
+        case 'mixeur' || 'robot':
+          final base = _Box(x + 0.16, y, z + 0.05, 0.42, 0.24, 0.42);
+          _box(canvas, p, base, Color.lerp(body, palette.ink, 0.6)!, ink);
+          final jar = _Box(base.x + 0.05, base.y + base.h, base.z + 0.05, 0.32, id == 'mixeur' ? 0.55 : 0.36, 0.32);
+          _box(canvas, p, jar, Color.lerp(palette.zoneTints[0], Colors.white, 0.5)!, ink);
+      }
+    }
+  }
+
+  /// The counter is the stove: an oven door when the person has an oven, burners when they have a cooktop.
+  void _stove(Canvas canvas, _Projection p, _Box b) {
+    final known = appliances.isNotEmpty;
+    if (!known || appliances.contains('plaque')) _cooktop(canvas, p, b);
+    if (appliances.contains('four')) {
+      canvas.drawPath(
+        p.face([b.at(0.12, 0.18, 1), b.at(0.88, 0.18, 1), b.at(0.88, 0.62, 1), b.at(0.12, 0.62, 1)]),
+        Paint()..color = Color.lerp(palette.ink, palette.control, 0.3)!,
+      );
+      _seg(
+        canvas,
+        p,
+        b.at(0.18, 0.72, 1),
+        b.at(0.82, 0.72, 1),
+        Paint()
+          ..color = palette.control
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
     }
   }
 
@@ -485,6 +677,9 @@ class _ScenePainter extends CustomPainter {
   @override
   bool shouldRepaint(_ScenePainter old) =>
       old.yaw != yaw ||
+      old.openAmount != openAmount ||
+      old.opening != opening ||
+      !listEquals(old.appliances, appliances) ||
       old.palette != palette ||
       !_same(old.zones, zones) ||
       old.textStyle != textStyle ||

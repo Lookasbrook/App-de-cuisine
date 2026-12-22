@@ -140,7 +140,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),
-              KitchenScene(zones: zones, onOpen: _openZone),
+              KitchenScene(zones: zones, onOpen: _openZone, appliances: kitchen.config?.equipement ?? const []),
               // The same zones as chips: a sure target for anyone who does not think of touching the furniture.
               ExcludeSemantics(
                 child: Wrap(

@@ -1,6 +1,7 @@
 import 'package:app_cuisine/core/clock.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
+import 'package:app_cuisine/features/kitchen/ui/kitchen_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,5 +85,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lait'), findsOneWidget);
     expect(find.text('Beurre'), findsOneWidget);
+  });
+
+  Future<void> openWith(WidgetTester tester, {List<String> appliances = const []}) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        kitchen: FakeKitchen(
+          config: KitchenConfig(equipement: appliances),
+          articles: {'lait': const PantryItem(zone: Zone.fridge)},
+        ),
+      ),
+    );
+    await open(tester, '/ma-cuisine');
+  }
+
+  /// The middle of the fridge on screen: its accessibility rect is in the scene's own coordinates.
+  Offset fridgeFront(WidgetTester tester) {
+    final semantics = tester.ensureSemantics();
+    final local = find.semantics.byLabel(RegExp('^Frigo')).evaluate().single.rect;
+    semantics.dispose();
+    return tester.getTopLeft(find.byType(KitchenScene)) + local.center;
+  }
+
+  testWidgets('toucher un meuble : la porte s’ouvre, puis le contenu s’affiche', (tester) async {
+    await openWith(tester);
+    await tester.tapAt(fridgeFront(tester));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Lait'), findsNothing, reason: 'la porte est encore en train de s’ouvrir');
+    await tester.pumpAndSettle();
+    expect(find.text('Lait'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('moins d’animations demandé : le contenu s’affiche tout de suite', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openWith(tester);
+    await tester.tapAt(fridgeFront(tester));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Lait'), findsOneWidget);
+  });
+
+  testWidgets('les appareils de la personne sont posés dans la pièce, sans erreur', (tester) async {
+    await openWith(
+      tester,
+      appliances: ['four', 'plaque', 'micro_ondes', 'air_fryer', 'mijoteuse', 'grille_pain', 'mixeur'],
+    );
+    expect(tester.takeException(), isNull);
+    await tester.timedDrag(
+      find.byType(CustomPaint).hitTestable().first,
+      const Offset(220, 0),
+      const Duration(milliseconds: 300),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }
