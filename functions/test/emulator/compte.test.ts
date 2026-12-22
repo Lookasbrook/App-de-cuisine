@@ -34,7 +34,7 @@ describe("supprimerCompte", () => {
     expect(await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, USER))
       .toEqual({ supprime: true });
 
-    for (const path of [`users/${USER}`, `users/${USER}/cuisine/articles`, `users/${USER}/cuisine/config`, `candidatures/${USER}`, `quotas/${USER}_analyserPhoto_2026-12-21`]) {
+    for (const path of [`users/${USER}`, `users/${USER}/cuisine/articles`, `users/${USER}/cuisine/config`, `candidatures/${USER}`]) {
       expect((await db.doc(path).get()).exists, path).toBe(false);
     }
     expect((await bucket.file(`photos/${USER}/frigo.jpg`).exists())[0]).toBe(false);
@@ -45,6 +45,8 @@ describe("supprimerCompte", () => {
     expect((await db.doc("recettes/yassa-poulet").get()).data()).toMatchObject({ statut: "validee", validee_par: null });
     expect((await db.doc(`users/${OTHER}`).get()).exists).toBe(true);
     expect((await db.doc(`quotas/${OTHER}_analyserPhoto_2026-12-21`).get()).exists).toBe(true);
+    // Today's quota stays until its TTL: deleting the account must not reset it.
+    expect((await db.doc(`quotas/${USER}_analyserPhoto_2026-12-21`).get()).exists).toBe(true);
     expect((await bucket.file(`photos/${OTHER}/frigo.jpg`).exists())[0]).toBe(true);
   });
 

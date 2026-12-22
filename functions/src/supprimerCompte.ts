@@ -1,5 +1,5 @@
 import { getAuth } from "firebase-admin/auth";
-import { FieldPath, FieldValue, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { REGION, database, requireUid } from "./common.js";
 import { photoBucket, type Bucket } from "./photos.js";
@@ -14,19 +14,19 @@ export interface DeleteAccountDeps {
  * Deletes everything that belongs to one person, then their login (Apple 5.1.1(v), Loi 25).
  * Kept: recipes they checked, which belong to their cuisine (the signature they chose stays, the uid goes),
  * and the reports they sent, without their uid, so that cooks can still fix the recipe.
+ * Quota counters are left to their 2-day TTL (`expireLe`): erasing today's would let a still-valid token
+ * call the AI again with a fresh quota. They hold a count and nothing else.
+ * Data goes before the login, so that a failure leaves an account the person can delete again.
  */
 export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promise<{ supprime: true }> {
   const { db } = deps;
   await db.recursiveDelete(db.doc(`users/${uid}`));
   await db.doc(`candidatures/${uid}`).delete();
 
-  const quotas = await db.collection("quotas")
-    .where(FieldPath.documentId(), ">=", `${uid}_`).where(FieldPath.documentId(), "<", `${uid}_\uf8ff`).get();
   const reports = await db.collection("signalements").where("auteurId", "==", uid).get();
   const cuisines = await db.collection("cuisines").where("ressourcesIds", "array-contains", uid).get();
   const recipes = await db.collection("recettes").where("validee_par", "==", uid).get();
   const writer = db.bulkWriter();
-  for (const doc of quotas.docs) void writer.delete(doc.ref);
   for (const doc of reports.docs) void writer.update(doc.ref, { auteurId: FieldValue.delete() });
   for (const doc of cuisines.docs) void writer.update(doc.ref, { ressourcesIds: FieldValue.arrayRemove(uid) });
   for (const doc of recipes.docs) void writer.update(doc.ref, { validee_par: null });
@@ -34,7 +34,7 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
 
   await deps.bucket().deleteFiles({ prefix: `photos/${uid}/` });
   await deps.deleteLogin(uid);
-  console.info("compte_supprime", { quotas: quotas.size, signalements: reports.size, cuisines: cuisines.size });
+  console.info("compte_supprime", { signalements: reports.size, cuisines: cuisines.size });
   return { supprime: true };
 }
 

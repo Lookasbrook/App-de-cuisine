@@ -117,8 +117,10 @@ Dans une transaction : statut, `roles.ressource`, `ressourcesIds` et `actif: tru
 
 Entrée : rien. Sortie : `{"supprime": true}`. Appelée par le bouton « Supprimer mon compte » de l'accueil, après une confirmation.
 
-Efface : `users/{uid}` et sa cuisine, `candidatures/{uid}`, les `quotas/{uid}_*`, les photos `photos/{uid}/`, puis le compte de connexion.
-Garde, sans l'uid : les signalements envoyés (la recette reste à corriger) ; les recettes validées (`validee_par` passe à `null`, la signature `validee_par_nom` reste, choisie par la cuisinière pour la publication) ; la cuisine perd l'uid dans `ressourcesIds`.
+Efface : `users/{uid}` et sa cuisine, `candidatures/{uid}`, les photos `photos/{uid}/`, puis le compte de connexion.
+Garde, sans l'uid : les signalements envoyés (la recette reste à corriger) ; les recettes validées (`validee_par` passe à `null`, la signature `validee_par_nom` reste, choisie par la cuisinière pour la publication) ; la cuisine perd l'uid dans `ressourcesIds`. Les `quotas` restent jusqu'à leur TTL de 2 jours : les effacer remettrait le quota du jour à zéro.
+
+Limites connues : un jeton déjà émis reste valable jusqu'à une heure après la suppression (Firebase ne vérifie pas la révocation par défaut) ; pas de reconnexion demandée avant de supprimer (à décider, voir DECISIONS.md).
 
 ## `purgerPhotos`
 

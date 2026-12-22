@@ -17,7 +17,7 @@
 | Que veut dire « 80 % de bonnes réponses » ? | F1 ≥ 0,80 sur les 30 photos | Pénalise autant les oublis que les ingrédients inventés |
 | Allergènes | Ajouter un champ `allergenes` aux ingrédients avant la bêta | L'app propose des plats aux arachides et des substituts, sans avertir. Hors du cahier des charges, donc pas construit. |
 | Régimes (halal, sans porc) | Même mécanisme que les allergènes | Le porc haché est proposé comme substitut du bœuf haché |
-| Suppression du compte dans l'app | **Faite le 21 déc.** (`supprimerCompte`) | Reste à trancher par Guy : la signature d'une cuisinière supprimée reste-t-elle sur ses recettes publiées ? Pour l'instant oui (seul l'uid part). |
+| Suppression du compte dans l'app | **Faite le 21 déc.** (`supprimerCompte`) | Reste à trancher par Guy : la signature d'une cuisinière supprimée reste-t-elle sur ses recettes publiées ? Pour l'instant oui (seul l'uid part). Aussi à décider : demander de se reconnecter juste avant de supprimer (Apple le recommande, coûte un écran de plus). |
 | Accord avec les personnes ressources | À rédiger avant la première validation publique | Les recettes portent leur nom |
 | Confidentialité (Loi 25, Québec) | Politique de confidentialité avant la bêta ; y nommer Google comme sous-traitant | Les données Firebase peuvent rester à Montréal ; le lieu de traitement de Gemini est à vérifier, et le consentement à Analytics aussi |
 
