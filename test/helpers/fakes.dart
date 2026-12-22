@@ -106,8 +106,9 @@ class FakeAuth implements AuthRepository {
   Future<void> updateName(String uid, String name) async => setProfile(_profile.copyWith(nom: name));
   @override
   Future<void> updateFoodProfile(String uid, FoodProfile profile) async {
+    final food = profile.writable;
     calls.add('food');
-    setProfile(_profile.copyWith(food: profile, needsWelcome: false));
+    setProfile(_profile.copyWith(food: food, needsWelcome: false));
   }
 
   @override

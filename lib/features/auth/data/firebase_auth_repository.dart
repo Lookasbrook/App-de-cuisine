@@ -81,8 +81,8 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> updateName(String uid, String name) => _user(uid).set({'nom': name.trim()}, SetOptions(merge: true));
 
   @override
-  Future<void> updateFoodProfile(String uid, FoodProfile profile) =>
-      _user(uid).set({'preferences': profile.toMap()}, SetOptions(merge: true));
+  Future<void> updateFoodProfile(String uid, FoodProfile profile) async =>
+      _user(uid).set({'preferences': profile.writable.toMap()}, SetOptions(merge: true));
 
   @override
   Future<void> signOut() async {

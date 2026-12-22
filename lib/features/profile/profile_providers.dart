@@ -8,6 +8,6 @@ import 'domain/food_profile.dart';
 final foodProfileProvider = Provider<FoodProfile>(
   (ref) => switch (ref.watch(sessionProvider)) {
     SignedIn(:final profile) => profile.food,
-    _ => const FoodProfile(),
+    _ => const FoodProfile.unknown(),
   },
 );

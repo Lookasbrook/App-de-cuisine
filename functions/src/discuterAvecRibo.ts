@@ -57,7 +57,8 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
   const known = (id: string) => ingredients.has(id);
   const withIds = (kind: Extract<ChatAction, { ids: string[] }>["type"], kept: string[]) => (kept.length > 0 ? { type: kind, ids: kept } : null);
   switch (type) {
-    case "ajouter_courses": return withIds(type, list(known));
+    // Never something this person must not eat, whatever the model or the message says.
+    case "ajouter_courses": return withIds(type, list((id) => known(id) && !context.unsafe?.has(id)));
     case "ajouter_cuisine": return withIds(type, list((id) => known(id) && !context.pantry.has(id)));
     case "retirer_cuisine": return withIds(type, list((id) => context.pantry.has(id)));
     case "exclure": return withIds(type, list((id) => known(id) && !eating.exclus.has(id)));
@@ -73,15 +74,28 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
   }
 }
 
-export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[]): ChatReply {
+/** Says what was left out of the shopping list, so that nothing disappears in silence. */
+function leftOut(actions: unknown[], table: Table, langue: "fr" | "en"): string {
+  const ids = actions.flatMap((a) => (a as { type?: unknown } | null)?.type === "ajouter_courses" ? strings((a as { ids?: unknown }).ids) : []);
+  const names = [...new Set(ids)].filter((id) => table.context.unsafe?.has(id))
+    .map((id) => table.ingredients.get(id)).filter((i) => i !== undefined).map((i) => (langue === "en" ? i.nom_en ?? i.nom : i.nom).toLowerCase());
+  if (names.length === 0) return "";
+  return langue === "en" ? `I left this out because of your profile: ${names.join(", ")}.` : `Je n’ajoute pas ceci, à cause de ton profil : ${names.join(", ")}.`;
+}
+
+export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[], langue: "fr" | "en" = "fr"): ChatReply {
   const raw = value as Record<string, unknown>;
   const message = typeof raw?.message === "string" ? raw.message.trim() : "";
   if (!message) throw new Error("réponse invalide");
+  const asked = Array.isArray(raw.actions) ? raw.actions : [];
+  const actions = asked.map((a) => parseAction(a, table)).filter((a): a is ChatAction => a !== null).slice(0, 3);
+  const notice = leftOut(asked, table, langue);
   const byId = new Map(ranked.map((s) => [s.recetteId, s]));
   return {
-    message: message.slice(0, 700),
+    // With nothing left to confirm, the original sentence would promise something that is not there.
+    message: notice === "" ? message.slice(0, 700) : actions.length === 0 ? notice : `${message.slice(0, 700)} ${notice}`,
     plats: [...new Set(strings(raw.plats))].map((id) => byId.get(id)).filter((s): s is SafeSuggestion => s !== undefined).slice(0, 3),
-    actions: (Array.isArray(raw.actions) ? raw.actions : []).map((a) => parseAction(a, table)).filter((a): a is ChatAction => a !== null).slice(0, 3),
+    actions,
     suggestions: strings(raw.suggestions).map((s) => s.trim()).filter((s) => s && s.length <= 60).slice(0, 3),
   };
 }
@@ -98,7 +112,8 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
   const [table, config] = await Promise.all([loadTable(deps.db, uid), deps.db.doc("config/app").get()]);
   if (config.get("agentActif") === false) throw fail("agent_coupe", "Ribo fait une pause. Tu peux toujours explorer les plats.");
   const ranked = withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
-  const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId)]));
+  const safe = (id: string) => !table.context.unsafe?.has(id);
+  const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
   // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
   const content: ChatContent = {
     message, langue, historique: parseHistory(input.historique),
@@ -106,7 +121,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
       id: s.recetteId, titre: s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
       proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
     })),
-    frigo: [...table.context.pantry.keys()].filter((id) => table.ingredients.has(id)),
+    frigo: [...table.context.pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
     cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [c.nom, ...(c.nom_en ? [c.nom_en] : [])] })),
     objectif: table.eating.objectif,
     liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, i.nom_en ?? i.nom, ...i.synonymes] })),
@@ -115,7 +130,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
   try {
     const reply = await askAi(
       deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(content), schema: SCHEMA },
-      (value) => parseReply(value, table, ranked),
+      (value) => parseReply(value, table, ranked, langue),
     );
     // Never the words exchanged: only what is needed to follow quality.
     console.info("ribo_chat", { version: PROMPT_VERSION, plats: reply.plats.length, actions: reply.actions.map((a) => a.type) });

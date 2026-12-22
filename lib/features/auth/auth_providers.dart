@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/firebase/app_config.dart';
+import '../profile/domain/food_profile.dart';
 import 'data/firebase_auth_repository.dart';
 import 'domain/auth_repository.dart';
 import 'domain/session.dart';
@@ -21,7 +22,7 @@ final sessionProvider = Provider<Session>((ref) {
   final profile = ref.watch(profileProvider(id));
   if (profile.hasValue) return SignedIn(id, profile.value!);
   // Profile unreadable: the app stays usable, without any special role.
-  return profile.hasError ? SignedIn(id, const Profile()) : const SessionLoading();
+  return profile.hasError ? SignedIn(id, const Profile(food: FoodProfile.unknown())) : const SessionLoading();
 });
 
 /// Uid for screens that only exist once signed in.

@@ -71,6 +71,17 @@ describe("réponse du modèle", () => {
     expect(reply).toEqual({ message: "Voilà", plats: [], suggestions: ["ok"], actions: [{ type: "ajouter_courses", ids: ["oignon"] }] });
     expect(() => parseReply({ message: "" }, table(), [])).toThrow();
   });
+  it("n'ajoute jamais aux courses ce que la personne ne peut pas manger, et le dit", () => {
+    const t = table({ allergies: ["arachides"] });
+    t.context.unsafe = new Set([...ingredients.keys()].filter((id) => unsafeFor(ingredients.get(id), t.eating)));
+    const buy = (ids: string[]) => parseReply({ message: "Je les ajoute.", plats: [], suggestions: [], actions: [{ type: "ajouter_courses", ids }] }, t, []);
+    const mixed = buy(["beurre_arachide", "oignon"]);
+    expect(mixed.actions).toEqual([{ type: "ajouter_courses", ids: ["oignon"] }]);
+    expect(mixed.message).toContain("à cause de ton profil : beurre d");
+    const alone = buy(["beurre_arachide"]);
+    expect(alone.actions).toEqual([]);
+    expect(alone.message).not.toContain("Je les ajoute");
+  });
   it("une action sans effet disparaît", () => {
     const t = table({ allergies: ["lait"], regime: "vegetarien", exclus: ["ail"], objectif: "prise_de_masse" }, { oignon: { zone: "frigo" } });
     for (const action of [

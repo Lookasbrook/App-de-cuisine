@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/failure.dart';
 import '../../../core/lang.dart';
 
 /// Health Canada's priority food allergens. Ids are shared with the server and the seed data.
@@ -123,7 +124,40 @@ class FoodProfile {
     this.reminder,
     this.expiryAlerts = true,
     this.completed = false,
+  }) : known = true;
+
+  const FoodProfile._({
+    required this.allergies,
+    required this.diet,
+    required this.cuisines,
+    required this.excluded,
+    required this.goal,
+    required this.household,
+    required this.level,
+    required this.reminder,
+    required this.expiryAlerts,
+    required this.completed,
+    required this.known,
   });
+
+  /// Stands in while the saved profile cannot be read. It may be shown, never saved.
+  const FoodProfile.unknown()
+    : this._(
+        allergies: const {},
+        diet: Diet.everything,
+        cuisines: const {},
+        excluded: const {},
+        goal: Goal.balanced,
+        household: 2,
+        level: null,
+        reminder: null,
+        expiryAlerts: true,
+        completed: false,
+        known: false,
+      );
+
+  /// False when this is not what the person saved: writing it back would erase their allergies.
+  final bool known;
 
   final Set<Allergen> allergies;
   final Diet diet;
@@ -155,7 +189,8 @@ class FoodProfile {
     TimeOfDay? Function()? reminder,
     bool? expiryAlerts,
     bool? completed,
-  }) => FoodProfile(
+  }) => FoodProfile._(
+    known: known,
     allergies: allergies ?? this.allergies,
     diet: diet ?? this.diet,
     cuisines: cuisines ?? this.cuisines,
@@ -170,6 +205,15 @@ class FoodProfile {
 
   /// Has an allergy or a diet, both read from an ingredient's tags ([excluded] only needs its id).
   bool get restricted => allergies.isNotEmpty || diet != Diet.everything;
+
+  /// Throws rather than let an unread profile replace the saved one.
+  FoodProfile get writable => known
+      ? this
+      : throw const Failure(
+          'Ton profil n’a pas pu être chargé, alors rien n’a été changé. Vérifie ta connexion, puis réessaie.',
+          en: 'Your profile couldn’t be loaded, so nothing was changed. Check your connection, then try again.',
+          reason: 'profil_illisible',
+        );
 
   Map<String, Object?> toMap() => {
     'allergies': [for (final a in allergies) a.id],
@@ -208,6 +252,7 @@ class FoodProfile {
   @override
   bool operator ==(Object other) =>
       other is FoodProfile &&
+      other.known == known &&
       _sameSet(other.allergies, allergies) &&
       other.diet == diet &&
       _sameSet(other.cuisines, cuisines) &&
@@ -231,6 +276,7 @@ class FoodProfile {
     reminder,
     expiryAlerts,
     completed,
+    known,
   );
 }
 

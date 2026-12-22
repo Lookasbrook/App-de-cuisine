@@ -1,13 +1,16 @@
 import 'package:app_cuisine/core/failure.dart';
+import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
 import 'package:app_cuisine/features/profile/domain/food_profile.dart';
+import 'package:app_cuisine/features/profile/profile_providers.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/ribo/domain/ribo_message.dart';
 import 'package:app_cuisine/features/ribo/ui/ribo_screen.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -153,6 +156,29 @@ void main() {
     await tester.tap(find.byTooltip('Nouvelle discussion'));
     await tester.pumpAndSettle();
     expect(find.text('On cuisine quoi ?'), findsOneWidget);
+  });
+
+  test('un profil illisible ne remplace jamais le profil enregistré', () async {
+    final fake = FakeAuth(uid: 'u1');
+    for (final next in [
+      const FoodProfile.unknown().copyWith(goal: Goal.muscle),
+      const FoodProfile.unknown().copyWith(allergies: {Allergen.fish}, completed: true),
+    ]) {
+      await expectLater(fake.updateFoodProfile('u1', next), throwsA(isA<Failure>()));
+    }
+    expect(fake.calls, isEmpty);
+  });
+
+  test('profil en erreur : la session le marque comme inconnu', () async {
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        uidProvider.overrideWithValue(const AsyncData('u1')),
+        profileProvider('u1').overrideWithValue(AsyncError(StateError('hors ligne'), StackTrace.empty)),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(foodProfileProvider).known, isFalse);
   });
 
   testWidgets('changer ses allergies redemande les plats', (tester) async {
