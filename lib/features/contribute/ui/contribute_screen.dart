@@ -25,7 +25,7 @@ class ContributeScreen extends ConsumerWidget {
           ApplicationStatus.pending => MessageView(
             icon: Icons.hourglass_empty,
             message: 'Ta candidature pour la cuisine « ${mine!.cuisine} » est arrivée. On te répond bientôt.',
-            actions: [FilledButton(onPressed: () => context.go('/'), child: const Text("Retour à l'accueil"))],
+            actions: [FilledButton(onPressed: () => context.go('/'), child: const Text('Retour à l’accueil'))],
           ),
           final status => _Form(previous: status),
         },
@@ -111,7 +111,7 @@ class _FormState extends ConsumerState<_Form> {
                         ApplicationStatus.accepted =>
                           'Ta candidature est acceptée. Tu peux en proposer une pour une autre cuisine.',
                         ApplicationStatus.refused =>
-                          "Ta dernière candidature n'a pas été retenue. Tu peux en envoyer une autre.",
+                          'Ta dernière candidature n’a pas été retenue. Tu peux en envoyer une autre.',
                         _ => 'Tu cuisines les plats de ton pays ? Propose-toi pour les partager. Chaque recette portera ton nom.',
                       }, style: theme.textTheme.bodyLarge?.copyWith(color: Palette.mangoInk)),
                     ],

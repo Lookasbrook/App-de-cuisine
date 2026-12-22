@@ -147,7 +147,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
               TextButton(
                 onPressed: _busy ? null : _toggleMode,
-                child: Text(_creating ? "J'ai déjà un compte" : 'Créer un compte'),
+                child: Text(_creating ? 'J’ai déjà un compte' : 'Créer un compte'),
               ),
               if (!_creating) TextButton(onPressed: _busy ? null : _reset, child: const Text('Mot de passe oublié')),
               const SizedBox(height: 16),

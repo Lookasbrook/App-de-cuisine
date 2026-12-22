@@ -48,7 +48,7 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
           if (cuisine == null) {
             return const MessageView(
               icon: Icons.menu_book_outlined,
-              message: "Aucune cuisine ne t'est encore confiée.",
+              message: 'Aucune cuisine ne t’est encore confiée.',
             );
           }
           return Column(

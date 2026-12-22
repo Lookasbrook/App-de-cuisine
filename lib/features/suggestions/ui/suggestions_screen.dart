@@ -45,7 +45,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
             if (suggestions.plats.isEmpty) {
               return MessageView(
                 icon: Icons.menu_book_outlined,
-                message: "Aucune recette validée pour l'instant. Je préfère te le dire que d'en inventer une.",
+                message: 'Aucune recette validée pour l’instant. Je préfère te le dire que d’en inventer une.',
                 actions: [
                   FilledButton(
                     onPressed: () => context.goFromHome('/cuisines'),

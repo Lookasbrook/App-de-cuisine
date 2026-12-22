@@ -24,7 +24,7 @@ class RecipeGone extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MessageView(
     icon: Icons.menu_book_outlined,
-    message: "Cette recette n'est plus disponible. Sa cuisinière est peut-être en train de la corriger.",
+    message: 'Cette recette n’est plus disponible. Sa cuisinière est peut-être en train de la corriger.',
     actions: [
       FilledButton(onPressed: () => context.goFromHome('/cuisines'), child: const Text('Choisir un autre plat')),
     ],
@@ -154,7 +154,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
-              _group("Tu l'as", Icons.check_circle, Palette.leaf, groups.owned, factor, owned: true),
+              _group('Tu l’as', Icons.check_circle, Palette.leaf, groups.owned, factor, owned: true),
               _group('Supermarché', Icons.shopping_cart_outlined, Palette.ink, groups.supermarket, factor),
               _group('Épicerie spécialisée', Icons.storefront_outlined, Palette.ink, groups.specialty, factor),
               const SectionTitle('Étapes'),

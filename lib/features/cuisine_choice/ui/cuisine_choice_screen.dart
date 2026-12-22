@@ -29,7 +29,7 @@ class CuisineChoiceScreen extends ConsumerWidget {
             if (cuisines.isEmpty) {
               return const MessageView(
                 icon: Icons.public,
-                message: "Aucune cuisine n'est prête pour l'instant. Reviens bientôt.",
+                message: 'Aucune cuisine n’est prête pour l’instant. Reviens bientôt.',
               );
             }
             return ListView(

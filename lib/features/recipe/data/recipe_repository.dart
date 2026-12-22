@@ -57,7 +57,7 @@ class FirestoreRecipeRepository implements RecipeRepository {
         final current = (await transaction.get(ref)).data();
         if (current?['version'] != recipe.version) {
           throw const Failure(
-            "Quelqu'un a modifié cette recette pendant ce temps. Copie ton texte, puis rouvre la fiche.",
+            'Quelqu’un a modifié cette recette pendant ce temps. Copie ton texte, puis rouvre la fiche.',
             reason: 'conflit',
           );
         }

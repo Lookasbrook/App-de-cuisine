@@ -72,7 +72,7 @@ void main() {
 
     await tapText(tester, 'Crêpes');
     expect(find.text('Validée par Fiche de démonstration'), findsOneWidget);
-    expect(find.text("Tu l'as"), findsOneWidget);
+    expect(find.text('Tu l’as'), findsOneWidget);
     await tapText(tester, 'Commencer à cuisiner');
     for (var i = 0; i < 4; i++) {
       await tapText(tester, 'Étape suivante');
@@ -147,7 +147,7 @@ void main() {
       ),
     );
     await open(tester, '/plats?cuisine=senegal');
-    expect(find.textContaining("d'en inventer une"), findsOneWidget);
+    expect(find.textContaining('d’en inventer une'), findsOneWidget);
 
     await open(tester, '/');
     suggestions
@@ -199,7 +199,7 @@ void main() {
 
     recipes.remove('yassa-poulet');
     await tester.pumpAndSettle();
-    expect(find.textContaining("n'est plus disponible"), findsOneWidget);
+    expect(find.textContaining('n’est plus disponible'), findsOneWidget);
   });
 
   testWidgets('mode cuisine : minuteur juste après une pause, et recette gardée si elle est retirée', (tester) async {
