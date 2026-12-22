@@ -138,7 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: TextButton(
                       onPressed: ref.read(crashReporterProvider).testCrash,
                       style: TextButton.styleFrom(foregroundColor: context.palette.muted),
-                      child: const Text('Plantage de test (dev)'),
+                      child: Text(context.t('Plantage de test (dev)', 'Test crash (dev)')),
                     ),
                   ),
               ],
