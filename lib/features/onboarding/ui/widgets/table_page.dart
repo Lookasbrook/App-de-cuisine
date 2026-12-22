@@ -27,10 +27,13 @@ class TablePage extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         body: Stack(
+          fit: StackFit.expand,
           children: [
-            SizedBox(
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
               height: top + 32,
-              width: double.infinity,
               child: LivingPhoto(
                 photo: photo,
                 steam: true,

@@ -45,6 +45,20 @@ void main() {
     expect(find.text('Profil'), findsWidgets);
   });
 
+  testWidgets('sur un téléphone : langue, présentation et connexion se touchent sans défiler', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(testApp(auth: FakeAuth(), lang: null, introSeen: false));
+    await tester.pumpAndSettle();
+    expect(find.text('English').hitTestable(), findsOneWidget);
+    await tapText(tester, 'Français');
+    await tapText(tester, 'Passer');
+    expect(find.text('Me connecter').hitTestable(), findsOneWidget);
+    expect(find.text('Créer un compte').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('petit écran, texte très grand, sans animations : rien ne déborde', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 568)

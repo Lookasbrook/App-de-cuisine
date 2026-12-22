@@ -91,7 +91,11 @@ class _PlateStageState extends State<PlateStage> with SingleTickerProviderStateM
                     // The plate takes the weight of what falls in.
                     final knock = math.sin(_span(t, 0.62, 0.78, Curves.linear) * math.pi) * 0.035;
                     return Transform.scale(
-                      scale: 1 - knock,
+                      // Small while the bowls need room, then the dish takes its place.
+                      scale:
+                          1 +
+                          (widget.ingredients.isEmpty || still ? 0 : 0.2 * _span(t, 0.7, 0.92, Curves.easeOutBack)) -
+                          knock,
                       child: _Plate(
                         size: plate,
                         ring: widget.ring,
