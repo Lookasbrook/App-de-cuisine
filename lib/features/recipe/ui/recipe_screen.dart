@@ -110,8 +110,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         list[id] ?? Ingredient(id: id, nom: capitalize(id.replaceAll('_', ' ')), tagged: false);
     final risky = [
       for (final i in recipe.ingredients)
-        if (list.isNotEmpty && known(i.ingredientId).unsafeFor(food))
-          (ingredient: known(i.ingredientId), optional: i.optionnel),
+        if (known(i.ingredientId).unsafeFor(food)) (ingredient: known(i.ingredientId), optional: i.optionnel),
     ];
     final unsafeIds = {for (final r in risky) r.ingredient.id};
     final factor = servings / recipe.portionsDeBase;
