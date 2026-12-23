@@ -176,6 +176,14 @@ Admin seulement. Entrée : `{"candidatureId": "uid", "decision": "accepter", "cu
 
 Dans une transaction : statut, `roles.ressource`, `ressourcesIds` et `actif: true`. Sortie : `{"statut": "acceptee", "cuisineId": "senegal"}`. Déjà traitée : `failed-precondition`, raison `deja_traitee`.
 
+## `lireTableauAdmin` et `reglerAgent` (espace admin, `docs/ADMIN_PLAN.md`)
+
+Admin seulement (`role_requis` sinon). `lireTableauAdmin` : entrée `{}` ; renvoie les comptes (`count()` côté serveur) de candidatures `nouvelle`, signalements `nouveau`, recettes validées et brouillons, comptes, le détail par cuisine, l'état de l'IA (`agentActif`, `plafondIaParJour`, appels d'aujourd'hui et d'hier lus dans `quotas/__total_*`) et les 10 dernières lignes de `journalAdmin`. N'écrit rien.
+
+`reglerAgent` : entrée `{"agentActif": false}` et/ou `{"plafondIaParJour": 800}` (entier de 0 à 100 000). Écrit `config/app` en fusion et une ligne de `journalAdmin` dans la même transaction ; renvoie l'état de l'IA. Effet au prochain appel de `consumeQuota`.
+
+`traiterCandidature` écrit aussi sa ligne de journal (`accepter_candidature`, `refuser_candidature`).
+
 ## `supprimerCompte` (exigée par Apple et la Loi 25)
 
 Entrée : rien. Sortie : `{"supprime": true}`. Appelée par le bouton « Supprimer mon compte » de l'accueil, après une confirmation.

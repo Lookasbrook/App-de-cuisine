@@ -19,6 +19,8 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Éditeur | `/ressource/recette/:id` (`nouvelle` pour créer) | ressource, admin |
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
+| Candidatures | `/admin/candidatures` | admin |
+| Intelligence artificielle | `/admin/ia` | admin |
 | Créer un compte ➕ | `/creer-compte` | public ; Google, Apple (iPhone) ou courriel en 3 étapes, puis « Ton compte est prêt » |
 | Bienvenue (six questions) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
 | Explorer ➕ | `/explorer` (onglet) | compte |
@@ -52,7 +54,9 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Ressource, liste | indicateur | « Aucune recette » et bouton créer | réessayer | `ressource_ouverte` |
 | Éditeur | indicateur | fiche vierge | saisie gardée ; conflit de version expliqué | `recette_enregistree`, `recette_validee` |
 | Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
-| Tableau de bord | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+| Tableau de bord | indicateur | « Aucune cuisine », « Aucune action » | réessayer | `admin_page_ouverte` (page), à chaque page admin |
+| Candidatures | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+| Intelligence artificielle | indicateur | (toujours un état) | réessayer | `admin_ia_reglee` (agent_actif, plafond) |
 
 Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.
 

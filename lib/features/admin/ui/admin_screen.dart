@@ -1,256 +1,410 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../app/theme.dart';
-import '../../../core/analytics/analytics.dart';
-import '../../../core/failure.dart';
-import '../../../core/widgets/ui.dart';
-import '../../../core/widgets/async_view.dart';
-import '../../contribute/data/application_repository.dart';
-import '../../contribute/domain/application.dart';
-import '../../cuisine_choice/data/cuisine_repository.dart';
-import '../../cuisine_choice/domain/cuisine.dart';
 import '../../../app/l10n/lang.dart';
+import '../../../app/theme.dart';
+import '../../../core/widgets/async_view.dart';
+import '../data/admin_repository.dart';
+import '../domain/admin_dashboard.dart';
+import 'admin_frame.dart';
 
+/// The founder's overview: what waits for a decision, the content, the AI bill, and the last actions.
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Candidatures', 'Applications'))),
-    body: PageBody(
-      maxWidth: 800,
-      child: AsyncView(
-        value: ref.watch(pendingApplicationsProvider),
-        onRetry: () => ref.invalidate(pendingApplicationsProvider),
-        builder: (pending) => pending.isEmpty
-            ? MessageView(
-                icon: Icons.inbox_outlined,
-                message: context.t('Aucune candidature en attente.', 'No pending applications.'),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                    child: Text(
-                      context.t(
-                        '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
-                        '${pending.length} pending application${pending.length > 1 ? 's' : ''}',
-                      ),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
-                    ),
-                  ),
-                  for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid)),
-                ],
-              ),
+  Widget build(BuildContext context, WidgetRef ref) => AdminFrame(
+    page: AdminPage.dashboard,
+    actions: [
+      IconButton(
+        tooltip: context.t('Actualiser', 'Refresh'),
+        icon: const Icon(Icons.refresh),
+        onPressed: () => ref.invalidate(adminDashboardProvider),
       ),
+    ],
+    child: AsyncView(
+      value: ref.watch(adminDashboardProvider),
+      onRetry: () => ref.invalidate(adminDashboardProvider),
+      builder: (board) =>
+          RefreshIndicator(onRefresh: () => ref.refresh(adminDashboardProvider.future), child: _Board(board)),
     ),
   );
 }
 
-class _ApplicationCard extends ConsumerStatefulWidget {
-  const _ApplicationCard(this.application, {super.key});
+class _Board extends StatelessWidget {
+  const _Board(this.board);
 
-  final Application application;
-
-  @override
-  ConsumerState<_ApplicationCard> createState() => _ApplicationCardState();
-}
-
-class _ApplicationCardState extends ConsumerState<_ApplicationCard> {
-  bool _busy = false;
-
-  Future<void> _decide(String decision, Future<void> Function(ApplicationRepository repository) action) async {
-    setState(() => _busy = true);
-    try {
-      await action(ref.read(applicationRepositoryProvider));
-      ref.read(analyticsProvider).log('candidature_traitee', {'decision': decision});
-    } catch (error) {
-      if (mounted) showMessage(context, failureText(context, error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _accept() async {
-    final target = await showDialog<CuisineTarget>(
-      context: context,
-      builder: (_) =>
-          _TargetDialog(application: widget.application, cuisines: ref.read(cuisinesProvider).value ?? const []),
-    );
-    if (target != null) await _decide('accepter', (r) => r.accept(widget.application.uid, target));
-  }
-
-  Future<void> _refuse() async {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.t('Refuser ${widget.application.nom} ?', 'Turn down ${widget.application.nom}?')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.t('Confirmer le refus', 'Turn down')),
-          ),
-        ],
-      ),
-    );
-    if (sure == true) await _decide('refuser', (r) => r.refuse(widget.application.uid));
-  }
+  final AdminDashboard board;
 
   @override
   Widget build(BuildContext context) {
-    // Keeps the list of cuisines ready for the dialog.
-    ref.watch(cuisinesProvider);
-    final a = widget.application;
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Row(
-              spacing: 12,
+    final tiles = [
+      _Tile(
+        label: context.t('Candidatures en attente', 'Pending applications'),
+        value: board.candidatures,
+        icon: Icons.how_to_reg_outlined,
+        alert: board.candidatures > 0,
+        onTap: () => context.go(AdminPage.applications.path),
+      ),
+      _Tile(
+        label: context.t('Signalements ouverts', 'Open reports'),
+        value: board.signalements,
+        icon: Icons.flag_outlined,
+        alert: board.signalements > 0,
+        onTap: () => context.push(AdminPage.reports.path),
+      ),
+      _Tile(
+        label: context.t('Recettes publiées', 'Published recipes'),
+        value: board.validees,
+        icon: Icons.menu_book_outlined,
+        onTap: () => context.push(AdminPage.recipes.path),
+      ),
+      _Tile(
+        label: context.t('Brouillons', 'Drafts'),
+        value: board.brouillons,
+        icon: Icons.edit_note_outlined,
+        onTap: () => context.push(AdminPage.recipes.path),
+      ),
+      _Tile(label: context.t('Comptes', 'Accounts'), value: board.comptes, icon: Icons.people_outline),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 28,
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: context.palette.leafSoft,
-                  foregroundColor: context.palette.leafDeep,
-                  child: Text(
-                    a.nom.trim().isEmpty ? '?' : a.nom.trim()[0].toUpperCase(),
-                    style: theme.textTheme.titleLarge?.copyWith(color: context.palette.leafDeep),
-                  ),
+                LayoutBuilder(
+                  builder: (context, c) {
+                    final columns = c.maxWidth >= 900 ? 5 : (c.maxWidth >= 560 ? 3 : 2);
+                    final width = (c.maxWidth - (columns - 1) * 12) / columns;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [for (final t in tiles) SizedBox(width: width, child: t)],
+                    );
+                  },
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(a.nom, style: theme.textTheme.titleLarge),
-                      Text(a.pays, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
+                _AiCard(board.ia),
+                _CuisinesCard(board.cuisines),
+                _JournalCard(board.journal),
               ],
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: MetaPill(icon: Icons.restaurant_menu, label: a.cuisine),
-            ),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: context.palette.ground, borderRadius: BorderRadius.circular(12)),
-              child: Text(a.exempleDePlat, style: theme.textTheme.bodyLarge),
-            ),
-            Row(
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.label, required this.value, required this.icon, this.alert = false, this.onTap});
+
+  final String label;
+  final int value;
+  final IconData icon;
+  final bool alert;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = context.palette;
+    return Semantics(
+      button: onTap != null,
+      label: '$label : $value',
+      excludeSemantics: true,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _busy ? null : _refuse,
-                    child: Text(context.t('Refuser', 'Turn down')),
+                Row(
+                  children: [
+                    Icon(icon, size: 20, color: alert ? palette.mangoInk : palette.muted),
+                    const Spacer(),
+                    if (onTap != null) Icon(Icons.chevron_right, size: 20, color: palette.muted),
+                  ],
+                ),
+                Text(
+                  '$value',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: alert ? palette.mangoInk : palette.ink,
                   ),
                 ),
-                Expanded(
-                  child: FilledButton(onPressed: _busy ? null : _accept, child: Text(context.t('Accepter', 'Accept'))),
-                ),
+                Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: palette.muted), maxLines: 2),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The founder chooses the cuisine: what the applicant typed is only a suggestion.
-class _TargetDialog extends StatefulWidget {
-  const _TargetDialog({required this.application, required this.cuisines});
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child, this.action});
 
-  final Application application;
-  final List<Cuisine> cuisines;
+  final String title;
+  final Widget child;
+  final Widget? action;
 
   @override
-  State<_TargetDialog> createState() => _TargetDialogState();
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+              ?action,
+            ],
+          ),
+          child,
+        ],
+      ),
+    ),
+  );
 }
 
-class _TargetDialogState extends State<_TargetDialog> {
-  String? _existing;
-  late final _name = TextEditingController(text: widget.application.cuisine);
-  late final _country = TextEditingController(text: widget.application.pays);
-  final _flag = TextEditingController();
+class _AiCard extends StatelessWidget {
+  const _AiCard(this.ia);
+
+  final AiState ia;
 
   @override
-  void dispose() {
-    _name.dispose();
-    _country.dispose();
-    _flag.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final theme = Theme.of(context);
+    final nearLimit = ia.used >= 0.8;
+    return _Section(
+      title: context.t('Intelligence artificielle', 'Artificial intelligence'),
+      action: TextButton(onPressed: () => context.go(AdminPage.ai.path), child: Text(context.t('Régler', 'Settings'))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Icon(
+                ia.agentActif ? Icons.check_circle : Icons.pause_circle,
+                size: 20,
+                color: ia.agentActif ? palette.leaf : palette.chili,
+              ),
+              Text(
+                ia.agentActif
+                    ? context.t('En marche', 'Running')
+                    : context.t('Coupée pour tout le monde', 'Turned off for everyone'),
+                style: theme.textTheme.titleMedium,
+              ),
+            ],
+          ),
+          Text(
+            context.t(
+              '${ia.aujourdhui} appels aujourd’hui sur ${ia.plafondIaParJour} permis · hier : ${ia.hier}',
+              '${ia.aujourdhui} calls today out of ${ia.plafondIaParJour} allowed · yesterday: ${ia.hier}',
+            ),
+            style: theme.textTheme.bodyMedium,
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: ia.used,
+              minHeight: 8,
+              color: nearLimit ? palette.chili : palette.leaf,
+              backgroundColor: palette.sunken,
+              semanticsLabel: context.t('Part du plafond utilisée', 'Share of the ceiling used'),
+            ),
+          ),
+          if (nearLimit)
+            Text(
+              context.t(
+                'Plafond presque atteint : l’IA se met en pause pour tous quand il est atteint.',
+                'Ceiling almost reached: the AI pauses for everyone once it is reached.',
+              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: palette.chili),
+            ),
+        ],
+      ),
+    );
   }
+}
 
-  bool get _complete => _existing != null || [_name, _country, _flag].every((c) => c.text.trim().isNotEmpty);
+class _CuisinesCard extends StatelessWidget {
+  const _CuisinesCard(this.cuisines);
+
+  final List<CuisineFigures> cuisines;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      context.t('Quelle cuisine pour ${widget.application.nom} ?', 'Which cuisine for ${widget.application.nom}?'),
-    ),
-    content: SizedBox(
-      width: 420,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Wrap(
-              spacing: 8,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = context.palette;
+    if (cuisines.isEmpty) {
+      return _Section(
+        title: context.t('Cuisines', 'Cuisines'),
+        child: Text(context.t('Aucune cuisine pour l’instant.', 'No cuisine yet.'), style: theme.textTheme.bodyMedium),
+      );
+    }
+    return _Section(
+      title: context.t('Cuisines', 'Cuisines'),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          if (c.maxWidth < 640) {
+            return Column(
               children: [
-                for (final c in widget.cuisines)
-                  ChoiceChip(
-                    label: Text('${c.drapeau} ${c.nomIn(context.lang)}'),
-                    selected: _existing == c.id,
-                    onSelected: (_) => setState(() => _existing = c.id),
+                for (final cuisine in cuisines)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('${cuisine.drapeau} ${cuisine.nom}'),
+                    subtitle: Text(
+                      context.t(
+                        '${cuisine.validees} publiées · ${cuisine.brouillons} brouillons · ${cuisine.signalements} signalements · ${cuisine.ressources} cuisinière(s)',
+                        '${cuisine.validees} published · ${cuisine.brouillons} drafts · ${cuisine.signalements} reports · ${cuisine.ressources} cook(s)',
+                      ),
+                    ),
+                    trailing: _Status(cuisine.actif),
                   ),
-                ChoiceChip(
-                  label: Text(context.t('Nouvelle cuisine', 'New cuisine')),
-                  selected: _existing == null,
-                  onSelected: (_) => setState(() => _existing = null),
-                ),
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: c.maxWidth),
+              child: DataTable(
+                headingTextStyle: theme.textTheme.labelLarge?.copyWith(color: palette.muted),
+                horizontalMargin: 0,
+                columns: [
+                  DataColumn(label: Text(context.t('Cuisine', 'Cuisine'))),
+                  DataColumn(label: Text(context.t('État', 'Status'))),
+                  DataColumn(label: Text(context.t('Publiées', 'Published')), numeric: true),
+                  DataColumn(label: Text(context.t('Brouillons', 'Drafts')), numeric: true),
+                  DataColumn(label: Text(context.t('Signalements', 'Reports')), numeric: true),
+                  DataColumn(label: Text(context.t('Cuisinières', 'Cooks')), numeric: true),
+                ],
+                rows: [
+                  for (final cuisine in cuisines)
+                    DataRow(
+                      cells: [
+                        DataCell(Text('${cuisine.drapeau} ${cuisine.nom}')),
+                        DataCell(_Status(cuisine.actif)),
+                        DataCell(Text('${cuisine.validees}')),
+                        DataCell(Text('${cuisine.brouillons}')),
+                        DataCell(
+                          Text(
+                            '${cuisine.signalements}',
+                            style: cuisine.signalements > 0
+                                ? TextStyle(color: palette.mangoInk, fontWeight: FontWeight.w700)
+                                : null,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '${cuisine.ressources}',
+                            style: cuisine.actif && cuisine.ressources == 0
+                                ? TextStyle(color: palette.chili, fontWeight: FontWeight.w700)
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Status extends StatelessWidget {
+  const _Status(this.active);
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    active ? context.t('Visible', 'Visible') : context.t('Masquée', 'Hidden'),
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: active ? context.palette.leafDeep : context.palette.muted, fontWeight: FontWeight.w600),
+  );
+}
+
+class _JournalCard extends StatelessWidget {
+  const _JournalCard(this.lines);
+
+  final List<JournalLine> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _Section(
+      title: context.t('Dernières actions', 'Latest actions'),
+      child: lines.isEmpty
+          ? Text(
+              context.t('Aucune action de l’admin pour l’instant.', 'No admin action yet.'),
+              style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+            )
+          : Column(
+              children: [
+                for (final line in lines)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(journalText(context, line)),
+                    subtitle: Text([line.auteurNom, if (line.creeLe != null) _when(context, line.creeLe!)].join(' · ')),
+                  ),
               ],
             ),
-            if (_existing == null)
-              for (final (controller, label, max) in [
-                (_name, context.t('Nom affiché', 'Display name'), 80),
-                (_country, context.t('Pays', 'Country'), 80),
-                (_flag, context.t('Drapeau (emoji, obligatoire)', 'Flag (emoji, required)'), 16),
-              ])
-                TextField(
-                  controller: controller,
-                  maxLength: max,
-                  decoration: InputDecoration(labelText: label, counterText: ''),
-                  onChanged: (_) => setState(() {}),
-                ),
-          ],
-        ),
-      ),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
-      TextButton(
-        onPressed: !_complete
-            ? null
-            : () => Navigator.pop(
-                context,
-                _existing != null
-                    ? ExistingCuisine(_existing!)
-                    : NewCuisine(nom: _name.text.trim(), pays: _country.text.trim(), drapeau: _flag.text.trim()),
-              ),
-        child: Text(context.t('Donner le rôle', 'Give the role')),
-      ),
-    ],
-  );
+    );
+  }
+
+  static String _when(BuildContext context, DateTime at) {
+    final l = MaterialLocalizations.of(context);
+    return '${l.formatShortMonthDay(at)}, ${l.formatTimeOfDay(TimeOfDay.fromDateTime(at), alwaysUse24HourFormat: true)}';
+  }
+}
+
+/// A journal line in words. Unknown actions still show, by their code.
+String journalText(BuildContext context, JournalLine line) {
+  final d = line.details;
+  final name = '${d['nom'] ?? line.cible}';
+  switch (line.action) {
+    case 'accepter_candidature':
+      return context.t(
+        'Candidature de $name acceptée (${d['cuisineId']})',
+        '$name’s application accepted (${d['cuisineId']})',
+      );
+    case 'refuser_candidature':
+      return context.t('Candidature de $name refusée', '$name’s application turned down');
+    case 'regler_agent':
+      final after = d['apres'] is Map ? d['apres']! as Map : const {};
+      return [
+        if (after['agentActif'] == false) context.t('IA coupée', 'AI turned off'),
+        if (after['agentActif'] == true) context.t('IA rallumée', 'AI turned on'),
+        if (after['plafondIaParJour'] != null)
+          context.t(
+            'Plafond IA : ${after['plafondIaParJour']} par jour',
+            'AI ceiling: ${after['plafondIaParJour']} a day',
+          ),
+      ].join(' · ');
+    default:
+      return line.action;
+  }
 }

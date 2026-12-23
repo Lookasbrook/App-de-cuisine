@@ -166,6 +166,10 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 
 `agentActif` (bool, absent = actif) et `plafondIaParJour` (nombre, 1500 si absent). Modifié à la main dans la console, lu par le serveur seulement.
 
+## `journalAdmin/{auto}` ➕
+
+Actions de l'admin : `action`, `cible`, `details` (petite map), `auteurId`, `auteurNom`, `creeLe`. Écrit par les fonctions admin seulement, dans la transaction de l'action ; lu par l'admin (F18). Sans TTL : peu de lignes.
+
 ## `questionsAgent/{auto}` ➕
 
 Questions posées à l'agent, en attente de la cuisinière. Écrites par `repondreQuestion` seulement ; lues par la ressource de la cuisine et l'admin (F15). TTL : `expireLe`, 60 jours.

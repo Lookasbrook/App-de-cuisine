@@ -1,3 +1,5 @@
+import 'package:app_cuisine/features/admin/data/admin_repository.dart';
+import 'package:app_cuisine/features/admin/domain/admin_dashboard.dart';
 import 'package:app_cuisine/core/timer_alarms.dart';
 import 'package:app_cuisine/features/cook_mode/data/cooking_store.dart';
 
@@ -166,6 +168,7 @@ Widget testApp({
   FakeTimerAlarms? timerAlarms,
   CookingStore? cooking,
   FakeUsage? usage,
+  FakeAdmin? admin,
   FakeLocation? location,
   FakeStores? stores,
   FakeMaps? maps,
@@ -194,6 +197,7 @@ Widget testApp({
     cookingStoreProvider.overrideWithValue(cooking ?? MemoryCookingStore()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     usageRepositoryProvider.overrideWithValue(usage ?? FakeUsage()),
+    adminRepositoryProvider.overrideWithValue(admin ?? FakeAdmin()),
     phoneLocationProvider.overrideWithValue(location ?? FakeLocation()),
     storeRepositoryProvider.overrideWithValue(stores ?? FakeStores()),
     mapsAppProvider.overrideWithValue(maps ?? FakeMaps()),
@@ -430,6 +434,43 @@ class FakeReports implements ReportRepository {
       }
     }
     _changes.add(null);
+  }
+}
+
+class FakeAdmin implements AdminRepository {
+  FakeAdmin([this.board = const AdminDashboard()]);
+
+  AdminDashboard board;
+  Object? error;
+  final changes = <({bool? agentActif, int? plafond})>[];
+
+  @override
+  Future<AdminDashboard> load() async {
+    if (error != null) throw error!;
+    return board;
+  }
+
+  @override
+  Future<AiState> setAgent({bool? agentActif, int? plafondIaParJour}) async {
+    changes.add((agentActif: agentActif, plafond: plafondIaParJour));
+    final ia = board.ia;
+    final next = AiState(
+      agentActif: agentActif ?? ia.agentActif,
+      plafondIaParJour: plafondIaParJour ?? ia.plafondIaParJour,
+      aujourdhui: ia.aujourdhui,
+      hier: ia.hier,
+    );
+    board = AdminDashboard(
+      candidatures: board.candidatures,
+      signalements: board.signalements,
+      validees: board.validees,
+      brouillons: board.brouillons,
+      comptes: board.comptes,
+      ia: next,
+      cuisines: board.cuisines,
+      journal: board.journal,
+    );
+    return next;
   }
 }
 

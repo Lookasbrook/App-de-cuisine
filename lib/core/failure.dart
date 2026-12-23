@@ -83,6 +83,8 @@ class Failure implements Exception {
         'The assistant isn’t answering right now. Try again, or continue without it.',
     'Candidature introuvable.': 'Application not found.',
     "Réservé à l'administrateur.": 'For the administrator only.',
+    'Champ invalide : agentActif.': 'Invalid value for the AI switch.',
+    'Rien à changer.': 'Nothing to change.',
     'Réservé à la personne ressource de cette cuisine.': 'For this cuisine’s cook only.',
     "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.":
         'You’ve reached today’s limit. Come back tomorrow, or continue without the assistant.',

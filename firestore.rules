@@ -131,6 +131,12 @@ service cloud.firestore {
       allow update: if isSelf(uid) && resource.data.statut != 'nouvelle' && validApplication(request.resource.data);
     }
 
+    // What the admin did, written by the admin functions in the same transaction as the action.
+    match /journalAdmin/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /{path=**}/usage/{day} {
       allow read: if isAdmin();
     }
