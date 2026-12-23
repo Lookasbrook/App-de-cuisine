@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { scaleStep } from "../../src/etapes.js";
-import { parseAnswer, safeNotes, type RecipeContext } from "../../src/repondreQuestion.js";
+import { answer, parseAnswer, safeNotes, type RecipeContext } from "../../src/repondreQuestion.js";
 import { parseEatingProfile } from "../../src/model.js";
 import { describe, expect, it } from "vitest";
 import { filterPhotoAnswer } from "../../src/analyserPhoto.js";
@@ -155,28 +155,16 @@ describe("étapes et minuteurs", () => {
 });
 
 describe("notes des cuisinières et profil", () => {
-  it("une note qui propose un aliment interdit n'atteint pas la personne", () => {
-    const list = new Map(seedIngredients().map((i) => [i.id, i]));
-    const note = (texte: string, id = "a") => ({ id, texte, etape: null });
-    const context = (notes: ReturnType<typeof note>[], ids = ["amandes"]): RecipeContext =>
-      ({ titre: "x", cuisineId: "x", data: { ingredients: ids.map((ingredientId) => ({ ingredientId })) }, steps: [], notes, list });
-    const swap = note("Tu peux mettre du beurre d’arachide à la place.");
-    const plain = note("Remue bien.", "b");
-    const eating = (p: unknown) => parseEatingProfile(p);
-    expect(safeNotes(context([swap, plain]), eating({ allergies: ["arachides"] }))).toEqual([plain]);
-    expect(safeNotes(context([swap, plain]), eating({ exclus: ["beurre_arachide"] }))).toEqual([plain]);
-    expect(safeNotes(context([note("Avec du porc haché.")]), eating({ regime: "vegetarien" }))).toEqual([]);
-    expect(safeNotes(context([swap]), eating({}))).toEqual([swap]);
-    const vegetarian = eating({ regime: "vegetarien" });
-    for (const bad of ["Ajoute du poulet.", "Un peu de viande hachée, c’est bon aussi.", "Remplace par des pignons.", "Ajoute du seitan.", "Add some beef."]) {
-      expect(safeNotes(context([note(bad)]), vegetarian), bad).toEqual([]);
+  it("un texte libre n'atteint jamais une personne qui a une restriction", async () => {
+    const notes = [{ id: "a", texte: "Ajoute l’oignon et des lardons.", etape: null }];
+    for (const p of [{ allergies: ["poisson"] }, { exclus: ["oignon"] }, { regime: "sans_porc" }, { regime: "vegetarien" }, { regime: "illisible" }]) {
+      expect(safeNotes(notes, parseEatingProfile(p)), JSON.stringify(p)).toEqual([]);
     }
-    for (const bad of ["Quelques pistaches dessus.", "Sinon, une poignée de pacanes."]) expect(safeNotes(context([note(bad)], []), eating({ allergies: ["fruits_a_coque"] })), bad).toEqual([]);
-    expect(safeNotes(context([note("Une boîte de thon va bien avec.")]), eating({ allergies: ["poisson"] }))).toEqual([]);
-    const onion = note("Ajoute l’oignon en dernier.");
-    expect(safeNotes(context([onion]), vegetarian)).toEqual([onion]);
-    // Already in the recipe: the app has warned them, and the cook's advice still helps.
-    const own = note("Délaye bien le beurre d’arachide.");
-    expect(safeNotes(context([own], ["beurre_arachide"]), eating({ allergies: ["arachides"] }))).toEqual([own]);
+    expect(safeNotes(notes, parseEatingProfile({}))).toEqual(notes);
+    // And what is really sent to the model.
+    const ai = new FakeProvider();
+    const context: RecipeContext = { titre: "x", cuisineId: "x", data: {}, steps: [{ texte: "Coupe.", minuteur: null }], notes, list: new Map() };
+    await answer(ai, context, 0, "Et ensuite ?", "fr", { eating: parseEatingProfile({ regime: "sans_porc" }) });
+    expect(ai.requests[0]!.content).not.toContain("lardons");
   });
 });

@@ -49,13 +49,13 @@ export function named(text: string, list: { id: string; noms: string[] }[]): str
   return found;
 }
 
-export const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
+const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
   { id: "arachides", noms: ["arachide", "cacahuète", "cacahouète", "peanut"] },
   { id: "fruits_a_coque", noms: ["noix", "fruits à coque", "amande", "noisette", "cajou", "pistache", "pacane", "pécan", "macadamia", "praliné", "walnut", "pecan", "pistachio", "hazelnut", "nut", "tree nut", "almond", "cashew"] },
   { id: "sesame", noms: ["sésame", "tahini", "tahin", "sesame"] },
   { id: "lait", noms: ["lait", "produits laitiers", "fromage", "beurre", "crème", "yogourt", "yaourt", "milk", "dairy", "cheese", "butter", "cream", "yogurt"] },
   { id: "oeufs", noms: ["œuf", "oeuf", "mayonnaise", "egg"] },
-  { id: "poisson", noms: ["poisson", "thon", "saumon", "sardine", "anchois", "morue", "fish", "tuna", "salmon", "anchovy", "cod"] },
+  { id: "poisson", noms: ["poisson", "thon", "saumon", "sardine", "anchois", "morue", "fish", "tuna", "salmon", "anchovy", "anchovies", "cod"] },
   { id: "crustaces_mollusques", noms: ["fruits de mer", "crustacé", "mollusque", "crevette", "homard", "crabe", "calmar", "moule", "huître", "pétoncle", "escargot", "crab", "lobster", "squid", "mussel", "oyster", "scallop", "shellfish", "seafood", "shrimp"] },
   { id: "soja", noms: ["soja", "soya", "tofu", "soy"] },
   { id: "ble", noms: ["blé", "gluten", "wheat"] },
