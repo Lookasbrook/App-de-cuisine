@@ -101,10 +101,10 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Décision | Raison |
 | --- | --- |
 | Catalogue gardé en mémoire par le serveur : recettes 1 minute, ingrédients et appareils 5 minutes | Le relire en entier à chaque message coûtait cher |
-| Les plats proposés sont revérifiés dans Firestore juste avant la réponse | Une recette retirée ne sort jamais, même gardée en mémoire |
+| Les plats proposés, leur pays et leurs ingrédients sont comparés à Firestore juste avant la réponse ; au moindre changement, tout est relu | Une recette retirée ou un allergène corrigé compte tout de suite |
 | Liste numérotée du modèle acceptée seulement si chaque ligne est le nom d'un plat proposable ; quantités toujours refusées | Une liste de plats était prise pour une recette inventée |
 | Recherche de magasins : seule une demande au service de cartes compte dans la limite du jour | Le même quartier est déjà en mémoire |
-| Arrivée : présentation en 2 pages, 5 questions au lieu de 6 ; « Ton niveau » n'est plus demandé | Le niveau ne changeait aucun résultat |
+| Arrivée : présentation en 2 pages, 5 étapes de questions au lieu de 6 ; « Ton niveau » n'est plus demandé | Le niveau ne changeait aucun résultat |
 | Après les questions, la page demandée au départ s'ouvre | Elle était perdue |
 | Un test qui touche à côté d'un bouton échoue | Il ne prouvait rien |
 | Non retenu : compteur d'IA en plusieurs morceaux, personnage remplacé par des photos, serveur de cartes de secours, découpage des gros écrans | Voir le plan : plafond moins strict, demande de Guy, serveur en panne à l'essai, rien d'urgent |

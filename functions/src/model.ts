@@ -154,10 +154,20 @@ export function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
-export const loadIngredients = (db: Firestore): Promise<Map<string, Ingredient>> => remember(db, "ingredients", CACHE_MS.catalogue, async () => {
-  const snapshot = await db.collection("ingredients").get();
-  return new Map(snapshot.docs.map((d) => [d.id, { ...(d.data() as Omit<Ingredient, "id">), id: d.id }]));
-});
+/** When each document was last changed, by path: tells whether what is in memory is still true. */
+export type Stamps = Map<string, FirebaseFirestore.Timestamp>;
+export const stamps = (docs: FirebaseFirestore.QueryDocumentSnapshot[]): Stamps => new Map(docs.map((d) => [d.ref.path, d.updateTime]));
+
+async function readIngredients(db: Firestore): Promise<{ ingredients: Map<string, Ingredient>; stamps: Stamps }> {
+  const { docs } = await db.collection("ingredients").get();
+  return { ingredients: new Map(docs.map((d) => [d.id, { ...(d.data() as Omit<Ingredient, "id">), id: d.id }])), stamps: stamps(docs) };
+}
+
+/** Always read again: allergies are decided on it. */
+export const loadIngredients = async (db: Firestore): Promise<Map<string, Ingredient>> => (await readIngredients(db)).ingredients;
+
+/** From memory. Whoever uses it checks the stamps of what is about to be shown. */
+export const rememberedIngredients = (db: Firestore) => remember(db, "ingredients", CACHE_MS.catalogue, () => readIngredients(db));
 
 export const loadAppliances = (db: Firestore): Promise<Appliance[]> => remember(db, "appareils", CACHE_MS.catalogue, async () => {
   const snapshot = await db.collection("appareils").get();

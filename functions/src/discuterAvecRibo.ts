@@ -6,7 +6,7 @@ import { simple, type ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { ALLERGENS, DIETS, GOALS, isOneOf, strings, type Ingredient, type Recipe } from "./model.js";
 import { PROMPT_VERSION, chatPrompt } from "./prompts/index.js";
-import { loadTable, withRemovals, withdrawn, type SafeSuggestion, type Table } from "./proposerPlats.js";
+import { loadTable, outdated, withRemovals, type SafeSuggestion, type Table } from "./proposerPlats.js";
 import { withQuota } from "./quota.js";
 import { rankRecipes } from "./score.js";
 
@@ -89,19 +89,24 @@ function leftOut(actions: unknown[], table: Table, langue: "fr" | "en"): string 
 /** An amount to cook with. « 40 g de protéines » is a fact about the dish, not an amount. */
 const AMOUNT = /\d\s?(ml|cl|c\.\s?à|cuill\S*|tasses?|cups?|tbsp|tsp|tablespoons?|teaspoons?|°\s?[cf])(?![a-zà-ÿ])|\d\s?k?g\s+(de\s+|d['’]|of\s+)(?!prot)/i;
 const NUMBERED = /^\s*\d+[.)]\s+(.+)$/;
-/** What may follow the name of a dish in a list: how long it takes. */
-const AFTER_NAME = /\s*[(:,–—-]?\s*(\d+\s*min(utes?)?)?\s*\)?\s*[.;,]?\s*$/i;
+/** What is shown is far shorter: the rest is not worth reading. */
+const READ = 4000;
+
+/** « Yassa poulet (45 min). » → « Yassa poulet ». One step at a time: each is quick on any text. */
+const dishName = (line: string) =>
+  line.slice(0, 200).replace(/\s+/g, " ").trim().replace(/[.;,]$/, "").replace(/ ?\(\d+ ?min(utes?)?\)$/i, "").replace(/ ?[:,–—-] ?\d+ ?min(utes?)?$/i, "");
 
 /**
  * A recipe that the model wrote itself: amounts, or numbered steps. Only a cook's validated recipe may give those.
  * A numbered list is allowed when every line is the name of a dish this person can be offered, and nothing else.
  */
-function homemadeRecipe(message: string, recipes: Recipe[]): boolean {
+function homemadeRecipe(written: string, recipes: Recipe[]): boolean {
+  const message = written.slice(0, READ);
   if (AMOUNT.test(message)) return true;
   const lines = message.split("\n").flatMap((line) => NUMBERED.exec(line)?.[1] ?? []);
   if (lines.length < 2) return false;
   const titles = new Set(recipes.map((r) => simple(r.titre)));
-  return !lines.every((line) => titles.has(simple(line.replace(AFTER_NAME, ""))));
+  return !lines.every((line) => titles.has(simple(dishName(line))));
 }
 
 /** Said in place of the model's own words when they cannot be shown. */
@@ -154,6 +159,8 @@ function parseHistory(value: unknown, dish: (id: string) => boolean, ingredient:
   });
 }
 
+const rank = (table: Table) => withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
+
 export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: string, data: unknown): Promise<ChatReply> {
   const input = asObject(data);
   const message = asText(input.message, "message", 1, 500);
@@ -161,7 +168,7 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
   // The door comes first: once the day is used up, a call costs no reading either.
   return withQuota(deps.db, uid, "discuterAvecRibo", async () => {
     const table = await loadTable(deps.db, uid);
-    const ranked = withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
+    const ranked = rank(table);
     const safe = (id: string) => !table.context.unsafe?.has(id);
     const { pantry, today } = table.context;
     const shown = new Set(ranked.map((s) => s.recetteId));
@@ -183,15 +190,19 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
       historique: parseHistory(input.historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
       message,
     };
-    const reply = await askAi(
+    let written: unknown;
+    let reply = await askAi(
       deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(content), schema: SCHEMA },
-      (value) => parseReply(value, table, ranked, langue),
+      (value) => { written = value; return parseReply(value, table, ranked, langue); },
     );
-    const gone = await withdrawn(deps.db, reply.plats.map((p) => p.recetteId));
-    if (gone.size > 0) {
-      reply.plats = reply.plats.filter((p) => !gone.has(p.recetteId));
+    const bought = reply.actions.flatMap((a) => (a.type === "ajouter_courses" ? a.ids : []));
+    if (await outdated(deps.db, table, reply.plats.map((p) => p.recetteId), bought)) {
+      // The same answer, read again with what is true now: what is no longer validated or safe falls out.
+      const before = reply.plats.length;
+      const fresh = await loadTable(deps.db, uid);
+      reply = parseReply(written, fresh, rank(fresh), langue);
       // The sentence may praise the dish that was just taken back.
-      reply.message = instead(reply.plats.length > 0, langue);
+      if (reply.plats.length < before) reply.message = instead(reply.plats.length > 0, langue);
     }
     // Never the words exchanged: only what is needed to follow quality.
     console.info("ribo_chat", { version: PROMPT_VERSION, plats: reply.plats.length, actions: reply.actions.map((a) => a.type) });

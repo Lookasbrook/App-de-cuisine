@@ -61,6 +61,27 @@ describe("discuterAvecRibo", () => {
       CACHE_MS.recettes = 0;
     }
   });
+  it("un allergène corrigé par une cuisinière compte tout de suite, malgré la mémoire", async () => {
+    await prefer({ allergies: ["sesame"] });
+    Object.assign(CACHE_MS, { recettes: 60_000, catalogue: 60_000 });
+    try {
+      const [first, second] = (await suggestDishes(db, USER, null)).plats.map((p) => p.recetteId);
+      const parts = (await db.doc(`recettes/${first}`).get()).get("ingredients") as { ingredientId: string; optionnel?: boolean }[];
+      const others = new Set(((await db.doc(`recettes/${second}`).get()).get("ingredients") as { ingredientId: string }[]).map((i) => i.ingredientId));
+      const own = parts.find((i) => !i.optionnel && !others.has(i.ingredientId))!.ingredientId;
+      await db.doc(`ingredients/${own}`).update({ allergenes: ["sesame"] });
+      const ai = new FakeProvider({ discuter: [{ message: "Goûte ça !", plats: [first, second], actions: [{ type: "ajouter_courses", ids: [own] }], suggestions: [] }] });
+      const reply = await say("Un plat ?", ai);
+      expect(reply.plats.map((p) => p.recetteId)).toEqual([second]);
+      expect(reply.actions).toEqual([]);
+      await db.doc(`ingredients/${own}`).update({ allergenes: [] });
+      await suggestDishes(db, USER, null);
+      await db.doc(`ingredients/${own}`).update({ allergenes: ["sesame"] });
+      expect((await suggestDishes(db, USER, null)).plats.map((p) => p.recetteId)).not.toContain(first);
+    } finally {
+      Object.assign(CACHE_MS, { recettes: 0, catalogue: 0 });
+    }
+  });
   it("proposerPlats respecte aussi les ingrédients exclus", async () => {
     await prefer({ exclus: ["boeuf_hache"] });
     const result = await suggestDishes(db, USER, "quebec");

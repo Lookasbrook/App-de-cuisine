@@ -290,8 +290,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         return QuestionPage(
           title: context.t('On fait connaissance', 'Let’s get to know each other'),
           line: context.t(
-            'Cinq questions, et chaque plat proposé te ressemble.',
-            'Five questions, and every suggested dish suits you.',
+            'Cinq étapes, et chaque plat proposé te ressemble.',
+            'Five steps, and every suggested dish suits you.',
           ),
           action: name.isEmpty ? context.t('Continuer sans prénom', 'Continue without a name') : go,
           onDone: _next,

@@ -11,7 +11,7 @@ import { seedIngredients, seedRecipes } from "../../src/seedData.js";
 const ingredients = new Map(seedIngredients().map((i) => [i.id, i]));
 const recipes = seedRecipes().map((r) => parseRecipe(r.id, r as unknown as Record<string, unknown>)).filter((r): r is Recipe => r !== null);
 const table = (preferences: unknown = {}, pantry: Record<string, unknown> = {}): Table => ({
-  recipes, all: recipes, cuisines: [{ id: "senegal", nom: "Sénégal", nom_en: "Senegal" }], ingredients, eating: parseEatingProfile(preferences),
+  recipes, all: recipes, cuisines: [{ id: "senegal", nom: "Sénégal", nom_en: "Senegal" }], ingredients, stamps: new Map(), eating: parseEatingProfile(preferences),
   context: { ingredients, pantry: parsePantry(pantry), functions: null, today: "2026-12-22" },
 });
 const say = (message: string, langue: "fr" | "en" = "fr", extra: Partial<ChatContent> = {}) => demoChat({
@@ -101,6 +101,9 @@ describe("réponse du modèle", () => {
       `1. ${a}\n2. ${b} avec 250 ml de lait de coco`, "Ajoute 200 g de riz", "Add 1.5 kg of flour",
     ]) expect(read(bad), bad).toContain("Pas encore de recette validée");
     expect(read("Environ 40 g de protéines par portion.")).toContain("40 g");
+    const start = Date.now();
+    for (const long of [" ".repeat(50_000), "9 ".repeat(25_000), "min ".repeat(15_000)]) read(`1. a${long}x\n2. b${long}y`);
+    expect(Date.now() - start).toBeLessThan(500);
   });
   it("écarte plats inventés, ingrédients hors liste et écrans inconnus", () => {
     const reply = parseReply({

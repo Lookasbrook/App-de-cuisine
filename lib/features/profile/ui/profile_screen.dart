@@ -207,7 +207,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           : capitalize(profile.nom),
                       style: theme.textTheme.titleMedium,
                     ),
-                    subtitle: Text(food.level?.labelIn(lang) ?? context.t('Cuisine à la maison', 'Home cook')),
                     trailing: Icon(Icons.edit_outlined, color: p.muted),
                     onTap: () => _editName(profile, session.uid),
                   ),
