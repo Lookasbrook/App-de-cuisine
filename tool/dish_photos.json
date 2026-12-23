@@ -29,10 +29,11 @@
   ]
  },
  "attieke-poisson": {
-  "titre": "File:Attiéké Poisson Fumé.jpg",
-  "auteur": "Papischou",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Atti%C3%A9k%C3%A9_Poisson_Fum%C3%A9.jpg"
+  "titre": "Attiéké poisson",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "babenda": {
   "titre": "File:Super Babenda.jpg",
@@ -139,10 +140,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Dal_curry_20230930.jpg"
  },
  "degue": {
-  "titre": "File:Bouilli de petit mil au yaourt.jpg",
-  "auteur": "Vineke",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bouilli_de_petit_mil_au_yaourt.jpg"
+  "titre": "Dégué",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "enchiladas-verdes": {
   "titre": "File:Enchiladas verdes con pollo.jpg",
@@ -262,15 +264,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Brazilian_kibbeh.jpg"
  },
  "kedjenou": {
-  "titre": "File:Attiéké et kédjénou de poulet.jpg",
-  "auteur": "Zak Le Messager",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Atti%C3%A9k%C3%A9_et_k%C3%A9dj%C3%A9nou_de_poulet.jpg",
-  "crop": [
-   0.72,
-   0.45,
-   1.9
-  ]
+  "titre": "Kedjenou de poulet",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "koki": {
   "titre": "File:Le koki 3.jpg",
@@ -460,15 +458,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Rizcoll%C3%A9avecpoulet.jpg"
  },
  "riz-gras": {
-  "titre": "File:Du riz gras à la guineenne.JPG",
-  "auteur": "Lamahks88",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Du_riz_gras_%C3%A0_la_guineenne.JPG",
-  "crop": [
-   0.5,
-   0.5,
-   1.2
-  ]
+  "titre": "Riz gras",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
  },
  "samosa": {
   "titre": "File:Samosa and Pakauda.jpg",
@@ -626,6 +620,55 @@
  },
  "ragout-de-boulettes": {
   "titre": "Ragoût de boulettes",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "beignets-haricots": {
+  "titre": "Beignets haricots",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "soup-joumou": {
+  "titre": "Soup joumou",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "tajine-agneau-pruneaux": {
+  "titre": "Tajine d’agneau aux pruneaux",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "dibi": {
+  "titre": "Dibi",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "domoda": {
+  "titre": "Domoda",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "pastels": {
+  "titre": "Pastels au poisson",
+  "auteur": "Image créée par IA (Gemini)",
+  "licence": "image d’illustration",
+  "page": "",
+  "generated": true
+ },
+ "thiakry": {
+  "titre": "Thiakry",
   "auteur": "Image créée par IA (Gemini)",
   "licence": "image d’illustration",
   "page": "",

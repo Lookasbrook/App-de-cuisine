@@ -1903,7 +1903,7 @@
  {
   "id": "soup-joumou",
   "titre": "Soup joumou",
-  "photo": null,
+  "photo": "assets/photos/soup-joumou.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 8,
   "temps": 150,
