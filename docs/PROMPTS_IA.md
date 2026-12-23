@@ -20,6 +20,8 @@ Texte complet : `analysePhotoPrompt` dans `functions/src/prompts/index.ts`. Le m
 
 Schéma : `{ingredients: [{vu, id, confiance}], horsListe, qualite}`. `vu` sert au raisonnement : il n'est ni renvoyé ni journalisé.
 
+Avec `mode: "facture"`, la consigne est `receiptPhotoPrompt` : lire ligne par ligne, décoder les abréviations (« OIGN JAU 3LB » → `oignon`), ignorer sans les compter les taxes, totaux, paiements et articles non alimentaires, compter dans `horsListe` les aliments absents de la liste. Même schéma, même filtre. **Pas encore mesurée sur de vraies factures.**
+
 Mesuré le 22 décembre 2026, ancienne et nouvelle consigne, sur 6 images (4 photos libres de frigo, 2 planches de 20 images de l'app) : mêmes aliments trouvés, 39 sur 40 sur les planches. La seule erreur (agneau pris pour du bœuf) passe de 0,95 à 0,5 de confiance, donc n'est plus cochée d'avance. C'est trop peu d'images pour conclure sur la précision : le banc de 30 photos reste à faire.
 
 ## `structurerRecette`
@@ -76,6 +78,8 @@ Consigne : `answerQuestionPrompt(langue)` dans `functions/src/prompts/index.ts`.
 ## `discuter` : la recherche de plats
 
 Texte complet : `chatPrompt` dans `functions/src/prompts/index.ts`. La recherche ne propose que des plats de la liste reçue, n'invente rien, prépare des actions sans jamais dire « c'est fait », ne donne aucun conseil médical. `parseReply` (`discuterAvecRibo.ts`) jette tout ce qui sort des listes fermées et remplace un message qui contiendrait des quantités ou des étapes : seule une fiche validée en donne.
+
+**Ce que Gemini reçoit** (`functions/src/ia/chatPayload.ts`) : en détail, les 18 plats les mieux classés et ceux dont parle la conversation ; les autres par leur nom ; la liste fermée en `id=nom`, sans synonymes sauf ceux que la personne vient d'écrire. Un champ vide n'est pas envoyé. L'IA de démonstration lit la version complète (`demoContent`), qui ne part jamais vers un modèle.
 
 **Avant de changer cette consigne ou le modèle** : `npm run tests-recherche` (16 questions, dont des pièges). Gratuit avec l'IA de démonstration ; avec Gemini, `GEMINI_API_KEY=… RECHERCHE_GEMINI=oui npm run tests-recherche` (environ 16 appels payants, sur les données de l'émulateur).
 

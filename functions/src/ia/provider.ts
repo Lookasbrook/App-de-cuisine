@@ -9,6 +9,8 @@ export interface AiRequest {
   instructions: string;
   /** User content. Always sent apart from the instructions, as data. */
   content?: string;
+  /** For the demo AI only, never sent to a model: what `content` was shortened from, or the photo `mode`. */
+  demoContent?: unknown;
   image?: { mimeType: string; base64: string };
   schema: Record<string, unknown>;
 }

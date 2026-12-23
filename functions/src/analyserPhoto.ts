@@ -2,16 +2,27 @@ import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
-import { askAi, type AiProvider } from "./ia/provider.js";
+import { askAi, type AiProvider, type AiRequest } from "./ia/provider.js";
 import { isOneOf, loadIngredients, type Ingredient, type Zone } from "./model.js";
 import { photoBucket, requireOwnPhoto, withPhoto, type Bucket } from "./photos.js";
-import { PROMPT_VERSION, analysePhotoPrompt } from "./prompts/index.js";
+import { PROMPT_VERSION, analysePhotoPrompt, receiptPhotoPrompt } from "./prompts/index.js";
 import { withQuota } from "./quota.js";
 
 const MIN_CONFIDENCE = 0.3;
 
 const TROUBLES = ["sombre", "floue", "sans_aliment"] as const;
 export type PhotoTrouble = (typeof TROUBLES)[number];
+
+/** What the picture shows: the food itself, or the receipt of a grocery run. */
+const MODES = ["aliments", "facture"] as const;
+export type PhotoMode = (typeof MODES)[number];
+
+/** Versions of the app from before receipts send no mode. */
+export function parsePhotoMode(value: unknown): PhotoMode {
+  if (value === undefined) return "aliments";
+  if (!isOneOf(MODES, value)) throw fail("entree_invalide", "Demande invalide.");
+  return value;
+}
 
 export interface PhotoResult {
   ingredients: { ingredientId: string; zone: Zone; confiance: number }[];
@@ -37,6 +48,11 @@ export const PHOTO_SCHEMA = {
   },
   required: ["ingredients", "horsListe", "qualite"],
 };
+
+export function photoRequest(mode: PhotoMode, list: Map<string, Ingredient>, image: { mimeType: string; base64: string }): AiRequest {
+  const prompt = mode === "facture" ? receiptPhotoPrompt : analysePhotoPrompt;
+  return { task: "analyse_photo", instructions: prompt(list.values()), demoContent: { mode }, image, schema: PHOTO_SCHEMA };
+}
 
 /** The closed list is enforced here, whatever the model answers. */
 export function filterPhotoAnswer(answer: unknown, list: Map<string, Ingredient>): PhotoResult {
@@ -81,16 +97,17 @@ export async function analysePhoto(
   deps: { db: Firestore; bucket: () => Bucket; ai: () => AiProvider }, uid: string, data: unknown,
 ): Promise<PhotoResult> {
   const input = asObject(data);
+  const mode = parsePhotoMode(input.mode);
   const analyse = (image: { mimeType: string; base64: string }) => withQuota(deps.db, uid, "analyserPhoto", async () => {
     const started = Date.now();
     const list = await loadIngredients(deps.db);
     const result = await askAi(
       deps.ai(),
-      { task: "analyse_photo", instructions: analysePhotoPrompt(list.values()), image, schema: PHOTO_SCHEMA },
+      photoRequest(mode, list, image),
       (answer) => filterPhotoAnswer(answer, list),
     );
     console.info("photo_analysee", {
-      version: PROMPT_VERSION, ms: Date.now() - started, trouves: result.ingredients.length, ignores: result.ignores,
+      version: PROMPT_VERSION, mode, ms: Date.now() - started, trouves: result.ingredients.length, ignores: result.ignores,
       doutes: result.ingredients.filter((i) => i.confiance < 0.6).length, qualite: result.qualite ?? "bonne",
     });
     return result;

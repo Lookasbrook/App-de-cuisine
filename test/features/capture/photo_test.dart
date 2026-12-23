@@ -11,40 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
 
-final _jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0]);
-
-class _FakePhotos implements PhotoRepository {
-  Object? pickError;
-  Object? analyseError;
-  bool cancel = false;
-  Detection detection = const Detection(ingredientIds: ['tomate', 'crevettes'], ignored: 1);
-  final sent = <Photo>[];
-
-  @override
-  Future<void> wake() async {}
-
-  @override
-  Future<Photo?> pick({required bool camera}) async {
-    if (pickError case final error?) throw error;
-    return cancel ? null : Photo.check(_jpeg);
-  }
-
-  @override
-  Future<Detection> analyse(Photo photo) async {
-    sent.add(photo);
-    if (analyseError case final error?) throw error;
-    return detection;
-  }
-}
-
 void main() {
-  late _FakePhotos photos;
+  late FakePhotos photos;
   late FakeKitchen kitchen;
   late FakeAnalytics analytics;
 
   /// [setup] runs before the screen opens: the camera starts by itself.
-  Future<void> start(WidgetTester tester, [void Function(_FakePhotos photos)? setup]) async {
-    photos = _FakePhotos();
+  Future<void> start(WidgetTester tester, [void Function(FakePhotos photos)? setup]) async {
+    photos = FakePhotos();
     setup?.call(photos);
     kitchen = FakeKitchen();
     analytics = FakeAnalytics();
@@ -148,7 +122,7 @@ void main() {
   });
 
   test('le format vient du contenu ; taille et formats inconnus refusés', () {
-    expect(Photo.check(_jpeg).contentType, 'image/jpeg');
+    expect(Photo.check(tinyJpeg).contentType, 'image/jpeg');
     expect(Photo.check(Uint8List.fromList([0x89, 0x50, 0x4E, 0x47])).extension, 'png');
     expect(Photo.check(Uint8List.fromList([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits])).extension, 'webp');
     expect(() => Photo.check(Uint8List.fromList('%PDF-1.7'.codeUnits)), throwsA(isA<Failure>()));

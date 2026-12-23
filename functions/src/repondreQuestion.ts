@@ -191,11 +191,11 @@ export async function askQuestion(deps: Deps, uid: string, data: unknown): Promi
   const recipeId = asId(input.recetteId, "recetteId");
   const question = asText(input.question, "question", 3, 300);
   const lang: Lang = isOneOf(LANGS, input.langue) ? input.langue : "fr";
-  const context = await loadRecipeContext(deps.db, recipeId);
+  const [context, user] = await Promise.all([loadRecipeContext(deps.db, recipeId), deps.db.doc(`users/${uid}`).get()]);
   const raw = input.etape;
   const currentStep = Number.isInteger(raw) && (raw as number) >= 0 && (raw as number) < context.steps.length ? (raw as number) : null;
   const portions = Number.isInteger(input.portions) && (input.portions as number) >= 1 && (input.portions as number) <= 50 ? (input.portions as number) : null;
-  const eating = parseEatingProfile((await deps.db.doc(`users/${uid}`).get()).get("preferences"));
+  const eating = parseEatingProfile(user.get("preferences"));
   const asker: Asker = { portions, eating, historique: parseExchanges(input.historique) };
   const result = await withQuota(deps.db, uid, "repondreQuestion", () => answer(deps.ai(), context, currentStep, question, lang, asker));
   // Kept without the author's id: the cook reviews the question, not the person.

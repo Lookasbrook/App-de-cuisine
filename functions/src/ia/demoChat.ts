@@ -1,5 +1,5 @@
 /**
- * Ribo without a model: fixed rules over the same content Gemini receives, for the emulator and the development project.
+ * Ribo without a model: fixed rules over the content that chatPayload.ts shortens for Gemini, for the emulator and the development project.
  * It only ever answers with dishes and actions built from that content.
  */
 export interface ChatDish {

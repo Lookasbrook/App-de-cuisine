@@ -58,19 +58,47 @@ class ChatBubble extends StatelessWidget {
   }
 }
 
-/// Animated three-dot thinking indicator.
+/// Animated three-dot thinking indicator, in a bubble.
 /// Must be mounted ONLY while busy so repeating animations never block `pumpAndSettle`.
-class ThinkingIndicator extends StatefulWidget {
+class ThinkingIndicator extends StatelessWidget {
   const ThinkingIndicator({super.key, this.label, this.avatarIcon = Icons.auto_awesome});
 
   final String? label;
   final IconData avatarIcon;
 
   @override
-  State<ThinkingIndicator> createState() => _ThinkingIndicatorState();
+  Widget build(BuildContext context) => ChatBubble(
+    mine: false,
+    avatarIcon: avatarIcon,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        ThinkingDots(color: context.palette.leaf),
+        if (label case final label?)
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
-class _ThinkingIndicatorState extends State<ThinkingIndicator> with SingleTickerProviderStateMixin {
+/// Three dots rising in turn; still when the phone asks for fewer animations.
+/// Must be mounted ONLY while busy, like [ThinkingIndicator].
+class ThinkingDots extends StatefulWidget {
+  const ThinkingDots({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  State<ThinkingDots> createState() => _ThinkingDotsState();
+}
+
+class _ThinkingDotsState extends State<ThinkingDots> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
@@ -94,42 +122,27 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return ChatBubble(
-      mine: false,
-      avatarIcon: widget.avatarIcon,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 10,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 5,
-            children: [
-              for (var i = 0; i < 3; i++)
-                if (reduced)
-                  _dot(p.leaf.withValues(alpha: 0.65))
-                else
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) {
-                      final phase = (_controller.value * 2 * math.pi) - (i * 0.9);
-                      final wave = (math.sin(phase) + 1) / 2;
-                      return Transform.translate(
-                        offset: Offset(0, -3 * wave),
-                        child: _dot(p.leaf.withValues(alpha: 0.35 + 0.65 * wave)),
-                      );
-                    },
-                  ),
-            ],
-          ),
-          if (widget.label case final label?)
-            Flexible(
-              child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.muted)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 5,
+      children: [
+        for (var i = 0; i < 3; i++)
+          if (reduced)
+            _dot(widget.color.withValues(alpha: 0.65))
+          else
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final phase = (_controller.value * 2 * math.pi) - (i * 0.9);
+                final wave = (math.sin(phase) + 1) / 2;
+                return Transform.translate(
+                  offset: Offset(0, -3 * wave),
+                  child: _dot(widget.color.withValues(alpha: 0.35 + 0.65 * wave)),
+                );
+              },
             ),
-        ],
-      ),
+      ],
     );
   }
 

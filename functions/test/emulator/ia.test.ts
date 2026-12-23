@@ -44,6 +44,16 @@ describe("analyserPhoto", () => {
     expect(ai.requests[0]!.image).toEqual({ mimeType: "image/jpeg", base64: image });
     await expect(analysePhoto({ db, bucket: () => bucket, ai: () => ai }, USER, { image: "pas une image" })).rejects.toMatchObject({ code: "invalid-argument" });
   });
+  it("facture : sa propre consigne, la même liste fermée ; mode inconnu refusé sans appeler l'IA", async () => {
+    const ai = new FakeProvider();
+    const image = `/9j/${"A".repeat(60)}`;
+    const deps = { db, bucket: () => bucket, ai: () => ai };
+    const result = await analysePhoto(deps, USER, { image, mode: "facture" });
+    expect(result.ingredients.map((i) => i.ingredientId)).toContain("beurre_arachide");
+    expect(ai.requests[0]!.instructions).toContain("facture d'épicerie");
+    await expect(analysePhoto(deps, USER, { image, mode: "recu" })).rejects.toMatchObject({ code: "invalid-argument" });
+    expect(ai.requests).toHaveLength(1);
+  });
   it("supprime la photo même si l'IA est en panne", async () => {
     await send();
     await expect(run(new FakeProvider({ analyse_photo: [new Error("panne")] }))).rejects.toMatchObject({ code: "unavailable" });

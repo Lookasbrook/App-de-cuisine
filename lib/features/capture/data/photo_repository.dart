@@ -12,11 +12,11 @@ import '../../ingredients/domain/detection.dart';
 import '../domain/photo.dart';
 
 abstract interface class PhotoRepository {
-  /// Null when the user cancels.
-  Future<Photo?> pick({required bool camera});
+  /// Null when the user cancels. A receipt keeps more detail: its print is small.
+  Future<Photo?> pick({required bool camera, PhotoScanMode mode = PhotoScanMode.food});
 
   /// Sends the photo with the request itself: one round trip, and it is never stored anywhere.
-  Future<Detection> analyse(Photo photo);
+  Future<Detection> analyse(Photo photo, {PhotoScanMode mode = PhotoScanMode.food});
 
   /// Wakes the server while the person aims, so that the answer comes fast.
   Future<void> wake();
@@ -24,14 +24,16 @@ abstract interface class PhotoRepository {
 
 class FunctionsPhotoRepository implements PhotoRepository {
   @override
-  Future<Photo?> pick({required bool camera}) async {
+  Future<Photo?> pick({required bool camera, PhotoScanMode mode = PhotoScanMode.food}) async {
+    // Enough to read a label, about ten times lighter than the original: this is what makes the answer fast.
+    // A long receipt has 60 lines of small print: at that size they blur together.
+    final (side, quality) = mode == PhotoScanMode.receipt ? (2048.0, 80) : (1280.0, 72);
     try {
       final file = await ImagePicker().pickImage(
         source: camera ? ImageSource.camera : ImageSource.gallery,
-        // Enough to read a label, about ten times lighter than the original: this is what makes the answer fast.
-        maxWidth: 1280,
-        maxHeight: 1280,
-        imageQuality: 72,
+        maxWidth: side,
+        maxHeight: side,
+        imageQuality: quality,
         requestFullMetadata: false,
       );
       return file == null ? null : Photo.check(await file.readAsBytes());
@@ -48,9 +50,10 @@ class FunctionsPhotoRepository implements PhotoRepository {
   }
 
   @override
-  Future<Detection> analyse(Photo photo) async {
+  Future<Detection> analyse(Photo photo, {PhotoScanMode mode = PhotoScanMode.food}) async {
     final result = await appFunctions.httpsCallable('analyserPhoto').call<Object?>({
       'image': base64Encode(photo.bytes),
+      'mode': mode.id,
     });
     final data = Map<String, dynamic>.from(result.data! as Map);
     // A server that gives no confidence is taken at its word.
@@ -68,6 +71,7 @@ class FunctionsPhotoRepository implements PhotoRepository {
       trouble: PhotoTrouble.fromId(data['qualite']),
       ignored: readInt(data['ignores']),
       demo: data['demo'] == true,
+      mode: mode,
     );
   }
 

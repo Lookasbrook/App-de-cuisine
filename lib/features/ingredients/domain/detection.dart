@@ -1,5 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// What the person photographs: the food itself, or the receipt of a grocery run.
+enum PhotoScanMode {
+  food('aliments'),
+  receipt('facture');
+
+  const PhotoScanMode(this.id);
+
+  /// Shared by the server (`mode`), the address (`/photo?mode=facture`) and Analytics.
+  final String id;
+
+  static PhotoScanMode fromId(String? id) => id == receipt.id ? receipt : food;
+}
+
 /// What spoiled a photo, when something did.
 enum PhotoTrouble {
   dark('sombre'),
@@ -20,6 +33,7 @@ class Detection {
     this.ignored = 0,
     this.trouble,
     this.demo = false,
+    this.mode = PhotoScanMode.food,
   });
 
   /// Below this, the AI hesitates: the food is shown, never ticked in advance.
@@ -34,6 +48,7 @@ class Detection {
 
   /// Sample answer from the demo AI: it did not look at the picture.
   final bool demo;
+  final PhotoScanMode mode;
 
   bool get isEmpty => ingredientIds.isEmpty && unsure.isEmpty;
 
@@ -48,6 +63,7 @@ class Detection {
       ignored: ignored + other.ignored,
       trouble: other.trouble,
       demo: demo || other.demo,
+      mode: mode,
     );
   }
 }

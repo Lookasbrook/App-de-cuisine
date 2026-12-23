@@ -149,7 +149,6 @@ export async function runCookInterview(
     const ingredients = (Array.isArray(recipe.ingredients) ? recipe.ingredients as Record<string, unknown>[] : [])
       .filter((i) => typeof i?.ingredientId === "string")
       .map((i) => ({
-        id: i.ingredientId as string,
         nom: ingredientsMap.get(i.ingredientId as string)?.nom ?? (i.ingredientId as string),
         quantite: i.quantite ?? null,
         unite: i.unite ?? null,
@@ -159,7 +158,8 @@ export async function runCookInterview(
       titre: String(recipe.titre ?? ""),
       rubrique,
       ingredients,
-      etapes: steps,
+      // The interview is in French: the English copy of each step would only double the text.
+      etapes: steps.map(({ texte, minuteur }) => ({ texte, minuteur })),
       astuce: typeof recipe.astuce === "string" ? recipe.astuce : null,
       notesExistantes: notes.map((n) => ({ texte: n.texte, etape: n.etape })),
       historique,

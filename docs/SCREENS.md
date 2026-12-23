@@ -8,7 +8,7 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Accueil | `/` | compte |
 | Installation (assistant) | `/installation` | compte |
 | Ma cuisine | `/ma-cuisine` | compte |
-| Photo | `/photo` | compte |
+| Photo | `/photo` (`?mode=facture` pour une facture d'épicerie) | compte |
 | Ingrédients | `/ingredients` | compte |
 | Choix de la cuisine | `/cuisines` | compte |
 | Trois plats | `/plats?cuisine=…` | compte |
@@ -40,9 +40,9 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Accueil | indicateur dans la carte « Ma cuisine » | « Ta cuisine est vide » et bouton d'installation | carte d'erreur, le reste marche | `accueil_vu` |
 | Installation | bulle d'attente | première question | « Je n'arrive pas à répondre », réessayer ou remplir à la main | `installation_commencee`, `installation_etape` (etape), `installation_confirmee`, `appareil_ajoute` (perso) |
 | Ma cuisine | indicateur | par zone : « Rien ici » ; aucune config : proposer l'installation | réessayer | `ma_cuisine_vue` (articles), `article_retire`, `equipement_modifie` |
-| Photo (l'appareil s'ouvre tout de suite) | aperçu balayé par une lumière et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, ignores), `photo_echouee` (raison) |
+| Photo (l'appareil s'ouvre tout de suite) | aperçu balayé par une lumière et « Je regarde ta photo… » | choix appareil photo ou galerie | selon la cause (accès refusé, réseau, IA, quota) et toujours « Utiliser la liste » | `photo_prise`, `photo_analysee` (nb, doutes, ignores), `photo_echouee` (raison) ; pour une facture : `facture_analysee` (nb, doutes, ignores), et `mode` = `facture` sur `photo_prise` et `photo_echouee` |
 | Cuisiner | « Recherche en cours… », « Analyse de la photo… » | trois façons de commencer et quatre idées | message gardé et « Réessayer » | `ribo_message` (longueur), `ribo_reponse` (plats, actions), `ribo_action` (type, nb), `ribo_echec` (raison) |
-| Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) |
+| Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) ; après une facture, à la place : `facture_confirmee` (nb achetés, ajoutes, corriges, courses retirées de la liste) |
 | Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
 | Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang) |
 | Recette | indicateur | « Cette recette n'est plus disponible » | réessayer | `recette_ouverte` (recette), `portions_modifiees` (portions) |
@@ -59,6 +59,7 @@ Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lanc
 ## Précisions
 
 - **Ingrédients.** Un seul écran pour la photo et la liste. Les ingrédients vus sont cochés et regroupés en haut. Le contenu actuel de la cuisine est coché ; décocher le retire. Le bouton annonce ce qu'il fera (« Ajouter 6 et retirer 1 »).
+- **Facture d'épicerie.** Même écran de confirmation que la photo. Si des aliments achetés sont sur la liste de courses, « Retirer aussi de ma liste de courses » est coché d'avance. Un aliment racheté remplace celui qui est périmé. Décocher une ligne lue veut dire « pas acheté » : ce qui est déjà dans la cuisine y reste. Un aliment sur lequel l'IA hésite ne quitte jamais la liste sans qu'on l'ait coché.
 - **Recette.** Trois groupes : « Tu l'as », « Supermarché », « Épicerie spécialisée ». Un ingrédient manquant montre ses substituts et signale ceux que l'utilisateur possède. Portions de 1 à 20. Les minuteurs et le temps ne changent pas avec les portions, et l'écran le dit. Nom de la personne qui a validé la fiche.
 - **Mode cuisine.** « Tout sortir d'abord » ouvre la liste à cocher. Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre et sur l'accueil, où une carte propose de reprendre. Avec « Lire », on peut commander à la voix : le micro s'ouvre une fois après chaque lecture. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
 - **Éditeur.** « Enregistrer le brouillon » et « Valider et publier » sont deux boutons distincts. Quitter avec des changements demande une confirmation.

@@ -4,17 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/firebase/firebase_bootstrap.dart';
 import '../../../../core/json.dart';
+import '../../../../core/lang.dart';
 
 enum InterviewRubrique {
-  ingredients('ingredients', 'Ingrédients & substituts'),
-  cuisson('cuisson', 'Cuisson & repères'),
-  assaisonnement('assaisonnement', 'Assaisonnement & secrets'),
-  conservation('conservation', 'Conservation & service');
+  ingredients('ingredients', 'Ingrédients & substituts', 'Ingredients & swaps'),
+  cuisson('cuisson', 'Cuisson & repères', 'Cooking & cues'),
+  assaisonnement('assaisonnement', 'Assaisonnement & secrets', 'Seasoning & secrets'),
+  conservation('conservation', 'Conservation & service', 'Storing & serving');
 
-  const InterviewRubrique(this.id, this.label);
+  const InterviewRubrique(this.id, this.label, this.labelEn);
 
   final String id;
   final String label;
+  final String labelEn;
+
+  String labelIn(Lang lang) => lang.t(label, labelEn);
 
   static InterviewRubrique? fromId(String? id) =>
       InterviewRubrique.values.where((r) => r.id == id).firstOrNull;
@@ -70,6 +74,10 @@ class RecipeTruthNote {
   final int? etape;
   final int? versionRecette;
   final String source;
+
+  /// Whether the assistant uses it for this [version] of the recipe. Same rule as `loadNotes` on the server: a note
+  /// without a version always counts.
+  bool isCurrentFor(int version) => versionRecette == null || versionRecette == version;
 
   factory RecipeTruthNote.fromMap(String id, Map<String, dynamic> map) => RecipeTruthNote(
     id: id,

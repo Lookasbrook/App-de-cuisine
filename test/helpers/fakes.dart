@@ -13,6 +13,11 @@ import 'package:app_cuisine/features/usage/domain/usage.dart';
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:app_cuisine/features/capture/data/photo_repository.dart';
+import 'package:app_cuisine/features/capture/domain/photo.dart';
+import 'package:app_cuisine/features/ingredients/domain/detection.dart';
 
 import 'package:app_cuisine/app/app.dart';
 import 'package:app_cuisine/core/analytics/analytics.dart';
@@ -51,6 +56,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:app_cuisine/app/router.dart';
 import 'package:app_cuisine/features/onboarding/data/intro_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The smallest bytes the app takes for a photo.
+final tinyJpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0]);
+
+class FakePhotos implements PhotoRepository {
+  Object? pickError;
+  Object? analyseError;
+  bool cancel = false;
+  Detection detection = const Detection(ingredientIds: ['tomate', 'crevettes'], ignored: 1);
+  final sent = <Photo>[];
+
+  /// The mode of each photo taken, then of each photo read.
+  final picked = <PhotoScanMode>[];
+  final read = <PhotoScanMode>[];
+
+  @override
+  Future<void> wake() async {}
+
+  @override
+  Future<Photo?> pick({required bool camera, PhotoScanMode mode = PhotoScanMode.food}) async {
+    picked.add(mode);
+    if (pickError case final error?) throw error;
+    return cancel ? null : Photo.check(tinyJpeg);
+  }
+
+  @override
+  Future<Detection> analyse(Photo photo, {PhotoScanMode mode = PhotoScanMode.food}) async {
+    sent.add(photo);
+    read.add(mode);
+    if (analyseError case final error?) throw error;
+    return Detection(
+      ingredientIds: detection.ingredientIds,
+      unsure: detection.unsure,
+      ignored: detection.ignored,
+      trouble: detection.trouble,
+      demo: detection.demo,
+      mode: mode,
+    );
+  }
+}
 
 class FakeAnalytics implements Analytics {
   final events = <String>[];
@@ -739,9 +784,13 @@ class FakeRibo implements RiboRepository {
   Object? nextError;
   final asked = <({String message, int history})>[];
 
+  /// Set to keep the answer waiting until it completes.
+  Completer<void>? hold;
+
   @override
   Future<RiboReply> ask(String message, {required List<RiboMessage> history, required Lang lang}) async {
     asked.add((message: message, history: history.length));
+    await hold?.future;
     if (nextError case final error?) {
       nextError = null;
       throw error;

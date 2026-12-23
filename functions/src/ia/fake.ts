@@ -3,13 +3,19 @@ import type { AiProvider, AiRequest, AiTask } from "./provider.js";
 
 /** Fixed answers for the emulator and the tests. Never used on a real project. */
 const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
-  analyse_photo: () => ({
+  analyse_photo: (request) => (request.demoContent as { mode?: string } | undefined)?.mode === "facture" ? {
+    ingredients: [
+      { vu: "LAIT 2% 2L", id: "lait", confiance: 0.97 }, { vu: "TOMATES ROMA", id: "tomate", confiance: 0.95 }, { vu: "OIGN JAU 3LB", id: "oignon", confiance: 0.92 },
+      { vu: "POUL CUISSES", id: "poulet_cuisses", confiance: 0.9 }, { vu: "BEURRE ARACH", id: "beurre_arachide", confiance: 0.85 },
+    ],
+    horsListe: 2, qualite: "bonne",
+  } : {
     ingredients: [
       { id: "tomate", confiance: 0.95 }, { id: "oignon", confiance: 0.9 }, { id: "poulet_cuisses", confiance: 0.8 },
       { id: "petits_pois", confiance: 0.7 }, { id: "steak_de_licorne", confiance: 0.99 },
     ],
     horsListe: 1, qualite: "bonne",
-  }),
+  },
   structurer_recette: () => ({
     titre: "Recette de démonstration", portionsDeBase: null, temps: 45, niveau: "facile", fonctionsRequises: ["mijoter"],
     ingredients: [{ id: "oignon", quantite: 2, unite: "unite", optionnel: false }],
@@ -47,7 +53,7 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };
     return { reponse: `D'après l'étape ${index! + 1} : ${step.texte}`, etape: index, horsFiche: false, notesUtilisees: [] };
   },
-  discuter: (request) => demoChat(JSON.parse(request.content ?? "{}") as ChatContent),
+  discuter: (request) => demoChat((request.demoContent ?? JSON.parse(request.content ?? "{}")) as ChatContent),
   juger_reponse: (request) => {
     const data = JSON.parse(request.content ?? "{}") as { attendu?: string; obtenu?: string };
     const simple = (t?: string) => (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

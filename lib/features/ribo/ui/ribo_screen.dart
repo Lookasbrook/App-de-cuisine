@@ -18,6 +18,7 @@ import '../domain/ribo_message.dart';
 import '../ribo_chat.dart';
 import '../../suggestions/ui/today_dishes.dart';
 import 'ribo_cards.dart';
+import 'ribo_thinking.dart';
 
 /// Finding what to cook: from a photo, a list, a country, or a sentence. Not a character one chats with: a search
 /// whose answers are dishes and things to confirm.
@@ -169,12 +170,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                         children: [
                           for (final (index, message) in chat.messages.indexed)
                             _Message(key: ValueKey(index), message: message),
-                          if (chat.busy)
-                            _Searching(
-                              chat.looking
-                                  ? context.t('Analyse de la photo…', 'Analysing the photo…')
-                                  : context.t('Recherche en cours…', 'Searching…'),
-                            ),
+                          if (chat.busy) RiboThinking(photo: chat.looking),
                           if (error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
@@ -198,10 +194,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                             Wrap(
                               spacing: 8,
                               runSpacing: 4,
-                              children: [
-                                for (final s in last.suggestions)
-                                  ActionChip(label: Text(s), onPressed: () => _send(s), side: BorderSide.none),
-                              ],
+                              children: [for (final s in last.suggestions) _AskChip(s, onAsk: _send)],
                             ),
                         ],
                       ),
@@ -358,29 +351,22 @@ class _DemoNote extends StatelessWidget {
   );
 }
 
-class _Searching extends StatelessWidget {
-  const _Searching(this.label);
+/// A sentence ready to send: an example on the first view, or what to ask next.
+class _AskChip extends StatelessWidget {
+  const _AskChip(this.text, {required this.onAsk});
 
-  final String label;
+  final String text;
+  final ValueChanged<String> onAsk;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: LinearProgressIndicator(
-            minHeight: 5,
-            color: context.palette.leaf,
-            backgroundColor: context.palette.line,
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ActionChip(
+    // Two lines rather than cut off, with a large text size.
+    label: Text(text, softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis),
+    labelStyle: Theme.of(context).chipTheme.labelStyle?.copyWith(color: context.palette.leafDeep),
+    onPressed: () {
+      unawaited(HapticFeedback.selectionClick());
+      onAsk(text);
+    },
   );
 }
 
@@ -448,10 +434,7 @@ class _Welcome extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 4,
-          children: [
-            for (final idea in ideas)
-              ActionChip(label: Text(idea), onPressed: () => onAsk(idea), side: BorderSide.none),
-          ],
+          children: [for (final idea in ideas) _AskChip(idea, onAsk: onAsk)],
         ),
         SectionTitle(context.t('Des idées pour ce soir', 'Ideas for tonight')),
         const TodayDishes(),

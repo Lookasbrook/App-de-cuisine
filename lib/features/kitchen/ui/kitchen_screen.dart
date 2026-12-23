@@ -211,6 +211,15 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       ),
                   ],
                 ),
+                if (ref.watch(photoEnabledProvider))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/photo?mode=facture'),
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: Text(context.t('Scanner une facture d’épicerie', 'Scan a grocery receipt')),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: SegmentedButton<bool>(

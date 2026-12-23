@@ -2,6 +2,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, addDays, asObject, asText, database, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
+import { compactChat } from "./ia/chatPayload.js";
 import { FAMILIES, named, simple, type ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { ALLERGENS, DIETS, GOALS, LEVELS, isOneOf, strings, type Ingredient, type SubstituteLevel } from "./model.js";
@@ -10,7 +11,8 @@ import { loadTable, outdated, withRemovals, type SafeSuggestion, type Table } fr
 import { withQuota } from "./quota.js";
 import { rankRecipes, scoreRecipe } from "./score.js";
 
-const MAX_DISHES_SENT = 60;
+/** How many dishes can be offered. Gemini only gets the details of the most relevant ones (ia/chatPayload.ts). */
+const MAX_DISHES = 60;
 const MAX_HISTORY = 8;
 const MAX_IDS = 15;
 const SOON_DAYS = 3;
@@ -54,11 +56,14 @@ const SCHEMA = {
   required: ["message", "plats", "actions", "suggestions"],
 };
 
+/** The list is sent as « id=nom »: a model that copies the whole entry still means the id. */
+const bareId = (id: string) => id.split("=")[0]!.trim();
+
 /** Closed lists are enforced here, whatever the model answers. An action that would change nothing is dropped. */
 export function parseAction(raw: unknown, table: Table): ChatAction | null {
   const { type, ids, valeur } = (raw ?? {}) as Record<string, unknown>;
   const { ingredients, context, eating } = table;
-  const list = (keep: (id: string) => boolean) => [...new Set(strings(ids))].filter(keep).slice(0, MAX_IDS);
+  const list = (keep: (id: string) => boolean) => [...new Set(strings(ids).map(bareId))].filter(keep).slice(0, MAX_IDS);
   const known = (id: string) => ingredients.has(id);
   const withIds = (kind: Extract<ChatAction, { ids: string[] }>["type"], kept: string[]) => (kept.length > 0 ? { type: kind, ids: kept } : null);
   switch (type) {
@@ -71,7 +76,8 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
     case "regime": return isOneOf(DIETS, valeur) && valeur !== eating.regime ? { type, valeur } : null;
     case "objectif": return isOneOf(GOALS, valeur) && valeur !== eating.objectif ? { type, valeur } : null;
     case "remplacer": {
-      const id = typeof valeur === "string" ? valeur : strings(ids)[0];
+      const asked = typeof valeur === "string" ? valeur : strings(ids)[0];
+      const id = asked === undefined ? undefined : bareId(asked);
       const options = (id === undefined ? [] : ingredients.get(id)?.substituts ?? [])
         .filter((s) => known(s.ingredientId) && !context.unsafe?.has(s.ingredientId))
         .sort((a, b) => LEVELS.indexOf(a.niveau) - LEVELS.indexOf(b.niveau));
@@ -95,7 +101,7 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
 
 /** Says what was left out of the shopping list, so that nothing disappears in silence. */
 function leftOut(actions: unknown[], table: Table, langue: "fr" | "en"): string {
-  const ids = actions.flatMap((a) => (a as { type?: unknown } | null)?.type === "ajouter_courses" ? strings((a as { ids?: unknown }).ids) : []);
+  const ids = actions.flatMap((a) => (a as { type?: unknown } | null)?.type === "ajouter_courses" ? strings((a as { ids?: unknown }).ids).map(bareId) : []);
   const names = [...new Set(ids)].filter((id) => table.context.unsafe?.has(id))
     .map((id) => table.ingredients.get(id)).filter((i) => i !== undefined).map((i) => (langue === "en" ? i.nom_en ?? i.nom : i.nom).toLowerCase());
   if (names.length === 0) return "";
@@ -194,7 +200,34 @@ function parseHistory(value: unknown, dish: (id: string) => boolean, ingredient:
   });
 }
 
-const rank = (table: Table) => withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES_SENT, table.eating.cuisines, table.eating.objectif));
+const rank = (table: Table) => withRemovals(table, rankRecipes(table.recipes, table.context, MAX_DISHES, table.eating.cuisines, table.eating.objectif));
+
+/** Everything the answer may rest on. The person's allergies and diet stay on the server: the dishes here are already the ones they can eat. */
+export function chatContent(table: Table, ranked: SafeSuggestion[], message: string, langue: "fr" | "en", historique: unknown = []): ChatContent {
+  const safe = (id: string) => !table.context.unsafe?.has(id);
+  const { pantry, today } = table.context;
+  const shown = new Set(ranked.map((s) => s.recetteId));
+  const soon = addDays(today, SOON_DAYS);
+  const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
+  const swaps = (i: Ingredient) => {
+    const remplacants = i.substituts.map((s) => s.ingredientId).filter((id) => table.ingredients.has(id) && safe(id));
+    return remplacants.length > 0 ? { remplacants } : {};
+  };
+  return {
+    liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: names(i, langue), ...swaps(i) })),
+    cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [...new Set([c.nom, ...(c.nom_en ? [c.nom_en] : [])])] })),
+    plats: ranked.map((s) => ({
+      id: s.recetteId, titre: (langue === "en" ? s.titre_en : undefined) ?? s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
+      appareilsManquants: s.fonctionsManquantes,
+      proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
+    })),
+    frigo: [...pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
+    aUtiliserVite: [...pantry].filter(([id, i]) => i.peremption !== null && i.peremption >= today && i.peremption <= soon && table.ingredients.has(id) && safe(id)).map(([id]) => id),
+    objectif: table.eating.objectif, langue,
+    historique: parseHistory(historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
+    message,
+  };
+}
 
 export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: string, data: unknown): Promise<ChatReply> {
   const input = asObject(data);
@@ -204,34 +237,11 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
   return withQuota(deps.db, uid, "discuterAvecRibo", async () => {
     const table = await loadTable(deps.db, uid);
     const ranked = rank(table);
-    const safe = (id: string) => !table.context.unsafe?.has(id);
-    const { pantry, today } = table.context;
     const shown = new Set(ranked.map((s) => s.recetteId));
-    const soon = addDays(today, SOON_DAYS);
-    const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
-    // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
-    // What is the same for everybody comes first and the question last: the model service can then reuse what it has already read.
-    const swaps = (i: Ingredient) => {
-      const remplacants = i.substituts.map((s) => s.ingredientId).filter((id) => table.ingredients.has(id) && safe(id));
-      return remplacants.length > 0 ? { remplacants } : {};
-    };
-    const content: ChatContent = {
-      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: names(i, langue), ...swaps(i) })),
-      cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [...new Set([c.nom, ...(c.nom_en ? [c.nom_en] : [])])] })),
-      plats: ranked.map((s) => ({
-        id: s.recetteId, titre: (langue === "en" ? s.titre_en : undefined) ?? s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
-        appareilsManquants: s.fonctionsManquantes,
-        proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
-      })),
-      frigo: [...pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
-      aUtiliserVite: [...pantry].filter(([id, i]) => i.peremption !== null && i.peremption >= today && i.peremption <= soon && table.ingredients.has(id) && safe(id)).map(([id]) => id),
-      objectif: table.eating.objectif, langue,
-      historique: parseHistory(input.historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
-      message,
-    };
+    const content = chatContent(table, ranked, message, langue, input.historique);
     let written: unknown;
     let reply = await askAi(
-      deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(content), schema: SCHEMA },
+      deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(compactChat(content)), demoContent: content, schema: SCHEMA },
       (value) => { written = value; return parseReply(value, table, ranked, langue); },
     );
     const bought = reply.actions.flatMap((a) => (a.type === "ajouter_courses" ? a.ids : []));

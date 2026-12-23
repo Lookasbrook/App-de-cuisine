@@ -15,6 +15,7 @@ import '../features/cook_mode/ui/cook_history_screen.dart';
 import '../features/cook_mode/ui/cook_mode_screen.dart';
 import '../features/cuisine_choice/ui/cuisine_choice_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/ingredients/domain/detection.dart';
 import '../features/ingredients/domain/ingredient.dart';
 import '../features/ingredients/ui/ingredients_screen.dart';
 import '../features/kitchen/ui/kitchen_screen.dart';
@@ -108,7 +109,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen()),
       GoRoute(path: '/historique', builder: (_, _) => const CookHistoryScreen()),
       GoRoute(path: '/credits', builder: (_, _) => const CreditsScreen()),
-      GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
+      GoRoute(
+        path: '/photo',
+        builder: (_, state) => PhotoScreen(mode: PhotoScanMode.fromId(state.uri.queryParameters['mode'])),
+      ),
       GoRoute(
         path: '/ou-acheter',
         builder: (_, state) => StoresScreen(

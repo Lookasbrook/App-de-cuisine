@@ -23,6 +23,7 @@ export class GeminiProvider implements AiProvider {
       ...(request.image ? [{ inlineData: { mimeType: request.image.mimeType, data: request.image.base64 } }] : []),
       { text: request.content ?? "Analyse l'image selon la consigne." },
     ];
+    const started = Date.now();
     const response = await this.client.models.generateContent({
       model: this.resolvedModel,
       contents: [{ role: "user", parts }],
@@ -38,10 +39,10 @@ export class GeminiProvider implements AiProvider {
         responseJsonSchema: request.schema,
       },
     });
-    // Counts only, to follow the cost and spot blocked or cut answers.
+    // Counts and time only, to follow the cost and the wait, and spot blocked or cut answers.
     console.info("ia_appel", {
       task: request.task, modele: response.modelVersion ?? this.resolvedModel, fin: response.candidates?.[0]?.finishReason ?? response.promptFeedback?.blockReason ?? null,
-      entree: response.usageMetadata?.promptTokenCount ?? null, total: response.usageMetadata?.totalTokenCount ?? null,
+      ms: Date.now() - started, entree: response.usageMetadata?.promptTokenCount ?? null, cache: response.usageMetadata?.cachedContentTokenCount ?? null, total: response.usageMetadata?.totalTokenCount ?? null,
     });
     return response.text ?? "";
   }

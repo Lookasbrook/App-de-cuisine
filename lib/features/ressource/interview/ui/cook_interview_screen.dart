@@ -26,7 +26,7 @@ class CookInterviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Affiner l’IA (entretien vocal)')),
+    appBar: AppBar(title: Text(context.t('Affiner l’IA (entretien vocal)', 'Refine AI (voice interview)'))),
     body: PageBody(
       maxWidth: 760,
       child: AsyncView(
@@ -34,16 +34,22 @@ class CookInterviewScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(recipeProvider(recipeId)),
         builder: (recipe) {
           if (recipe == null) {
-            return const MessageView(icon: Icons.menu_book_outlined, message: 'Cette recette est introuvable.');
+            return MessageView(
+              icon: Icons.menu_book_outlined,
+              message: context.t('Cette recette est introuvable.', 'This recipe can’t be found.'),
+            );
           }
           if (!recipe.validee) {
             return MessageView(
               icon: Icons.edit_note,
-              message: 'Publie d’abord cette recette pour pouvoir l’affiner avec l’IA.',
+              message: context.t(
+                'Publie d’abord cette recette pour pouvoir l’affiner avec l’IA.',
+                'Publish this recipe first to refine it with the AI.',
+              ),
               actions: [
                 FilledButton(
                   onPressed: () => context.push('/ressource/recette/${recipe.id}'),
-                  child: const Text('Ouvrir la fiche'),
+                  child: Text(context.t('Ouvrir la fiche', 'Open the recipe card')),
                 ),
               ],
             );
@@ -64,9 +70,13 @@ class _InterviewBody extends ConsumerStatefulWidget {
   ConsumerState<_InterviewBody> createState() => _InterviewBodyState();
 }
 
-enum _FailedOp { ask, save }
+enum _FailedOp { ask, skip, save }
 
 class _InterviewBodyState extends ConsumerState<_InterviewBody> {
+  /// What the AI reads in the history for a skipped question. Always French, like the interview: the prompt
+  /// (`cookInterviewPrompt`) knows these exact words.
+  static const _skipped = 'Passée par la cuisinière';
+
   final _answerController = TextEditingController();
   final _noteController = TextEditingController();
   final _history = <({String question, String reponse})>[];
@@ -130,9 +140,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
     unawaited(_askNext());
   }
 
-  Future<void> _askNext({String? answer}) async {
+  /// Asks for the next question, after [answer] or, with [skip], leaving the current one unanswered.
+  Future<void> _askNext({String? answer, bool skip = false}) async {
     if (_busy || _savingNote) return;
-    final previousQuestion = _reply?.question;
+    final previous = _reply;
+    final previousQuestion = previous?.question;
+    final history = [
+      ..._history,
+      if (skip && previousQuestion != null) (question: previousQuestion, reponse: _skipped),
+    ];
     setState(() {
       _busy = true;
       _error = null;
@@ -144,7 +160,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
           .ask(
             recipeId: widget.recipe.id,
             rubrique: _rubrique,
-            history: _history,
+            history: history,
             currentQuestion: answer != null && previousQuestion != null && previousQuestion.isNotEmpty
                 ? previousQuestion
                 : null,
@@ -159,8 +175,28 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
           _lastRawAnswer = answer;
         }
       }
-      _noteController.text = next.noteProposee ?? '';
-      setState(() => _reply = next);
+      if (skip && previous != null) {
+        ref.read(analyticsProvider).log('interview_question_passee', {'rubrique': _rubrique.id});
+        _history.add(history.last);
+        // Written for the question left aside.
+        _answerController.clear();
+        // Only the question changes: a note not saved yet, or a missing ingredient, stays on screen.
+        setState(
+          () => _reply = InterviewReply(
+            question: next.question,
+            noteProposee: previous.noteProposee,
+            etape: previous.etape,
+            modifierRecette: previous.modifierRecette,
+            raisonModification: previous.raisonModification,
+            // That note is about the recipe as it was then: the server refuses it if the recipe has changed.
+            versionRecette: previous.noteProposee != null ? previous.versionRecette : next.versionRecette,
+            demo: next.demo,
+          ),
+        );
+      } else {
+        _noteController.text = next.noteProposee ?? '';
+        setState(() => _reply = next);
+      }
       if (_autoRead && next.question.isNotEmpty) {
         unawaited(_speaker.speak(next.question, Lang.fr));
       }
@@ -168,7 +204,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
       if (mounted) {
         setState(() {
           _error = failureText(context, error);
-          _failedOp = _FailedOp.ask;
+          _failedOp = skip ? _FailedOp.skip : _FailedOp.ask;
         });
       }
     } finally {
@@ -185,6 +221,13 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
       if (mounted) setState(() => _listening = false);
     }
     await _askNext(answer: text);
+  }
+
+  Future<void> _skipQuestion() async {
+    if (_busy || _savingNote) return;
+    unawaited(HapticFeedback.selectionClick());
+    unawaited(_stopAudio());
+    await _askNext(skip: true);
   }
 
   Future<void> _toggleMic() async {
@@ -215,7 +258,10 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
     if (!started && mounted && session == _dictationSession) {
       setState(() {
         _listening = false;
-        _error = 'Le micro n’est pas disponible. Autorise-le dans les réglages, ou écris ta réponse.';
+        _error = context.t(
+          'Le micro n’est pas disponible. Autorise-le dans les réglages, ou écris ta réponse.',
+          'The microphone isn’t available. Allow it in Settings, or type your answer.',
+        );
         _failedOp = null;
       });
     }
@@ -252,7 +298,10 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
           demo: reply.demo,
         );
       });
-      showMessage(context, 'Précision enregistrée dans la base de vérité de l’IA.');
+      showMessage(
+        context,
+        context.t('Précision enregistrée dans la base de vérité de l’IA.', 'Detail saved to the AI’s trusted notes.'),
+      );
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -271,6 +320,11 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
     final theme = Theme.of(context);
     final reply = _reply;
     final notesAsync = ref.watch(recipeNotesProvider((recipeId: widget.recipe.id, cuisineId: widget.recipe.cuisineId)));
+    // Notes from an older version are no longer read by the assistant: they cover nothing until confirmed again.
+    final active = [
+      for (final note in notesAsync.value ?? const <RecipeTruthNote>[])
+        if (note.isCurrentFor(widget.recipe.version)) note,
+    ];
 
     return Column(
       children: [
@@ -279,10 +333,32 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
             children: [
               Text(widget.recipe.titre, style: theme.textTheme.headlineSmall),
+              // Never a counter at zero: the list below already says there is nothing yet.
+              if (active.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MetaPill(
+                      icon: Icons.verified_outlined,
+                      tone: PillTone.good,
+                      label: active.length == 1
+                          ? context.t('1 précision active dans la base IA', '1 detail active in the AI notes')
+                          : context.t(
+                              '${active.length} précisions actives dans la base IA',
+                              '${active.length} details active in the AI notes',
+                            ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 6),
               Text(
-                'Choisis une rubrique et réponds à la voix ou par écrit : chaque précision confirmée devient une source de vérité pour l’assistant. '
-                'Note : par sécurité allergènes, les notes libres ne sont pas envoyées aux personnes ayant une restriction alimentaire.',
+                context.t(
+                  'Choisis une rubrique et réponds à la voix ou par écrit : chaque précision confirmée devient une source de vérité pour l’assistant. '
+                      'Note : par sécurité allergènes, les notes libres ne sont pas envoyées aux personnes ayant une restriction alimentaire.',
+                  'Pick a topic and answer by voice or in writing: each detail you confirm becomes a trusted source for the assistant. '
+                      'The interview is in French. For allergy safety, free notes are not sent to people with a dietary restriction.',
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
               ),
               const SizedBox(height: 12),
@@ -292,7 +368,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                 children: [
                   for (final r in InterviewRubrique.values)
                     ChoiceChip(
-                      label: Text(r.label),
+                      label: _RubriqueLabel(r, notes: active.where((n) => n.rubrique == r.id).length),
                       selected: _rubrique == r,
                       onSelected: (_) => _selectRubrique(r),
                     ),
@@ -301,7 +377,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Lire les questions de l’IA à voix haute'),
+                title: Text(context.t('Lire les questions de l’IA à voix haute', 'Read the AI’s questions aloud')),
                 value: _autoRead,
                 onChanged: (v) {
                   setState(() => _autoRead = v);
@@ -310,7 +386,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
               ),
               const SizedBox(height: 8),
               if (_busy)
-                const ThinkingIndicator(label: 'L’IA analyse la recette…')
+                ThinkingIndicator(label: context.t('L’IA analyse la recette…', 'The AI is reading the recipe…'))
               else if (reply != null) ...[
                 if (reply.modifierRecette)
                   Card(
@@ -322,12 +398,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                         spacing: 8,
                         children: [
                           Text(
-                            'Ingrédient manquant dans la fiche',
+                            context.t('Ingrédient manquant dans la fiche', 'Ingredient missing from the recipe card'),
                             style: theme.textTheme.titleMedium?.copyWith(color: p.mangoInk),
                           ),
                           Text(
                             reply.raisonModification ??
-                                'Ajoute cet ingrédient directement dans la fiche recette pour que le filtre allergènes reste fiable.',
+                                context.t(
+                                  'Ajoute cet ingrédient directement dans la fiche recette pour que le filtre allergènes reste fiable.',
+                                  'Add this ingredient to the recipe card itself so the allergen filter stays reliable.',
+                                ),
                             style: theme.textTheme.bodyMedium?.copyWith(color: p.mangoInk),
                           ),
                           FilledButton.icon(
@@ -336,7 +415,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                               context.push('/ressource/recette/${widget.recipe.id}');
                             },
                             icon: const Icon(Icons.edit_outlined),
-                            label: const Text('Modifier la fiche recette'),
+                            label: Text(context.t('Modifier la fiche recette', 'Edit the recipe card')),
                           ),
                         ],
                       ),
@@ -353,12 +432,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                         spacing: 10,
                         children: [
                           Text(
-                            'Précision à enregistrer dans la base de vérité',
+                            context.t(
+                              'Précision à enregistrer dans la base de vérité',
+                              'Detail to save to the trusted notes',
+                            ),
                             style: theme.textTheme.titleMedium?.copyWith(color: p.leafDeep),
                           ),
                           if (_lastRawAnswer != null)
                             Text(
-                              'Ta réponse : « $_lastRawAnswer »',
+                              context.t('Ta réponse : « $_lastRawAnswer »', 'Your answer: “$_lastRawAnswer”'),
                               style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
                             ),
                           TextField(
@@ -366,12 +448,18 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                             minLines: 2,
                             maxLines: 5,
                             maxLength: 600,
-                            decoration: const InputDecoration(labelText: 'Note de vérité (modifiable)'),
+                            decoration: InputDecoration(
+                              labelText: context.t('Note de vérité (modifiable)', 'Trusted note (editable)'),
+                            ),
                           ),
                           FilledButton.icon(
                             onPressed: _savingNote ? null : _saveNote,
                             icon: const Icon(Icons.verified_outlined),
-                            label: Text(_savingNote ? 'Enregistrement…' : 'Enregistrer dans la base de vérité'),
+                            label: Text(
+                              _savingNote
+                                  ? context.t('Enregistrement…', 'Saving…')
+                                  : context.t('Enregistrer dans la base de vérité', 'Save to the trusted notes'),
+                            ),
                           ),
                         ],
                       ),
@@ -395,10 +483,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                             unawaited(_speaker.speak(reply.question, Lang.fr));
                           },
                           icon: const Icon(Icons.volume_up_outlined, size: 18),
-                          label: const Text('Réécouter'),
+                          label: Text(context.t('Réécouter', 'Listen again')),
+                        ),
+                        TextButton.icon(
+                          onPressed: _savingNote ? null : _skipQuestion,
+                          icon: const Icon(Icons.skip_next_outlined, size: 18),
+                          label: Text(context.t('Passer cette question', 'Skip this question')),
                         ),
                         if (reply.demo)
-                          const MetaPill(icon: Icons.science_outlined, label: 'Mode démonstration'),
+                          MetaPill(icon: Icons.science_outlined, label: context.t('Mode démonstration', 'Demo mode')),
                       ],
                     ),
                     child: Text(reply.question, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18, height: 1.4)),
@@ -408,7 +501,16 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Text(
-                        'Cette rubrique est bien couverte ! Tu peux choisir une autre rubrique ci-dessus.',
+                        // Skipped questions are not coverage: never say so.
+                        _history.any((h) => h.reponse == _skipped)
+                            ? context.t(
+                                'Plus de question pour cette rubrique. Tu peux en choisir une autre ci-dessus.',
+                                'No more questions on this topic. You can pick another one above.',
+                              )
+                            : context.t(
+                                'Cette rubrique est bien couverte ! Tu peux choisir une autre rubrique ci-dessus.',
+                                'This topic is well covered! You can pick another one above.',
+                              ),
                         style: theme.textTheme.bodyLarge,
                       ),
                     ),
@@ -425,24 +527,30 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                       if (_failedOp case final op? when !_busy && !_savingNote)
                         OutlinedButton.icon(
                           onPressed: () {
-                            if (op == _FailedOp.save) {
-                              unawaited(_saveNote());
-                            } else {
-                              final pending = _answerController.text.trim();
-                              unawaited(_askNext(answer: pending.isNotEmpty ? pending : null));
+                            switch (op) {
+                              case _FailedOp.save:
+                                unawaited(_saveNote());
+                              case _FailedOp.skip:
+                                unawaited(_askNext(skip: true));
+                              case _FailedOp.ask:
+                                final pending = _answerController.text.trim();
+                                unawaited(_askNext(answer: pending.isNotEmpty ? pending : null));
                             }
                           },
                           icon: const Icon(Icons.refresh, size: 18),
-                          label: const Text('Réessayer'),
+                          label: Text(context.t('Réessayer', 'Try again')),
                         ),
                     ],
                   ),
                 ),
               const SizedBox(height: 18),
-              const SectionTitle('Base de vérité documentée', padding: EdgeInsets.fromLTRB(0, 8, 0, 8)),
+              SectionTitle(
+                context.t('Base de vérité documentée', 'Trusted notes so far'),
+                padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+              ),
               switch (notesAsync) {
                 AsyncValue(hasValue: true, :final value!) when value.isEmpty => Text(
-                  'Aucune précision enregistrée pour cette recette.',
+                  context.t('Aucune précision enregistrée pour cette recette.', 'No details saved for this recipe yet.'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
                 ),
                 AsyncValue(hasValue: true, :final value!) => Column(
@@ -462,12 +570,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                                 runSpacing: 4,
                                 children: [
                                   if (InterviewRubrique.fromId(note.rubrique) case final r?)
-                                    MetaPill(icon: Icons.label_outline, label: r.label),
-                                  if (note.versionRecette != null && note.versionRecette != widget.recipe.version)
-                                    const MetaPill(
+                                    MetaPill(icon: Icons.label_outline, label: r.labelIn(context.lang)),
+                                  if (!note.isCurrentFor(widget.recipe.version))
+                                    MetaPill(
                                       icon: Icons.history,
                                       tone: PillTone.urgent,
-                                      label: 'Version précédente · À reconfirmer',
+                                      label: context.t(
+                                        'Version précédente · À reconfirmer',
+                                        'Earlier version · Confirm again',
+                                      ),
                                     ),
                                 ],
                               ),
@@ -478,7 +589,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                   ],
                 ),
                 AsyncValue(hasError: true) => Text(
-                  'Impossible de charger les notes existantes.',
+                  context.t('Impossible de charger les notes existantes.', 'Couldn’t load the existing notes.'),
                   style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
                 ),
                 _ => const LinearProgressIndicator(minHeight: 2),
@@ -490,17 +601,54 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
           controller: _answerController,
           enabled: !_busy,
           maxLength: 1000,
-          hintText: _listening ? 'Je t’écoute…' : 'Parle au micro ou écris ta précision',
-          sendTooltip: 'Envoyer',
+          hintText: _listening
+              ? context.t('Je t’écoute…', 'Listening…')
+              : context.t('Parle au micro ou écris ta précision', 'Speak or type your detail, in French'),
+          sendTooltip: context.t('Envoyer', 'Send'),
           onSend: _sendAnswer,
           trailingExtra: IconButton.filledTonal(
-            tooltip: _listening ? 'Arrêter la dictée' : 'Répondre à la voix',
+            tooltip: _listening
+                ? context.t('Arrêter la dictée', 'Stop dictation')
+                : context.t('Répondre à la voix', 'Answer by voice'),
             isSelected: _listening,
             onPressed: _busy ? null : _toggleMic,
             style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
             icon: Icon(_listening ? Icons.stop : Icons.mic_none, size: 20),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// A topic and, once documented, how many notes cover it.
+class _RubriqueLabel extends StatelessWidget {
+  const _RubriqueLabel(this.rubrique, {required this.notes});
+
+  final InterviewRubrique rubrique;
+  final int notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final leaf = context.palette.leaf;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        // Two lines rather than cut off, with a large text size.
+        Flexible(
+          child: Text(rubrique.labelIn(context.lang), softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ),
+        if (notes > 0) ...[
+          Icon(Icons.check_circle_outline, size: context.iconSize(16), color: leaf),
+          Text(
+            '$notes',
+            style: TextStyle(color: leaf),
+            semanticsLabel: notes == 1
+                ? context.t('1 précision', '1 detail')
+                : context.t('$notes précisions', '$notes details'),
+          ),
+        ],
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:app_cuisine/core/lang.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/ressource/interview/data/interview_repository.dart';
@@ -148,5 +149,109 @@ void main() {
     expect(interview.asked.length, asksBeforeSave);
     expect(interview.saved, hasLength(1));
     expect(interview.saved.first.texte, 'Mijoter 20 minutes à couvert.');
+  });
+
+  Future<void> show(WidgetTester tester, FakeInterview interview, {Lang lang = Lang.fr}) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'cook1',
+          profile: const Profile(roles: Roles(ressource: ['senegal'])),
+        ),
+        recipes: FakeRecipes([_recipe]),
+        interview: interview,
+        lang: lang,
+      ),
+    );
+    await open(tester, '/ressource/recette/yassa/affiner');
+  }
+
+  testWidgets('passer une question : la suivante arrive, sans réponse inventée ; un échec se rejoue', (tester) async {
+    final interview = FakeInterview()
+      ..nextReply = const InterviewReply(question: 'Quelle couleur pour les oignons ?', versionRecette: 2);
+    await show(tester, interview);
+
+    interview
+      ..nextReply = const InterviewReply(question: 'Avec ou sans couvercle ?', versionRecette: 2)
+      ..nextError = Exception('réseau');
+    await tapText(tester, 'Passer cette question');
+    expect(find.text('Quelle couleur pour les oignons ?'), findsOneWidget, reason: 'rien n’est perdu');
+    await tapText(tester, 'Réessayer');
+
+    expect(find.text('Avec ou sans couvercle ?'), findsOneWidget);
+    expect(find.text('Quelle couleur pour les oignons ?'), findsNothing);
+    expect(interview.asked.last.answer, isNull);
+    expect(interview.asked.last.currentQuestion, isNull);
+    expect(interview.asked.last.historyLength, 1, reason: 'notée une seule fois, même après l’échec');
+    expect(interview.saved, isEmpty);
+  });
+
+  testWidgets('passer une question garde la note pas encore enregistrée', (tester) async {
+    final interview = FakeInterview()
+      ..nextReply = const InterviewReply(question: 'Combien de temps ?', versionRecette: 2);
+    await show(tester, interview);
+    interview.nextReply = const InterviewReply(
+      question: 'À quel feu ?',
+      noteProposee: 'Mijoter 20 minutes à couvert.',
+      etape: 1,
+      versionRecette: 2,
+    );
+    await tester.enterText(find.byType(TextField).first, 'Vingt minutes.');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.pumpAndSettle();
+
+    interview.nextReply = const InterviewReply(question: 'Quelle marmite ?', versionRecette: 3);
+    await tester.scrollUntilVisible(
+      find.text('Passer cette question'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapText(tester, 'Passer cette question');
+    expect(find.text('Quelle marmite ?'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Enregistrer dans la base de vérité'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapText(tester, 'Enregistrer dans la base de vérité');
+    final saved = interview.saved.single;
+    expect((saved.texte, saved.question, saved.etape), ('Mijoter 20 minutes à couvert.', 'Combien de temps ?', 1));
+    expect(saved.versionRecette, 2, reason: 'le serveur doit voir que la recette a changé depuis');
+  });
+
+  Finder inChip(String rubrique, Finder what) =>
+      find.descendant(of: find.widgetWithText(ChoiceChip, rubrique), matching: what);
+
+  const notes = [
+    RecipeTruthNote(id: 'a', texte: 'Feu doux.', rubrique: 'cuisson', versionRecette: 2),
+    RecipeTruthNote(id: 'b', texte: 'Oignons blonds.', rubrique: 'cuisson', versionRecette: 2),
+    RecipeTruthNote(id: 'c', texte: 'Ancien dosage.', rubrique: 'assaisonnement', versionRecette: 1),
+  ];
+
+  testWidgets('chaque rubrique montre ses notes de la version actuelle, jamais un zéro', (tester) async {
+    await show(tester, FakeInterview(notes: notes));
+    expect(inChip('Cuisson & repères', find.text('2')), findsOneWidget);
+    expect(inChip('Cuisson & repères', find.byIcon(Icons.check_circle_outline)), findsOneWidget);
+    for (final rubrique in ['Ingrédients & substituts', 'Assaisonnement & secrets', 'Conservation & service']) {
+      expect(inChip(rubrique, find.byIcon(Icons.check_circle_outline)), findsNothing, reason: rubrique);
+    }
+    expect(find.text('0'), findsNothing);
+    expect(find.text('2 précisions actives dans la base IA'), findsOneWidget);
+  });
+
+  testWidgets('en anglais et à 200 %, l’écran tient et la question reste en français', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final interview = FakeInterview(notes: notes)
+      ..nextReply = const InterviewReply(question: 'À quel feu ?', versionRecette: 2);
+    await show(tester, interview, lang: Lang.en);
+    expect(tester.takeException(), isNull);
+    expect(find.text('2 details active in the AI notes'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Cooking & cues'), 200, scrollable: find.byType(Scrollable).first);
+    expect(inChip('Cooking & cues', find.text('2')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Skip this question'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('À quel feu ?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

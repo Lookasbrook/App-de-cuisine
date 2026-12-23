@@ -33,6 +33,7 @@ Entrée : `{"image": "<base64>"}` (JPEG, PNG ou WebP, 4 Mo encodés au plus) : l
 {"ingredients": [{"ingredientId": "tomate", "zone": "garde_manger", "confiance": 0.94}], "ignores": 2, "qualite": "sombre"}
 ```
 
+- `mode` (facultatif) : `aliments` (par défaut) ou `facture` pour une facture d'épicerie. Même réponse, même liste fermée, même quota ; seule la consigne change. Toute autre valeur donne `entree_invalide`, sans consommer de quota.
 - `qualite` : absent si la photo est bonne, sinon `sombre`, `floue` ou `sans_aliment`. Si rien n'est reconnu, l'app dit quoi changer.
 - Sous 0,6 de confiance, l'app montre l'aliment « à vérifier », sans le cocher.
 

@@ -247,12 +247,18 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
                   // A name not loaded yet is never shown as a technical id.
                   if (name(id).isNotEmpty)
                     FilterChip(
-                      avatar: action.kind == RiboActionKind.allergy || !ref.watch(ingredientImagesProvider).contains(id)
-                          ? null
-                          : IngredientImage(id, size: 26),
-                      label: Text(name(id)),
+                      label: _ChipLabel(
+                        name(id),
+                        image: action.kind != RiboActionKind.allergy && ref.watch(ingredientImagesProvider).contains(id)
+                            ? id
+                            : null,
+                        kept: _kept.contains(id),
+                      ),
+                      // 44 pt tall with or without a picture.
+                      padding: const EdgeInsets.all(6),
                       selected: _kept.contains(id),
-                      checkmarkColor: p.leafDeep,
+                      // The label carries its own sign: the built-in one would cover the picture.
+                      showCheckmark: false,
                       selectedColor: p.leafSoft,
                       side: BorderSide.none,
                       onSelected: _done || _busy ? null : (on) => setState(() => on ? _kept.add(id) : _kept.remove(id)),
@@ -286,6 +292,36 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
       ),
     );
   }
+}
+
+/// An ingredient to keep or leave out: its picture in full, its name, and whether it is kept.
+class _ChipLabel extends StatelessWidget {
+  const _ChipLabel(this.name, {required this.image, required this.kept});
+
+  final String name;
+
+  /// The id of its picture; null without one.
+  final String? image;
+  final bool kept;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 32),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        if (image case final id?) IngredientImage(id, size: 32),
+        // Two lines rather than cut off, with a large text size.
+        Flexible(child: Text(name, softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis)),
+        Icon(
+          kept ? Icons.check_circle : Icons.circle_outlined,
+          size: context.iconSize(18),
+          color: kept ? context.palette.leaf : context.palette.control,
+        ),
+      ],
+    ),
+  );
 }
 
 /// What can stand in for an ingredient, from the checked list, with what the person already has first.
@@ -330,7 +366,7 @@ class _Swaps extends ConsumerWidget {
               child: Row(
                 spacing: 12,
                 children: [
-                  IngredientImage(ingredient.id, size: 40),
+                  IngredientImage(ingredient.id, size: 44),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

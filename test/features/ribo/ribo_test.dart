@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:app_cuisine/core/failure.dart';
 import 'package:app_cuisine/features/auth/auth_providers.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/ingredients/ui/ingredient_image.dart';
 import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
 import 'package:app_cuisine/features/profile/domain/food_profile.dart';
 import 'package:app_cuisine/features/profile/profile_providers.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/ribo/domain/ribo_message.dart';
 import 'package:app_cuisine/features/ribo/ui/ribo_screen.dart';
+import 'package:app_cuisine/features/ribo/ui/ribo_thinking.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +59,79 @@ void main() {
     await tester.pump();
     await tester.tap(find.byTooltip('Chercher'));
     await tester.pumpAndSettle();
+  }
+
+  for (final still in [false, true]) {
+    testWidgets('attente : le message avance puis reste sur le dernier (animations réduites : $still)', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: still);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await show(tester);
+      final hold = ribo.hold = Completer<void>();
+      await tester.enterText(find.byType(TextField), 'une idée ?');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Chercher'));
+      await tester.pump();
+      expect(find.text('Ribo regarde ta cuisine…'), findsOneWidget);
+      await tester.pump(RiboThinking.step);
+      expect(find.text('Je vérifie tes ingrédients…'), findsOneWidget);
+      await tester.pump(RiboThinking.step);
+      expect(find.text('Je prépare tes idées…'), findsOneWidget);
+      await tester.pump(RiboThinking.step * 3);
+      expect(find.text('Je prépare tes idées…'), findsOneWidget);
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(RiboThinking), findsNothing);
+      expect(find.text('Bonjour !'), findsOneWidget);
+    });
+  }
+
+  testWidgets('exemples et suites : un toucher envoie la phrase, avec un retour tactile', (tester) async {
+    final felt = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await show(tester);
+    ribo.next = const RiboReply(message: 'Voilà.', suggestions: ['Plus rapide']);
+    await tapText(tester, 'Sans porc');
+    await tapText(tester, 'Plus rapide');
+    expect(ribo.asked.map((a) => a.message), ['Sans porc', 'Plus rapide']);
+    expect(felt, ['HapticFeedbackType.selectionClick', 'HapticFeedbackType.selectionClick']);
+  });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('vignettes : 32 dans les puces, 44 dans les remplacements, à ${(scale * 100).round()} %', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      ribo = FakeRibo();
+      await tester.pumpWidget(
+        testApp(
+          auth: FakeAuth(uid: 'u1'),
+          ribo: ribo,
+          overrides: [
+            ingredientImagesProvider.overrideWithValue(const {'tomate', 'citron'}),
+          ],
+        ),
+      );
+      await open(tester, '/ribo');
+      await say(
+        tester,
+        'tomates, et sans lime ?',
+        const RiboReply(
+          message: 'Voilà.',
+          actions: [
+            RiboAction(RiboActionKind.stock, ids: ['tomate']),
+            RiboAction(RiboActionKind.swap, value: 'lime', options: [Substitute('citron', SubstituteLevel.close)]),
+          ],
+        ),
+      );
+      Size picture(String id) =>
+          tester.getSize(find.byWidgetPredicate((w) => w is IngredientImage && w.id == id, skipOffstage: false));
+      expect(picture('tomate'), const Size.square(32));
+      expect(picture('citron'), const Size.square(44));
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('ranger dans la cuisine : corrigé, puis confirmé', (tester) async {
