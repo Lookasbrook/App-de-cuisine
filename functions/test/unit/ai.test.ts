@@ -167,7 +167,16 @@ describe("notes des cuisinières et profil", () => {
     expect(safeNotes(context([swap, plain]), eating({ exclus: ["beurre_arachide"] }))).toEqual([plain]);
     expect(safeNotes(context([note("Avec du porc haché.")]), eating({ regime: "vegetarien" }))).toEqual([]);
     expect(safeNotes(context([swap]), eating({}))).toEqual([swap]);
+    const vegetarian = eating({ regime: "vegetarien" });
+    for (const bad of ["Ajoute du poulet.", "Un peu de viande hachée, c’est bon aussi.", "Remplace par des pignons.", "Ajoute du seitan.", "Add some beef."]) {
+      expect(safeNotes(context([note(bad)]), vegetarian), bad).toEqual([]);
+    }
+    for (const bad of ["Quelques pistaches dessus.", "Sinon, une poignée de pacanes."]) expect(safeNotes(context([note(bad)], []), eating({ allergies: ["fruits_a_coque"] })), bad).toEqual([]);
+    expect(safeNotes(context([note("Une boîte de thon va bien avec.")]), eating({ allergies: ["poisson"] }))).toEqual([]);
+    const onion = note("Ajoute l’oignon en dernier.");
+    expect(safeNotes(context([onion]), vegetarian)).toEqual([onion]);
     // Already in the recipe: the app has warned them, and the cook's advice still helps.
-    expect(safeNotes(context([swap], ["beurre_arachide"]), eating({ allergies: ["arachides"] }))).toEqual([swap]);
+    const own = note("Délaye bien le beurre d’arachide.");
+    expect(safeNotes(context([own], ["beurre_arachide"]), eating({ allergies: ["arachides"] }))).toEqual([own]);
   });
 });

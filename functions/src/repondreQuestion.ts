@@ -3,7 +3,7 @@ import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asId, asObject, asText, database, fail, requireUid } from "./common.js";
 import { scaleStep } from "./etapes.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
-import { ALLERGY_WORDS, named } from "./ia/demoChat.js";
+import { ALLERGY_WORDS, FAMILIES, named, simple } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { isOneOf, loadIngredients, parseEatingProfile, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
 import { PROMPT_VERSION, answerQuestionPrompt } from "./prompts/index.js";
@@ -160,22 +160,37 @@ export function questionContent(context: RecipeContext, currentStep: number | nu
   });
 }
 
+/** « Remplace par… », « sinon des pignons » : any food can follow, even one the closed list does not know. */
+const SWAPS = / (rempla\w*|substitu\w*|a la place|au lieu|sinon|a defaut|faute de|replace\w*|swap\w*|instead|otherwise) /;
+/** Something is put in: it must be a food we can check. */
+const ADDS = / (ajout\w*|rajout\w*|met|mettre|mettez|verse\w*|utilise\w*|prend\w*|add\w*|use|put|pour) /;
+const MEATS = ["viande", "volaille", "jambon", "bacon", "lardon", "meat", "poultry", "ham"];
+
 /**
- * A cook's note may suggest « des arachides à la place ». Kept from someone who must not eat it, unless the recipe itself
- * already contains it: the app has then warned them.
+ * What a cook's note says reaches someone with an allergy, a diet or a food to avoid only when it is known to be safe.
+ * Fails closed: they still have the checked substitutes and « Signaler une erreur ». Foods already in the recipe are left
+ * alone, since the app has warned them.
  */
 export function safeNotes(context: RecipeContext, eating: EatingProfile | null | undefined): Note[] {
   if (!eating || (eating.allergies.size === 0 && eating.exclus.size === 0 && eating.regime === "tout")) return context.notes;
-  const inRecipe = new Set((Array.isArray(context.data.ingredients) ? context.data.ingredients as Record<string, unknown>[] : []).map((i) => i?.ingredientId));
-  const words = [
-    ...[...context.list.values()].map((i) => ({ id: i.id, noms: [i.nom, ...(i.nom_en ? [i.nom_en] : []), ...i.synonymes] })),
-    ...ALLERGY_WORDS.map((a) => ({ id: `allergene:${a.id}`, noms: a.noms })),
-  ];
-  const present = new Set([...inRecipe].flatMap((id) => context.list.get(id as string)?.allergenes ?? []) as string[]);
-  return context.notes.filter((n) => !named(n.texte, words).some((id) => {
-    if (id.startsWith("allergene:")) { const a = id.slice(10); return (eating.allergies as Set<string>).has(a) && !present.has(a); }
-    return !inRecipe.has(id) && unsafeFor(context.list.get(id), eating);
-  }));
+  const inRecipe = new Set((Array.isArray(context.data.ingredients) ? context.data.ingredients as Record<string, unknown>[] : []).map((i) => String(i?.ingredientId)));
+  const present = new Set<string>([...inRecipe].flatMap((id) => context.list.get(id)?.allergenes ?? []));
+  const foods = [...context.list.values()].map((i) => ({ id: i.id, noms: [i.nom, ...(i.nom_en ? [i.nom_en] : []), ...i.synonymes] }));
+  const families = FAMILIES.map((f) => ({ id: f.noms[0], noms: [...f.noms] }));
+  const forbidden = (id: string) => !inRecipe.has(id) && unsafeFor(context.list.get(id), eating);
+  return context.notes.filter((n) => {
+    const text = simple(n.texte);
+    if (SWAPS.test(text)) return false;
+    // Read separately: a word can name an ingredient, a family and an allergen at once.
+    const found = named(n.texte, foods);
+    const groups = named(n.texte, families);
+    if (ADDS.test(text) && found.length === 0 && groups.length === 0) return false;
+    if (found.some(forbidden)) return false;
+    // « Du poisson » is fine only when the recipe has some, or when every fish is.
+    if (groups.some((g) => { const ids = FAMILIES.find((f) => f.noms[0] === g)!.ids; return !ids.some((id) => inRecipe.has(id)) && ids.some(forbidden); })) return false;
+    if (named(n.texte, ALLERGY_WORDS).some((a) => (eating.allergies as Set<string>).has(a) && !present.has(a))) return false;
+    return !((eating.regime === "vegetarien" || eating.regime === "pescetarien") && MEATS.some((w) => text.includes(simple(w))));
+  });
 }
 
 /** Asks the model about one recipe. Shared by the app and by the agent's test list. */

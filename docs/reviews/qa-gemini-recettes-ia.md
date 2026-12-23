@@ -6,7 +6,7 @@ Gemini a relu quatre lots : les 36 recettes, le serveur, l'app et les captures d
 
 **Sécurité alimentaire**
 - Une allergie, un régime ou un aliment à éviter annoncé dans la recherche : plus aucun plat, achat ni remplacement dans la même réponse, et la phrase ne les promet plus. Ces actions passent avant les autres.
-- Une note de cuisinière qui nomme un aliment interdit à la personne n'est plus envoyée au modèle, sauf si la recette contient déjà cet aliment (l'app l'a alors signalé).
+- Notes des cuisinières : pour une personne qui a une allergie, un régime ou un aliment à éviter, celles qui proposent un remplacement, un aliment interdit ou un ajout inconnu ne sont plus envoyées au modèle. Il lui reste les remplacements vérifiés.
 - Haricots secs : jeter l'eau, rincer, 10 minutes de gros bouillons. Manioc : épluché, sans la fibre, bien cuit.
 - Le conseil avant publication ne se contente plus de la température du four : il cherche celle au centre.
 
