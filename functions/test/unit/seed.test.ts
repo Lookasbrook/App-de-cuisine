@@ -8,11 +8,21 @@ const ingredients = seedIngredients();
 const ids = new Set(ingredients.map((i) => i.id));
 
 describe("données de départ", () => {
-  it("contient 166 ingrédients uniques, 12 cuisines et 36 recettes", () => {
+  it("contient 166 ingrédients uniques, 12 cuisines et 42 recettes", () => {
     expect(ingredients).toHaveLength(166);
     expect(ids.size).toBe(166);
     expect(seedCuisines()).toHaveLength(12);
-    expect(seedRecipes()).toHaveLength(36);
+    expect(seedRecipes()).toHaveLength(42);
+    expect(new Set(seedRecipes().map((r) => r.id)).size).toBe(42);
+  });
+
+  it("les classiques de la diaspora sont là, chacun sur la page de son pays", () => {
+    const pages = new Map((seedCuisines() as unknown as { id: string; specialites: { recetteId: string | null }[] }[]).map((c) => [c.id, c.specialites.map((s) => s.recetteId)]));
+    const classics = { "spaghetti-poulet": "burkina", "riz-sauce-tomate-poulet": "burkina", "riz-saute-poulet": "cote-ivoire", "spaghetti-sardines": "cameroun", "omelette-spaghetti": "cameroun", "poulet-roti-pommes-de-terre": "senegal" };
+    for (const [id, cuisineId] of Object.entries(classics)) {
+      expect(seedRecipes().find((r) => r.id === id)?.cuisineId, id).toBe(cuisineId);
+      expect(pages.get(cuisineId), id).toContain(id);
+    }
   });
 
   it("chaque recette a des ingrédients connus et chaque cuisine au moins 3 plats", () => {

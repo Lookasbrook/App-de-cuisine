@@ -24,6 +24,7 @@ class Contribution {
     this.auteurNom = '',
     this.statut = pending,
     this.noteId,
+    this.commentaire = '',
   });
 
   static const note = 'note';
@@ -52,6 +53,9 @@ class Contribution {
   final String statut;
   final String? noteId;
 
+  /// What the admin tells the cook about a refusal. Empty when nothing was said.
+  final String commentaire;
+
   bool get isNote => type == note;
   bool get isPending => statut == pending;
 
@@ -69,6 +73,7 @@ class Contribution {
     auteurNom: readString(map['auteurNom']),
     statut: readString(map['statut'], pending),
     noteId: map['noteId'] is String ? map['noteId'] as String : null,
+    commentaire: readString(map['commentaire']),
   );
 }
 
@@ -82,8 +87,8 @@ abstract interface class ContributionRepository {
   /// Asks the admin to publish this recipe. Sending it again replaces the request.
   Future<void> submitRecipe(String recipeId);
 
-  /// [texte] replaces the words of a note being approved.
-  Future<void> review(String contributionId, {required bool approve, String? texte});
+  /// [texte] replaces the words of a note being approved. [commentaire] tells the cook why it is refused.
+  Future<void> review(String contributionId, {required bool approve, String? texte, String? commentaire});
 }
 
 class FirebaseContributionRepository implements ContributionRepository {
@@ -106,11 +111,12 @@ class FirebaseContributionRepository implements ContributionRepository {
       appFunctions.httpsCallable('soumettreRecette').call<Object?>({'recipeId': recipeId});
 
   @override
-  Future<void> review(String contributionId, {required bool approve, String? texte}) =>
+  Future<void> review(String contributionId, {required bool approve, String? texte, String? commentaire}) =>
       appFunctions.httpsCallable('traiterContribution').call<Object?>({
         'contributionId': contributionId,
         'decision': approve ? 'approuver' : 'refuser',
         'texte': ?texte,
+        'commentaire': ?commentaire,
       });
 }
 

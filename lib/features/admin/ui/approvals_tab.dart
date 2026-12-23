@@ -46,6 +46,7 @@ class _ContributionCardState extends ConsumerState<_ContributionCard> with Autom
   /// Same limits as the server.
   static const _minNote = 5;
   static const _maxNote = 600;
+  static const _maxComment = 400;
 
   late final _text = TextEditingController(text: widget.contribution.texte);
   bool _busy = false;
@@ -59,7 +60,7 @@ class _ContributionCardState extends ConsumerState<_ContributionCard> with Autom
     super.dispose();
   }
 
-  Future<void> _decide({required bool approve}) async {
+  Future<void> _decide({required bool approve, String comment = ''}) async {
     final c = widget.contribution;
     final text = _text.text.trim();
     // Read before the wait: the card leaves the list as soon as it is handled.
@@ -74,7 +75,12 @@ class _ContributionCardState extends ConsumerState<_ContributionCard> with Autom
     try {
       await ref
           .read(contributionRepositoryProvider)
-          .review(c.id, approve: approve, texte: approve && c.isNote && text != c.texte.trim() ? text : null);
+          .review(
+            c.id,
+            approve: approve,
+            texte: approve && c.isNote && text != c.texte.trim() ? text : null,
+            commentaire: comment.isEmpty ? null : comment,
+          );
       analytics.log('contribution_traitee', {'type': c.type, 'decision': approve ? 'approuver' : 'refuser'});
       messenger
         ..hideCurrentSnackBar()
@@ -87,17 +93,39 @@ class _ContributionCardState extends ConsumerState<_ContributionCard> with Autom
   }
 
   Future<void> _refuse() async {
+    var comment = '';
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.t('Refuser cette contribution ?', 'Turn down this contribution?')),
-        content: Text(
-          widget.contribution.isNote
-              ? context.t('L’IA ne lira pas cette note.', 'The AI will not read this note.')
-              : context.t(
-                  'La recette reste telle quelle : la cuisinière peut la corriger et la soumettre de nouveau.',
-                  'The recipe stays as it is: the cook can correct it and submit it again.',
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              Text(
+                widget.contribution.isNote
+                    ? context.t('L’IA ne lira pas cette note.', 'The AI will not read this note.')
+                    : context.t(
+                        'La recette reste telle quelle : la cuisinière peut la corriger et la soumettre de nouveau.',
+                        'The recipe stays as it is: the cook can correct it and submit it again.',
+                      ),
+              ),
+              TextField(
+                onChanged: (words) => comment = words.trim(),
+                maxLength: _maxComment,
+                minLines: 2,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: context.t('Un mot pour la cuisinière', 'A word for the cook'),
+                  helperText: context.t('Facultatif. Elle le lira dans son Studio.', 'Optional. Shown in her Studio.'),
+                  helperMaxLines: 2,
                 ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Annuler', 'Cancel'))),
@@ -108,7 +136,7 @@ class _ContributionCardState extends ConsumerState<_ContributionCard> with Autom
         ],
       ),
     );
-    if (sure == true && mounted) await _decide(approve: false);
+    if (sure == true && mounted) await _decide(approve: false, comment: comment);
   }
 
   @override

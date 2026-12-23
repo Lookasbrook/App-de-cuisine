@@ -66,6 +66,8 @@ Sans IA, sans quota. Entrée : `{"cuisineId": "senegal"}` ou `{"cuisineId": null
 
 « Aujourd'hui » est calculé à l'heure de Montréal.
 
+**Cuisine vide (aucun article).** Pas de classement : 3 plats tirés au hasard parmi ceux que la personne peut manger, de pays variés quand `cuisineId` est `null`. Un plat qui demande un appareil absent passe en dernier ; en prise de masse, le tirage se fait parmi les plats les plus riches en protéines. Chaque appel donne un autre tirage. Le hasard s'injecte dans les tests (`random`).
+
 Si la cuisine n'a aucune recette validée, `aucuneRecettePourCuisine` vaut `true` et `plats` contient la plus faisable des autres cuisines (0 ou 1 plat). Cuisine absente ou inactive : `not-found`.
 
 ## `structurerRecette`
@@ -130,6 +132,7 @@ Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | 
 - Recette absente ou en brouillon : `introuvable`. Jamais de réponse sur un brouillon.
 - Le modèle reçoit la fiche validée et les notes de la cuisinière (`recettes/{id}/notes`, les 30 plus récentes), comme données.
 - Les quantités envoyées au modèle, y compris celles écrites dans les étapes (`etapes.ts`), sont déjà calculées pour `portions`. Les substituts sont ceux du catalogue, sans ceux que la personne ne peut pas manger ; ses allergies ne partent pas.
+- Si la cuisine de la personne n'est pas vide, chaque ingrédient et chaque substitut porte `disponible` (un article périmé ou interdit ne compte pas).
 - Une étape ou une note que le modèle invente est retirée de la sortie.
 - La question et la réponse sont gardées dans `questionsAgent`, **sans l'uid de l'auteur**, 60 jours, pour la cuisinière.
 
@@ -171,7 +174,7 @@ Sortie : `{ statut, noteId: id | null, testId }`.
 
 - `enregistrerNoteRecette` : la note d'une cuisinière est enregistrée `en_attente`, avec une entrée `contributions/{noteId}` ; celle de l'admin est `approuvee` d'emblée. Sortie : `{ noteId, versionRecette, statut }`. L'IA ne lit que les notes `approuvee`, ou sans statut (anciennes notes).
 - `soumettreRecette` : ressource de la cuisine, ou admin. Entrée : `{ recipeId }`. Sortie : `{ contributionId: "recette_<id>", statut: "en_attente" }`. Soumettre de nouveau remplace la demande précédente.
-- `traiterContribution` : admin seulement. Entrée : `{ contributionId, decision: "approuver" | "refuser", texte?: 5 à 600 caractères }`. `texte` remplace celui de la note ; les allergènes absents de la fiche sont revérifiés. Sortie : `{ contributionId, statut: "approuvee" | "refusee" }`.
+- `traiterContribution` : admin seulement. Entrée : `{ contributionId, decision: "approuver" | "refuser", texte?: 5 à 600 caractères, commentaire?: 1 à 400 caractères }`. `texte` remplace celui de la note ; les allergènes absents de la fiche sont revérifiés. `commentaire` : un mot pour la cuisinière, gardé seulement en cas de refus et jamais lu par l'IA. Sortie : `{ contributionId, statut: "approuvee" | "refusee" }`.
 - Recette approuvée : publiée (`validee`), signée du nom de l'admin, `version` + 1 si elle était en brouillon. Fiche sans ingrédient ou sans étape : `entree_invalide`. Recette refusée : elle reste telle quelle.
 - Erreurs : `role_requis`, `introuvable`, `deja_traitee`, `entree_invalide`.
 

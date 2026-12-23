@@ -860,6 +860,9 @@ class FakeContributions implements ContributionRepository {
   final List<Contribution> all;
   final submitted = <String>[];
   final reviewed = <({String id, bool approve, String? texte})>[];
+
+  /// The word for the cook sent with each review.
+  final comments = <String?>[];
   final _changes = StreamController<void>.broadcast();
   Object? nextError;
 
@@ -893,8 +896,9 @@ class FakeContributions implements ContributionRepository {
   }
 
   @override
-  Future<void> review(String contributionId, {required bool approve, String? texte}) async {
+  Future<void> review(String contributionId, {required bool approve, String? texte, String? commentaire}) async {
     _fail();
+    comments.add(commentaire);
     reviewed.add((id: contributionId, approve: approve, texte: texte));
     all.removeWhere((c) => c.id == contributionId);
     _changes.add(null);
@@ -937,8 +941,12 @@ class FakeInterview implements InterviewRepository {
 
   final List<RecipeTruthNote> notes;
   final _changes = StreamController<void>.broadcast();
-  final asked = <({String recipeId, InterviewRubrique rubrique, String? currentQuestion, String? answer, int historyLength})>[];
-  final saved = <({String recipeId, int versionRecette, InterviewRubrique rubrique, String question, String texte, int? etape})>[];
+  final asked =
+      <({String recipeId, InterviewRubrique rubrique, String? currentQuestion, String? answer, int historyLength})>[];
+  final saved =
+      <
+        ({String recipeId, int versionRecette, InterviewRubrique rubrique, String question, String texte, int? etape})
+      >[];
   InterviewReply nextReply = const InterviewReply(
     question: 'À quel moment exact ajoutes-tu le sel ?',
     versionRecette: 1,

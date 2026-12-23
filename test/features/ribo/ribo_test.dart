@@ -101,7 +101,9 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('vignettes : 32 dans les puces, 44 dans les remplacements, à ${(scale * 100).round()} %', (tester) async {
+    testWidgets('vignettes : 32 dans les puces, 44 dans les remplacements, à ${(scale * 100).round()} %', (
+      tester,
+    ) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       ribo = FakeRibo();

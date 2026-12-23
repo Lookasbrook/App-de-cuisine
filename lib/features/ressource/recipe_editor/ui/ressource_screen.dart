@@ -16,6 +16,7 @@ import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../../interview/data/interview_repository.dart';
 import '../../managed_cuisines.dart';
+import '../../sent.dart';
 import '../domain/recipe_checks.dart';
 import '../../../../app/l10n/lang.dart';
 
@@ -46,17 +47,19 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
         titleSpacing: cookOnly ? 16 : null,
         title: Text(context.t('Studio Cuisinière', 'Cook’s studio')),
         actions: [
-          IconButton(
-            tooltip: context.t('Réponses de l’assistant', 'Assistant answers'),
-            onPressed: () => context.push('/ressource/assistant'),
-            icon: const Icon(Icons.forum_outlined),
-          ),
-          IconButton(
-            tooltip: context.t('Signalements', 'Reports'),
-            onPressed: () => context.push('/ressource/signalements'),
-            icon: const Icon(Icons.flag_outlined),
-          ),
-          if (cookOnly)
+          // A cook finds these two in plain words at the bottom of her Studio.
+          if (!cookOnly) ...[
+            IconButton(
+              tooltip: context.t('Réponses de l’assistant', 'Assistant answers'),
+              onPressed: () => context.push('/ressource/assistant'),
+              icon: const Icon(Icons.forum_outlined),
+            ),
+            IconButton(
+              tooltip: context.t('Signalements', 'Reports'),
+              onPressed: () => context.push('/ressource/signalements'),
+              icon: const Icon(Icons.flag_outlined),
+            ),
+          ] else
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: IconButton(
@@ -93,22 +96,25 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                if (cookOnly) ...[
-                  _CookWelcomeBanner(name: profile?.nom ?? ''),
-                  const SizedBox(height: 16),
-                ],
+                if (cookOnly) ...[_CookWelcomeBanner(name: profile?.nom ?? '')],
+                const _MyContributions(),
                 _CuisineStep(managed: managed, selected: cuisine),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}'),
-                  icon: const Icon(Icons.mic),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(64, 76),
+                    textStyle: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}&voix=1'),
+                  icon: const Icon(Icons.mic, size: 30),
                   label: Text(
-                    context.t('Créer une nouvelle recette (voix ou texte)', 'Create a new recipe (voice or text)'),
+                    context.t('Raconter une nouvelle recette (à la voix)', 'Tell a new recipe (by voice)'),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                const _MyContributions(),
                 SectionTitle(context.t('Mes recettes', 'My recipes')),
                 _RecipeList(cuisine),
+                if (cookOnly) const _OtherTasks(),
               ],
             );
           },
@@ -135,31 +141,17 @@ class _CookWelcomeBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: p.hero, borderRadius: BorderRadius.circular(24)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: p.mango, borderRadius: BorderRadius.circular(14)),
-            child: Icon(Icons.mic_none_rounded, color: p.onMango, size: 24),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: [
-                Text(greeting, style: theme.textTheme.titleLarge?.copyWith(color: p.onHero)),
-                Text(
-                  context.t(
-                    'Espace dédié à l’affinage et à la création des recettes. Parle librement à l’IA : chaque ajout est relu par l’administrateur avant d’enrichir l’assistant.',
-                    'Dedicated studio for refining and adding recipes. Speak freely with the AI: every contribution is reviewed by the admin before updating the assistant.',
-                  ),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: p.heroSub),
-                ),
-              ],
+          Text(greeting, style: theme.textTheme.titleLarge?.copyWith(color: p.onHero)),
+          Text(
+            context.t(
+              'Raconte tes recettes avec ta voix, comme tu les fais chez toi. On s’occupe du reste.',
+              'Tell your recipes with your voice, the way you make them at home. We take care of the rest.',
             ),
+            style: theme.textTheme.bodyLarge?.copyWith(color: p.heroSub),
           ),
         ],
       ),
@@ -167,7 +159,7 @@ class _CookWelcomeBanner extends StatelessWidget {
   }
 }
 
-/// Step 1: everything below is about this cuisine.
+/// First gesture: everything below is about this country.
 class _CuisineStep extends ConsumerWidget {
   const _CuisineStep({required this.managed, required this.selected});
 
@@ -176,58 +168,78 @@ class _CuisineStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 10,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Semantics(
-        header: true,
-        child: Text(
-          managed.length < 2
-              ? context.t('Ta cuisine', 'Your cuisine')
-              : context.t('1. Choisis la cuisine', '1. Pick the cuisine'),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+      SectionTitle(
+        managed.length < 2 ? context.t('Ton pays', 'Your country') : context.t('Choisis le pays', 'Pick the country'),
+        padding: const EdgeInsets.fromLTRB(0, 24, 0, 6),
       ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          for (final cuisine in managed)
-            ChoiceChip(
-              label: Text('${cuisine.drapeau} ${cuisine.nomIn(context.lang)}'),
-              selected: cuisine.id == selected.id,
-              onSelected: (_) => ref.selectCuisine(cuisine.id),
-            ),
-        ],
-      ),
+      if (managed.length < 2)
+        Text('${selected.drapeau} ${selected.nomIn(context.lang)}', style: Theme.of(context).textTheme.titleMedium)
+      else
+        CuisineSelector(managed: managed, selected: selected, padding: const EdgeInsets.symmetric(vertical: 4)),
     ],
   );
 }
 
-class CuisineSelector extends ConsumerWidget {
-  const CuisineSelector({super.key, required this.managed, required this.selected});
+/// Flags and names on one line to swipe: ten countries take no more room than two. Nothing to choose: nothing shown.
+class CuisineSelector extends ConsumerStatefulWidget {
+  const CuisineSelector({
+    super.key,
+    required this.managed,
+    required this.selected,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+  });
 
   final List<Cuisine> managed;
   final Cuisine selected;
+  final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => managed.length < 2
-      ? const SizedBox.shrink()
-      : SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final cuisine in managed)
-                ChoiceChip(
-                  label: Text('${cuisine.drapeau} ${cuisine.nom}'),
-                  selected: cuisine.id == selected.id,
-                  onSelected: (_) => ref.selectCuisine(cuisine.id),
-                ),
-            ],
-          ),
-        );
+  ConsumerState<CuisineSelector> createState() => _CuisineSelectorState();
+}
+
+class _CuisineSelectorState extends ConsumerState<CuisineSelector> {
+  final _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Coming back, the chosen country can be far along the line. Only this line moves, never the page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _selectedKey.currentContext;
+      final box = chip?.findRenderObject();
+      if (chip == null || box == null) return;
+      Scrollable.of(chip).position.ensureVisible(box, alignment: 0.5);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.managed.length < 2) return const SizedBox.shrink();
+    final style = Theme.of(context).textTheme.titleMedium;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: widget.padding,
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final cuisine in widget.managed)
+            KeyedSubtree(
+              key: cuisine.id == widget.selected.id ? _selectedKey : ValueKey(cuisine.id),
+              child: ChoiceChip(
+                // At least 56 high: a large target for any finger.
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+                labelStyle: style,
+                label: Text('${cuisine.drapeau} ${cuisine.nomIn(context.lang)}'),
+                selected: cuisine.id == widget.selected.id,
+                onSelected: (_) => ref.selectCuisine(cuisine.id),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// What the cook sent, and what the admin answered. Nothing sent: nothing shown.
@@ -246,7 +258,11 @@ class _MyContributionsState extends ConsumerState<_MyContributions> {
   Widget build(BuildContext context) {
     final contributions = ref.watch(myContributionsProvider);
     final theme = Theme.of(context);
-    final title = SectionTitle(context.t('Mes contributions envoyées', 'What I have sent'));
+    final p = context.palette;
+    final title = SectionTitle(
+      context.t('Ce que j’ai envoyé', 'What I have sent'),
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 10),
+    );
     if (contributions.hasError && !contributions.hasValue) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,15 +276,43 @@ class _MyContributionsState extends ConsumerState<_MyContributions> {
         ],
       );
     }
-    final sent = contributions.value ?? const <Contribution>[];
-    if (sent.isEmpty) return const SizedBox.shrink();
+    final all = contributions.value ?? const <Contribution>[];
+    if (all.isEmpty) return const SizedBox.shrink();
+    // What waits first, the latest on top in each group.
+    final sent = [...all.where((c) => c.isPending), ...all.where((c) => !c.isPending)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         title,
         Card(
+          clipBehavior: Clip.antiAlias,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (sent.first.isPending)
+                ColoredBox(
+                  color: p.mangoSoft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(color: p.mango, borderRadius: BorderRadius.circular(999)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            child: Text(
+                              context.t('En attente', 'Pending'),
+                              style: theme.textTheme.titleMedium?.copyWith(color: p.onMango),
+                            ),
+                          ),
+                        ),
+                        Text(receivedText(context), style: theme.textTheme.bodyLarge?.copyWith(color: p.mangoInk)),
+                      ],
+                    ),
+                  ),
+                ),
               for (final (index, c) in (_all ? sent : sent.take(_few)).indexed) ...[
                 if (index > 0) const Divider(indent: 16),
                 _ContributionRow(c),
@@ -280,7 +324,9 @@ class _MyContributionsState extends ConsumerState<_MyContributions> {
           TextButton(
             onPressed: () => setState(() => _all = !_all),
             child: Text(
-              _all ? context.t('Voir moins', 'See less') : context.t('Tout voir (${sent.length})', 'See all (${sent.length})'),
+              _all
+                  ? context.t('Voir moins', 'See less')
+                  : context.t('Tout voir (${sent.length})', 'See all (${sent.length})'),
             ),
           ),
       ],
@@ -307,25 +353,15 @@ class _ContributionRow extends StatelessWidget {
           Text(c.recetteTitre, style: theme.textTheme.titleMedium),
           Text(
             c.isNote
-                ? [context.t('Note', 'Note'), ?rubrique].join(' · ')
-                : context.t('Recette à publier', 'Recipe to publish'),
-            style: theme.textTheme.bodySmall,
+                ? [context.t('Mon explication', 'My explanation'), ?rubrique].join(' · ')
+                : context.t('Ma recette', 'My recipe'),
+            style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
           ),
           if (c.isNote && c.texte.isNotEmpty)
-            Text(c.texte, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
-          switch (c.statut) {
-            Contribution.approved => MetaPill(
-              icon: Icons.check,
-              tone: PillTone.good,
-              label: context.t('Approuvée', 'Approved'),
-            ),
-            Contribution.refused => MetaPill(icon: Icons.block, label: context.t('Refusée', 'Turned down')),
-            _ => MetaPill(
-              icon: Icons.hourglass_empty,
-              tone: PillTone.urgent,
-              label: context.t('En attente', 'Pending'),
-            ),
-          },
+            Text(c.texte, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
+          SentStatus(c.statut),
+          if (c.statut == Contribution.refused && c.commentaire.isNotEmpty)
+            Text(context.t('« ${c.commentaire} »', '“${c.commentaire}”'), style: theme.textTheme.bodyLarge),
         ],
       ),
     );
@@ -349,7 +385,7 @@ class _RecipeList extends ConsumerWidget {
           actions: [
             OutlinedButton(
               onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}'),
-              child: Text(context.t('Créer une recette', 'Create a recipe')),
+              child: Text(context.t('Écrire une recette', 'Write a recipe')),
             ),
           ],
         );
@@ -359,8 +395,8 @@ class _RecipeList extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (title, group) in [
-            (context.t('Brouillons', 'Drafts'), recipes.where((r) => !r.validee).toList()),
-            (context.t('Publiées', 'Published'), recipes.where((r) => r.validee).toList()),
+            (context.t('Pas encore dans l’app', 'Not in the app yet'), recipes.where((r) => !r.validee).toList()),
+            (context.t('Dans l’app', 'In the app'), recipes.where((r) => r.validee).toList()),
           ])
             if (group.isNotEmpty) ...[
               SectionTitle(
@@ -376,7 +412,43 @@ class _RecipeList extends ConsumerWidget {
   );
 }
 
-/// A recipe and the one thing to do with it: refine it once published, submit it while a draft.
+/// What people ask of a cook, in plain words. After her recipes: it can wait.
+class _OtherTasks extends StatelessWidget {
+  const _OtherTasks();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SectionTitle(context.t('Quand tu as le temps', 'When you have time')),
+      Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (final (title, path) in [
+              (
+                context.t('Vérifier les réponses de l’assistant', 'Check the assistant’s answers'),
+                '/ressource/assistant',
+              ),
+              (
+                context.t('Problèmes signalés dans mes recettes', 'Problems reported in my recipes'),
+                '/ressource/signalements',
+              ),
+            ])
+              ListTile(
+                minTileHeight: 60,
+                title: Text(title),
+                trailing: Icon(Icons.chevron_right, color: context.palette.muted),
+                onTap: () => context.push(path),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// A recipe and the one thing to do with it: explain it once in the app, tell it or send it before that.
 class _RecipeCard extends ConsumerStatefulWidget {
   const _RecipeCard(this.recipe, {super.key});
 
@@ -408,12 +480,8 @@ class _RecipeCardState extends ConsumerState<_RecipeCard> {
     try {
       await ref.read(contributionRepositoryProvider).submitRecipe(recipe.id);
       ref.read(analyticsProvider).log('recette_soumise');
-      if (mounted) {
-        showMessage(
-          context,
-          context.t('Envoyée à l’administrateur pour approbation.', 'Sent to the admin for approval.'),
-        );
-      }
+      // Already in the Studio: the card at the top now says it too.
+      if (mounted) showMessage(context, receivedText(context));
     } catch (error) {
       if (mounted) showMessage(context, failureText(context, error));
     } finally {
@@ -431,6 +499,7 @@ class _RecipeCardState extends ConsumerState<_RecipeCard> {
     final sent = (ref.watch(myContributionsProvider).value ?? const <Contribution>[]).any(
       (c) => !c.isNote && c.isPending && c.recetteId == recipe.id,
     );
+    final untold = recipe.ingredients.isEmpty && recipe.etapes.isEmpty;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
@@ -457,12 +526,9 @@ class _RecipeCardState extends ConsumerState<_RecipeCard> {
                         Text(recipe.titre, style: theme.textTheme.titleMedium),
                         Text(
                           recipe.validee
-                              ? context.t(
-                                  'Validée par ${recipe.valideeParNom ?? ''}',
-                                  'Checked by ${recipe.valideeParNom ?? ''}',
-                                )
-                              : context.t('Brouillon, invisible dans l’app', 'Draft, not shown in the app'),
-                          style: theme.textTheme.bodySmall,
+                              ? context.t('Visible dans l’app', 'Shown in the app')
+                              : context.t('Pas encore visible dans l’app', 'Not shown in the app yet'),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
                         ),
                       ],
                     ),
@@ -470,27 +536,28 @@ class _RecipeCardState extends ConsumerState<_RecipeCard> {
                   Icon(Icons.chevron_right, color: p.muted),
                 ],
               ),
-              if (recipe.validee)
+              if (sent && !recipe.validee)
+                const Align(alignment: AlignmentDirectional.centerStart, child: SentStatus(Contribution.pending))
+              // The interview needs a recipe already in the app; one with only a title is told from the start.
+              else if (recipe.validee || untold)
                 FilledButton.tonalIcon(
-                  onPressed: () => context.push('/ressource/recette/${recipe.id}/affiner'),
-                  icon: const Icon(Icons.mic_none),
-                  label: Text(context.t('Affiner avec l’IA (vocal)', 'Refine with the AI (voice)')),
-                )
-              else if (sent)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: MetaPill(
-                    icon: Icons.hourglass_empty,
-                    tone: PillTone.urgent,
-                    label: context.t('En attente de l’admin', 'Waiting for the admin'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 60)),
+                  onPressed: () => recipe.validee
+                      ? context.push('/ressource/recette/${recipe.id}/affiner')
+                      : context.push('/ressource/recette/${recipe.id}?voix=1'),
+                  icon: const Icon(Icons.mic),
+                  label: Text(
+                    context.t('Expliquer comment je la prépare (vocal)', 'Explain how I make it (voice)'),
+                    textAlign: TextAlign.center,
                   ),
                 )
               // An admin publishes from the editor: nobody to ask.
               else if (!admin)
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64, 60)),
                   onPressed: _busy ? null : _submit,
                   icon: const Icon(Icons.send_outlined),
-                  label: Text(context.t('Soumettre à l’admin', 'Submit to the admin')),
+                  label: Text(context.t('Envoyer ma recette', 'Send my recipe')),
                 ),
             ],
           ),

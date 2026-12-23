@@ -4,7 +4,8 @@ import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asId, asObject, asText, database, defaultApp, fail, readRoles, requireUid } from "./common.js";
 import { strings } from "./model.js";
 
-const MAX_CUISINES = 20;
+/** Room for « Tous les pays d'Afrique » (54 countries) and a few more, well under Firestore's limits for one transaction. */
+export const MAX_CUISINES = 80;
 
 export interface CookAccount {
   uid: string;

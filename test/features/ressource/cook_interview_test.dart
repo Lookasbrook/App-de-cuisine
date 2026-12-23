@@ -13,21 +13,21 @@ const _recipe = Recipe(
   titre: 'Poulet yassa',
   validee: true,
   version: 2,
-  etapes: [
-    RecipeStep('Faire mariner le poulet.'),
-    RecipeStep('Faire mijoter avec les oignons.'),
-  ],
+  etapes: [RecipeStep('Faire mariner le poulet.'), RecipeStep('Faire mijoter avec les oignons.')],
 );
 
+const notes = [
+  RecipeTruthNote(id: 'a', texte: 'Feu doux.', rubrique: 'cuisson', versionRecette: 2),
+  RecipeTruthNote(id: 'b', texte: 'Oignons blonds.', rubrique: 'cuisson', versionRecette: 2),
+  RecipeTruthNote(id: 'c', texte: 'Ancien dosage.', rubrique: 'assaisonnement', versionRecette: 1),
+];
+
 void main() {
-  testWidgets('entretien cuisinière : question IA, dictée vocale, validation et enregistrement dans le RAG', (tester) async {
+  testWidgets('entretien cuisinière : question, réponse à la voix, relecture et envoi', (tester) async {
     final interview = FakeInterview();
     final dictation = FakeDictation();
     final speaker = FakeSpeaker();
-    interview.nextReply = const InterviewReply(
-      question: 'À quel feu fais-tu revenir les oignons ?',
-      versionRecette: 2,
-    );
+    interview.nextReply = const InterviewReply(question: 'À quel feu fais-tu revenir les oignons ?', versionRecette: 2);
 
     await tester.pumpWidget(
       testApp(
@@ -55,30 +55,28 @@ void main() {
     );
 
     // Cook dictates answer by voice
-    await tester.tap(find.byIcon(Icons.mic_none));
+    expect(find.text('Envoyer ma réponse'), findsNothing, reason: 'rien à envoyer encore');
+    await tester.tap(find.text('Appuyer pour parler'));
     await tester.pump();
     dictation.say('Je fais revenir à feu moyen-doux quinze minutes pour ne pas les brûler.');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.tap(find.text('Envoyer ma réponse'));
     await tester.pumpAndSettle();
     expect(interview.asked.last.currentQuestion, 'À quel feu fais-tu revenir les oignons ?');
-    expect(find.text('Précision à enregistrer dans la base de vérité'), findsOneWidget);
+    expect(find.text('Voilà ce que j’ai compris'), findsOneWidget);
 
-    await tapText(tester, 'Enregistrer dans la base de vérité');
+    await tapText(tester, 'Oui, c’est ça : envoyer');
     expect(interview.saved, hasLength(1));
     expect(interview.saved.first.versionRecette, 2);
     expect(interview.saved.first.rubrique, InterviewRubrique.cuisson);
     expect(interview.saved.first.texte, contains('feu moyen-doux'));
-    expect(find.textContaining('Précision enregistrée'), findsOneWidget);
+    expect(find.text('C’est ajouté. Merci !'), findsOneWidget);
   });
 
   testWidgets('entretien cuisinière : alerte modification de fiche si ingrédient non déclaré', (tester) async {
     final interview = FakeInterview();
-    interview.nextReply = const InterviewReply(
-      question: 'Ajoutes-tu un autre ingrédient ?',
-      versionRecette: 2,
-    );
+    interview.nextReply = const InterviewReply(question: 'Ajoutes-tu un autre ingrédient ?', versionRecette: 2);
 
     await tester.pumpWidget(
       testApp(
@@ -104,17 +102,16 @@ void main() {
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ingrédient manquant dans la fiche'), findsOneWidget);
-    expect(find.text('Modifier la fiche recette'), findsOneWidget);
+    expect(find.text('Il manque un ingrédient dans ta recette'), findsOneWidget);
+    expect(find.text('Ajouter l’ingrédient'), findsOneWidget);
     expect(interview.saved, isEmpty);
   });
 
-  testWidgets('entretien cuisinière : Réessayer après échec d’enregistrement relance saveNote sans perdre la note', (tester) async {
+  testWidgets('entretien cuisinière : Réessayer après échec d’enregistrement relance saveNote sans perdre la note', (
+    tester,
+  ) async {
     final interview = FakeInterview();
-    interview.nextReply = const InterviewReply(
-      question: 'Combien de temps laisses-tu mijoter ?',
-      versionRecette: 2,
-    );
+    interview.nextReply = const InterviewReply(question: 'Combien de temps laisses-tu mijoter ?', versionRecette: 2);
 
     await tester.pumpWidget(
       testApp(
@@ -140,8 +137,10 @@ void main() {
 
     final asksBeforeSave = interview.asked.length;
     interview.nextError = Exception('réseau');
-    await tapText(tester, 'Enregistrer dans la base de vérité');
+    await tester.scrollUntilVisible(find.text('Oui, c’est ça : envoyer'), 200, scrollable: find.byType(Scrollable).first);
+    await tapText(tester, 'Oui, c’est ça : envoyer');
     expect(interview.saved, isEmpty);
+    await tester.scrollUntilVisible(find.text('Réessayer'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Réessayer'), findsOneWidget);
 
     // Retry must call saveNote (not ask), preserving the edited note.
@@ -183,7 +182,7 @@ void main() {
     );
     await open(tester, '/ressource/recette/yassa/affiner');
     await tester.enterText(find.byType(TextField).last, 'Alors.');
-    await tester.tap(find.text('Parler librement (15 min+)'));
+    await tester.tap(find.text('Appuyer pour parler'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     expect(dictation.continuous, isTrue);
@@ -192,12 +191,12 @@ void main() {
 
     dictation.say('Je marine la veille', done: false);
     await tester.pump();
-    expect(find.text('Terminer l’enregistrement'), findsOneWidget, reason: 'une pause n’arrête rien');
-    await tester.tap(find.text('Terminer l’enregistrement'));
+    expect(find.text('Appuyer quand j’ai fini'), findsOneWidget, reason: 'une pause n’arrête rien');
+    await tester.tap(find.text('Appuyer quand j’ai fini'));
     await tester.pumpAndSettle();
     expect(find.text('Alors. Je marine la veille'), findsOneWidget);
     expect(awake.on, isFalse);
-    expect(find.text('Parler librement (15 min+)'), findsOneWidget);
+    expect(find.text('Appuyer pour parler'), findsOneWidget);
   });
 
   testWidgets('la note d’une cuisinière attend l’administrateur, et ne compte pas encore', (tester) async {
@@ -214,11 +213,35 @@ void main() {
     await tester.pump();
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Enregistrer dans la base de vérité');
-    expect(find.text('Envoyée à l’administrateur pour validation avant ajout dans l’IA.'), findsOneWidget);
-    expect(find.textContaining('précision active'), findsNothing);
-    await tester.scrollUntilVisible(find.text('En attente'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('En attente'), findsOneWidget);
+    await tapText(tester, 'Oui, c’est ça : envoyer');
+    expect(find.text('C’est envoyé'), findsOneWidget);
+    await tapText(tester, 'Continuer à raconter');
+    expect(find.text('À quel feu ?'), findsOneWidget, reason: 'l’entretien continue où il en était');
+    expect(find.textContaining('explication ajoutée'), findsNothing);
+    final waiting = find.text('En attente de validation');
+    await tester.scrollUntilVisible(waiting, 200, scrollable: find.byType(Scrollable).first);
+    expect(waiting, findsOneWidget);
+  });
+
+  testWidgets('une fois l’explication envoyée, on revient au Studio', (tester) async {
+    final interview = FakeInterview()
+      ..nextStatus = 'en_attente'
+      ..nextReply = const InterviewReply(
+        question: 'À quel feu ?',
+        noteProposee: 'Mijoter 20 minutes à couvert.',
+        versionRecette: 2,
+      );
+    await show(tester, interview);
+    await tapText(tester, 'Oui, c’est ça : envoyer');
+    await tapText(tester, 'Retour à mon Studio');
+    expect(find.text('Studio Cuisinière'), findsOneWidget);
+  });
+
+  testWidgets('aucun mot technique à l’écran pour une cuisinière', (tester) async {
+    await show(tester, FakeInterview(notes: notes));
+    for (final word in ['IA', 'RAG', 'base de vérité', 'rubrique', 'brouillon', 'statut', 'administrateur']) {
+      expect(find.textContaining(RegExp('\\b$word\\b')), findsNothing, reason: word);
+    }
   });
 
   testWidgets('la recette se relit sans quitter l’entretien', (tester) async {
@@ -265,19 +288,15 @@ void main() {
     await tester.pumpAndSettle();
 
     interview.nextReply = const InterviewReply(question: 'Quelle marmite ?', versionRecette: 3);
-    await tester.scrollUntilVisible(
-      find.text('Passer cette question'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(find.text('Passer cette question'), 200, scrollable: find.byType(Scrollable).first);
     await tapText(tester, 'Passer cette question');
     expect(find.text('Quelle marmite ?'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Enregistrer dans la base de vérité'),
+      find.text('Oui, c’est ça : envoyer'),
       -200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tapText(tester, 'Enregistrer dans la base de vérité');
+    await tapText(tester, 'Oui, c’est ça : envoyer');
     final saved = interview.saved.single;
     expect((saved.texte, saved.question, saved.etape), ('Mijoter 20 minutes à couvert.', 'Combien de temps ?', 1));
     expect(saved.versionRecette, 2, reason: 'le serveur doit voir que la recette a changé depuis');
@@ -286,21 +305,20 @@ void main() {
   Finder inChip(String rubrique, Finder what) =>
       find.descendant(of: find.widgetWithText(ChoiceChip, rubrique), matching: what);
 
-  const notes = [
-    RecipeTruthNote(id: 'a', texte: 'Feu doux.', rubrique: 'cuisson', versionRecette: 2),
-    RecipeTruthNote(id: 'b', texte: 'Oignons blonds.', rubrique: 'cuisson', versionRecette: 2),
-    RecipeTruthNote(id: 'c', texte: 'Ancien dosage.', rubrique: 'assaisonnement', versionRecette: 1),
-  ];
-
   testWidgets('chaque rubrique montre ses notes de la version actuelle, jamais un zéro', (tester) async {
     await show(tester, FakeInterview(notes: notes));
-    expect(inChip('Cuisson & repères', find.text('2')), findsOneWidget);
-    expect(inChip('Cuisson & repères', find.byIcon(Icons.check_circle_outline)), findsOneWidget);
-    for (final rubrique in ['Ingrédients & substituts', 'Assaisonnement & secrets', 'Conservation & service']) {
+    expect(find.text('Déjà 2 explications ajoutées'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Préparation et cuisson'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(inChip('Préparation et cuisson', find.text('2')), findsOneWidget);
+    expect(inChip('Préparation et cuisson', find.byIcon(Icons.check_circle_outline)), findsOneWidget);
+    for (final rubrique in ['Ingrédients', 'Épices et goût', 'Garder et servir']) {
       expect(inChip(rubrique, find.byIcon(Icons.check_circle_outline)), findsNothing, reason: rubrique);
     }
     expect(find.text('0'), findsNothing);
-    expect(find.text('2 précisions actives dans la base IA'), findsOneWidget);
   });
 
   testWidgets('en anglais et à 200 %, l’écran tient et la question reste en français', (tester) async {
@@ -310,11 +328,11 @@ void main() {
       ..nextReply = const InterviewReply(question: 'À quel feu ?', versionRecette: 2);
     await show(tester, interview, lang: Lang.en);
     expect(tester.takeException(), isNull);
-    expect(find.text('2 details active in the AI notes'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Cooking & cues'), 200, scrollable: find.byType(Scrollable).first);
-    expect(inChip('Cooking & cues', find.text('2')), findsOneWidget);
+    expect(find.text('2 explanations added so far'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Skip this question'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('À quel feu ?'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Method and cooking'), 200, scrollable: find.byType(Scrollable).first);
+    expect(inChip('Method and cooking', find.text('2')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

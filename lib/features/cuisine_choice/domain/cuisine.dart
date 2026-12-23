@@ -1,6 +1,13 @@
 import '../../../core/json.dart';
 import '../../../core/lang.dart';
 
+/// The 54 African countries, by ISO code.
+const _african = {
+  'DZ', 'AO', 'BJ', 'BW', 'BF', 'BI', 'CV', 'CM', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ', 'EG', 'GQ', 'ER', //
+  'SZ', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'KE', 'LS', 'LR', 'LY', 'MG', 'MW', 'ML', 'MR', 'MU', 'MA', 'MZ', //
+  'NA', 'NE', 'NG', 'RW', 'ST', 'SN', 'SC', 'SL', 'SO', 'ZA', 'SS', 'SD', 'TZ', 'TG', 'TN', 'UG', 'ZM', 'ZW',
+};
+
 class Cuisine {
   const Cuisine({
     required this.id,
@@ -18,6 +25,15 @@ class Cuisine {
   final String drapeau;
 
   String nomIn(Lang lang) => lang == Lang.en ? (nomEn ?? nom) : nom;
+
+  /// Whether the flag is that of an African country: a country added later counts at once.
+  bool get isAfrican {
+    // A flag emoji is its country's two-letter code, written with "regional indicator" letters.
+    const first = 0x1F1E6;
+    final letters = drapeau.runes.where((r) => r >= first && r < first + 26).toList();
+    return letters.length == 2 && _african.contains(String.fromCharCodes([for (final r in letters) r - first + 0x41]));
+  }
+
   final bool actif;
 
   /// A picture of the cuisine's market or table, shown on its card.

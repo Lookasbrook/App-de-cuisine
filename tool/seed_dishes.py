@@ -32,6 +32,7 @@ D = {
         ("dibi", "Dibi", "Dibi", "Agneau grillé au feu de bois, oignons et moutarde.", "Wood-grilled lamb, onions and mustard.", None, 1, "dibi senegal grilled meat"),
         ("accara", "Accara", "Accara", "Beignets de niébé, dorés et légers.", "Light golden black-eyed pea fritters.", None, 1, "akara fritters"),
         ("thiakry", "Thiakry", "Thiakry", "Couscous de mil au lait caillé sucré.", "Millet couscous in sweet curdled milk.", None, 0, "thiakry degue"),
+        ("poulet-roti-pommes-de-terre", "Poulet rôti épicé et pommes de terre", "Spicy roast chicken and potatoes", "Poulet mariné à la moutarde et au citron, tout au four.", "Mustard and lemon chicken, all in one dish.", "poulet-roti-pommes-de-terre", 1, "poulet rôti pommes de terre"),
     ],
     "burkina": [
         ("riz-gras", "Riz gras", "Riz gras", "Riz mijoté à la tomate, viande et légumes.", "Rice simmered in tomato, meat and vegetables.", "riz-gras", 1, "riz gras burkina"),
@@ -43,6 +44,8 @@ D = {
         ("samsa", "Samsa", "Samsa", "Beignets de niébé du petit matin.", "Early-morning black-eyed pea fritters.", None, 1, "beignets haricot niébé burkina"),
         ("brochettes", "Brochettes de bœuf", "Beef skewers", "Bœuf épicé au kankankan, grillé au charbon.", "Kankankan-spiced beef over charcoal.", None, 1, "brochettes suya kankankan"),
         ("degue", "Dégué", "Dégué", "Mil et yaourt bien frais.", "Millet in cold yogurt.", None, 0, "dêguê mil yaourt"),
+        ("spaghetti-poulet", "Spaghetti au poulet", "African-style chicken spaghetti", "Spaghettis sautés, poulet doré, tomate et poivron.", "Pan-tossed spaghetti, golden chicken, tomato and pepper.", "spaghetti-poulet", 1, "spaghetti sauté poulet africain"),
+        ("riz-sauce-tomate-poulet", "Riz, sauce tomate au poulet", "Rice with chicken tomato sauce", "Riz blanc, sauce tomate mijotée, poulet fondant.", "White rice, simmered tomato sauce, tender chicken.", "riz-sauce-tomate-poulet", 1, "riz sauce tomate poulet africain"),
     ],
     "cote-ivoire": [
         ("attieke-poisson", "Attiéké poisson", "Attiéké with fish", "Semoule de manioc, poisson braisé, tomates.", "Cassava couscous, grilled fish, tomato.", "attieke-poisson", 1, "attiéké poisson"),
@@ -54,6 +57,7 @@ D = {
         ("sauce-claire", "Sauce claire", "Clear soup", "Bouillon léger d’aubergines et de poisson.", "Light eggplant and fish broth.", None, 1, "light soup african aubergine"),
         ("choukouya", "Choukouya", "Choukouya", "Viande grillée, piment et oignons crus.", "Grilled meat, chili and raw onions.", None, 1, "choukouya"),
         ("gnomi", "Gnomi", "Gnomi", "Petites galettes de mil dorées.", "Little golden millet pancakes.", None, 1, "galettes de mil"),
+        ("riz-saute-poulet", "Riz sauté au poulet", "West African chicken fried rice", "Riz sauté, dés de poulet et légumes croquants.", "Fried rice, diced chicken and crisp vegetables.", "riz-saute-poulet", 1, "african chicken fried rice"),
     ],
     "cameroun": [
         ("poulet-dg", "Poulet DG", "Poulet DG", "Poulet, plantains et légumes sautés : le plat des grands jours.", "Chicken, plantain and vegetables for big days.", "poulet-dg", 1, "poulet DG"),
@@ -65,6 +69,8 @@ D = {
         ("poisson-braise", "Poisson braisé", "Grilled fish", "Bar grillé au charbon, sauce verte, miondo.", "Charcoal sea bass, green sauce, miondo.", None, 1, "poisson braisé cameroun"),
         ("mbongo-tchobi", "Mbongo tchobi", "Mbongo tchobi", "Poisson en sauce noire d’épices brûlées.", "Fish in a black sauce of charred spices.", None, 1, "mbongo tchobi"),
         ("beignets-haricots", "Beignets haricots", "Puff-puff and beans", "Beignets chauds et haricots rouges, au réveil.", "Hot puff-puff and red beans for breakfast.", None, 1, "beignets haricots cameroun"),
+        ("spaghetti-sardines", "Spaghetti aux sardines, sauce tomate", "Spaghetti with sardines and tomato sauce", "Le dépanneur préféré : sardines, tomate, oignon.", "The favourite quick fix: sardines, tomato, onion.", "spaghetti-sardines", 1, "spaghetti sardines tomate"),
+        ("omelette-spaghetti", "Omelette spaghetti", "Spaghetti omelette", "Œufs, spaghettis, tomate et oignon, à la poêle.", "Eggs, spaghetti, tomato and onion, from the pan.", "omelette-spaghetti", 1, "omelette spaghetti cameroun"),
     ],
     "maroc": [
         ("tajine-poulet-olives", "Tajine de poulet aux olives", "Chicken and olive tagine", "Poulet fondant, olives, citron.", "Tender chicken, olives, lemon.", "tajine-poulet-olives", 1, "tajine poulet olives citron"),

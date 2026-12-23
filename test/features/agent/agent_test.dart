@@ -288,11 +288,17 @@ void main() {
       expect(agent.ratings.single, (id: 'q1', right: false, correction: 'Six citrons verts, pressés.'));
     });
 
-    testWidgets('l’écran s’ouvre depuis « Mes recettes »', (tester) async {
+    testWidgets('l’écran s’ouvre depuis le bas du Studio, sans icône à deviner en haut', (tester) async {
       await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes(seedRecipes())));
       await open(tester, '/ressource');
-      await tester.tap(find.byTooltip('Réponses de l’assistant'));
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.forum_outlined), findsNothing);
+      expect(find.byIcon(Icons.flag_outlined), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Vérifier les réponses de l’assistant'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tapText(tester, 'Vérifier les réponses de l’assistant');
       expect(find.textContaining('Rien à noter'), findsOneWidget);
     });
 
@@ -300,10 +306,10 @@ void main() {
       final dictation = FakeDictation();
       await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes(seedRecipes()), dictation: dictation));
       await open(tester, '/ressource/recette/nouvelle?cuisine=senegal');
-      await tester.tap(find.text('Dicter ou coller mon explication'));
+      await tester.tap(find.text('Raconter ma recette (à la voix)'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Le thiakry.');
-      await tester.tap(find.text('Dicter la recette (jusqu’à 15 min)'));
+      await tester.tap(find.text('Appuyer pour parler'));
       await tester.pump();
       dictation.say('Mélange le mil et le lait caillé, ajoute le sucre.');
       await tester.pumpAndSettle();

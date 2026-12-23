@@ -24,7 +24,10 @@ CRAVINGS = {
     "dibi": ("L’agneau qui grésille sur le feu, dans son papier, avec moutarde et oignons.", "Lamb sizzling off the fire, in its paper, with mustard and onions."),
     "accara": ("Croustillants dehors, un nuage dedans, brûlants dans le cornet.", "Crisp outside, a cloud inside, burning hot in the paper cone."),
     "thiakry": ("Froid et crémeux, avec les grains de mil qui roulent sous la langue.", "Cold and creamy, with grains of millet rolling on your tongue."),
+    "poulet-roti-pommes-de-terre": ("La peau dorée qui craque, les pommes de terre qui ont bu tout le jus.", "Golden skin that cracks, potatoes that drank all the juices."),
     # Burkina Faso
+    "spaghetti-poulet": ("Les pâtes rouges et brillantes, le poulet doré, l’odeur de la tomate bien frite.", "Red, glossy pasta, golden chicken, the smell of well-fried tomato."),
+    "riz-sauce-tomate-poulet": ("Une louche de sauce bien rouge qui coule entre les grains de riz blanc.", "A ladle of deep red sauce running between grains of white rice."),
     "riz-gras": ("Un riz doré qui a bu tout le bouillon, et le parfum qui sort de la marmite.", "Golden rice that drank all the broth, and the smell leaving the pot."),
     "to-sauce-gombo": ("Une bouchée de tô bien chaud, et la sauce gombo qui file entre les doigts.", "A bite of hot tô, and okra sauce stretching between your fingers."),
     "poulet-braise-burkina": ("La peau grillée qui craque, le jus qui coule, la fumée dans l’air du soir.", "Charred skin that cracks, juices running, smoke in the evening air."),
@@ -44,7 +47,10 @@ CRAVINGS = {
     "sauce-claire": ("Un bouillon léger et piquant qui réchauffe jusqu’au bout des doigts.", "A light, peppery broth that warms you to your fingertips."),
     "choukouya": ("Des morceaux grillés, fumés, roulés dans les épices et les oignons.", "Smoky grilled pieces tossed in spice and onions."),
     "gnomi": ("De petites galettes de mil dorées, encore tièdes du poêlon.", "Little golden millet cakes, still warm from the pan."),
+    "riz-saute-poulet": ("Le riz qui grille un peu, les légumes de toutes les couleurs, le poulet doré.", "Rice toasting a little, vegetables of every colour, golden chicken."),
     # Cameroun
+    "spaghetti-sardines": ("La tomate bien réduite, les sardines fondantes, le piment qui réveille.", "Well-reduced tomato, melting sardines, a wake-up of chili."),
+    "omelette-spaghetti": ("Dorée dehors, moelleuse dedans, comme au coin de la rue.", "Golden outside, soft inside, just like at the street corner."),
     "poulet-dg": ("Le plantain mûr, le poulet doré, les légumes qui croquent encore.", "Ripe plantain, golden chicken, vegetables with a snap."),
     "ndole": ("Des feuilles tendres dans une crème d’arachide, couronnées de crevettes.", "Tender leaves in creamy peanut, crowned with shrimp."),
     "koki": ("On ouvre la feuille de bananier sur un gâteau doré à l’huile de palme.", "Open the banana leaf onto a cake gilded with palm oil."),

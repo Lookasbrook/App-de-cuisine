@@ -70,10 +70,15 @@ Consigne : `answerQuestionPrompt(langue)` dans `functions/src/prompts/index.ts`.
 
 - Répond seulement depuis la fiche et les notes ; les notes passent avant tout.
 - Rien dans la fiche : `horsFiche: true`, il le dit et propose « Signaler une erreur ». Il n'invente ni recette, ni quantité, ni temps, ni substitut.
+- Adapte la recette traditionnelle à ce que la personne a (`disponible`), seulement avec les substituts de la fiche et les notes.
 - Allergies et santé : aucun conseil, renvoi vers l'étiquette ou un professionnel.
 - Cite l'étape (`etape`) et les notes utilisées. Peut proposer un minuteur, jamais le lancer.
 
 **Comment l'agent progresse** : il n'est jamais réentraîné. Chaque correction d'une cuisinière devient une note lue à chaque question suivante sur cette recette, et chaque réponse notée devient un cas de test. Avant de changer une consigne ou le modèle, `npm run tests-agent` doit réussir.
+
+## `interviewer_cuisiniere` : l'entretien avec la cuisinière
+
+Texte complet : `cookInterviewPrompt` dans `functions/src/prompts/index.ts`. Une question courte et chaleureuse à la fois. Priorité à la logique de préparation (ordre, gestes, textures, cuisson, repères) et aux assaisonnements authentiques. Il ne corrige pas la cuisinière, n'exige aucune mesure et ne lui demande pas d'adapter : l'app s'en charge. Un ingrédient absent de la fiche est toujours signalé (`modifierRecette`), pour les allergies.
 
 ## `discuter` : la recherche de plats
 

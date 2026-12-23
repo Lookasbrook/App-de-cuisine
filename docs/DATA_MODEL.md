@@ -188,7 +188,7 @@ Précisions de la cuisinière, lues par l'agent avant de répondre. Écrites par
 
 Ce que les cuisinières envoient, en attente de l'admin (F18). Id : celui de la note, ou `recette_{recetteId}`.
 
-`type` (`note`, `recette`), `recetteId`, `recetteTitre`, `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `statut` (`en_attente`, `approuvee`, `refusee`), `creeLe`, `traiteePar`, `traiteeLe` ; pour une note : `noteId`, `rubrique`, `question`, `texte`, `etape`, `versionRecette`.
+`type` (`note`, `recette`), `recetteId`, `recetteTitre`, `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `statut` (`en_attente`, `approuvee`, `refusee`), `creeLe`, `traiteePar`, `traiteeLe`, `commentaire` (le mot de l'admin, seulement sur un refus) ; pour une note : `noteId`, `rubrique`, `question`, `texte`, `etape`, `versionRecette`.
 
 ## `testsAgent/{auto}` ➕
 

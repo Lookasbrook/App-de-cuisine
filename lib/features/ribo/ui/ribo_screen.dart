@@ -431,11 +431,7 @@ class _Welcome extends StatelessWidget {
             ),
           ),
         SectionTitle(context.t('Ou écris ce que tu cherches', 'Or type what you’re after')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [for (final idea in ideas) _AskChip(idea, onAsk: onAsk)],
-        ),
+        Wrap(spacing: 8, runSpacing: 4, children: [for (final idea in ideas) _AskChip(idea, onAsk: onAsk)]),
         SectionTitle(context.t('Des idées pour ce soir', 'Ideas for tonight')),
         const TodayDishes(),
       ],

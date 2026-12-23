@@ -83,10 +83,7 @@ class _TodayDish extends ConsumerWidget {
                   top: 10,
                   left: 10,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: context.palette.mango,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+                    decoration: BoxDecoration(color: context.palette.mango, borderRadius: BorderRadius.circular(999)),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       child: Text(

@@ -4,7 +4,7 @@ Source unique : les fichiers JSON de `seed/`. Ce document en est la version lisi
 
 ## Statut des recettes
 
-**Aucune des 36 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
+**Aucune des 42 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
 
 Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail (voir DECISIONS.md). Hors émulateur, une cuisine est chargée `actif: false` et sans personne ressource.
 
@@ -29,7 +29,9 @@ Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail 
 
 ## Recettes
 
-36 fiches, 12 cuisines : `seed/recettes.json` est la seule source. `tool/seed_world.py` les lit sans jamais les écrire.
+42 fiches, 12 cuisines : `seed/recettes.json` est la seule source. `tool/seed_world.py` les lit sans jamais les écrire.
+
+Dont 6 classiques rapides de la diaspora africaine, sans photo pour l'instant : `spaghetti-poulet` et `riz-sauce-tomate-poulet` (Burkina Faso), `riz-saute-poulet` (Côte d'Ivoire), `spaghetti-sardines` et `omelette-spaghetti` (Cameroun), `poulet-roti-pommes-de-terre` (Sénégal).
 
 Chaque fiche a un titre et des étapes en français et en anglais, un conseil (`astuce`, `astuce_en`), des temps réalistes et, pour la volaille, le porc, la viande hachée et le poisson, la température à atteindre au centre. `functions/test/unit/seed.test.ts` vérifie tout cela.
 

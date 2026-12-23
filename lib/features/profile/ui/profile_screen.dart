@@ -224,11 +224,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _Group(
                     children: [
                       ListTile(
-                        title: Text(context.t('Cuisines autorisées', 'Authorized cuisines')),
+                        title: Text(context.t('Mes pays', 'My countries')),
                         subtitle: Text(
-                          assignedCuisines.isEmpty
-                              ? profile.roles.ressource.join(', ')
-                              : assignedCuisines.join(' · '),
+                          assignedCuisines.isEmpty ? profile.roles.ressource.join(', ') : assignedCuisines.join(' · '),
                         ),
                       ),
                     ],
@@ -245,214 +243,214 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                   ),
                 ] else ...[
-                SectionTitle(context.t('Ce que je mange', 'How I eat')),
-                _Group(
-                  children: [
-                    _Row(
-                      title: context.t('Allergies', 'Allergies'),
-                      value: food.allergies.isEmpty
-                          ? context.t('Aucune', 'None')
-                          : food.allergies.map((a) => a.labelIn(lang)).join(', '),
-                      highlight: food.allergies.isNotEmpty,
-                      onTap: () => _edit<Set<Allergen>>(
-                        title: context.t('Mes allergies', 'My allergies'),
-                        subtitle: context.t(
-                          'Les plats qui en contiennent sont écartés.',
-                          'Dishes that contain them are left out.',
+                  SectionTitle(context.t('Ce que je mange', 'How I eat')),
+                  _Group(
+                    children: [
+                      _Row(
+                        title: context.t('Allergies', 'Allergies'),
+                        value: food.allergies.isEmpty
+                            ? context.t('Aucune', 'None')
+                            : food.allergies.map((a) => a.labelIn(lang)).join(', '),
+                        highlight: food.allergies.isNotEmpty,
+                        onTap: () => _edit<Set<Allergen>>(
+                          title: context.t('Mes allergies', 'My allergies'),
+                          subtitle: context.t(
+                            'Les plats qui en contiennent sont écartés.',
+                            'Dishes that contain them are left out.',
+                          ),
+                          initial: food.allergies,
+                          builder: (value, set) => AllergyPicker(selected: value, onChanged: set),
+                          apply: (value) => food.copyWith(allergies: value),
+                          what: 'allergies',
                         ),
-                        initial: food.allergies,
-                        builder: (value, set) => AllergyPicker(selected: value, onChanged: set),
-                        apply: (value) => food.copyWith(allergies: value),
-                        what: 'allergies',
                       ),
-                    ),
-                    _Row(
-                      title: context.t('Alimentation', 'Diet'),
-                      value: food.diet.labelIn(lang),
-                      onTap: () => _edit<Diet>(
-                        title: context.t('Mon alimentation', 'My diet'),
-                        initial: food.diet,
-                        builder: (value, set) => DietPicker(selected: value, onChanged: set),
-                        apply: (value) => food.copyWith(diet: value),
-                        what: 'regime',
-                      ),
-                    ),
-                    _Row(
-                      title: context.t('Je n’en mange pas', 'I don’t eat'),
-                      value: food.excluded.isEmpty
-                          ? context.t('Rien à écarter', 'Nothing to leave out')
-                          : food.excluded
-                                .map((id) => names[id]?.nomIn(lang) ?? '')
-                                .where((n) => n.isNotEmpty)
-                                .join(', '),
-                      onTap: () => _edit<Set<String>>(
-                        title: context.t('Ce que je ne mange pas', 'What I don’t eat'),
-                        subtitle: context.t(
-                          'Les plats qui en ont besoin ne te seront plus proposés.',
-                          'Dishes that need them won’t be suggested any more.',
+                      _Row(
+                        title: context.t('Alimentation', 'Diet'),
+                        value: food.diet.labelIn(lang),
+                        onTap: () => _edit<Diet>(
+                          title: context.t('Mon alimentation', 'My diet'),
+                          initial: food.diet,
+                          builder: (value, set) => DietPicker(selected: value, onChanged: set),
+                          apply: (value) => food.copyWith(diet: value),
+                          what: 'regime',
                         ),
-                        initial: food.excluded,
-                        builder: (value, set) => ExclusionPicker(selected: value, onChanged: set),
-                        apply: (value) => food.copyWith(excluded: value),
-                        what: 'exclus',
                       ),
-                    ),
-                    _Row(
-                      title: context.t('Objectif', 'Goal'),
-                      value: food.goal.labelIn(lang),
-                      highlight: food.goal != Goal.balanced,
-                      onTap: () => _edit<Goal>(
-                        title: context.t('Mon objectif', 'My goal'),
-                        subtitle: context.t(
-                          'Les protéines affichées sont des estimations, pas un avis médical.',
-                          'Protein figures are estimates, not medical advice.',
+                      _Row(
+                        title: context.t('Je n’en mange pas', 'I don’t eat'),
+                        value: food.excluded.isEmpty
+                            ? context.t('Rien à écarter', 'Nothing to leave out')
+                            : food.excluded
+                                  .map((id) => names[id]?.nomIn(lang) ?? '')
+                                  .where((n) => n.isNotEmpty)
+                                  .join(', '),
+                        onTap: () => _edit<Set<String>>(
+                          title: context.t('Ce que je ne mange pas', 'What I don’t eat'),
+                          subtitle: context.t(
+                            'Les plats qui en ont besoin ne te seront plus proposés.',
+                            'Dishes that need them won’t be suggested any more.',
+                          ),
+                          initial: food.excluded,
+                          builder: (value, set) => ExclusionPicker(selected: value, onChanged: set),
+                          apply: (value) => food.copyWith(excluded: value),
+                          what: 'exclus',
                         ),
-                        initial: food.goal,
-                        builder: (value, set) => GoalPicker(selected: value, onChanged: set),
-                        apply: (value) => food.copyWith(goal: value),
-                        what: 'objectif',
                       ),
-                    ),
-                    _Row(
-                      title: context.t('Cuisines préférées', 'Favourite cuisines'),
-                      value: favourites.isEmpty ? context.t('Toutes', 'All of them') : favourites.join(', '),
-                      onTap: () => _edit<Set<String>>(
-                        title: context.t('Mes cuisines préférées', 'My favourite cuisines'),
-                        subtitle: context.t('Elles passent en premier.', 'They come first.'),
-                        initial: food.cuisines,
-                        builder: (value, set) => CuisinePicker(selected: value, cuisines: cuisines, onChanged: set),
-                        apply: (value) => food.copyWith(cuisines: value),
-                        what: 'cuisines',
+                      _Row(
+                        title: context.t('Objectif', 'Goal'),
+                        value: food.goal.labelIn(lang),
+                        highlight: food.goal != Goal.balanced,
+                        onTap: () => _edit<Goal>(
+                          title: context.t('Mon objectif', 'My goal'),
+                          subtitle: context.t(
+                            'Les protéines affichées sont des estimations, pas un avis médical.',
+                            'Protein figures are estimates, not medical advice.',
+                          ),
+                          initial: food.goal,
+                          builder: (value, set) => GoalPicker(selected: value, onChanged: set),
+                          apply: (value) => food.copyWith(goal: value),
+                          what: 'objectif',
+                        ),
                       ),
-                    ),
-                    _Row(
-                      title: context.t('Je cuisine pour', 'I cook for'),
-                      value: food.household == 1
-                          ? context.t('Moi seul·e', 'Just me')
-                          : context.t('${food.household} personnes', '${food.household} people'),
-                      onTap: () => _edit<int>(
+                      _Row(
+                        title: context.t('Cuisines préférées', 'Favourite cuisines'),
+                        value: favourites.isEmpty ? context.t('Toutes', 'All of them') : favourites.join(', '),
+                        onTap: () => _edit<Set<String>>(
+                          title: context.t('Mes cuisines préférées', 'My favourite cuisines'),
+                          subtitle: context.t('Elles passent en premier.', 'They come first.'),
+                          initial: food.cuisines,
+                          builder: (value, set) => CuisinePicker(selected: value, cuisines: cuisines, onChanged: set),
+                          apply: (value) => food.copyWith(cuisines: value),
+                          what: 'cuisines',
+                        ),
+                      ),
+                      _Row(
                         title: context.t('Je cuisine pour', 'I cook for'),
-                        initial: food.household,
-                        builder: (value, set) => ChoiceRow<int>(
-                          options: const [1, 2, 3, 4, 5, 6, 8],
-                          selected: value,
-                          label: (n) => n == 1 ? context.t('1', '1') : '$n',
-                          onChosen: set,
-                        ),
-                        apply: (value) => food.copyWith(household: value),
-                        what: 'foyer',
-                      ),
-                    ),
-                  ],
-                ),
-                SectionTitle(context.t('Rappels', 'Reminders')),
-                _Group(
-                  children: [
-                    SwitchListTile(
-                      title: Text(context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?')),
-                      subtitle: Text(
-                        food.reminder == null
-                            ? context.t(
-                                'Un message par jour, avec un plat pour ton frigo',
-                                'One message a day, with a dish for your fridge',
-                              )
-                            : context.t(
-                                'Chaque jour à ${formatTime(context, food.reminder!)}',
-                                'Every day at ${formatTime(context, food.reminder!)}',
-                              ),
-                      ),
-                      value: food.reminder != null,
-                      onChanged: (on) => _setReminder(food, on),
-                    ),
-                    SwitchListTile(
-                      title: Text(context.t('Alertes de péremption', 'Expiry alerts')),
-                      subtitle: Text(
-                        context.t(
-                          'La veille, quand un ingrédient va se perdre',
-                          'The day before an ingredient goes off',
+                        value: food.household == 1
+                            ? context.t('Moi seul·e', 'Just me')
+                            : context.t('${food.household} personnes', '${food.household} people'),
+                        onTap: () => _edit<int>(
+                          title: context.t('Je cuisine pour', 'I cook for'),
+                          initial: food.household,
+                          builder: (value, set) => ChoiceRow<int>(
+                            options: const [1, 2, 3, 4, 5, 6, 8],
+                            selected: value,
+                            label: (n) => n == 1 ? context.t('1', '1') : '$n',
+                            onChosen: set,
+                          ),
+                          apply: (value) => food.copyWith(household: value),
+                          what: 'foyer',
                         ),
                       ),
-                      value: food.expiryAlerts,
-                      onChanged: (on) => _setExpiryAlerts(food, on),
-                    ),
-                  ],
-                ),
-                SectionTitle(context.t('Réglages', 'Settings')),
-                _Group(
-                  children: [
-                    _Row(
-                      title: context.t('Historique de préparation', 'Cooking history'),
-                      value: context.t('Tes plats déjà cuisinés', 'Dishes you’ve cooked'),
-                      onTap: () => context.push('/historique'),
-                    ),
-                    _Row(title: context.t('Langue', 'Language'), value: lang.name, onTap: _chooseLanguage),
-                    _Row(
-                      title: context.t('Refaire les questions d’accueil', 'Redo the welcome questions'),
-                      value: context.t('Allergies, goûts, objectif, rappels', 'Allergies, tastes, goal, reminders'),
-                      onTap: () => context.push('/bienvenue?refaire=1'),
-                    ),
-                    _Row(
-                      title: context.t('Revoir la présentation', 'Watch the intro again'),
-                      value: context.t('Comment ça marche', 'How it works'),
-                      onTap: () => context.push('/decouvrir?revoir=1'),
-                    ),
-                    _Row(
-                      title: context.t('Crédits des photos', 'Photo credits'),
-                      value: context.t('Les photographes de nos plats', 'The people who shot our dishes'),
-                      onTap: () => context.push('/credits'),
-                    ),
-                  ],
-                ),
-                SectionTitle(context.t('Confidentialité', 'Privacy')),
-                _Group(
-                  children: [
-                    SwitchListTile(
-                      title: Text(context.t('Statistiques d’utilisation', 'Usage statistics')),
-                      subtitle: Text(
-                        context.t(
-                          'Le temps passé dans chaque section, pour améliorer l’app. Jamais ce que tu écris. Désactiver efface tout.',
-                          'Time spent in each section, to improve the app. Never what you write. Turning it off erases it all.',
+                    ],
+                  ),
+                  SectionTitle(context.t('Rappels', 'Reminders')),
+                  _Group(
+                    children: [
+                      SwitchListTile(
+                        title: Text(context.t('Qu’est-ce qu’on mange aujourd’hui ?', 'What are we eating today?')),
+                        subtitle: Text(
+                          food.reminder == null
+                              ? context.t(
+                                  'Un message par jour, avec un plat pour ton frigo',
+                                  'One message a day, with a dish for your fridge',
+                                )
+                              : context.t(
+                                  'Chaque jour à ${formatTime(context, food.reminder!)}',
+                                  'Every day at ${formatTime(context, food.reminder!)}',
+                                ),
                         ),
+                        value: food.reminder != null,
+                        onChanged: (on) => _setReminder(food, on),
                       ),
-                      value: food.usageStats,
-                      onChanged: (on) => _setUsageStats(food, on),
-                    ),
-                  ],
-                ),
-                SectionTitle(context.t('Partager', 'Share')),
-                _Group(
-                  children: [
-                    _Row(
-                      title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
-                      value: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
-                      onTap: () => context.push('/contribuer'),
-                    ),
-                    if (profile.roles.canOpenRessource)
+                      SwitchListTile(
+                        title: Text(context.t('Alertes de péremption', 'Expiry alerts')),
+                        subtitle: Text(
+                          context.t(
+                            'La veille, quand un ingrédient va se perdre',
+                            'The day before an ingredient goes off',
+                          ),
+                        ),
+                        value: food.expiryAlerts,
+                        onChanged: (on) => _setExpiryAlerts(food, on),
+                      ),
+                    ],
+                  ),
+                  SectionTitle(context.t('Réglages', 'Settings')),
+                  _Group(
+                    children: [
                       _Row(
-                        title: context.t('Mes recettes à valider', 'My recipes to review'),
-                        value: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
-                        onTap: () => context.push('/ressource'),
+                        title: context.t('Historique de préparation', 'Cooking history'),
+                        value: context.t('Tes plats déjà cuisinés', 'Dishes you’ve cooked'),
+                        onTap: () => context.push('/historique'),
                       ),
-                    if (profile.roles.admin)
+                      _Row(title: context.t('Langue', 'Language'), value: lang.name, onTap: _chooseLanguage),
                       _Row(
-                        title: context.t('Temps par section', 'Time per section'),
-                        value: context.t('Où les gens passent leur temps', 'Where people spend their time'),
-                        onTap: () => context.push('/admin/temps'),
+                        title: context.t('Refaire les questions d’accueil', 'Redo the welcome questions'),
+                        value: context.t('Allergies, goûts, objectif, rappels', 'Allergies, tastes, goal, reminders'),
+                        onTap: () => context.push('/bienvenue?refaire=1'),
                       ),
-                    if (profile.roles.admin)
                       _Row(
-                        title: context.t('Tableau de bord', 'Dashboard'),
-                        value: toApprove == 0
-                            ? context.t('Candidatures en attente', 'Pending applications')
-                            : context.t(
-                                '$toApprove contribution${toApprove > 1 ? 's' : ''} à approuver',
-                                '$toApprove contribution${toApprove > 1 ? 's' : ''} to approve',
-                              ),
-                        highlight: toApprove > 0,
-                        onTap: () => context.push(toApprove > 0 ? '/admin?onglet=approuver' : '/admin'),
+                        title: context.t('Revoir la présentation', 'Watch the intro again'),
+                        value: context.t('Comment ça marche', 'How it works'),
+                        onTap: () => context.push('/decouvrir?revoir=1'),
                       ),
-                  ],
-                ),
+                      _Row(
+                        title: context.t('Crédits des photos', 'Photo credits'),
+                        value: context.t('Les photographes de nos plats', 'The people who shot our dishes'),
+                        onTap: () => context.push('/credits'),
+                      ),
+                    ],
+                  ),
+                  SectionTitle(context.t('Confidentialité', 'Privacy')),
+                  _Group(
+                    children: [
+                      SwitchListTile(
+                        title: Text(context.t('Statistiques d’utilisation', 'Usage statistics')),
+                        subtitle: Text(
+                          context.t(
+                            'Le temps passé dans chaque section, pour améliorer l’app. Jamais ce que tu écris. Désactiver efface tout.',
+                            'Time spent in each section, to improve the app. Never what you write. Turning it off erases it all.',
+                          ),
+                        ),
+                        value: food.usageStats,
+                        onChanged: (on) => _setUsageStats(food, on),
+                      ),
+                    ],
+                  ),
+                  SectionTitle(context.t('Partager', 'Share')),
+                  _Group(
+                    children: [
+                      _Row(
+                        title: context.t('Ajoute les recettes de ton pays', 'Add your country’s recipes'),
+                        value: context.t('Propose-toi comme cuisinière ou cuisinier', 'Volunteer as a cook'),
+                        onTap: () => context.push('/contribuer'),
+                      ),
+                      if (profile.roles.canOpenRessource)
+                        _Row(
+                          title: context.t('Mes recettes à valider', 'My recipes to review'),
+                          value: context.t('Écrire, corriger, publier', 'Write, fix, publish'),
+                          onTap: () => context.push('/ressource'),
+                        ),
+                      if (profile.roles.admin)
+                        _Row(
+                          title: context.t('Temps par section', 'Time per section'),
+                          value: context.t('Où les gens passent leur temps', 'Where people spend their time'),
+                          onTap: () => context.push('/admin/temps'),
+                        ),
+                      if (profile.roles.admin)
+                        _Row(
+                          title: context.t('Tableau de bord', 'Dashboard'),
+                          value: toApprove == 0
+                              ? context.t('Candidatures en attente', 'Pending applications')
+                              : context.t(
+                                  '$toApprove contribution${toApprove > 1 ? 's' : ''} à approuver',
+                                  '$toApprove contribution${toApprove > 1 ? 's' : ''} to approve',
+                                ),
+                          highlight: toApprove > 0,
+                          onTap: () => context.push(toApprove > 0 ? '/admin?onglet=approuver' : '/admin'),
+                        ),
+                    ],
+                  ),
                 ],
                 SectionTitle(context.t('Compte', 'Account')),
                 _Group(

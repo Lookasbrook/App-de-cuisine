@@ -72,7 +72,7 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Le rappel du jour garde un texte général ; chaque ingrédient qui va se perdre a sa propre alerte datée | Une notification répétée ne doit pas nommer un ingrédient qui n'est plus là |
 | « Non merci » au rappel = aucune notification, alertes de péremption comprises ; on peut les activer dans le Profil | Respecter le refus ; la permission n'est demandée qu'avec un choix explicite |
 | Ranger les courses : un article déjà en cuisine garde sa date ; un périmé est remplacé | Ne jamais effacer une date de péremption sans raison |
-| 12 cuisines, 166 ingrédients, 36 recettes de démonstration (`seed/recettes.json`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
+| 12 cuisines, 166 ingrédients, 42 recettes de démonstration (`seed/recettes.json`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
 | Sur le projet dev, les fiches de démonstration portent un bandeau « une cuisinière doit encore la valider » | Honnête : elles ne sont pas validées par une personne |
 
 ## Ribo qui agit, pays et plats (22 déc., à la demande de Guy)
@@ -113,7 +113,7 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 
 | Décision | Raison |
 | --- | --- |
-| `seed/recettes.json` est la seule source des 36 fiches | `tool/seed_world.py` en gardait une vieille copie et l'aurait remise |
+| `seed/recettes.json` est la seule source des 42 fiches | `tool/seed_world.py` en gardait une vieille copie et l'aurait remise |
 | Les textes anglais sont écrits d'avance, pas traduits à la volée | Une traduction automatique pourrait changer une quantité ou une cuisson ; à relire par les cuisinières |
 | Une cuisinière qui change une étape efface son anglais ; l'app remontre alors l'avis « recette en français » | Un ancien texte anglais ne doit pas contredire la fiche |
 | Les quantités écrites dans les étapes suivent les portions ; les temps, non | Avant, la liste disait 8 portions et l'étape 4 |
@@ -134,3 +134,16 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Cinq commandes reconnues par des mots fixes, sans IA | Une phrase dite à quelqu'un d'autre ne doit rien déclencher |
 
 Détail du tri : `docs/reviews/cuisson-gemini.md`.
+
+## Cuisinières, classiques de la diaspora et idées au hasard (23 décembre 2026, à la demande de Guy)
+
+| Décision | Raison |
+| --- | --- |
+| Cuisine vide : trois plats tirés au hasard par le serveur, de pays variés, sans badge « Le plus faisable » | Un classement sans ingrédients ne veut rien dire ; allergies, régime et exclusions filtrent avant le tirage |
+| « Tous les pays d'Afrique » se lit sur le drapeau (54 pays), sans liste d'ids | Un pays ajouté à la base compte tout de suite. Haïti n'en fait pas partie |
+| Ce bouton ajoute seulement ; un pays se retire un par un | Ne pas retirer un accès par erreur |
+| L'entretien cherche la préparation et l'assaisonnement, sans mesures exigées ni adaptation demandée | La cuisinière raconte comme chez elle ; c'est l'app qui adapte à chaque cuisine |
+| L'assistant de cuisson sait ce que la personne a (`disponible`), et n'adapte qu'avec les substituts du catalogue et les notes approuvées | Il n'invente jamais de substitut |
+| Les réponses de l'assistant et les signalements passent en bas du Studio, avec des mots, au lieu de deux icônes | Une icône sans libellé se devine ; un signalement doit quand même arriver à la cuisinière |
+| Une recette pas encore dans l'app s'envoie, elle ne s'explique pas en entretien | Le serveur ne pose des questions que sur une recette validée |
+| Le mot de l'admin sur un refus est facultatif, et reste sur la contribution | Il parle à la cuisinière ; l'IA ne doit jamais le lire |

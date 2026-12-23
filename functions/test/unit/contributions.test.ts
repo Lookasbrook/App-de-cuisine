@@ -205,6 +205,24 @@ describe("traiterContribution", () => {
     expect(docs.get(NOTE)).toMatchObject({ statut: "refusee" });
     expect(docs.get("contributions/n1")).toMatchObject({ statut: "refusee", traiteePar: ADMIN });
   });
+  it("le commentaire d'un refus reste sur la contribution, jamais sur la note que l'IA pourrait lire", async () => {
+    await review({ decision: "refuser", commentaire: "  Précise le feu, s’il te plaît.  " });
+    expect(docs.get("contributions/n1")).toMatchObject({ statut: "refusee", commentaire: "Précise le feu, s’il te plaît." });
+    expect(docs.get(NOTE)).not.toHaveProperty("commentaire");
+  });
+  it("commentaire facultatif, borné, et ignoré quand on approuve", async () => {
+    for (const commentaire of ["a".repeat(401), 12, "   "]) expect(await reason(review({ decision: "refuser", commentaire }))).toBe("entree_invalide");
+    expect(docs.get("contributions/n1")).toMatchObject({ statut: "en_attente" });
+    await review({ commentaire: "Bravo" });
+    expect(docs.get("contributions/n1")).not.toHaveProperty("commentaire");
+  });
+  it("une recette refusée puis renvoyée repart sans l'ancien commentaire", async () => {
+    await submitRecipeForReview(db, COOK, { recipeId: "mafe" });
+    await reviewContribution(db, ADMIN, { contributionId: "recette_mafe", decision: "refuser", commentaire: "Il manque le riz." });
+    expect(docs.get("contributions/recette_mafe")).toMatchObject({ commentaire: "Il manque le riz." });
+    await submitRecipeForReview(db, COOK, { recipeId: "mafe" });
+    expect(docs.get("contributions/recette_mafe")).not.toHaveProperty("commentaire");
+  });
   it("une note disparue ne s'approuve pas, mais se refuse pour vider la file", async () => {
     docs.delete(NOTE);
     expect(await reason(review({}))).toBe("introuvable");

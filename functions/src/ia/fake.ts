@@ -66,16 +66,16 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     };
     const questionsByTopic: Record<string, string[]> = {
       ingredients: [
-        "Y a-t-il un ingrédient difficile à trouver au Québec, et par quoi conseilles-tu de le remplacer ?",
-        "Certains ingrédients doivent-ils être préparés d’une façon particulière (taille de coupe, température) ?",
+        "Comment prépares-tu tes ingrédients avant de commencer, comme au pays ?",
+        "Qu’est-ce qui ne doit jamais manquer pour que ce soit vraiment ton plat ?",
       ],
       cuisson: [
-        "Comment sait-on visuellement ou à l’odeur que la cuisson est exactement à point ?",
-        "À quel niveau de feu faut-il cuire pour éviter que le plat accroche ou sèche ?",
+        "Qu’est-ce que tu mets en premier dans la marmite, et qu’est-ce qui vient après ?",
+        "À quoi vois-tu, ou sens-tu, que c’est prêt ?",
       ],
       assaisonnement: [
-        "Quel est le moment exact pour ajuster le sel, les épices ou le piment ?",
-        "Y a-t-il un geste ou un secret d’assaisonnement qui fait toute la différence ?",
+        "Quelles épices ou quel bouillon donnent le vrai goût, et à quel moment les mets-tu ?",
+        "Quel est ton petit secret, ou celui de ta famille, pour que ce soit si bon ?",
       ],
       conservation: [
         "Combien de temps ce plat se garde-t-il au réfrigérateur, et comment bien le réchauffer ?",

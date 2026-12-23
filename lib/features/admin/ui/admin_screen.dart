@@ -98,10 +98,7 @@ class _CountPill extends StatelessWidget {
     decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(10)),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Text(
-        '$count',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.palette.mangoInk),
-      ),
+      child: Text('$count', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.palette.mangoInk)),
     ),
   );
 }
@@ -209,6 +206,57 @@ class _CooksTabState extends ConsumerState<_CooksTab> {
   }
 }
 
+/// The cuisines given to a cook: all of Africa in one tap, or country by country.
+class _CuisinePicker extends StatelessWidget {
+  const _CuisinePicker({required this.cuisines, required this.selected, required this.onChanged});
+
+  final List<Cuisine> cuisines;
+
+  /// Changed in place, then [onChanged] is called.
+  final Set<String> selected;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final african = [
+      for (final c in cuisines)
+        if (c.isAfrican) c.id,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (african.isNotEmpty)
+          OutlinedButton(
+            // Only ever adds: a cuisine is taken back one by one, on purpose.
+            onPressed: selected.containsAll(african)
+                ? null
+                : () {
+                    selected.addAll(african);
+                    onChanged();
+                  },
+            child: Text(context.t('Tous les pays d’Afrique', 'All African countries'), textAlign: TextAlign.center),
+          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final c in cuisines)
+              FilterChip(
+                label: Text('${c.drapeau} ${c.nom}'),
+                selected: selected.contains(c.id),
+                onSelected: (on) {
+                  on ? selected.add(c.id) : selected.remove(c.id);
+                  onChanged();
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _GrantCookDialog extends StatefulWidget {
   const _GrantCookDialog({required this.cuisines});
 
@@ -245,30 +293,24 @@ class _GrantCookDialogState extends State<_GrantCookDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: context.t('Courriel du compte', 'Account email'),
-                helperText: context.t('Le compte doit déjà exister et être vérifié.', 'Account must exist and be verified.'),
+                helperText: context.t(
+                  'Le compte doit déjà exister et être vérifié.',
+                  'Account must exist and be verified.',
+                ),
                 helperMaxLines: 3,
               ),
             ),
             Text(context.t('Cuisines confiées', 'Assigned cuisines'), style: Theme.of(context).textTheme.labelLarge),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final c in widget.cuisines)
-                  FilterChip(
-                    label: Text('${c.drapeau} ${c.nom}'),
-                    selected: _selected.contains(c.id),
-                    onSelected: (on) => setState(() => on ? _selected.add(c.id) : _selected.remove(c.id)),
-                  ),
-              ],
-            ),
+            _CuisinePicker(cuisines: widget.cuisines, selected: _selected, onChanged: () => setState(() {})),
           ],
         ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
         TextButton(
-          onPressed: valid ? () => Navigator.pop(context, (email: _email.text.trim(), cuisines: _selected.toList())) : null,
+          onPressed: valid
+              ? () => Navigator.pop(context, (email: _email.text.trim(), cuisines: _selected.toList()))
+              : null,
           child: Text(context.t('Donner le rôle', 'Assign role')),
         ),
       ],
@@ -309,18 +351,7 @@ class _EditCookDialogState extends State<_EditCookDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final c in widget.cuisines)
-                  FilterChip(
-                    label: Text('${c.drapeau} ${c.nom}'),
-                    selected: _selected.contains(c.id),
-                    onSelected: (on) => setState(() => on ? _selected.add(c.id) : _selected.remove(c.id)),
-                  ),
-              ],
-            ),
+            _CuisinePicker(cuisines: widget.cuisines, selected: _selected, onChanged: () => setState(() {})),
             if (orphaned.isNotEmpty)
               Text(
                 context.t(

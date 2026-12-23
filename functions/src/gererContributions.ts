@@ -15,6 +15,9 @@ export interface ReviewResult {
   statut: "approuvee" | "refusee";
 }
 
+/** Same limit as the field in the app (approvals_tab.dart). */
+export const MAX_COMMENT = 400;
+
 const displayName = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, 80) : null;
 
@@ -52,6 +55,10 @@ export async function reviewContribution(db: Firestore, uid: string, data: unkno
   if (input.decision !== "approuver" && input.decision !== "refuser") throw fail("entree_invalide", "Décision invalide.");
   const approve = input.decision === "approuver";
   const editedText = approve && input.texte != null ? asText(input.texte, "texte", 5, 600) : null;
+  // Why it is refused, for the cook only: it stays on the contribution, which the AI never reads.
+  const comment = !approve && input.commentaire != null && input.commentaire !== ""
+    ? asText(input.commentaire, "commentaire", 1, MAX_COMMENT) : null;
+  const refused = { statut: "refusee", ...(comment ? { commentaire: comment } : {}) };
   const [adminSnap, ingredientsMap] = await Promise.all([db.doc(`users/${uid}`).get(), loadIngredients(db)]);
 
   return db.runTransaction(async (transaction) => {
@@ -72,7 +79,7 @@ export async function reviewContribution(db: Firestore, uid: string, data: unkno
       if (!approve) {
         // A note that is gone can still be refused, so that the queue empties.
         if (note.exists) transaction.update(noteRef, { statut: "refusee" });
-        transaction.update(contributionRef, { statut: "refusee", ...handled });
+        transaction.update(contributionRef, { ...refused, ...handled });
         return result("refusee");
       }
       if (!note.exists) throw fail("introuvable", "Cette note n'existe plus.");
@@ -90,7 +97,7 @@ export async function reviewContribution(db: Firestore, uid: string, data: unkno
 
     if (!approve) {
       // The recipe stays a draft: the cook can correct it and send it again.
-      transaction.update(contributionRef, { statut: "refusee", ...handled });
+      transaction.update(contributionRef, { ...refused, ...handled });
       return result("refusee");
     }
     const recipe = (await transaction.get(recipeRef)).data();

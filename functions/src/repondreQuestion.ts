@@ -1,10 +1,10 @@
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
-import { CALLABLE, asId, asObject, asText, database, fail, requireUid } from "./common.js";
+import { CALLABLE, asId, asObject, asText, database, fail, montrealDay, requireUid } from "./common.js";
 import { scaleStep } from "./etapes.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
-import { isOneOf, loadIngredients, parseEatingProfile, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
+import { isOneOf, loadIngredients, parseEatingProfile, parsePantry, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
 import { PROMPT_VERSION, answerQuestionPrompt } from "./prompts/index.js";
 import { withQuota } from "./quota.js";
 
@@ -119,6 +119,16 @@ export interface Asker {
   eating?: EatingProfile | null;
   /** The last questions and answers on this recipe, so that « et après ? » makes sense. */
   historique?: { question: string; reponse: string }[];
+  /** What this person has at home and can eat, by ingredient id. Null when their kitchen is empty: nothing is known then. */
+  atHome?: Set<string> | null;
+}
+
+/** What is in the kitchen, not out of date, and safe for this person. */
+export function usableAtHome(articles: unknown, list: Map<string, Ingredient>, eating: EatingProfile, today: string): Set<string> | null {
+  const pantry = parsePantry(articles);
+  if (pantry.size === 0) return null;
+  return new Set([...pantry].filter(([id, item]) =>
+    (item.peremption === null || item.peremption >= today) && !unsafeFor(list.get(id), eating)).map(([id]) => id));
 }
 
 /** Only a validated recipe: a draft never leaves Firestore towards a user. */
@@ -137,16 +147,17 @@ export function questionContent(context: RecipeContext, currentStep: number | nu
   const portions = asker.portions ?? base;
   const factor = base && portions ? portions / base : 1;
   const name = (id: string) => { const i = list.get(id); return (lang === "en" ? i?.nom_en : undefined) ?? i?.nom ?? id; };
+  const available = (id: string) => (asker.atHome ? { disponible: asker.atHome.has(id) } : {});
   const ingredients = (Array.isArray(data.ingredients) ? data.ingredients as Record<string, unknown>[] : [])
     .filter((i) => typeof i?.ingredientId === "string").map((i) => {
       const id = i.ingredientId as string;
       return {
         nom: name(id),
         quantite: typeof i.quantite === "number" && i.quantite > 0 ? Math.round(i.quantite * factor * 100) / 100 : null,
-        unite: i.unite ?? null, optionnel: i.optionnel === true,
+        unite: i.unite ?? null, optionnel: i.optionnel === true, ...available(id),
         substituts: (list.get(id)?.substituts ?? [])
           .filter((s) => list.has(s.ingredientId) && !(asker.eating && unsafeFor(list.get(s.ingredientId), asker.eating)))
-          .map((s) => ({ nom: name(s.ingredientId), niveau: s.niveau })),
+          .map((s) => ({ nom: name(s.ingredientId), niveau: s.niveau, ...available(s.ingredientId) })),
       };
     });
   return JSON.stringify({
@@ -195,12 +206,17 @@ export async function askQuestion(deps: Deps, uid: string, data: unknown): Promi
   const recipeId = asId(input.recetteId, "recetteId");
   const question = asText(input.question, "question", 3, 300);
   const lang: Lang = isOneOf(LANGS, input.langue) ? input.langue : "fr";
-  const [context, user] = await Promise.all([loadRecipeContext(deps.db, recipeId), deps.db.doc(`users/${uid}`).get()]);
+  const [context, user, articles] = await Promise.all([
+    loadRecipeContext(deps.db, recipeId), deps.db.doc(`users/${uid}`).get(), deps.db.doc(`users/${uid}/cuisine/articles`).get(),
+  ]);
   const raw = input.etape;
   const currentStep = Number.isInteger(raw) && (raw as number) >= 0 && (raw as number) < context.steps.length ? (raw as number) : null;
   const portions = Number.isInteger(input.portions) && (input.portions as number) >= 1 && (input.portions as number) <= 50 ? (input.portions as number) : null;
   const eating = parseEatingProfile(user.get("preferences"));
-  const asker: Asker = { portions, eating, historique: parseExchanges(input.historique) };
+  const asker: Asker = {
+    portions, eating, historique: parseExchanges(input.historique),
+    atHome: usableAtHome(articles.get("articles"), context.list, eating, montrealDay()),
+  };
   const result = await withQuota(deps.db, uid, "repondreQuestion", () => answer(deps.ai(), context, currentStep, question, lang, asker));
   // Kept without the author's id: the cook reviews the question, not the person.
   // A failed log must not cost the person an answer already made.

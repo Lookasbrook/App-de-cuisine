@@ -165,6 +165,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               return RecipeEditorScreen(
                 recipeId: id == 'nouvelle' ? null : id,
                 cuisineId: state.uri.queryParameters['cuisine'],
+                startByVoice: state.uri.queryParameters['voix'] == '1',
               );
             },
             routes: [

@@ -47,7 +47,7 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'le nombre est sur l’onglet');
     await tapText(tester, 'À approuver');
 
-    expect(find.text('Awa · Note · Cuisson & repères · Étape 2'), findsOneWidget);
+    expect(find.text('Awa · Note · Préparation et cuisson · Étape 2'), findsOneWidget);
     expect(find.textContaining('À quel feu ?'), findsOneWidget);
     expect(find.textContaining('La recette a changé depuis cette note'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Feu doux, vingt minutes.');
@@ -69,6 +69,50 @@ void main() {
     expect(contributions.reviewed, isEmpty);
     await tapText(tester, 'Confirmer le refus');
     expect(contributions.reviewed, [(id: 'n1', approve: false, texte: null)]);
+    expect(contributions.comments, [null], reason: 'le mot est facultatif');
+  });
+
+  testWidgets('refuser avec un mot pour la cuisinière', (tester) async {
+    final contributions = FakeContributions([_note]);
+    await tester.pumpWidget(app(contributions));
+    await open(tester, '/admin?onglet=approuver');
+    await tapText(tester, 'Refuser');
+    await tester.enterText(find.widgetWithText(TextField, 'Un mot pour la cuisinière'), ' Dis-nous combien de temps. ');
+    await tapText(tester, 'Confirmer le refus');
+    expect(contributions.comments, ['Dis-nous combien de temps.']);
+  });
+
+  testWidgets('Studio : ce qui attend est en haut, avec un statut clair et le mot de l’admin', (tester) async {
+    const refused = Contribution(
+      id: 'n2',
+      type: Contribution.note,
+      recetteId: 'mafe',
+      recetteTitre: 'Mafé',
+      statut: Contribution.refused,
+      commentaire: 'Dis-nous combien de temps.',
+    );
+    const approved = Contribution(
+      id: 'n3',
+      type: Contribution.note,
+      recetteId: 'thiou',
+      recetteTitre: 'Thiou',
+      statut: Contribution.approved,
+    );
+    await tester.pumpWidget(
+      app(FakeContributions([refused, approved, _submitted]), roles: const Roles(ressource: ['senegal'])),
+    );
+    await open(tester, '/ressource');
+    expect(find.text('En attente'), findsOneWidget);
+    expect(find.text('Bien reçu\u00A0! Nous traitons tes infos pour enrichir l’assistant.'), findsOneWidget);
+    expect(find.text('En attente de validation'), findsOneWidget);
+    expect(find.text('À revoir'), findsOneWidget);
+    expect(find.text('« Dis-nous combien de temps. »'), findsOneWidget);
+    expect(find.text('Validé et ajouté'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Thiakry').first).dy,
+      lessThan(tester.getTopLeft(find.text('Mafé').first).dy),
+      reason: 'ce qui attend passe en premier',
+    );
   });
 
   testWidgets('un échec garde la note corrigée', (tester) async {
@@ -85,7 +129,7 @@ void main() {
     await tester.pumpWidget(app(FakeContributions([_note, _submitted])));
     await tester.pumpAndSettle();
     await tapText(tester, '2 contributions à approuver');
-    expect(find.text('Awa · Note · Cuisson & repères · Étape 2'), findsOneWidget);
+    expect(find.text('Awa · Note · Préparation et cuisson · Étape 2'), findsOneWidget);
 
     await open(tester, '/profil');
     await tester.scrollUntilVisible(find.text('Tableau de bord'), 300, scrollable: find.byType(Scrollable).first);

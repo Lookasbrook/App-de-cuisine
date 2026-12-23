@@ -3847,5 +3847,714 @@
   "validee_par": "seed-ressource-senegal",
   "validee_par_nom": "Fiche de démonstration",
   "version": 1
+ },
+ {
+  "id": "spaghetti-poulet",
+  "titre": "Spaghetti au poulet",
+  "titre_en": "African-style chicken spaghetti",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet en morceaux. Sale, poivre et frotte-le avec la moitié de l’ail écrasé. Émince les oignons et le poivron, coupe les carottes en petits bâtonnets.",
+    "texte_en": "Cut the chicken into pieces. Season with salt and pepper and rub it with half of the crushed garlic. Slice the onions and the pepper, and cut the carrots into small sticks.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais dorer le poulet de tous les côtés dans l’huile chaude, puis réserve-le. Il finira de cuire dans la sauce.",
+    "texte_en": "Brown the chicken on all sides in the hot oil, then set it aside. It will finish cooking in the sauce.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Dans la même huile, fais fondre les oignons. Ajoute le reste de l’ail et le concentré de tomate, et laisse frire en remuant jusqu’à ce que la tomate fonce et que l’huile remonte.",
+    "texte_en": "In the same oil, soften the onions. Add the rest of the garlic and the tomato paste, and let it fry, stirring, until the tomato darkens and the oil rises.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Remets le poulet avec un grand verre d’eau, le cube émietté et le piment entier si tu en veux. Couvre et laisse mijoter jusqu’à ce que le poulet soit bien cuit (74 °C au centre).",
+    "texte_en": "Return the chicken with a large glass of water, the crumbled bouillon cube and the whole chili if you want it. Cover and simmer until the chicken is cooked through (74 °C inside).",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Pendant ce temps, cuis les spaghettis dans l’eau bouillante salée. Égoutte-les une minute avant la fin : ils finiront dans la sauce.",
+    "texte_en": "Meanwhile, cook the spaghetti in boiling salted water. Drain it one minute early: it will finish in the sauce.",
+    "minuteur": 540
+   },
+   {
+    "texte": "Ajoute les carottes et le poivron à la sauce, puis les spaghettis. Fais sauter à feu vif en remuant bien, jusqu’à ce que la sauce enrobe chaque pâte et que les légumes croquent encore. Parsème de persil si tu en as.",
+    "texte_en": "Add the carrots and the pepper to the sauce, then the spaghetti. Toss over high heat until the sauce coats every strand and the vegetables still have a bite. Sprinkle with parsley if you have some.",
+    "minuteur": 300
+   }
+  ],
+  "astuce": "Laisse bien frire la tomate avant de mettre l’eau : c’est ce qui enlève l’acidité. Les restes se gardent 3 jours au frigo et se réchauffent à la poêle.",
+  "astuce_en": "Let the tomato fry well before adding water: that is what takes the sourness away. Leftovers keep 3 days in the fridge and reheat well in a pan.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-sauce-tomate-poulet",
+  "titre": "Riz, sauce tomate au poulet",
+  "titre_en": "Rice with chicken tomato sauce",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 65,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 350,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Sale et poivre le poulet. Fais-le dorer de tous les côtés dans l’huile chaude, puis réserve-le.",
+    "texte_en": "Season the chicken with salt and pepper. Brown it on all sides in the hot oil, then set it aside.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Mixe ou écrase les tomates. Dans la même huile, fais fondre les oignons émincés, ajoute l’ail et le concentré, puis laisse frire en remuant jusqu’à ce que la tomate fonce.",
+    "texte_en": "Blend or crush the tomatoes. In the same oil, soften the sliced onions, add the garlic and the tomato paste, then let it fry, stirring, until the tomato darkens.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les tomates écrasées, le laurier, le cube, un verre d’eau et le piment entier si tu en veux. Remets le poulet, couvre et laisse mijoter jusqu’à ce que l’huile remonte et que le poulet soit bien cuit (74 °C au centre).",
+    "texte_en": "Add the crushed tomatoes, the bay leaf, the bouillon cube, a glass of water and the whole chili if you want it. Return the chicken, cover and simmer until the oil rises and the chicken is cooked through (74 °C inside).",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Pendant ce temps, lave le riz jusqu’à ce que l’eau soit claire. Cuis-le à couvert dans une fois et demie son volume d’eau salée, à feu doux, jusqu’à ce que l’eau soit absorbée.",
+    "texte_en": "Meanwhile, wash the rice until the water runs clear. Cook it, covered, in one and a half times its volume of salted water, over low heat, until the water is absorbed.",
+    "minuteur": 1080
+   },
+   {
+    "texte": "Goûte la sauce et ajuste le sel. Retire le laurier et sers la sauce et le poulet sur le riz blanc.",
+    "texte_en": "Taste the sauce and adjust the salt. Take out the bay leaf and serve the sauce and chicken over the white rice.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "La sauce est encore meilleure le lendemain. Elle se garde 3 jours au frigo et se congèle bien, sans le riz.",
+  "astuce_en": "The sauce is even better the next day. It keeps 3 days in the fridge and freezes well, without the rice.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-saute-poulet",
+  "titre": "Riz sauté au poulet",
+  "titre_en": "West African chicken fried rice",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 50,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 350,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_poitrine",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_rouge",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "petits_pois",
+    "quantite": 150,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sauce_soya",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Lave le riz et cuis-le à couvert dans une fois et demie son volume d’eau, à feu doux. Étale-le ensuite dans un plat pour qu’il refroidisse vite : les grains se détacheront mieux.",
+    "texte_en": "Wash the rice and cook it, covered, in one and a half times its volume of water, over low heat. Then spread it in a dish so it cools quickly: the grains will separate better.",
+    "minuteur": 1080
+   },
+   {
+    "texte": "Pendant ce temps, coupe le poulet en petits dés, et l’oignon, les carottes et le poivron en morceaux de la taille d’un petit pois.",
+    "texte_en": "Meanwhile, cut the chicken into small cubes, and the onion, carrots and pepper into pieces the size of a pea.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais sauter le poulet à feu vif dans la moitié de l’huile, avec du poivre, jusqu’à ce qu’il soit doré et bien cuit (74 °C au centre). Réserve-le.",
+    "texte_en": "Stir-fry the chicken over high heat in half of the oil, with some pepper, until golden and cooked through (74 °C inside). Set it aside.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans le reste de l’huile, fais sauter l’oignon, l’ail et les carottes, puis le poivron, les petits pois et le piment haché si tu en veux. Les légumes doivent rester croquants.",
+    "texte_en": "In the rest of the oil, stir-fry the onion, garlic and carrots, then the pepper, the peas and the chopped chili if you want it. The vegetables should stay crisp.",
+    "minuteur": 360
+   },
+   {
+    "texte": "Ajoute le riz et le poulet, verse la sauce soya et fais sauter à feu vif sans écraser les grains, jusqu’à ce que le riz soit brûlant et grille un peu. Goûte, puis sale si besoin.",
+    "texte_en": "Add the rice and chicken, pour in the soy sauce and stir-fry over high heat without crushing the grains, until the rice is piping hot and toasts a little. Taste, then salt if needed.",
+    "minuteur": 300
+   }
+  ],
+  "astuce": "Parfait avec le riz de la veille, gardé au frigo : saute alors la première étape. Ne laisse jamais traîner du riz cuit à température ambiante.",
+  "astuce_en": "Perfect with rice from the day before, kept in the fridge: skip the first step then. Never leave cooked rice sitting at room temperature.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "spaghetti-sardines",
+  "titre": "Spaghetti aux sardines, sauce tomate",
+  "titre_en": "Spaghetti with sardines and tomato sauce",
+  "photo": null,
+  "cuisineId": "cameroun",
+  "portionsDeBase": 4,
+  "temps": 30,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sardines_conserve",
+    "quantite": 250,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Émince l’oignon, hache l’ail et coupe les tomates en dés. Égoutte les sardines.",
+    "texte_en": "Slice the onion, chop the garlic and dice the tomatoes. Drain the sardines.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais fondre l’oignon dans l’huile, ajoute l’ail et le concentré, puis les tomates et le piment haché si tu en veux. Laisse réduire en remuant, jusqu’à ce que l’huile remonte.",
+    "texte_en": "Soften the onion in the oil, add the garlic and tomato paste, then the tomatoes and the chopped chili if you want it. Let it reduce, stirring, until the oil rises.",
+    "minuteur": 900
+   },
+   {
+    "texte": "Pendant ce temps, cuis les spaghettis dans l’eau bouillante salée. Garde une louche de cette eau, puis égoutte-les.",
+    "texte_en": "Meanwhile, cook the spaghetti in boiling salted water. Keep a ladle of that water, then drain.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute les sardines à la sauce en gros morceaux et réchauffe-les sans trop remuer, pour qu’elles ne s’émiettent pas. Poivre.",
+    "texte_en": "Add the sardines to the sauce in large pieces and warm them without stirring too much, so they don’t crumble. Add pepper.",
+    "minuteur": 180
+   },
+   {
+    "texte": "Mélange les spaghettis à la sauce avec un peu de l’eau gardée, jusqu’à ce qu’ils brillent. Parsème de persil si tu en as.",
+    "texte_en": "Toss the spaghetti in the sauce with a little of the water you kept, until glossy. Sprinkle with parsley if you have some.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Goûte avant de saler la sauce : les sardines sont déjà salées. Le thon en conserve marche aussi, égoutté.",
+  "astuce_en": "Taste before salting the sauce: sardines are already salty. Canned tuna works too, drained.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "omelette-spaghetti",
+  "titre": "Omelette spaghetti",
+  "titre_en": "Spaghetti omelette",
+  "photo": null,
+  "cuisineId": "cameroun",
+  "portionsDeBase": 2,
+  "temps": 30,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 125,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oeuf",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 0.5,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Casse les spaghettis en deux et cuis-les dans l’eau bouillante salée. Égoutte-les bien.",
+    "texte_en": "Break the spaghetti in half and cook it in boiling salted water. Drain it well.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Pendant ce temps, hache l’oignon, coupe la tomate en petits dés, et le poivron et le piment si tu en mets. Bats les œufs avec du sel et du poivre.",
+    "texte_en": "Meanwhile, chop the onion, dice the tomato finely, along with the pepper and chili if you use them. Beat the eggs with salt and pepper.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais revenir l’oignon, la tomate et les légumes dans l’huile, jusqu’à ce que l’eau de la tomate s’évapore. Ajoute les spaghettis et mélange.",
+    "texte_en": "Fry the onion, tomato and vegetables in the oil until the tomato’s water is gone. Add the spaghetti and mix.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Verse les œufs battus partout et laisse cuire à feu moyen, sans remuer, jusqu’à ce que le dessous soit doré.",
+    "texte_en": "Pour the beaten eggs all over and cook over medium heat, without stirring, until the bottom is golden.",
+    "minuteur": 240
+   },
+   {
+    "texte": "Retourne l’omelette à l’aide d’une assiette et cuis l’autre côté, jusqu’à ce que les œufs soient bien pris au centre. Sers chaud, avec du pain si tu en as.",
+    "texte_en": "Flip the omelette with the help of a plate and cook the other side until the eggs are fully set in the middle. Serve hot, with bread if you have some.",
+    "minuteur": 180
+   }
+  ],
+  "astuce": "Idéale pour finir un reste de spaghettis : saute alors la première étape.",
+  "astuce_en": "Ideal for using up leftover spaghetti: skip the first step then.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poulet-roti-pommes-de-terre",
+  "titre": "Poulet rôti épicé et pommes de terre",
+  "titre_en": "Spicy roast chicken and potatoes",
+  "photo": null,
+  "cuisineId": "senegal",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_four"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pomme_de_terre",
+    "quantite": 800,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "moutarde",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "citron",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_seche",
+    "quantite": 1,
+    "unite": "pincee",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écrase l’ail et mélange-le avec la moutarde, le jus du citron, le paprika, l’huile, le sel et le poivre. Ajoute le thym et le piment si tu en as.",
+    "texte_en": "Crush the garlic and mix it with the mustard, the lemon juice, the paprika, the oil, the salt and the pepper. Add the thyme and chili if you have some.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais quelques entailles dans le poulet et frotte-le avec les deux tiers de cette marinade, jusque dans les entailles.",
+    "texte_en": "Cut a few slits in the chicken and rub it with two thirds of this marinade, right into the slits.",
+    "minuteur": null
+   },
+   {
+    "texte": "Épluche les pommes de terre et coupe-les en quartiers, émince les oignons. Mélange-les avec le reste de la marinade dans un grand plat allant au four, puis pose le poulet dessus, la peau vers le haut.",
+    "texte_en": "Peel the potatoes and cut them into wedges, and slice the onions. Toss them with the rest of the marinade in a large baking dish, then lay the chicken on top, skin side up.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais cuire au four à 200 °C (400 °F). À mi-cuisson, retourne les pommes de terre et arrose le poulet de son jus. C’est prêt quand la peau est dorée, que les pommes de terre sont tendres et que le poulet est bien cuit (74 °C au centre).",
+    "texte_en": "Bake at 200 °C (400 °F). Halfway through, turn the potatoes and spoon the juices over the chicken. It is ready when the skin is golden, the potatoes are tender and the chicken is cooked through (74 °C inside).",
+    "minuteur": 3000
+   },
+   {
+    "texte": "Laisse reposer quelques minutes, puis sers avec les oignons fondus et le jus du plat.",
+    "texte_en": "Let it rest for a few minutes, then serve with the soft onions and the juices from the dish.",
+    "minuteur": 300
+   }
+  ],
+  "astuce": "Encore plus parfumé si le poulet marine quelques heures, toujours au frigo. Pas de pommes de terre ? Sers-le avec du riz blanc.",
+  "astuce_en": "Even more flavour if the chicken marinates for a few hours, always in the fridge. No potatoes? Serve it with white rice.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-senegal",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
  }
 ]

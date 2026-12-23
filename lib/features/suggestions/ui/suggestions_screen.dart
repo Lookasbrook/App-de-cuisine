@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
+import '../../../core/failure.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
@@ -17,6 +18,7 @@ import '../../profile/domain/food_profile.dart';
 import '../../profile/profile_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
+import '../../kitchen/data/kitchen_repository.dart';
 import '../../recipe/domain/recipe.dart';
 import '../data/suggestion_repository.dart';
 import '../domain/suggestion.dart';
@@ -31,9 +33,22 @@ class SuggestionsScreen extends ConsumerStatefulWidget {
 }
 
 class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
+  /// Three other dishes, drawn by the server. The current ones stay on screen meanwhile, and if it fails.
+  Future<void> _otherIdeas() async {
+    ref.read(analyticsProvider).log('autres_idees', {'cuisine': widget.cuisineId ?? 'surprise'});
+    try {
+      final _ = await ref.refresh(suggestionsProvider(widget.cuisineId).future);
+    } catch (error) {
+      if (mounted) showMessage(context, failureText(context, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = suggestionsProvider(widget.cuisineId);
+    final dishes = ref.watch(provider);
+    // Nothing listed at home: the dishes are ideas drawn at random, not a ranking.
+    final bare = ref.watch(kitchenProvider.select((k) => k.value?.articles.isEmpty ?? false));
     ref.listen(provider, (previous, next) {
       if (previous?.hasValue != true && next.hasValue) {
         ref.read(analyticsProvider).log('plats_proposes', {
@@ -52,8 +67,10 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
       ),
       body: PageBody(
         child: AsyncView(
-          value: ref.watch(provider),
-          loadingLabel: context.t('Comparaison des recettes avec ta cuisine…', 'Comparing recipes with your kitchen…'),
+          value: dishes,
+          loadingLabel: bare
+              ? context.t('Je cherche des idées pour toi…', 'Finding ideas for you…')
+              : context.t('Comparaison des recettes avec ta cuisine…', 'Comparing recipes with your kitchen…'),
           onRetry: () => ref.invalidate(provider),
           builder: (suggestions) {
             if (suggestions.plats.isEmpty) {
@@ -71,103 +88,124 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                 ],
               );
             }
+            // With fewer than 3 dishes, there is nothing else to draw.
+            final more = bare && !suggestions.aucuneRecettePourCuisine && suggestions.plats.length >= 3;
             return AsyncView(
               value: ref.watch(ingredientsByIdProvider),
               onRetry: () => ref.invalidate(ingredientsProvider),
-              builder: (names) => ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (suggestions.aucuneRecettePourCuisine)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: context.palette.mangoSoft,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        spacing: 12,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.info_outline, color: context.palette.mangoInk),
-                          Expanded(
-                            child: Text(
-                              context.t(
-                                'Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.',
-                                'No checked recipe in this cuisine yet. Here is the closest one, from another cuisine.',
+              builder: (names) {
+                final list = ListView(
+                  physics: more ? const AlwaysScrollableScrollPhysics() : null,
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (suggestions.aucuneRecettePourCuisine)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: context.palette.mangoSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          spacing: 12,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.info_outline, color: context.palette.mangoInk),
+                            Expanded(
+                              child: Text(
+                                context.t(
+                                  'Aucune recette validée dans cette cuisine pour l’instant. Voici la plus proche, venue d’une autre.',
+                                  'No checked recipe in this cuisine yet. Here is the closest one, from another cuisine.',
+                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: context.palette.mangoInk),
                               ),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.mangoInk),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  for (final (index, dish) in suggestions.plats.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _DishCard(
-                        best: index == 0 && suggestions.plats.length > 1,
-                        dish: dish,
-                        names: names,
-                        onTap: () {
-                          ref.read(analyticsProvider).log('plat_choisi', {
-                            'recette': dish.recetteId,
-                            'rang': index + 1,
-                          });
-                          context.push('/recette/${dish.recetteId}');
-                        },
+                    for (final (index, dish) in suggestions.plats.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _DishCard(
+                          best: !bare && index == 0 && suggestions.plats.length > 1,
+                          bare: bare,
+                          dish: dish,
+                          names: names,
+                          onTap: () {
+                            ref.read(analyticsProvider).log('plat_choisi', {
+                              'recette': dish.recetteId,
+                              'rang': index + 1,
+                            });
+                            context.push('/recette/${dish.recetteId}');
+                          },
+                        ),
                       ),
-                    ),
-                  if (suggestions.ecartes > 0)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          Icon(Icons.shield_outlined, size: 18, color: context.palette.leaf),
-                          Expanded(
-                            child: Text(
-                              context.t(
-                                suggestions.ecartes == 1
-                                    ? '1 plat écarté pour tes allergies ou ton régime.'
-                                    : '${suggestions.ecartes} plats écartés pour tes allergies ou ton régime.',
-                                suggestions.ecartes == 1
-                                    ? '1 dish left out for your allergies or diet.'
-                                    : '${suggestions.ecartes} dishes left out for your allergies or diet.',
+                    if (suggestions.ecartes > 0)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            Icon(Icons.shield_outlined, size: 18, color: context.palette.leaf),
+                            Expanded(
+                              child: Text(
+                                context.t(
+                                  suggestions.ecartes == 1
+                                      ? '1 plat écarté pour tes allergies ou ton régime.'
+                                      : '${suggestions.ecartes} plats écartés pour tes allergies ou ton régime.',
+                                  suggestions.ecartes == 1
+                                      ? '1 dish left out for your allergies or diet.'
+                                      : '${suggestions.ecartes} dishes left out for your allergies or diet.',
+                                ),
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                               ),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                             ),
+                          ],
+                        ),
+                      ),
+                    // The promise is "3 plats": when a cuisine has fewer validated recipes, say so instead of leaving a gap.
+                    if (widget.cuisineId != null &&
+                        !suggestions.aucuneRecettePourCuisine &&
+                        suggestions.plats.isNotEmpty &&
+                        suggestions.plats.length < 3)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                        child: Text(
+                          suggestions.plats.length == 1
+                              ? context.t(
+                                  'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.',
+                                  'This is the only checked recipe in this cuisine for now. More are coming.',
+                                )
+                              : suggestions.ecartes > 0
+                              ? context.t(
+                                  'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine que tu peux manger. D’autres arrivent.',
+                                  'These are the ${suggestions.plats.length} checked recipes in this cuisine you can eat. More are coming.',
+                                )
+                              : context.t(
+                                  'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
+                                  'These are the ${suggestions.plats.length} checked recipes in this cuisine for now. More are coming.',
+                                ),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
+                        ),
+                      ),
+                    if (more)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: OutlinedButton.icon(
+                          onPressed: dishes.isLoading ? null : _otherIdeas,
+                          icon: const Icon(Icons.shuffle),
+                          label: Text(
+                            dishes.isLoading
+                                ? context.t('Je cherche…', 'Looking…')
+                                : context.t('D’autres idées', 'Other ideas'),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  // The promise is "3 plats": when a cuisine has fewer validated recipes, say so instead of leaving a gap.
-                  if (widget.cuisineId != null &&
-                      !suggestions.aucuneRecettePourCuisine &&
-                      suggestions.plats.isNotEmpty &&
-                      suggestions.plats.length < 3)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                      child: Text(
-                        suggestions.plats.length == 1
-                            ? context.t(
-                                'C’est la seule recette validée de cette cuisine pour l’instant. D’autres arrivent.',
-                                'This is the only checked recipe in this cuisine for now. More are coming.',
-                              )
-                            : suggestions.ecartes > 0
-                            ? context.t(
-                                'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine que tu peux manger. D’autres arrivent.',
-                                'These are the ${suggestions.plats.length} checked recipes in this cuisine you can eat. More are coming.',
-                              )
-                            : context.t(
-                                'Ce sont les ${suggestions.plats.length} recettes validées de cette cuisine pour l’instant. D’autres arrivent.',
-                                'These are the ${suggestions.plats.length} checked recipes in this cuisine for now. More are coming.',
-                              ),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
-                      ),
-                    ),
-                ],
-              ),
+                  ],
+                );
+                return more ? RefreshIndicator(onRefresh: _otherIdeas, child: list) : list;
+              },
             );
           },
         ),
@@ -177,12 +215,21 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
 }
 
 class _DishCard extends ConsumerWidget {
-  const _DishCard({required this.dish, required this.names, required this.onTap, required this.best});
+  const _DishCard({
+    required this.dish,
+    required this.names,
+    required this.onTap,
+    required this.best,
+    required this.bare,
+  });
 
   final DishSuggestion dish;
   final Map<String, Ingredient> names;
   final VoidCallback onTap;
   final bool best;
+
+  /// The kitchen is empty: everything is « missing », which says nothing about the dish.
+  final bool bare;
 
   String _name(BuildContext context, String id) => names[id]?.nomIn(context.lang) ?? id;
   String _list(BuildContext context, Iterable<String> ids) =>
@@ -264,6 +311,8 @@ class _DishCard extends ConsumerWidget {
                       color: complete ? context.palette.leaf : context.palette.ink,
                       text: complete
                           ? context.t('Tu as tout ce qu’il faut', 'You have everything you need')
+                          : bare
+                          ? context.t('Il te faut : ${_list(context, missing)}', 'You need: ${_list(context, missing)}')
                           : context.t(
                               'Il manque ${missing.length} ingrédient${missing.length > 1 ? 's' : ''} : ${_list(context, missing)}',
                               'Missing ${missing.length} ingredient${missing.length > 1 ? 's' : ''}: ${_list(context, missing)}',

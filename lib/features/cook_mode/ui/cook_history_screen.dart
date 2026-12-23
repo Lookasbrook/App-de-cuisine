@@ -97,10 +97,7 @@ class _CookHistoryScreenState extends ConsumerState<CookHistoryScreen> {
                           child: Row(
                             spacing: 14,
                             children: [
-                              SizedBox(
-                                width: 68,
-                                child: DishPhoto(photo: entry.photo, aspectRatio: 1, radius: 12),
-                              ),
+                              SizedBox(width: 68, child: DishPhoto(photo: entry.photo, aspectRatio: 1, radius: 12)),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

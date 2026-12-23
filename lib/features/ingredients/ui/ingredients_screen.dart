@@ -395,10 +395,12 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     onChanged: _busy ? null : (value) => setState(() => _clearList = value),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
     title: Text(context.t('Retirer aussi de ma liste de courses', 'Also remove from my shopping list')),
-    subtitle: Text([
-      for (final i in widget.all)
-        if (listed.contains(i.id)) i.nomIn(context.lang),
-    ].join(', ')),
+    subtitle: Text(
+      [
+        for (final i in widget.all)
+          if (listed.contains(i.id)) i.nomIn(context.lang),
+      ].join(', '),
+    ),
   );
 
   Widget _photoSummary(BuildContext context, Set<String> seen) => Container(
@@ -413,10 +415,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
           spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              _receipt ? Icons.receipt_long_outlined : Icons.photo_camera_outlined,
-              color: context.palette.leafDeep,
-            ),
+            Icon(_receipt ? Icons.receipt_long_outlined : Icons.photo_camera_outlined, color: context.palette.leafDeep),
             Expanded(
               child: Text(
                 (_detection?.demo ?? false)

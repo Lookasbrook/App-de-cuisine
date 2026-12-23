@@ -11,10 +11,7 @@ const _recipe = Recipe(
   titre: 'Poulet yassa',
   validee: true,
   portionsDeBase: 4,
-  etapes: [
-    RecipeStep('Faire mariner le poulet.'),
-    RecipeStep('Faire dorer et mijoter.'),
-  ],
+  etapes: [RecipeStep('Faire mariner le poulet.'), RecipeStep('Faire dorer et mijoter.')],
 );
 
 void main() {

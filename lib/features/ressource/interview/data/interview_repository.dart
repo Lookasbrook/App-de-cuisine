@@ -7,10 +7,11 @@ import '../../../../core/json.dart';
 import '../../../../core/lang.dart';
 
 enum InterviewRubrique {
-  ingredients('ingredients', 'Ingrédients & substituts', 'Ingredients & swaps'),
-  cuisson('cuisson', 'Cuisson & repères', 'Cooking & cues'),
-  assaisonnement('assaisonnement', 'Assaisonnement & secrets', 'Seasoning & secrets'),
-  conservation('conservation', 'Conservation & service', 'Storing & serving');
+  // The way it is made and the seasoning first: that is what the assistant lacks most.
+  cuisson('cuisson', 'Préparation et cuisson', 'Method and cooking'),
+  assaisonnement('assaisonnement', 'Épices et goût', 'Spices and taste'),
+  ingredients('ingredients', 'Ingrédients', 'Ingredients'),
+  conservation('conservation', 'Garder et servir', 'Storing and serving');
 
   const InterviewRubrique(this.id, this.label, this.labelEn);
 
@@ -20,8 +21,7 @@ enum InterviewRubrique {
 
   String labelIn(Lang lang) => lang.t(label, labelEn);
 
-  static InterviewRubrique? fromId(String? id) =>
-      InterviewRubrique.values.where((r) => r.id == id).firstOrNull;
+  static InterviewRubrique? fromId(String? id) => InterviewRubrique.values.where((r) => r.id == id).firstOrNull;
 }
 
 @immutable

@@ -240,6 +240,18 @@
     "recetteId": null,
     "envie": "Froid et crémeux, avec les grains de mil qui roulent sous la langue.",
     "envie_en": "Cold and creamy, with grains of millet rolling on your tongue."
+   },
+   {
+    "id": "poulet-roti-pommes-de-terre",
+    "nom": "Poulet rôti épicé et pommes de terre",
+    "nom_en": "Spicy roast chicken and potatoes",
+    "ligne": "Poulet mariné à la moutarde et au citron, tout au four.",
+    "ligne_en": "Mustard and lemon chicken, all in one dish.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "poulet-roti-pommes-de-terre",
+    "envie": "La peau dorée qui craque, les pommes de terre qui ont bu tout le jus.",
+    "envie_en": "Golden skin that cracks, potatoes that drank all the juices."
    }
   ]
  },
@@ -362,6 +374,30 @@
     "recetteId": null,
     "envie": "Froid, lacté, à peine sucré, avec les grains de mil qui éclatent sous la dent.",
     "envie_en": "Cold, milky, barely sweet, with millet grains that pop as you bite."
+   },
+   {
+    "id": "spaghetti-poulet",
+    "nom": "Spaghetti au poulet",
+    "nom_en": "African-style chicken spaghetti",
+    "ligne": "Spaghettis sautés, poulet doré, tomate et poivron.",
+    "ligne_en": "Pan-tossed spaghetti, golden chicken, tomato and pepper.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "spaghetti-poulet",
+    "envie": "Les pâtes rouges et brillantes, le poulet doré, l’odeur de la tomate bien frite.",
+    "envie_en": "Red, glossy pasta, golden chicken, the smell of well-fried tomato."
+   },
+   {
+    "id": "riz-sauce-tomate-poulet",
+    "nom": "Riz, sauce tomate au poulet",
+    "nom_en": "Rice with chicken tomato sauce",
+    "ligne": "Riz blanc, sauce tomate mijotée, poulet fondant.",
+    "ligne_en": "White rice, simmered tomato sauce, tender chicken.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "riz-sauce-tomate-poulet",
+    "envie": "Une louche de sauce bien rouge qui coule entre les grains de riz blanc.",
+    "envie_en": "A ladle of deep red sauce running between grains of white rice."
    }
   ]
  },
@@ -484,6 +520,18 @@
     "recetteId": null,
     "envie": "De petites galettes de mil dorées, encore tièdes du poêlon.",
     "envie_en": "Little golden millet cakes, still warm from the pan."
+   },
+   {
+    "id": "riz-saute-poulet",
+    "nom": "Riz sauté au poulet",
+    "nom_en": "West African chicken fried rice",
+    "ligne": "Riz sauté, dés de poulet et légumes croquants.",
+    "ligne_en": "Fried rice, diced chicken and crisp vegetables.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "riz-saute-poulet",
+    "envie": "Le riz qui grille un peu, les légumes de toutes les couleurs, le poulet doré.",
+    "envie_en": "Rice toasting a little, vegetables of every colour, golden chicken."
    }
   ]
  },
@@ -606,6 +654,30 @@
     "recetteId": null,
     "envie": "Les beignets gonflés trempés dans les haricots pimentés, au petit matin.",
     "envie_en": "Puffy fritters dipped in spicy beans, early in the morning."
+   },
+   {
+    "id": "spaghetti-sardines",
+    "nom": "Spaghetti aux sardines, sauce tomate",
+    "nom_en": "Spaghetti with sardines and tomato sauce",
+    "ligne": "Le dépanneur préféré : sardines, tomate, oignon.",
+    "ligne_en": "The favourite quick fix: sardines, tomato, onion.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "spaghetti-sardines",
+    "envie": "La tomate bien réduite, les sardines fondantes, le piment qui réveille.",
+    "envie_en": "Well-reduced tomato, melting sardines, a wake-up of chili."
+   },
+   {
+    "id": "omelette-spaghetti",
+    "nom": "Omelette spaghetti",
+    "nom_en": "Spaghetti omelette",
+    "ligne": "Œufs, spaghettis, tomate et oignon, à la poêle.",
+    "ligne_en": "Eggs, spaghetti, tomato and onion, from the pan.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "omelette-spaghetti",
+    "envie": "Dorée dehors, moelleuse dedans, comme au coin de la rue.",
+    "envie_en": "Golden outside, soft inside, just like at the street corner."
    }
   ]
  },

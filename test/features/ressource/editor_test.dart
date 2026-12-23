@@ -1,6 +1,7 @@
 import 'package:app_cuisine/app/l10n/lang.dart';
 import 'package:app_cuisine/core/failure.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/cuisine_choice/domain/cuisine.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:app_cuisine/features/ressource/recipe_editor/domain/recipe_checks.dart';
 import 'package:app_cuisine/features/ressource/recipe_editor/domain/structured_recipe.dart';
@@ -57,9 +58,9 @@ void main() {
       ),
     );
     await open(tester, '/ressource');
-    await tapText(tester, 'Créer une recette');
+    await tapText(tester, 'Écrire une recette');
     await tester.enterText(field('Titre'), 'Riz au lait');
-    await tapText(tester, 'Enregistrer le brouillon');
+    await tapText(tester, 'Garder pour plus tard');
     expect(recipes.recipes.values.single.validee, isFalse);
 
     await tapText(tester, 'Valider et publier');
@@ -97,7 +98,7 @@ void main() {
     await tester.ensureVisible(first);
     await tester.enterText(first, 'Une étape réécrite.');
     await tester.pump();
-    await tapText(tester, 'Enregistrer en brouillon (retire la recette de l’app)');
+    await tapText(tester, 'Garder pour plus tard (retire la recette de l’app)');
     final after = recipes.recipes['yassa-poulet']!;
     expect((after.photo, after.titreEn, after.astuceEn), (before.photo, before.titreEn, before.astuceEn));
     expect(after.etapes.first.texteEn, isNull, reason: 'l’anglais ne dit plus la même chose');
@@ -172,14 +173,14 @@ void main() {
       ),
     );
     await open(tester, '/ressource/recette/nouvelle?cuisine=senegal');
-    await tapText(tester, 'Dicter ou coller mon explication');
+    await tapText(tester, 'Raconter ma recette (à la voix)');
     await tester.enterText(find.byType(TextField).last, 'Tu émincés les oignons et tu laisses cuire.');
-    await tapText(tester, 'Mettre en fiche');
+    await tapText(tester, 'Préparer ma recette');
     expect(find.textContaining('À compléter : les portions, les quantités.'), findsOneWidget);
     expect(find.textContaining('baobab'), findsOneWidget);
     expect(tester.widget<TextField>(field('Portions')).controller!.text, isEmpty);
     expect(recipes.recipes, isEmpty);
-    expect(find.text('Dicter ou coller mon explication'), findsNothing);
+    expect(find.text('Raconter ma recette (à la voix)'), findsNothing);
     await tapText(tester, 'Valider et publier');
     expect(find.textContaining('Indique la quantité'), findsOneWidget);
     expect(recipes.recipes, isEmpty);
@@ -191,12 +192,79 @@ void main() {
     await open(tester, '/ressource/recette/x');
     await tester.enterText(field('Titre'), 'Thiakry de fête');
     await tester.pump();
-    await tapText(tester, 'Soumettre pour approbation');
+    await tapText(tester, 'Envoyer ma recette');
     expect(contributions.submitted, ['x']);
     expect(recipes.recipes['x']!.titre, 'Thiakry de fête');
     expect(recipes.recipes['x']!.validee, isFalse, reason: 'seul l’admin publie une recette soumise');
-    expect(find.text('Envoyée à l’administrateur pour approbation.'), findsOneWidget);
+    expect(find.text('C’est envoyé'), findsOneWidget);
+
+    await tapText(tester, 'Retour à mon Studio');
+    expect(find.text('Studio Cuisinière'), findsOneWidget);
+    expect(find.text('En attente'), findsOneWidget, reason: 'visible tout de suite, en haut');
   });
+
+  testWidgets('« Raconter une nouvelle recette » ouvre directement le micro', (tester) async {
+    await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes()));
+    await open(tester, '/ressource');
+    await tapText(tester, 'Raconter une nouvelle recette (à la voix)');
+    expect(find.text('Raconte ta recette'), findsOneWidget);
+    expect(find.text('Appuyer pour parler'), findsOneWidget);
+  });
+
+  testWidgets('une explication n’est pas perdue si le réseau échoue', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: cook(),
+        recipes: FakeRecipes(),
+        overrides: [structureRecipeProvider.overrideWithValue((_, _) async => throw Exception('réseau'))],
+      ),
+    );
+    await open(tester, '/ressource/recette/nouvelle?cuisine=senegal&voix=1');
+    await tester.enterText(find.byType(TextField).last, 'Tu émincés les oignons et tu laisses cuire.');
+    await tapText(tester, 'Préparer ma recette');
+    await tapText(tester, 'Raconter ma recette (à la voix)');
+    expect(find.text('Tu émincés les oignons et tu laisses cuire.'), findsOneWidget);
+  });
+
+  for (final scale in [1.3, 2.0]) {
+    testWidgets('texte à ${(scale * 100).round()} % : le Studio et le micro tiennent, avec tous les pays', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final base = [for (final c in readSeed('cuisines')) Cuisine.fromMap(c['id'] as String, c)];
+      await tester.pumpWidget(
+        testApp(
+          auth: FakeAuth(
+            uid: 'r',
+            profile: Profile(
+              nom: 'Awa',
+              roles: Roles(
+                ressource: [
+                  for (final c in base)
+                    if (c.isAfrican) c.id,
+                ],
+              ),
+            ),
+          ),
+          recipes: FakeRecipes(seedRecipes()),
+          cuisines: FakeCuisines(base),
+        ),
+      );
+      await open(tester, '/ressource');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ChoiceChip), findsNWidgets(5));
+      expect(tester.getSize(find.byType(ChoiceChip).first).height, greaterThanOrEqualTo(56));
+      await tester.scrollUntilVisible(
+        find.text('Raconter une nouvelle recette (à la voix)'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tapText(tester, 'Raconter une nouvelle recette (à la voix)');
+      expect(tester.takeException(), isNull);
+      expect(find.text('Appuyer pour parler'), findsOneWidget);
+    });
+  }
 
   testWidgets('l’admin publie directement, sans rien soumettre', (tester) async {
     await tester.pumpWidget(
@@ -210,22 +278,25 @@ void main() {
     );
     await open(tester, '/ressource/recette/x');
     expect(find.text('Valider et publier'), findsOneWidget);
-    expect(find.text('Soumettre pour approbation'), findsNothing);
+    expect(find.text('Envoyer ma recette'), findsNothing);
   });
 
-  testWidgets('studio : soumettre un brouillon le montre en attente, une recette publiée s’affine', (tester) async {
+  testWidgets('studio : envoyer une recette la montre en attente, une recette publiée s’explique', (tester) async {
     final contributions = FakeContributions();
     final yassa = seedRecipes().firstWhere((r) => r.id == 'yassa-poulet');
     await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes([_draft, yassa]), contributions: contributions));
     await open(tester, '/ressource');
-    expect(find.text('Créer une nouvelle recette (voix ou texte)'), findsOneWidget);
-    expect(find.text('Affiner avec l’IA (vocal)'), findsOneWidget);
-    expect(find.text('Mes contributions envoyées'), findsNothing);
-    await tapText(tester, 'Soumettre à l’admin');
+    expect(find.text('Raconter une nouvelle recette (à la voix)'), findsOneWidget);
+    expect(find.text('Expliquer comment je la prépare (vocal)'), findsOneWidget);
+    expect(find.text('Ce que j’ai envoyé'), findsNothing);
+    await tapText(tester, 'Envoyer ma recette');
     expect(contributions.submitted, ['x']);
-    expect(find.text('Mes contributions envoyées'), findsOneWidget);
-    expect(find.text('En attente de l’admin'), findsOneWidget);
-    expect(find.text('Soumettre à l’admin'), findsNothing);
+    expect(find.text('Envoyer ma recette'), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(find.text('Ce que j’ai envoyé'), findsOneWidget);
+    expect(find.text('En attente'), findsOneWidget);
+    expect(find.text('En attente de validation'), findsWidgets);
   });
 
   test('vérifications avant publication', () {

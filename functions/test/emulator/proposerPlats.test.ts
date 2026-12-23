@@ -51,6 +51,15 @@ describe("proposerPlats", () => {
     expect(plats).toHaveLength(3);
     expect(plats[0]!.manquants.length).toBeGreaterThan(0);
   });
+  it("cuisine vide : les idées changent d'un tirage à l'autre, jamais au hasard des allergies", async () => {
+    await db.doc("users/personne").set({ preferences: { allergies: ["arachides"], regime: "tout" } });
+    const draw = async (value: number) => (await suggestDishes(db, "personne", null, new Date(), () => value)).plats.map((p) => p.recetteId);
+    expect(await draw(0)).toEqual(await draw(0));
+    expect(await draw(0)).not.toEqual(await draw(0.5));
+    for (const value of [0, 0.25, 0.5, 0.75, 0.99]) {
+      for (const id of await draw(value)) expect(["mafe-boeuf", "sauce-arachide-cameroun"]).not.toContain(id);
+    }
+  });
   it("un brouillon n'est jamais proposé", async () => {
     await db.doc("recettes/crepes").update({ statut: "brouillon" });
     await pantry(["farine_ble", "oeuf", "lait", "beurre", "sel"]);

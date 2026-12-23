@@ -172,7 +172,10 @@ void main() {
   });
 
   testWidgets('pas une facture : on dit quoi cadrer', (tester) async {
-    await start(tester, detection: const Detection(ingredientIds: [], trouble: PhotoTrouble.noFood));
+    await start(
+      tester,
+      detection: const Detection(ingredientIds: [], trouble: PhotoTrouble.noFood),
+    );
     expect(find.textContaining('Aucun aliment sur cette facture'), findsOneWidget);
     expect(analytics.parameters['photo_echouee'], {'raison': 'facture_sans_aliment', 'mode': 'facture'});
     await tapText(tester, 'Utiliser la liste');

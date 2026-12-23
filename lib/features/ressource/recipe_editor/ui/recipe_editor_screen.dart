@@ -17,6 +17,7 @@ import '../../../ingredients/ui/ingredient_picker.dart';
 import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../domain/recipe_checks.dart';
+import '../../sent.dart';
 import '../structuring.dart';
 import '../../../../core/screen_awake.dart';
 import '../../../../core/voice.dart';
@@ -29,11 +30,14 @@ final _initialRecipeProvider = FutureProvider.autoDispose.family<Recipe?, String
 );
 
 class RecipeEditorScreen extends ConsumerWidget {
-  const RecipeEditorScreen({super.key, this.recipeId, this.cuisineId});
+  const RecipeEditorScreen({super.key, this.recipeId, this.cuisineId, this.startByVoice = false});
 
   /// Null to create a recipe in [cuisineId].
   final String? recipeId;
   final String? cuisineId;
+
+  /// Opens on the microphone, when there is nothing written yet.
+  final bool startByVoice;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,6 +51,7 @@ class RecipeEditorScreen extends ConsumerWidget {
           builder: (all) => _EditorForm(
             initial: Recipe(id: '', titre: '', cuisineId: cuisineId ?? ''),
             all: all,
+            startByVoice: startByVoice,
           ),
         ),
       );
@@ -60,7 +65,7 @@ class RecipeEditorScreen extends ConsumerWidget {
             : AsyncView(
                 value: ingredients,
                 onRetry: () => ref.invalidate(ingredientsProvider),
-                builder: (all) => _EditorForm(initial: recipe, all: all),
+                builder: (all) => _EditorForm(initial: recipe, all: all, startByVoice: startByVoice),
               ),
       ),
     );
@@ -74,7 +79,7 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Fiche recette', 'Recipe card'))),
+    appBar: AppBar(title: Text(context.t('Ma recette', 'My recipe'))),
     body: PageBody(maxWidth: 800, child: child),
   );
 }
@@ -106,10 +111,11 @@ class _StepRow {
 enum _SaveAs { draft, submit, publish }
 
 class _EditorForm extends ConsumerStatefulWidget {
-  const _EditorForm({required this.initial, required this.all});
+  const _EditorForm({required this.initial, required this.all, required this.startByVoice});
 
   final Recipe initial;
   final List<Ingredient> all;
+  final bool startByVoice;
 
   @override
   ConsumerState<_EditorForm> createState() => _EditorFormState();
@@ -131,6 +137,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   List<String> _problems = const [];
   List<String> _advised = const [];
 
+  /// Kept if the network fails: nobody tells a recipe twice.
+  String _told = '';
+
   /// What the AI could not fill in: shown at the top, where the cook starts reading.
   List<String> _notices = const [];
 
@@ -140,7 +149,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     final session = ref.read(sessionProvider);
     if (session is SignedIn) _name.text = session.profile.nom;
     _fill(widget.initial);
+    if (widget.startByVoice && _untold) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _structure();
+      });
+    }
   }
+
+  /// Only on an empty form: an explanation must never replace what the cook already wrote.
+  bool get _untold => _ingredients.isEmpty && _steps.isEmpty;
 
   void _fill(Recipe recipe) {
     _title.text = recipe.titre;
@@ -235,9 +252,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             knownIngredients: {for (final i in widget.all) i.id},
             lang: context.lang,
           );
-    final doubts = action != _SaveAs.draft && problems.isEmpty
-        ? publishAdvice(recipe, context.lang)
-        : const <String>[];
+    final doubts = action != _SaveAs.draft && problems.isEmpty ? publishAdvice(recipe, context.lang) : const <String>[];
     // Said once: the cook knows better, and the second press publishes.
     if (doubts.isNotEmpty && !listEquals(doubts, _advised)) {
       return setState(() {
@@ -245,11 +260,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _problems = [
           ...doubts,
           submit
-              ? context.t(
-                  'Corrige, ou touche encore « Soumettre pour approbation ».',
-                  'Fix it, or tap “Submit for approval” again.',
-                )
-              : context.t('Corrige, ou touche encore « Valider et publier ».', 'Fix it, or tap “Check and publish” again.'),
+              ? context.t('Corrige, ou touche encore « Envoyer ma recette ».', 'Fix it, or tap “Send my recipe” again.')
+              : context.t(
+                  'Corrige, ou touche encore « Valider et publier ».',
+                  'Fix it, or tap “Check and publish” again.',
+                ),
         ];
       });
     }
@@ -288,16 +303,18 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         analytics.log('recette_soumise');
       }
       if (!mounted) return;
+      if (submit) {
+        setState(() => _busy = false);
+        await showSentDialog(context);
+        // The recipe now waits at the top of the Studio.
+        if (mounted) context.go('/ressource');
+        return;
+      }
       showMessage(
         context,
-        switch (action) {
-          _SaveAs.publish => context.t('Publiée. Elle est visible dans l’app.', 'Published. It now shows in the app.'),
-          _SaveAs.submit => context.t(
-            'Envoyée à l’administrateur pour approbation.',
-            'Sent to the admin for approval.',
-          ),
-          _SaveAs.draft => context.t('Brouillon enregistré.', 'Draft saved.'),
-        },
+        publish
+            ? context.t('Publiée. Elle est visible dans l’app.', 'Published. It now shows in the app.')
+            : context.t('C’est gardé. Tu peux continuer plus tard.', 'Saved. You can carry on later.'),
       );
     } catch (error) {
       if (mounted) setState(() => _problems = [failureText(context, error)]);
@@ -311,10 +328,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       context: context,
       // A tap beside the dialog must not throw away fifteen minutes of voice.
       barrierDismissible: false,
-      builder: (_) => const _ExplanationDialog(),
+      builder: (_) => _ExplanationDialog(initial: _told),
     );
     if (text == null || !mounted) return;
     setState(() {
+      _told = text;
       _busy = true;
       _notices = const [];
     });
@@ -392,16 +410,16 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                   icon: _saved.validee ? Icons.verified_outlined : Icons.edit_note,
                   tone: _saved.validee ? PillTone.good : PillTone.urgent,
                   label: _saved.validee
-                      ? context.t('Validée : visible dans l’app', 'Checked: shown in the app')
-                      : context.t('Brouillon : invisible dans l’app', 'Draft: not shown in the app'),
+                      ? context.t('Visible dans l’app', 'Shown in the app')
+                      : context.t('Pas encore visible dans l’app', 'Not shown in the app yet'),
                 ),
               ),
-              // Only on an empty form: it must never replace what the cook already wrote.
-              if (_ingredients.isEmpty && _steps.isEmpty)
-                OutlinedButton.icon(
+              if (_untold)
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
                   onPressed: _busy ? null : _structure,
-                  icon: const Icon(Icons.notes),
-                  label: Text(context.t('Dicter ou coller mon explication', 'Say or paste my explanation')),
+                  icon: const Icon(Icons.mic),
+                  label: Text(context.t('Raconter ma recette (à la voix)', 'Tell my recipe (by voice)')),
                 ),
               if (_busy) LinearProgressIndicator(semanticsLabel: context.t('Chargement', 'Loading')),
               if (_notices.isNotEmpty)
@@ -499,10 +517,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                   label: Text(
                     _saved.validee
                         ? context.t(
-                            'Soumettre pour approbation (retire la recette de l’app en attendant)',
-                            'Submit for approval (removes the recipe from the app meanwhile)',
+                            'Envoyer ma recette (elle quitte l’app le temps de la vérifier)',
+                            'Send my recipe (it leaves the app while we check it)',
                           )
-                        : context.t('Soumettre pour approbation', 'Submit for approval'),
+                        : context.t('Envoyer ma recette', 'Send my recipe'),
+                    textAlign: TextAlign.center,
                   ),
                 ),
                 OutlinedButton(onPressed: _busy ? null : () => _save(_SaveAs.publish), child: publishLabel),
@@ -512,10 +531,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 child: Text(
                   _saved.validee
                       ? context.t(
-                          'Enregistrer en brouillon (retire la recette de l’app)',
-                          'Save as draft (removes the recipe from the app)',
+                          'Garder pour plus tard (retire la recette de l’app)',
+                          'Keep for later (removes the recipe from the app)',
                         )
-                      : context.t('Enregistrer le brouillon', 'Save draft'),
+                      : context.t('Garder pour plus tard', 'Keep for later'),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
@@ -637,7 +657,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
 }
 
 class _ExplanationDialog extends ConsumerStatefulWidget {
-  const _ExplanationDialog();
+  const _ExplanationDialog({required this.initial});
+
+  final String initial;
 
   @override
   ConsumerState<_ExplanationDialog> createState() => _ExplanationDialogState();
@@ -647,7 +669,7 @@ class _ExplanationDialogState extends ConsumerState<_ExplanationDialog> {
   /// What `structurerRecette` accepts: about fifteen minutes of speech.
   static const _maxText = 15000;
 
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.initial);
   late final VoiceRecorder _recorder;
   String? _micError;
 
@@ -698,50 +720,47 @@ class _ExplanationDialogState extends ConsumerState<_ExplanationDialog> {
       return AlertDialog(
         // Large text and the keyboard leave little room.
         scrollable: true,
-        title: Text(context.t('Explique ta recette', 'Explain your recipe')),
+        title: Text(context.t('Raconte ta recette', 'Tell your recipe')),
         content: SizedBox(
           width: 480,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+            spacing: 12,
             children: [
+              Text(
+                context.t(
+                  'Comme à une amie : ce que tu mets, ce que tu fais, dans l’ordre. Prends ton temps, tu as 15 minutes. Tu pourras tout corriger après.',
+                  'As you would tell a friend: what goes in, what you do, in order. Take your time, you have 15 minutes. You can correct everything afterwards.',
+                ),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              BigMicButton(recording: recording, onPressed: _dictate),
+              if (recording) Center(child: RecordingTimer(elapsed: _recorder.elapsed)),
+              if (_recorder.notice case final notice?) RecordingNoticeText(notice),
+              if (_micError case final error?)
+                Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              // No keyboard until asked for: the voice comes first.
               TextField(
                 controller: _text,
                 // While the voice writes, typing would be overwritten by the next words.
                 readOnly: recording,
-                autofocus: true,
-                minLines: 6,
-                maxLines: 12,
+                minLines: 3,
+                maxLines: 10,
                 maxLength: _maxText,
                 decoration: InputDecoration(
-                  hintText: context.t(
-                    'Comme tu la dirais à une amie. Écris-la ou dicte-la : je la mets en fiche, tu corriges.',
-                    'As you would tell a friend. Type it or say it: I turn it into a recipe card, you correct it.',
-                  ),
+                  hintText: context.t('Tu peux aussi l’écrire ici.', 'You can also type it here.'),
                 ),
               ),
-              if (recording) RecordingTimer(elapsed: _recorder.elapsed),
-              OutlinedButton.icon(
-                onPressed: _dictate,
-                icon: Icon(recording ? Icons.stop : Icons.mic_none),
-                label: Text(
-                  recording
-                      ? context.t('Terminer l’enregistrement', 'Finish recording')
-                      : context.t('Dicter la recette (jusqu’à 15 min)', 'Say the recipe (up to 15 min)'),
-                ),
-              ),
-              if (_recorder.notice case final notice?) RecordingNoticeText(notice),
-              if (_micError case final error?)
-                Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
-          TextButton(
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 56)),
             onPressed: _text.text.trim().length < 20 ? null : _send,
-            child: Text(context.t('Mettre en fiche', 'Make the recipe card')),
+            child: Text(context.t('Préparer ma recette', 'Prepare my recipe')),
           ),
         ],
       );

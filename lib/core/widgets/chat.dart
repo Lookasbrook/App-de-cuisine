@@ -77,10 +77,7 @@ class ThinkingIndicator extends StatelessWidget {
         ThinkingDots(color: context.palette.leaf),
         if (label case final label?)
           Flexible(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted),
-            ),
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.muted)),
           ),
       ],
     ),
