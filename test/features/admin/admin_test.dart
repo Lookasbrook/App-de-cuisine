@@ -158,4 +158,61 @@ void main() {
     expect(tester.widget<FilledButton>(save).onPressed, isNull, reason: 'pas de second enregistrement identique');
     expect(admin.changes, hasLength(1));
   });
+
+  testWidgets('cuisines : masquer avec confirmation, retirer, ajouter par courriel ; dernière cuisinière protégée', (
+    tester,
+  ) async {
+    _size(tester, const Size(1400, 1200));
+    final admin = FakeAdmin(
+      const AdminDashboard(
+        cuisines: [
+          CuisineFigures(
+            id: 'senegal',
+            nom: 'Sénégal',
+            drapeau: '🇸🇳',
+            ressources: 2,
+            personnes: [(uid: 'awa', nom: 'Awa'), (uid: 'fatou', nom: 'Fatou')],
+          ),
+          CuisineFigures(
+            id: 'quebec',
+            nom: 'Québec',
+            drapeau: '🇨🇦',
+            ressources: 1,
+            personnes: [(uid: 'lise', nom: 'Lise')],
+          ),
+          CuisineFigures(id: 'mali', nom: 'Mali', drapeau: '🇲🇱', actif: false),
+        ],
+      ),
+    );
+    await tester.pumpWidget(_app(admin));
+    await open(tester, '/admin/cuisines');
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Masquer Sénégal ?'), findsOneWidget);
+    await tapText(tester, 'Masquer');
+    expect(admin.visibility, {'senegal': false});
+
+    expect(tester.widget<Switch>(find.byType(Switch).at(2)).onChanged, isNull, reason: 'Mali sans cuisinière');
+    final removeLise = find.widgetWithText(TextButton, 'Retirer').at(2);
+    expect(tester.widget<TextButton>(removeLise).onPressed, isNull, reason: 'seule cuisinière du Québec visible');
+    expect(find.textContaining('Seule cuisinière'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Retirer').first);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Retirer');
+    expect(admin.removed, [('senegal', 'awa')]);
+
+    await tester.tap(find.text('Ajouter une cuisinière').last);
+    await tester.pumpAndSettle();
+    final give = find.widgetWithText(FilledButton, 'Donner le rôle');
+    await tester.enterText(find.byType(TextField), 'pas-un-courriel');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(give).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), ' awa@exemple.ca ');
+    await tester.pump();
+    await tester.tap(give);
+    await tester.pumpAndSettle();
+    expect(admin.added, [('mali', 'awa@exemple.ca')]);
+  });
 }

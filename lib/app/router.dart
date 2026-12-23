@@ -6,6 +6,7 @@ import '../core/widgets/async_view.dart';
 import '../features/admin/ui/admin_screen.dart';
 import '../features/admin/ui/ai_settings_screen.dart';
 import '../features/admin/ui/applications_screen.dart';
+import '../features/admin/ui/cuisines_admin_screen.dart';
 import '../features/usage/ui/usage_screen.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
@@ -171,6 +172,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AdminScreen(),
         routes: [
           GoRoute(path: 'candidatures', builder: (_, _) => const ApplicationsScreen()),
+          GoRoute(path: 'cuisines', builder: (_, _) => const CuisinesAdminScreen()),
           GoRoute(path: 'ia', builder: (_, _) => const AiSettingsScreen()),
           GoRoute(path: 'temps', builder: (_, _) => const UsageScreen()),
         ],

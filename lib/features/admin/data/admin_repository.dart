@@ -7,6 +7,9 @@ import '../domain/admin_dashboard.dart';
 abstract interface class AdminRepository {
   Future<AdminDashboard> load();
   Future<AiState> setAgent({bool? agentActif, int? plafondIaParJour});
+  Future<void> setCuisineVisible(String cuisineId, {required bool visible});
+  Future<void> addCook(String cuisineId, String email);
+  Future<void> removeCook(String cuisineId, String uid);
 }
 
 class FunctionsAdminRepository implements AdminRepository {
@@ -24,6 +27,22 @@ class FunctionsAdminRepository implements AdminRepository {
     });
     return AiState.fromMap(result.data);
   }
+
+  @override
+  Future<void> setCuisineVisible(String cuisineId, {required bool visible}) =>
+      _call('modifierCuisine', {'cuisineId': cuisineId, 'actif': visible});
+
+  @override
+  Future<void> addCook(String cuisineId, String email) =>
+      _call('changerRessource', {'cuisineId': cuisineId, 'action': 'ajouter', 'courriel': email});
+
+  @override
+  Future<void> removeCook(String cuisineId, String uid) =>
+      _call('changerRessource', {'cuisineId': cuisineId, 'action': 'retirer', 'uid': uid});
+}
+
+extension on FunctionsAdminRepository {
+  Future<void> _call(String name, Map<String, Object> input) => appFunctions.httpsCallable(name).call<Object?>(input);
 }
 
 final adminRepositoryProvider = Provider<AdminRepository>((ref) => FunctionsAdminRepository());

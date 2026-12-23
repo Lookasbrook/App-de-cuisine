@@ -84,6 +84,7 @@ class CuisineFigures {
     this.drapeau = '',
     this.actif = true,
     this.ressources = 0,
+    this.personnes = const [],
     this.validees = 0,
     this.brouillons = 0,
     this.signalements = 0,
@@ -94,6 +95,9 @@ class CuisineFigures {
   final String drapeau;
   final bool actif;
   final int ressources;
+
+  /// The cooks of this cuisine.
+  final List<({String uid, String nom})> personnes;
   final int validees;
   final int brouillons;
   final int signalements;
@@ -104,6 +108,7 @@ class CuisineFigures {
     drapeau: '${map['drapeau'] ?? ''}',
     actif: map['actif'] != false,
     ressources: _int(map['ressources']),
+    personnes: [for (final p in _maps(map['personnes'])) (uid: '${p['uid'] ?? ''}', nom: '${p['nom'] ?? ''}')],
     validees: _int(map['validees']),
     brouillons: _int(map['brouillons']),
     signalements: _int(map['signalements']),

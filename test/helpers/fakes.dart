@@ -472,6 +472,19 @@ class FakeAdmin implements AdminRepository {
     );
     return next;
   }
+
+  final visibility = <String, bool>{};
+  final added = <(String, String)>[];
+  final removed = <(String, String)>[];
+
+  @override
+  Future<void> setCuisineVisible(String cuisineId, {required bool visible}) async => visibility[cuisineId] = visible;
+
+  @override
+  Future<void> addCook(String cuisineId, String email) async => added.add((cuisineId, email));
+
+  @override
+  Future<void> removeCook(String cuisineId, String uid) async => removed.add((cuisineId, uid));
 }
 
 class FakeApplications implements ApplicationRepository {

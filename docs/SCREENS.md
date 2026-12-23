@@ -20,6 +20,7 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
 | Candidatures | `/admin/candidatures` | admin |
+| Cuisines et cuisinières | `/admin/cuisines` | admin |
 | Intelligence artificielle | `/admin/ia` | admin |
 | Créer un compte ➕ | `/creer-compte` | public ; Google, Apple (iPhone) ou courriel en 3 étapes, puis « Ton compte est prêt » |
 | Bienvenue (six questions) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
@@ -56,6 +57,7 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
 | Tableau de bord | indicateur | « Aucune cuisine », « Aucune action » | réessayer | `admin_page_ouverte` (page), à chaque page admin |
 | Candidatures | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+| Cuisines et cuisinières | indicateur | « Aucune cuisine » | réessayer | `admin_cuisine_masquee`, `admin_cuisine_affichee`, `admin_ressource_ajoutee`, `admin_ressource_retiree` (cuisine) |
 | Intelligence artificielle | indicateur | (toujours un état) | réessayer | `admin_ia_reglee` (agent_actif, plafond) |
 
 Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.

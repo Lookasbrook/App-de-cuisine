@@ -1,4 +1,4 @@
-export { lireTableauAdmin, reglerAgent } from "./admin.js";
+export { changerRessource, lireTableauAdmin, modifierCuisine, reglerAgent } from "./admin.js";
 export { analyserPhoto } from "./analyserPhoto.js";
 export { assistantCuisine } from "./assistantCuisine.js";
 export { discuterAvecRibo } from "./discuterAvecRibo.js";

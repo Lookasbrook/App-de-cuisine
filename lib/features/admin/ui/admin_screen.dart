@@ -263,6 +263,10 @@ class _CuisinesCard extends StatelessWidget {
     }
     return _Section(
       title: context.t('Cuisines', 'Cuisines'),
+      action: TextButton(
+        onPressed: () => context.go(AdminPage.cuisines.path),
+        child: Text(context.t('Gérer', 'Manage')),
+      ),
       child: LayoutBuilder(
         builder: (context, c) {
           if (c.maxWidth < 640) {
@@ -393,6 +397,20 @@ String journalText(BuildContext context, JournalLine line) {
       );
     case 'refuser_candidature':
       return context.t('Candidature de $name refusée', '$name’s application turned down');
+    case 'masquer_cuisine':
+      if (d['raison'] == 'derniere_cuisiniere_partie') {
+        return context.t(
+          'Cuisine $name masquée : sa dernière cuisinière a supprimé son compte',
+          'Cuisine $name hidden: its last cook deleted their account',
+        );
+      }
+      return context.t('Cuisine $name masquée', 'Cuisine $name hidden');
+    case 'afficher_cuisine':
+      return context.t('Cuisine $name affichée', 'Cuisine $name shown');
+    case 'ajouter_ressource':
+      return context.t('$name cuisine maintenant pour ${d['cuisine']}', '$name now cooks for ${d['cuisine']}');
+    case 'retirer_ressource':
+      return context.t('$name ne cuisine plus pour ${d['cuisine']}', '$name no longer cooks for ${d['cuisine']}');
     case 'regler_agent':
       final after = d['apres'] is Map ? d['apres']! as Map : const {};
       return [

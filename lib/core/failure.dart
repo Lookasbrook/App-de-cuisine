@@ -85,6 +85,17 @@ class Failure implements Exception {
     "Réservé à l'administrateur.": 'For the administrator only.',
     'Champ invalide : agentActif.': 'Invalid value for the AI switch.',
     'Rien à changer.': 'Nothing to change.',
+    "Le courriel de ce compte n'est pas vérifié : la personne peut candidater depuis l'app.":
+        'This account’s email isn’t verified: they can apply from the app.',
+    "Champ invalide : actif.": 'Invalid value for the visibility.',
+    "Une cuisine visible doit avoir au moins une cuisinière.": 'A visible cuisine needs at least one cook.',
+    "Champ invalide : action.": 'Invalid action.',
+    "Champ invalide : courriel.": 'This email address isn’t valid.',
+    "Aucun compte avec ce courriel.": 'No account uses this email.',
+    "Ce compte n'a pas encore ouvert l'app.": 'This account hasn’t opened the app yet.',
+    "Cette personne cuisine déjà pour cette cuisine.": 'This person already cooks for this cuisine.',
+    "Cette personne ne cuisine pas pour cette cuisine.": 'This person doesn’t cook for this cuisine.',
+    "Masque d'abord la cuisine : elle n'aurait plus de cuisinière.": 'Hide the cuisine first: it would have no cook left.',
     'Réservé à la personne ressource de cette cuisine.': 'For this cuisine’s cook only.',
     "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.":
         'You’ve reached today’s limit. Come back tomorrow, or continue without the assistant.',

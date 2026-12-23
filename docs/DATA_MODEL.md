@@ -168,7 +168,7 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 
 ## `journalAdmin/{auto}` ➕
 
-Actions de l'admin : `action`, `cible`, `details` (petite map), `auteurId`, `auteurNom`, `creeLe`. Écrit par les fonctions admin seulement, dans la transaction de l'action ; lu par l'admin (F18). Sans TTL : peu de lignes.
+Actions de l'admin : `action`, `cible`, `details` (petite map), `personneId` (la personne concernée, s'il y en a une), `auteurId`, `auteurNom`, `creeLe`. `supprimerCompte` garde les lignes de la personne mais efface son uid et son nom (`personneId`, `cible`, `details.nom`, ou `auteurId` et `auteurNom` pour l'admin). Écrit par les fonctions admin seulement, dans la transaction de l'action ; lu par l'admin (F18). Sans TTL : peu de lignes.
 
 ## `questionsAgent/{auto}` ➕
 

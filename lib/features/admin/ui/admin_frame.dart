@@ -10,6 +10,7 @@ import '../../../core/analytics/analytics.dart';
 enum AdminPage {
   dashboard('/admin', Icons.space_dashboard_outlined),
   applications('/admin/candidatures', Icons.how_to_reg_outlined),
+  cuisines('/admin/cuisines', Icons.public_outlined),
   ai('/admin/ia', Icons.bolt_outlined),
   usage('/admin/temps', Icons.timer_outlined),
   recipes('/ressource', Icons.menu_book_outlined),
@@ -23,6 +24,7 @@ enum AdminPage {
   String label(BuildContext context) => switch (this) {
     dashboard => context.t('Tableau de bord', 'Dashboard'),
     applications => context.t('Candidatures', 'Applications'),
+    cuisines => context.t('Cuisines et cuisinières', 'Cuisines and cooks'),
     ai => context.t('Intelligence artificielle', 'Artificial intelligence'),
     usage => context.t('Temps par section', 'Time per section'),
     recipes => context.t('Recettes', 'Recipes'),
