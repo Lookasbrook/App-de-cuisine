@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { AiProvider, AiRequest } from "./provider.js";
 
 /** Far above any answer expected here (thinking included): a runaway answer must not run up the bill. */
@@ -32,6 +32,8 @@ export class GeminiProvider implements AiProvider {
         httpOptions: { timeout: timeoutMs, retryOptions: { attempts: 1 } },
         maxOutputTokens: MAX_OUTPUT_TOKENS,
         temperature: 0,
+        // Keep latency ~1-2s instead of 25s of default hidden reasoning tokens.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
         responseMimeType: "application/json",
         responseJsonSchema: request.schema,
       },
