@@ -4,12 +4,18 @@ import type { AiProvider, AiRequest } from "./provider.js";
 /** Far above any answer expected here (thinking included): a runaway answer must not run up the bill. */
 const MAX_OUTPUT_TOKENS = 16_384;
 
+/** Vertex AI Express keys start with "AQ." and use Vertex AI publisher models rather than AI Studio aliases. */
+const VERTEX_DEFAULT_MODEL = "gemini-3-flash-preview";
+
 /** The only file that talks to Gemini. */
 export class GeminiProvider implements AiProvider {
   private readonly client: GoogleGenAI;
+  private readonly resolvedModel: string;
 
-  constructor(apiKey: string, private readonly model: string) {
-    this.client = new GoogleGenAI({ apiKey });
+  constructor(apiKey: string, model: string) {
+    const isVertexKey = apiKey.startsWith("AQ.");
+    this.client = new GoogleGenAI(isVertexKey ? { apiKey, vertexai: true } : { apiKey });
+    this.resolvedModel = isVertexKey && model === "gemini-flash-latest" ? VERTEX_DEFAULT_MODEL : model;
   }
 
   async generate(request: AiRequest, timeoutMs: number): Promise<string> {
@@ -18,7 +24,7 @@ export class GeminiProvider implements AiProvider {
       { text: request.content ?? "Analyse l'image selon la consigne." },
     ];
     const response = await this.client.models.generateContent({
-      model: this.model,
+      model: this.resolvedModel,
       contents: [{ role: "user", parts }],
       config: {
         systemInstruction: request.instructions,
@@ -32,7 +38,7 @@ export class GeminiProvider implements AiProvider {
     });
     // Counts only, to follow the cost and spot blocked or cut answers.
     console.info("ia_appel", {
-      task: request.task, modele: response.modelVersion ?? this.model, fin: response.candidates?.[0]?.finishReason ?? response.promptFeedback?.blockReason ?? null,
+      task: request.task, modele: response.modelVersion ?? this.resolvedModel, fin: response.candidates?.[0]?.finishReason ?? response.promptFeedback?.blockReason ?? null,
       entree: response.usageMetadata?.promptTokenCount ?? null, total: response.usageMetadata?.totalTokenCount ?? null,
     });
     return response.text ?? "";
