@@ -106,6 +106,25 @@ class Failure implements Exception {
     'Cette réponse a déjà été notée.': 'This answer has already been rated.',
     'Seule une personne ressource de cette cuisine peut noter cette réponse.':
         'Only a cook of this cuisine can rate this answer.',
+    'Liste de cuisines invalide.': 'Invalid cuisines list.',
+    'Compte introuvable.': 'Account not found.',
+    "Ce compte n'a pas encore vérifié son courriel.": 'This account has not verified its email yet.',
+    'Aucun compte trouvé avec ce courriel.': 'No account found with this email.',
+    "L'entretien IA fait une pause. Tu peux réessayer plus tard.":
+        'The AI interview is taking a break. You can try again later.',
+    'Rubrique invalide.': 'Invalid topic.',
+    'Publie d’abord cette recette avant de l’affiner avec l’IA.':
+        'Publish this recipe first before refining it with AI.',
+    'Seule une cuisinière de cette cuisine peut affiner cette recette.':
+        'Only a cook of this cuisine can refine this recipe.',
+    'Étape invalide.': 'Invalid step.',
+    'Cette recette n’est plus publiée.': 'This recipe is no longer published.',
+    'Seule une cuisinière de cette cuisine peut documenter cette recette.':
+        'Only a cook of this cuisine can document this recipe.',
+    'La recette a été modifiée pendant l’entretien. Rouvre l’entretien pour enregistrer sur la nouvelle version.':
+        'The recipe was edited during the interview. Reopen the interview to save on the new version.',
+    'Cette note mentionne un ingrédient allergène absent de la fiche : ajoute-le dans la recette.':
+        'This note mentions an allergen ingredient not listed in the recipe: add it to the recipe first.',
   };
 
   static const _generic = 'Quelque chose n’a pas marché. Réessaie.';

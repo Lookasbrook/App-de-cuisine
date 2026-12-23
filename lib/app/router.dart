@@ -11,6 +11,7 @@ import '../features/auth/ui/sign_in_screen.dart';
 import '../features/auth/ui/sign_up_screen.dart';
 import '../features/capture/ui/photo_screen.dart';
 import '../features/contribute/ui/contribute_screen.dart';
+import '../features/cook_mode/ui/cook_history_screen.dart';
 import '../features/cook_mode/ui/cook_mode_screen.dart';
 import '../features/cuisine_choice/ui/cuisine_choice_screen.dart';
 import '../features/home/ui/home_screen.dart';
@@ -20,6 +21,7 @@ import '../features/kitchen/ui/kitchen_screen.dart';
 import '../features/kitchen_setup/ui/setup_screen.dart';
 import '../features/recipe/ui/recipe_screen.dart';
 import '../features/agent/ui/agent_review_screen.dart';
+import '../features/ressource/interview/ui/cook_interview_screen.dart';
 import '../features/ressource/recipe_editor/ui/recipe_editor_screen.dart';
 import '../features/ressource/recipe_editor/ui/ressource_screen.dart';
 import '../features/ressource/review_queue/ui/review_queue_screen.dart';
@@ -104,6 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/historique', builder: (_, _) => const CookHistoryScreen()),
       GoRoute(path: '/credits', builder: (_, _) => const CreditsScreen()),
       GoRoute(path: '/photo', builder: (_, _) => const PhotoScreen()),
       GoRoute(
@@ -160,6 +163,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 cuisineId: state.uri.queryParameters['cuisine'],
               );
             },
+            routes: [
+              GoRoute(
+                path: 'affiner',
+                builder: (_, state) => CookInterviewScreen(recipeId: state.pathParameters['id']!),
+              ),
+            ],
           ),
         ],
       ),

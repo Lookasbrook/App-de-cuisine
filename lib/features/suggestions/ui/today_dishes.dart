@@ -78,6 +78,27 @@ class _TodayDish extends ConsumerWidget {
                   delay: Duration(milliseconds: 250 * (rank - 1)),
                 ),
               ),
+              if (!bare && dish.aUtiliserVite.isNotEmpty)
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.palette.mango,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      child: Text(
+                        context.t('À finir vite', 'Use soon'),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: context.palette.onMango,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
                 left: 12,
                 right: 12,

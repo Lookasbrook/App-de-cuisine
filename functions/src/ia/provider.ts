@@ -2,7 +2,7 @@ import { fail } from "../common.js";
 
 export type AiTask =
   | "analyse_photo" | "structurer_recette" | "reconnaitre_appareil" | "interpreter_reponse"
-  | "repondre_question" | "juger_reponse" | "discuter";
+  | "repondre_question" | "juger_reponse" | "discuter" | "interviewer_cuisiniere";
 
 export interface AiRequest {
   task: AiTask;

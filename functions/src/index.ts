@@ -1,6 +1,8 @@
 export { analyserPhoto } from "./analyserPhoto.js";
 export { assistantCuisine } from "./assistantCuisine.js";
 export { discuterAvecRibo } from "./discuterAvecRibo.js";
+export { gererRoleCuisiniere, listerCuisinieres } from "./gererCuisiniere.js";
+export { enregistrerNoteRecette, interviewerCuisiniere } from "./interviewerCuisiniere.js";
 export { noterReponse } from "./noterReponse.js";
 export { repondreQuestion } from "./repondreQuestion.js";
 export { proposerPlats } from "./proposerPlats.js";

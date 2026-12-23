@@ -1,0 +1,45 @@
+import 'package:app_cuisine/features/admin/data/cook_role_repository.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+
+void main() {
+  testWidgets('admin : attribuer, modifier et retirer le rôle cuisinière par courriel', (tester) async {
+    final cookRoles = FakeCookRoles([
+      const CookAccount(uid: 'c1', nom: 'Fatou', email: 'fatou@example.com', cuisines: ['senegal']),
+    ]);
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'admin',
+          profile: const Profile(roles: Roles(admin: true)),
+        ),
+        cookRoles: cookRoles,
+      ),
+    );
+    await open(tester, '/admin');
+    await tapText(tester, 'Cuisinières');
+    expect(find.text('Fatou'), findsOneWidget);
+    expect(find.text('fatou@example.com'), findsOneWidget);
+
+    // Assign a new cook by email
+    await tapText(tester, 'Attribuer le rôle cuisinière');
+    await tester.enterText(find.widgetWithText(TextField, 'Courriel du compte'), 'awa@example.com');
+    await tapText(tester, '⚜️ Québec');
+    await tapText(tester, 'Donner le rôle');
+    expect(cookRoles.calls.last.email, 'awa@example.com');
+    expect(cookRoles.calls.last.cuisines, ['quebec']);
+    expect(find.text('awa@example.com'), findsOneWidget);
+
+    // Edit Fatou and uncheck Senegal -> shows orphan cuisine warning, then saves revocation
+    await tester.tap(find.widgetWithText(TextButton, 'Modifier').first);
+    await tester.pumpAndSettle();
+    await tapText(tester, '🇸🇳 Sénégal');
+    expect(find.textContaining('aucune autre cuisinière'), findsOneWidget);
+    await tapText(tester, 'Retirer le rôle');
+    expect(cookRoles.calls.last.uid, 'c1');
+    expect(cookRoles.calls.last.cuisines, isEmpty);
+  });
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n/lang.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/analytics/analytics.dart';
+import '../../../core/clock.dart';
 import '../../../core/failure.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/screen_awake.dart';
@@ -18,6 +21,8 @@ import '../../agent/ui/ask_agent_sheet.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../cooking.dart';
+import '../data/cook_history_repository.dart';
+import '../domain/cook_history.dart';
 import '../domain/cooking.dart';
 import '../domain/step_ingredients.dart';
 import '../domain/voice_command.dart';
@@ -192,7 +197,28 @@ class _CookingState extends ConsumerState<_Cooking> {
       _speaker.stop();
       // On the table: the screen may sleep again.
       _awake.keepOn(false);
-      setState(() => _finished = ref.read(cookingProvider).progress);
+      final progress = ref.read(cookingProvider).progress;
+      final now = ref.read(clockProvider)();
+      final sessionId = '${_recipe.id}_${(progress?.at ?? now).millisecondsSinceEpoch}';
+      final uid = ref.read(currentUidProvider);
+      unawaited(
+        ref
+            .read(cookHistoryRepositoryProvider)
+            .record(
+              uid,
+              CookHistoryEntry(
+                id: sessionId,
+                recetteId: _recipe.id,
+                titre: _recipe.titreIn(context.lang),
+                cuisineId: _recipe.cuisineId,
+                photo: _recipe.photo,
+                portions: _servings,
+                cuisineeLe: now,
+              ),
+            )
+            .catchError((Object e) => debugPrint('[historique] $e')),
+      );
+      setState(() => _finished = progress);
       return _cooking.finish();
     }
     ref.read(analyticsProvider).log('cuisson_etape', {'etape': index + 1});

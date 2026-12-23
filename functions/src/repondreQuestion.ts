@@ -85,7 +85,8 @@ export function parseSteps(value: unknown): Step[] {
 
 /** A cook's notes on this version of the recipe: once she edits it, notes written for the old steps stop counting. */
 export async function loadNotes(db: Firestore, recipeId: string, version?: unknown): Promise<Note[]> {
-  const snapshot = await db.collection(`recettes/${recipeId}/notes`).orderBy("creeLe", "desc").limit(MAX_NOTES).get();
+  // Fetch a bounded window before filtering by version so stale notes cannot crowd out current ones without scanning unbounded history.
+  const snapshot = await db.collection(`recettes/${recipeId}/notes`).orderBy("creeLe", "desc").limit(MAX_NOTES * 4).get();
   return snapshot.docs.filter((d) => {
     const noted = d.get("versionRecette");
     return noted === undefined || noted === null || version === undefined || noted === version;
@@ -93,7 +94,7 @@ export async function loadNotes(db: Firestore, recipeId: string, version?: unkno
     id: d.id,
     texte: String(d.get("texte") ?? ""),
     etape: Number.isInteger(d.get("etape")) ? (d.get("etape") as number) : null,
-  })).filter((n) => n.texte);
+  })).filter((n) => n.texte).slice(0, MAX_NOTES);
 }
 
 export interface RecipeContext {

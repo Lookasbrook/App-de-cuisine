@@ -8,7 +8,9 @@
       { "fieldPath": "statut", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "ASCENDING" }] },
     { "collectionGroup": "questionsAgent", "queryScope": "COLLECTION", "fields": [
       { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "statut", "order": "ASCENDING" },
-      { "fieldPath": "creeLe", "order": "DESCENDING" }] }
+      { "fieldPath": "creeLe", "order": "DESCENDING" }] },
+    { "collectionGroup": "notes", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "usage", "fieldPath": "expireLe", "ttl": true, "indexes": [] },

@@ -25,6 +25,10 @@ import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/contribute/data/application_repository.dart';
 import 'package:app_cuisine/features/contribute/domain/application.dart';
+import 'package:app_cuisine/features/admin/data/cook_role_repository.dart';
+import 'package:app_cuisine/features/cook_mode/data/cook_history_repository.dart';
+import 'package:app_cuisine/features/cook_mode/domain/cook_history.dart';
+import 'package:app_cuisine/features/ressource/interview/data/interview_repository.dart';
 import 'package:app_cuisine/features/ribo/data/ribo_repository.dart';
 import 'package:app_cuisine/features/ribo/domain/ribo_message.dart';
 import 'package:app_cuisine/features/report/data/report_repository.dart';
@@ -156,6 +160,9 @@ Widget testApp({
   FakeSuggestions? suggestions,
   FakeReports? reports,
   FakeApplications? applications,
+  FakeCookRoles? cookRoles,
+  FakeCookHistory? cookHistory,
+  FakeInterview? interview,
   FakeScreenAwake? screenAwake,
   FakeAgent? agent,
   FakeRibo? ribo,
@@ -184,6 +191,9 @@ Widget testApp({
     suggestionRepositoryProvider.overrideWithValue(suggestions ?? FakeSuggestions()),
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
+    cookRoleRepositoryProvider.overrideWithValue(cookRoles ?? FakeCookRoles()),
+    cookHistoryRepositoryProvider.overrideWithValue(cookHistory ?? FakeCookHistory()),
+    interviewRepositoryProvider.overrideWithValue(interview ?? FakeInterview()),
     screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
     agentRepositoryProvider.overrideWithValue(agent ?? FakeAgent()),
     riboRepositoryProvider.overrideWithValue(ribo ?? FakeRibo()),
@@ -741,4 +751,154 @@ class FakeRibo implements RiboRepository {
 
   @override
   Future<void> wake() async {}
+}
+
+class FakeCookRoles implements CookRoleRepository {
+  FakeCookRoles([List<CookAccount> initial = const []]) : cooks = [...initial];
+
+  final List<CookAccount> cooks;
+  Object? nextError;
+  final calls = <({String? uid, String? email, List<String> cuisines})>[];
+
+  @override
+  Future<List<CookAccount>> list() async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return [...cooks];
+  }
+
+  @override
+  Future<CookAccount> setCuisines({String? uid, String? email, required List<String> cuisines}) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    calls.add((uid: uid, email: email, cuisines: [...cuisines]));
+    final index = cooks.indexWhere((c) => (uid != null && c.uid == uid) || (email != null && c.email == email));
+    final updated = CookAccount(
+      uid: uid ?? (index >= 0 ? cooks[index].uid : 'cook-${cooks.length + 1}'),
+      nom: index >= 0 ? cooks[index].nom : (email?.split('@').first ?? 'Cuisinière'),
+      email: email ?? (index >= 0 ? cooks[index].email : ''),
+      cuisines: [...cuisines],
+    );
+    if (cuisines.isEmpty) {
+      if (index >= 0) cooks.removeAt(index);
+    } else if (index >= 0) {
+      cooks[index] = updated;
+    } else {
+      cooks.add(updated);
+    }
+    return updated;
+  }
+}
+
+class FakeCookHistory implements CookHistoryRepository {
+  FakeCookHistory([List<CookHistoryEntry> initial = const []]) : entries = [...initial];
+
+  final List<CookHistoryEntry> entries;
+  final _changes = StreamController<void>.broadcast();
+  Object? nextError;
+
+  @override
+  Stream<List<CookHistoryEntry>> watchRecent(String uid) async* {
+    yield [...entries];
+    yield* _changes.stream.map((_) => [...entries]);
+  }
+
+  @override
+  Future<void> record(String uid, CookHistoryEntry entry) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    if (entries.any((e) => e.id == entry.id)) return;
+    entries.insert(0, entry);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> delete(String uid, String id) async {
+    entries.removeWhere((e) => e.id == id);
+    _changes.add(null);
+  }
+}
+
+class FakeInterview implements InterviewRepository {
+  FakeInterview({List<RecipeTruthNote> notes = const []}) : notes = [...notes];
+
+  final List<RecipeTruthNote> notes;
+  final _changes = StreamController<void>.broadcast();
+  final asked = <({String recipeId, InterviewRubrique rubrique, String? currentQuestion, String? answer, int historyLength})>[];
+  final saved = <({String recipeId, int versionRecette, InterviewRubrique rubrique, String question, String texte, int? etape})>[];
+  InterviewReply nextReply = const InterviewReply(
+    question: 'À quel moment exact ajoutes-tu le sel ?',
+    versionRecette: 1,
+  );
+  Object? nextError;
+
+  @override
+  Future<InterviewReply> ask({
+    required String recipeId,
+    required InterviewRubrique rubrique,
+    required List<({String question, String reponse})> history,
+    String? currentQuestion,
+    String? answer,
+  }) async {
+    asked.add((
+      recipeId: recipeId,
+      rubrique: rubrique,
+      currentQuestion: currentQuestion,
+      answer: answer,
+      historyLength: history.length,
+    ));
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    return nextReply;
+  }
+
+  @override
+  Future<void> saveNote({
+    required String recipeId,
+    required int versionRecette,
+    required InterviewRubrique rubrique,
+    required String question,
+    required String texte,
+    int? etape,
+  }) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    saved.add((
+      recipeId: recipeId,
+      versionRecette: versionRecette,
+      rubrique: rubrique,
+      question: question,
+      texte: texte,
+      etape: etape,
+    ));
+    notes.insert(
+      0,
+      RecipeTruthNote(
+        id: 'n-${notes.length + 1}',
+        texte: texte,
+        question: question,
+        rubrique: rubrique.id,
+        etape: etape,
+        versionRecette: versionRecette,
+        source: 'interview',
+      ),
+    );
+    _changes.add(null);
+  }
+
+  @override
+  Stream<List<RecipeTruthNote>> watchNotes(String recipeId, String cuisineId) async* {
+    yield [...notes];
+    yield* _changes.stream.map((_) => [...notes]);
+  }
 }

@@ -11,42 +11,298 @@ import '../../contribute/domain/application.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../cuisine_choice/domain/cuisine.dart';
 import '../../../app/l10n/lang.dart';
+import '../data/cook_role_repository.dart';
 
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Candidatures', 'Applications'))),
-    body: PageBody(
-      maxWidth: 800,
-      child: AsyncView(
-        value: ref.watch(pendingApplicationsProvider),
-        onRetry: () => ref.invalidate(pendingApplicationsProvider),
-        builder: (pending) => pending.isEmpty
-            ? MessageView(
-                icon: Icons.inbox_outlined,
-                message: context.t('Aucune candidature en attente.', 'No pending applications.'),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                    child: Text(
-                      context.t(
-                        '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
-                        '${pending.length} pending application${pending.length > 1 ? 's' : ''}',
-                      ),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
+  Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
+    length: 2,
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(context.t('Administration', 'Admin')),
+        bottom: TabBar(
+          tabs: [
+            Tab(text: context.t('Candidatures', 'Applications')),
+            Tab(text: context.t('Cuisinières', 'Cooks')),
+          ],
+        ),
+      ),
+      body: PageBody(
+        maxWidth: 800,
+        child: TabBarView(
+          children: [
+            AsyncView(
+              value: ref.watch(pendingApplicationsProvider),
+              onRetry: () => ref.invalidate(pendingApplicationsProvider),
+              builder: (pending) => pending.isEmpty
+                  ? MessageView(
+                      icon: Icons.inbox_outlined,
+                      message: context.t('Aucune candidature en attente.', 'No pending applications.'),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                          child: Text(
+                            context.t(
+                              '${pending.length} candidature${pending.length > 1 ? 's' : ''} en attente',
+                              '${pending.length} pending application${pending.length > 1 ? 's' : ''}',
+                            ),
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.muted),
+                          ),
+                        ),
+                        for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid)),
+                      ],
                     ),
-                  ),
-                  for (final a in pending) _ApplicationCard(a, key: ValueKey(a.uid)),
-                ],
-              ),
+            ),
+            const _CooksTab(),
+          ],
+        ),
       ),
     ),
   );
+}
+
+class _CooksTab extends ConsumerStatefulWidget {
+  const _CooksTab();
+
+  @override
+  ConsumerState<_CooksTab> createState() => _CooksTabState();
+}
+
+class _CooksTabState extends ConsumerState<_CooksTab> {
+  Future<void> _grantNew() async {
+    final cuisines = ref.read(cuisinesProvider).value ?? const <Cuisine>[];
+    final result = await showDialog<({String email, List<String> cuisines})>(
+      context: context,
+      builder: (_) => _GrantCookDialog(cuisines: cuisines),
+    );
+    if (result == null || !mounted) return;
+    await _run(() => ref.read(cookRoleRepositoryProvider).setCuisines(email: result.email, cuisines: result.cuisines));
+  }
+
+  Future<void> _editCook(CookAccount cook, List<CookAccount> all) async {
+    final cuisines = ref.read(cuisinesProvider).value ?? const <Cuisine>[];
+    final selected = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => _EditCookDialog(cook: cook, cuisines: cuisines, allCooks: all),
+    );
+    if (selected == null || !mounted) return;
+    await _run(() => ref.read(cookRoleRepositoryProvider).setCuisines(uid: cook.uid, cuisines: selected));
+  }
+
+  Future<void> _run(Future<CookAccount> Function() action) async {
+    try {
+      await action();
+      ref.read(analyticsProvider).log('role_cuisiniere_modifie');
+      ref.invalidate(cookAccountsProvider);
+      if (mounted) showMessage(context, context.t('Rôle mis à jour.', 'Role updated.'));
+    } catch (error) {
+      if (mounted) showMessage(context, failureText(context, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cuisines = {for (final c in ref.watch(cuisinesProvider).value ?? const <Cuisine>[]) c.id: c};
+    return AsyncView(
+      value: ref.watch(cookAccountsProvider),
+      onRetry: () => ref.invalidate(cookAccountsProvider),
+      builder: (cooks) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          FilledButton.icon(
+            onPressed: _grantNew,
+            icon: const Icon(Icons.person_add_outlined),
+            label: Text(context.t('Attribuer le rôle cuisinière', 'Assign cook role')),
+          ),
+          const SizedBox(height: 16),
+          if (cooks.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Text(
+                context.t(
+                  'Aucune cuisinière configurée. Ajoute un compte par courriel ci-dessus.',
+                  'No cooks assigned yet. Add an account by email above.',
+                ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.palette.muted),
+              ),
+            )
+          else
+            for (final cook in cooks)
+              Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  title: Text(cook.nom.isEmpty ? cook.email : cook.nom),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      if (cook.nom.isNotEmpty && cook.email.isNotEmpty) Text(cook.email),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final id in cook.cuisines)
+                            MetaPill(
+                              icon: Icons.restaurant_menu,
+                              tone: PillTone.good,
+                              label: cuisines[id] == null ? id : '${cuisines[id]!.drapeau} ${cuisines[id]!.nom}',
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  trailing: TextButton(
+                    onPressed: () => _editCook(cook, cooks),
+                    child: Text(context.t('Modifier', 'Edit')),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GrantCookDialog extends StatefulWidget {
+  const _GrantCookDialog({required this.cuisines});
+
+  final List<Cuisine> cuisines;
+
+  @override
+  State<_GrantCookDialog> createState() => _GrantCookDialogState();
+}
+
+class _GrantCookDialogState extends State<_GrantCookDialog> {
+  final _email = TextEditingController();
+  final _selected = <String>{};
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final valid = _email.text.trim().contains('@') && _selected.isNotEmpty;
+    return AlertDialog(
+      title: Text(context.t('Nouvelle cuisinière', 'Assign cook role')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: context.t('Courriel du compte', 'Account email'),
+                helperText: context.t('Le compte doit déjà exister et être vérifié.', 'Account must exist and be verified.'),
+                helperMaxLines: 3,
+              ),
+            ),
+            Text(context.t('Cuisines confiées', 'Assigned cuisines'), style: Theme.of(context).textTheme.labelLarge),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final c in widget.cuisines)
+                  FilterChip(
+                    label: Text('${c.drapeau} ${c.nom}'),
+                    selected: _selected.contains(c.id),
+                    onSelected: (on) => setState(() => on ? _selected.add(c.id) : _selected.remove(c.id)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(
+          onPressed: valid ? () => Navigator.pop(context, (email: _email.text.trim(), cuisines: _selected.toList())) : null,
+          child: Text(context.t('Donner le rôle', 'Assign role')),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditCookDialog extends StatefulWidget {
+  const _EditCookDialog({required this.cook, required this.cuisines, required this.allCooks});
+
+  final CookAccount cook;
+  final List<Cuisine> cuisines;
+  final List<CookAccount> allCooks;
+
+  @override
+  State<_EditCookDialog> createState() => _EditCookDialogState();
+}
+
+class _EditCookDialogState extends State<_EditCookDialog> {
+  late final Set<String> _selected = {...widget.cook.cuisines};
+
+  List<String> _orphaned() {
+    final removed = widget.cook.cuisines.where((id) => !_selected.contains(id));
+    return [
+      for (final id in removed)
+        if (!widget.allCooks.any((c) => c.uid != widget.cook.uid && c.cuisines.contains(id))) id,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orphaned = _orphaned();
+    return AlertDialog(
+      title: Text(widget.cook.nom.isEmpty ? widget.cook.email : widget.cook.nom),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final c in widget.cuisines)
+                  FilterChip(
+                    label: Text('${c.drapeau} ${c.nom}'),
+                    selected: _selected.contains(c.id),
+                    onSelected: (on) => setState(() => on ? _selected.add(c.id) : _selected.remove(c.id)),
+                  ),
+              ],
+            ),
+            if (orphaned.isNotEmpty)
+              Text(
+                context.t(
+                  'Attention : aucune autre cuisinière n’est assignée à ${orphaned.map((id) => widget.cuisines.where((c) => c.id == id).firstOrNull?.nom ?? id).join(', ')}.',
+                  'Warning: no other cook is assigned to ${orphaned.map((id) => widget.cuisines.where((c) => c.id == id).firstOrNull?.nom ?? id).join(', ')}.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.mangoInk),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Annuler', 'Cancel'))),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _selected.toList()),
+          child: Text(
+            _selected.isEmpty ? context.t('Retirer le rôle', 'Revoke role') : context.t('Enregistrer', 'Save'),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _ApplicationCard extends ConsumerStatefulWidget {

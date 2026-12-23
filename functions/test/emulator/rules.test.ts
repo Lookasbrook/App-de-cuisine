@@ -319,6 +319,31 @@ describe("agent : questions, notes et tests (F15)", () => {
   });
 });
 
+describe("historique de préparation", () => {
+  const entry = (overrides: Record<string, unknown> = {}) => ({
+    recetteId: "publiee",
+    titre: "Poulet yassa",
+    cuisineId: "senegal",
+    photo: "",
+    portions: 4,
+    cuisineeLe: serverTimestamp(),
+    ...overrides,
+  });
+
+  it("propriétaire : créer, lire et supprimer ; pas de mise à jour ni d'accès tiers", async () => {
+    const mine = doc(as(USER), `users/${USER}/historique/h1`);
+    await assertFails(setDoc(mine, entry({ portions: 0 })));
+    await assertFails(setDoc(mine, entry({ cuisineeLe: new Date(0) })));
+    await assertFails(setDoc(mine, entry({ extra: "interdit" })));
+    await assertSucceeds(setDoc(mine, entry()));
+    await assertSucceeds(getDoc(mine));
+    await assertFails(updateDoc(mine, { portions: 6 }));
+    await assertFails(getDoc(doc(as(SENEGAL), `users/${USER}/historique/h1`)));
+    await assertFails(deleteDoc(doc(as(SENEGAL), `users/${USER}/historique/h1`)));
+    await assertSucceeds(deleteDoc(mine));
+  });
+});
+
 describe("Storage (S1)", () => {
   const bytes = (size: number) => new Uint8Array(size);
   const put = (uid: string | null, path: string, size = 1000, contentType = "image/jpeg") => {

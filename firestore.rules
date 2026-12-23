@@ -234,6 +234,19 @@ service cloud.firestore {
           && request.resource.data.get('recettes', []) is list && request.resource.data.get('recettes', []).size() <= 300
           && request.resource.data.get('envies', []) is list && request.resource.data.get('envies', []).size() <= 300;
       }
+      // Cook history: one immutable entry per finished cooking session.
+      match /historique/{id} {
+        allow read, delete: if isSelf(uid);
+        allow create: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['recetteId', 'titre', 'cuisineId', 'photo', 'portions', 'cuisineeLe'])
+          && text(request.resource.data.recetteId, 1, 128)
+          && text(request.resource.data.titre, 1, 120)
+          && text(request.resource.data.cuisineId, 1, 60)
+          && (request.resource.data.photo == null
+              || (request.resource.data.photo is string && request.resource.data.photo.size() <= 500))
+          && whole(request.resource.data.portions, 1, 50)
+          && request.resource.data.cuisineeLe == request.time;
+      }
     }
   }
 }

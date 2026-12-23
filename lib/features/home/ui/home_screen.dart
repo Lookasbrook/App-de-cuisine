@@ -51,6 +51,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleSpacing: 20,
         title: const BrandMark(size: 32),
         actions: [
+          IconButton(
+            tooltip: context.t('Historique de préparation', 'Cooking history'),
+            onPressed: () => context.push('/historique'),
+            icon: const Icon(Icons.history),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton(
@@ -88,6 +93,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   empty
                       ? context.t('Des idées pour ce soir', 'Ideas for tonight')
                       : context.t('Avec ce que tu as chez toi', 'With what you have at home'),
+                  trailing: SectionLink(
+                    label: context.t('Voir plus', 'See more'),
+                    onPressed: () => context.push('/plats'),
+                  ),
                 ),
                 const TodayDishes(),
                 if (kitchen.hasValue && kitchen.value!.config == null) ...[

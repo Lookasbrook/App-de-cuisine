@@ -54,6 +54,51 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     const conforme = simple(data.obtenu).includes(simple(data.attendu));
     return { conforme, raison: conforme ? "La réponse reprend l'attendu." : "La réponse ne reprend pas l'attendu." };
   },
+  interviewer_cuisiniere: (request) => {
+    const data = JSON.parse(request.content ?? "{}") as {
+      rubrique?: string; questionCourante?: string | null; reponse?: string | null; ingredients?: { nom: string }[]; historique?: { question: string }[];
+    };
+    const questionsByTopic: Record<string, string[]> = {
+      ingredients: [
+        "Y a-t-il un ingrédient difficile à trouver au Québec, et par quoi conseilles-tu de le remplacer ?",
+        "Certains ingrédients doivent-ils être préparés d’une façon particulière (taille de coupe, température) ?",
+      ],
+      cuisson: [
+        "Comment sait-on visuellement ou à l’odeur que la cuisson est exactement à point ?",
+        "À quel niveau de feu faut-il cuire pour éviter que le plat accroche ou sèche ?",
+      ],
+      assaisonnement: [
+        "Quel est le moment exact pour ajuster le sel, les épices ou le piment ?",
+        "Y a-t-il un geste ou un secret d’assaisonnement qui fait toute la différence ?",
+      ],
+      conservation: [
+        "Combien de temps ce plat se garde-t-il au réfrigérateur, et comment bien le réchauffer ?",
+        "Avec quels accompagnements traditionnels ou simples conseilles-tu de le servir ?",
+      ],
+    };
+    const pool = questionsByTopic[data.rubrique ?? "cuisson"] ?? questionsByTopic.cuisson ?? [];
+    const asked = new Set((data.historique ?? []).map((h) => h.question));
+    if (data.questionCourante) asked.add(data.questionCourante);
+    const nextQuestion = pool.find((q) => !asked.has(q)) ?? "";
+    const answer = (data.reponse ?? "").trim();
+    const ingredientNames = (data.ingredients ?? []).map((i) => i.nom.toLowerCase());
+    if (answer && /arachide|cacahu[eè]te|noix/i.test(answer) && !ingredientNames.some((n) => /arachide|noix/i.test(n))) {
+      return {
+        question: nextQuestion,
+        noteProposee: null,
+        etape: null,
+        modifierRecette: true,
+        raisonModification: "Tu mentionnes un ingrédient absent de la liste de la recette. Ajoute-le directement dans la fiche pour que le filtre d’allergies reste fiable.",
+      };
+    }
+    return {
+      question: nextQuestion,
+      noteProposee: answer ? answer.slice(0, 400) : null,
+      etape: null,
+      modifierRecette: false,
+      raisonModification: null,
+    };
+  },
 };
 
 export class FakeProvider implements AiProvider {

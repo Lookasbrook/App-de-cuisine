@@ -151,6 +151,12 @@ class _RecipeList extends ConsumerWidget {
                               ],
                             ),
                           ),
+                          if (recipe.validee)
+                            IconButton(
+                              tooltip: context.t('Affiner l’IA (entretien vocal)', 'Refine AI (voice interview)'),
+                              onPressed: () => context.push('/ressource/recette/${recipe.id}/affiner'),
+                              icon: Icon(Icons.mic_none, color: context.palette.leaf),
+                            ),
                           Icon(Icons.chevron_right, color: context.palette.muted),
                         ],
                       ),

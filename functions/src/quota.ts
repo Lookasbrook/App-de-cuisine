@@ -1,7 +1,10 @@
 import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { fail, montrealDay } from "./common.js";
 
-export const DAILY_LIMITS = { analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40, repondreQuestion: 30, discuterAvecRibo: 60 } as const;
+export const DAILY_LIMITS = {
+  analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40,
+  repondreQuestion: 30, discuterAvecRibo: 60, interviewerCuisiniere: 80,
+} as const;
 
 type AiFunction = keyof typeof DAILY_LIMITS;
 
@@ -20,6 +23,7 @@ const PAUSED: Record<AiFunction, string> = {
   assistantCuisine: "La reconnaissance fait une pause. Choisis une réponse proposée.",
   repondreQuestion: "L'assistant fait une pause. La recette reste complète : suis les étapes.",
   discuterAvecRibo: "La recherche fait une pause. Tu peux toujours explorer les plats.",
+  interviewerCuisiniere: "L'entretien IA fait une pause. Tu peux réessayer plus tard.",
 };
 
 /**

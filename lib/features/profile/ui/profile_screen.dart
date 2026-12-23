@@ -346,6 +346,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 SectionTitle(context.t('Réglages', 'Settings')),
                 _Group(
                   children: [
+                    _Row(
+                      title: context.t('Historique de préparation', 'Cooking history'),
+                      value: context.t('Tes plats déjà cuisinés', 'Dishes you’ve cooked'),
+                      onTap: () => context.push('/historique'),
+                    ),
                     _Row(title: context.t('Langue', 'Language'), value: lang.name, onTap: _chooseLanguage),
                     _Row(
                       title: context.t('Refaire les questions d’accueil', 'Redo the welcome questions'),
