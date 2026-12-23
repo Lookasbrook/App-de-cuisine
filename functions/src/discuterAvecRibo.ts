@@ -90,10 +90,11 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
     }
     case "ouvrir": {
       if (typeof valeur !== "string") return null;
-      const country = valeur.startsWith("pays:") ? valeur.slice(5) : null;
-      const cooking = valeur.startsWith("cuisiner:") ? valeur.slice(9) : null;
-      if (cooking !== null) return table.recipes.some((r) => r.id === cooking) ? { type, valeur } : null;
-      return isOneOf(SCREENS, valeur) || (country !== null && table.cuisines.some((c) => c.id === country)) ? { type, valeur } : null;
+      const country = valeur.startsWith("pays:") ? bareId(valeur.slice(5)) : null;
+      const cooking = valeur.startsWith("cuisiner:") ? bareId(valeur.slice(9)) : null;
+      if (cooking !== null) return table.recipes.some((r) => r.id === cooking) ? { type, valeur: `cuisiner:${cooking}` } : null;
+      if (country !== null) return table.cuisines.some((c) => c.id === country) ? { type, valeur: `pays:${country}` } : null;
+      return isOneOf(SCREENS, valeur) ? { type, valeur } : null;
     }
     default: return null;
   }

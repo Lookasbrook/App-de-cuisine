@@ -14,8 +14,8 @@ export interface CompactChat {
   liste: { avecRemplacant: string; sansRemplacant: string };
   cuisines: string;
   plats: CompactDish[];
-  /** Dishes that can also be offered, by name only. */
-  autresPlats?: { id: string; titre: string }[];
+  /** Dishes that can also be offered, by name and country only. */
+  autresPlats?: { id: string; titre: string; cuisineId: string }[];
   objectif: string;
   frigo?: string[];
   aUtiliserVite?: string[];
@@ -52,9 +52,15 @@ export function relevantDishes(chat: ChatContent): ChatDish[] {
   const said = simple(text);
   const saidWords = new Set(words(text));
   const families = new Map(FAMILIES.map((f) => [`famille:${f.noms[0]}`, f]));
-  const mentioned = named(text, [...liste, ...[...families].map(([id, f]) => ({ id, noms: [...f.noms] }))]).map((id) => families.get(id)?.ids ?? [id]);
-  // « Avec ça » : with no ingredient written, those of the last photo.
-  const groups = mentioned.length > 0 ? mentioned : (historique.findLast((m) => m.ingredients)?.ingredients ?? []).map((id) => [id]);
+  const lookupList = [...liste, ...[...families].map(([id, f]) => ({ id, noms: [...f.noms] }))];
+  const mentionedNow = named(chat.message, lookupList).map((id) => families.get(id)?.ids ?? [id]);
+  const photoIngredients = (historique.findLast((m) => m.ingredients)?.ingredients ?? []).map((id) => [id]);
+  // Priority: ingredients named in the current message -> latest photo -> previous user message.
+  const groups = mentionedNow.length > 0
+    ? mentionedNow
+    : photoIngredients.length > 0
+      ? photoIngredients
+      : named(text, lookupList).map((id) => families.get(id)?.ids ?? [id]);
   const countries = new Set(named(text, chat.cuisines));
   const strength = (p: ChatDish) =>
     (words(p.titre).some((w) => saidWords.has(w)) ? 100 : 0) + (countries.has(p.cuisineId) ? 100 : 0)
@@ -96,7 +102,7 @@ export function compactChat(chat: ChatContent): CompactChat {
       ...ifAny("autres", p.ingredients.filter((id) => !p.manquants.includes(id))),
       ...ifAny("appareilsManquants", p.appareilsManquants ?? []),
     })),
-    ...ifAny("autresPlats", chat.plats.filter((p) => !detailed.has(p.id)).map((p) => ({ id: p.id, titre: p.titre }))),
+    ...ifAny("autresPlats", chat.plats.filter((p) => !detailed.has(p.id)).map((p) => ({ id: p.id, titre: p.titre, cuisineId: p.cuisineId }))),
     objectif: chat.objectif,
     ...ifAny("frigo", chat.frigo),
     ...ifAny("aUtiliserVite", chat.aUtiliserVite ?? []),
