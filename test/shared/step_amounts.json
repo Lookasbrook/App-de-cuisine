@@ -4,7 +4,16 @@
  {"text": "Verse 500 ml d’eau.", "factor": 3, "lang": "fr", "expected": "Verse 1,5 litre d’eau."},
  {"text": "Verse 1 litre d’eau.", "factor": 0.5, "lang": "fr", "expected": "Verse 500 ml d’eau."},
  {"text": "Avec 2 c. à soupe d’eau.", "factor": 0.25, "lang": "fr", "expected": "Avec ½ c. à soupe d’eau."},
- {"text": "Pour in 1.5 litres of water, add 4 tbsp of oil.", "factor": 1.5, "lang": "en", "expected": "Pour in 2.3 litres of water, add 6 tbsp of oil."},
+ {"text": "Pour in 1.5 litres of water, add 4 tbsp of oil.", "factor": 1.5, "lang": "en", "expected": "Pour in 2.25 litres of water, add 6 tbsp of oil."},
  {"text": "Coupe des morceaux de 3 cm, au goût de 2 grands.", "factor": 2, "lang": "fr", "expected": "Coupe des morceaux de 3 cm, au goût de 2 grands."},
- {"text": "Add 500 ml.", "factor": 2, "lang": "en", "expected": "Add 1 litre."}
+ {"text": "Add 500 ml.", "factor": 2, "lang": "en", "expected": "Add 1 litre."},
+ {"text": "Ajoute 1/2 c. à thé de sel.", "factor": 2, "lang": "fr", "expected": "Ajoute 1 c. à thé de sel."},
+ {"text": "Ajoute 1 ½ c. à soupe d’huile.", "factor": 2, "lang": "fr", "expected": "Ajoute 3 c. à soupe d’huile."},
+ {"text": "Ajoute 200-300 g de riz.", "factor": 2, "lang": "fr", "expected": "Ajoute 400-600 g de riz."},
+ {"text": "Ajoute 400 à 600 g de riz.", "factor": 2, "lang": "fr", "expected": "Ajoute 800 g à 1,2 kg de riz."},
+ {"text": "Add 1 to 2 tbsp of oil.", "factor": 2, "lang": "en", "expected": "Add 2 to 4 tbsp of oil."},
+ {"text": "Compte 50 g par personne, ou 50 g/personne.", "factor": 2, "lang": "fr", "expected": "Compte 50 g par personne, ou 50 g/personne."},
+ {"text": "Verse 1,5 l de bouillon et 1 tasse de lait.", "factor": 1.5, "lang": "fr", "expected": "Verse 2,25 litres de bouillon et 1 ½ tasse de lait."},
+ {"text": "Verse 200\u00a0ml d’eau.", "factor": 2, "lang": "fr", "expected": "Verse 400 ml d’eau."},
+ {"text": "Cuis 20 à 25 minutes à 180 °C.", "factor": 2, "lang": "fr", "expected": "Cuis 20 à 25 minutes à 180 °C."}
 ]

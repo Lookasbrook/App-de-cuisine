@@ -33,6 +33,7 @@ void main() {
     );
     await openQuestion(tester);
     await tester.enterText(questionField(), 'La poêle doit être chaude ?');
+    await tester.pump();
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
 
@@ -58,6 +59,7 @@ void main() {
     );
     await openQuestion(tester);
     await tester.enterText(questionField(), 'Mets un minuteur de 10 minutes');
+    await tester.pump();
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Étape 1 : '), findsNothing);
@@ -65,6 +67,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Étape 1 : '), findsOneWidget);
     await tester.tap(find.byTooltip('Arrêter le minuteur de l’étape 1'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('un minuteur demandé vise l’étape citée, dit sa vraie durée et laisse à l’étape le sien', (tester) async {
+    final agent = FakeAgent()
+      ..nextAnswer = const AgentAnswer(questionId: 'q1', reponse: 'Touche le bouton.', etape: 1, minuteur: 90);
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        recipes: FakeRecipes(seedRecipes()),
+        agent: agent,
+      ),
+    );
+    await open(tester, '/recette/crepes/cuisiner');
+    await tester.tap(find.text('Étape suivante'));
+    await tester.pumpAndSettle();
+    final own = find.textContaining('Lancer ');
+    expect(own, findsOneWidget, reason: 'l’étape a son propre minuteur');
+    await tester.tap(find.text('Question'));
+    await tester.pumpAndSettle();
+    await tester.enterText(questionField(), 'Mets une minute et demie');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lancer 1 min 30'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Étape 2 : '), findsOneWidget);
+    expect(own, findsOneWidget);
+    await tester.tap(find.byTooltip('Arrêter le minuteur de l’étape 2'));
     await tester.pumpAndSettle();
   });
 
@@ -81,6 +112,7 @@ void main() {
       await tester.tap(find.text('Question'));
       await tester.pumpAndSettle();
       await tester.enterText(questionField(), question);
+      await tester.pump();
       await tester.tap(find.byTooltip('Envoyer'));
       await tester.pumpAndSettle();
     }
@@ -168,6 +200,7 @@ void main() {
     );
     await openQuestion(tester);
     await tester.enterText(questionField(), 'Et maintenant ?');
+    await tester.pump();
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
     expect(find.text('Tu as atteint la limite d’aujourd’hui.'), findsOneWidget);

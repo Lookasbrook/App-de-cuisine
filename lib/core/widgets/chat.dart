@@ -209,16 +209,20 @@ class ChatComposer extends StatelessWidget {
                 ),
               ),
               ?trailingExtra,
-              IconButton.filled(
-                tooltip: sendTooltip,
-                onPressed: enabled ? onSend : null,
-                style: IconButton.styleFrom(
-                  backgroundColor: p.leaf,
-                  foregroundColor: p.onLeaf,
-                  disabledBackgroundColor: p.line,
-                  minimumSize: const Size(44, 44),
+              // Nothing written: nothing to send, and it shows.
+              ValueListenableBuilder(
+                valueListenable: controller,
+                builder: (_, value, _) => IconButton.filled(
+                  tooltip: sendTooltip,
+                  onPressed: enabled && value.text.trim().isNotEmpty ? onSend : null,
+                  style: IconButton.styleFrom(
+                    backgroundColor: p.leaf,
+                    foregroundColor: p.onLeaf,
+                    disabledBackgroundColor: p.line,
+                    minimumSize: const Size(44, 44),
+                  ),
+                  icon: const Icon(Icons.arrow_upward, size: 20),
                 ),
-                icon: const Icon(Icons.arrow_upward, size: 20),
               ),
             ],
           ),

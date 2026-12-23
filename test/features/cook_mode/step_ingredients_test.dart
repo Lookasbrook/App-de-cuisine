@@ -19,7 +19,7 @@ void main() {
   test('retrouve les ingrédients nommés, dans l’ordre de la phrase', () async {
     final to = await of('to-sauce-gombo');
     expect(to[0], ['oignon', 'huile_vegetale', 'tomate', 'netetou', 'poisson_seche']);
-    expect(to[1], ['gombo']);
+    expect(to[1], ['gombo', 'piment_frais']);
     final mafe = await of('mafe-boeuf');
     expect(mafe[1].first, 'boeuf_ragout', reason: '« la viande » est la seule viande du plat');
     expect(mafe[2], ['concentre_tomate'], reason: 'le concentré n’est pas une tomate');

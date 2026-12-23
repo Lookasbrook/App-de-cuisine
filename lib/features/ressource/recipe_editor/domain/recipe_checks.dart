@@ -42,6 +42,14 @@ const _toCook = {
   'porc_hache', 'porc_filet', 'saucisse', 'poisson_blanc', 'poisson_entier', 'saumon',
 };
 
+/// A temperature inside the food (63 to 99 °C): « four à 190 °C » says nothing about the meat.
+bool _inside(String text) =>
+    RegExp(r'(\d{2,3})\s?°\s?([CF])?')
+        .allMatches(text)
+        .any((m) => m[2] == 'F' ? _between(m[1]!, 145, 211) : _between(m[1]!, 63, 99));
+
+bool _between(String text, int low, int high) => int.parse(text) >= low && int.parse(text) <= high;
+
 /// What deserves a second look before publishing. Never blocks: the cook decides.
 List<String> publishAdvice(Recipe recipe, [Lang lang = Lang.fr]) {
   // A step done « pendant ce temps » adds nothing to the total.
@@ -55,8 +63,7 @@ List<String> publishAdvice(Recipe recipe, [Lang lang = Lang.fr]) {
         'Les minuteurs font ${(timers / 60).ceil()} min, plus que le temps annoncé (${recipe.temps} min).',
         'The timers add up to ${(timers / 60).ceil()} min, more than the stated time (${recipe.temps} min).',
       ),
-    if (recipe.ingredients.any((i) => _toCook.contains(i.ingredientId)) &&
-        !recipe.etapes.any((e) => RegExp(r'\d\s?°').hasMatch(e.texte)))
+    if (recipe.ingredients.any((i) => _toCook.contains(i.ingredientId)) && !recipe.etapes.any((e) => _inside(e.texte)))
       lang.t(
         'Dis comment savoir que la viande ou le poisson est cuit, avec la température au centre.',
         'Say how to tell the meat or fish is done, with the temperature in the centre.',

@@ -88,7 +88,7 @@ class _LivingPhotoState extends State<LivingPhoto> with SingleTickerProviderStat
                     // A little at the top for the clock and the back button, then the words at the bottom.
                     stops: [0, 0.22, 0.45, 0.78, 1],
                     colors: [
-                      Color(0x40000000),
+                      Color(0x73000000),
                       Color(0x00000000),
                       Color(0x00000000),
                       Color(0x99000000),

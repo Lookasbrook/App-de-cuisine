@@ -85,8 +85,8 @@ CRAVINGS = {
     "manakich": ("Une pâte brûlante, l’huile d’olive et le thym qui grésillent encore.", "Blistering dough, olive oil and thyme still sizzling."),
     "moudjaddara": ("Des lentilles tendres sous une couronne d’oignons presque caramel.", "Tender lentils under a crown of near-caramel onions."),
     # Mexique
-    "tacos-poulet": ("La tortilla chaude, le citron vert qu’on presse, la coriandre fraîche.", "Warm tortilla, a squeeze of lime, fresh cilantro."),
-    "guacamole": ("L’avocat encore en morceaux, le citron vert, le croquant de l’oignon.", "Avocado still chunky, lime, the crunch of onion."),
+    "tacos-poulet": ("La tortilla chaude, la lime qu’on presse, la coriandre fraîche.", "Warm tortilla, a squeeze of lime, fresh cilantro."),
+    "guacamole": ("L’avocat encore en morceaux, la lime, le croquant de l’oignon.", "Avocado still chunky, lime, the crunch of onion."),
     "huevos-rancheros": ("Le jaune coule sur la sauce tomate pimentée et la tortilla grillée.", "Yolk runs over spicy tomato salsa and toasted tortilla."),
     "tacos-al-pastor": ("La viande rouge et caramélisée, coupée à la broche, avec un éclat d’ananas.", "Red caramelised meat off the spit, with a hit of pineapple."),
     "mole-poblano": ("Une sauce sombre et brillante où le piment rencontre le cacao.", "A dark, glossy sauce where chili meets cocoa."),

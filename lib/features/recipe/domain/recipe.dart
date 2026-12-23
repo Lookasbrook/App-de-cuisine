@@ -91,7 +91,10 @@ class RecipeStep {
   final String? texteEn;
 
   /// In the language read, with the amounts written in it set for the servings being cooked.
-  String textIn(Lang lang, [double factor = 1]) => scaleStep(lang.t(texte, texteEn ?? texte), factor, lang);
+  String textIn(Lang lang, [double factor = 1]) => scaleStep(lang.t(texte, texteEn ?? texte), factor, langIn(lang));
+
+  /// The language it is really written in for this person.
+  Lang langIn(Lang lang) => texteEn == null ? Lang.fr : lang;
 
   /// Seconds.
   final int? minuteur;
@@ -144,7 +147,11 @@ class Recipe {
   String? astuceIn(Lang lang) => lang == Lang.en ? astuceEn ?? astuce : astuce;
 
   /// Every step can be read in English.
-  bool get inEnglish => etapes.every((e) => e.texteEn != null);
+  bool get inEnglish =>
+      titreEn != null && (astuce == null || astuceEn != null) && etapes.every((e) => e.texteEn != null);
+
+  /// Something is heated: a time then depends on the amount.
+  bool get cooked => fonctionsRequises.isNotEmpty || etapes.any((e) => (e.minuteur ?? 0) > 0);
 
   factory Recipe.fromMap(String id, Map<String, dynamic> map) => Recipe(
     id: id,
@@ -222,6 +229,13 @@ String formatQuantity(double quantity, Unit unit, [Lang lang = Lang.fr]) {
   final label = quarters >= 8 ? (en ? unit.pluralEn : unit.plural) : (en ? unit.singularEn : unit.singular);
   return label.isEmpty ? number : '$number $label';
 }
+
+/// A timer as it will run: « 5 min », « 30 s », « 1 min 30 ».
+String formatTimer(int seconds) => switch (seconds) {
+  < 60 => '$seconds s',
+  _ when seconds % 60 == 0 => formatMinutes(seconds ~/ 60),
+  _ => '${formatMinutes(seconds ~/ 60)} ${(seconds % 60).toString().padLeft(2, '0')}${seconds > 3600 ? ' s' : ''}',
+};
 
 String formatMinutes(int minutes) {
   if (minutes < 60) return '$minutes min';

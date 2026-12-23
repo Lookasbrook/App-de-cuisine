@@ -291,8 +291,11 @@ class _Message extends StatelessWidget {
         if (reply.dishes.isNotEmpty) Entrance(index: 2, child: RiboDishes(dishes: reply.dishes)),
         for (final (index, action) in reply.actions.indexed)
           Entrance(
-            // Keeps its « done » state when the dishes above it go away.
-            key: ValueKey('action$index'),
+            // By what it proposes, not by its place: a card before it may go away too.
+            key: ValueKey(
+              '${action.kind.id}:${action.value}:'
+              '${reply.actions.take(index).where((a) => a.kind == action.kind && a.value == action.value).length}',
+            ),
             index: 3 + index,
             child: RiboActionCard(action: action),
           ),

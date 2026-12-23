@@ -547,7 +547,7 @@
   "photo": "assets/photos/riz-gras.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
-  "temps": 85,
+  "temps": 100,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -629,8 +629,8 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe la viande en morceaux, sale-la et fais-la dorer dans l’huile chaude à feu vif.",
-    "texte_en": "Cut the meat into pieces, salt it and brown it in the hot oil over high heat.",
+    "texte": "Coupe la viande en morceaux de 2 à 3 cm, sale-la et fais-la dorer dans l’huile chaude à feu vif.",
+    "texte_en": "Cut the meat into 2 to 3 cm pieces, salt it and brown it in the hot oil over high heat.",
     "minuteur": 480
    },
    {
@@ -639,9 +639,9 @@
     "minuteur": 600
    },
    {
-    "texte": "Verse 1 litre d’eau, ajoute les carottes, le chou et le cube. Couvre et laisse mijoter jusqu’à ce que la viande soit tendre. Retire les légumes quand ils sont cuits.",
-    "texte_en": "Pour in 1 litre of water, add the carrots, cabbage and bouillon cube. Cover and simmer until the meat is tender. Take the vegetables out when they are done.",
-    "minuteur": 1800
+    "texte": "Verse 1 litre d’eau, ajoute les carottes, le chou, le cube et le piment entier. Couvre et laisse mijoter jusqu’à ce que la viande soit tendre. Retire les légumes quand ils sont cuits.",
+    "texte_en": "Pour in 1 litre of water, add the carrots, cabbage, bouillon cube and whole chili. Cover and simmer until the meat is tender. Take the vegetables out when they are done.",
+    "minuteur": 2700
    },
    {
     "texte": "Rince le riz jusqu’à ce que l’eau soit claire, verse-le dans la sauce et mélange. Le liquide doit le couvrir d’un doigt : ajoute de l’eau au besoin.",
@@ -732,13 +732,13 @@
   ],
   "etapes": [
    {
-    "texte": "Sauce : fais revenir l’oignon dans l’huile, ajoute les tomates coupées, le soumbala et le poisson émietté.",
-    "texte_en": "Sauce: soften the onion in the oil, add the chopped tomatoes, the soumbala and the flaked dried fish.",
+    "texte": "Sauce : fais revenir l’oignon dans l’huile, ajoute les tomates coupées, le soumbala (nététou) et le poisson émietté.",
+    "texte_en": "Sauce: soften the onion in the oil, add the chopped tomatoes, the soumbala (netetou) and the flaked dried fish.",
     "minuteur": 480
    },
    {
-    "texte": "Ajoute les gombos coupés en rondelles et 500 ml d’eau. Laisse mijoter à découvert en remuant de temps en temps, jusqu’à ce que la sauce file.",
-    "texte_en": "Add the sliced okra and 500 ml of water. Simmer uncovered, stirring now and then, until the sauce turns silky and stretchy.",
+    "texte": "Ajoute les gombos coupés en rondelles, le piment entier et 500 ml d’eau. Laisse mijoter à découvert en remuant de temps en temps, jusqu’à ce que la sauce file.",
+    "texte_en": "Add the sliced okra, the whole chili and 500 ml of water. Simmer uncovered, stirring now and then, until the sauce turns silky and stretchy.",
     "minuteur": 1200
    },
    {
@@ -841,8 +841,8 @@
   ],
   "etapes": [
    {
-    "texte": "Mixe un oignon, l’ail et le gingembre avec la moutarde, le jus des limes, la moitié de l’huile, le sel et le piment.",
-    "texte_en": "Blend one onion, the garlic and the ginger with the mustard, the lime juice, half the oil, the salt and the chili.",
+    "texte": "Mixe (ou râpe finement) un oignon, l’ail et le gingembre avec la moutarde, le jus des limes, la moitié de l’huile, le sel et le piment.",
+    "texte_en": "Blend (or finely grate) one onion, the garlic and the ginger with the mustard, the lime juice, half the oil, the salt and the chili.",
     "minuteur": null
    },
    {
@@ -1062,8 +1062,8 @@
     "minuteur": null
    },
    {
-    "texte": "Mets tout dans une cocotte avec le laurier, le thym et le sel, sans eau ni huile : le poulet cuit dans son jus.",
-    "texte_en": "Put everything in a heavy pot with the bay leaves, thyme and salt, with no water or oil: the chicken cooks in its own juices.",
+    "texte": "Mets tout dans une cocotte avec le laurier, le thym, le piment entier et le sel, sans eau ni huile : le poulet cuit dans son jus.",
+    "texte_en": "Put everything in a heavy pot with the bay leaves, thyme, whole chili and salt, with no water or oil: the chicken cooks in its own juices.",
     "minuteur": null
    },
    {
@@ -1262,8 +1262,8 @@
     "minuteur": 480
    },
    {
-    "texte": "Dans la même marmite, avec le reste de l’huile, fais revenir l’oignon, l’ail et le gingembre, puis ajoute les tomates mixées.",
-    "texte_en": "In the same pot, with the rest of the oil, soften the onion, garlic and ginger, then add the blended tomatoes.",
+    "texte": "Dans la même marmite, avec le reste de l’huile, fais revenir l’oignon, l’ail et le gingembre, puis ajoute les tomates mixées ou râpées.",
+    "texte_en": "In the same pot, with the rest of the oil, soften the onion, garlic and ginger, then add the blended or grated tomatoes.",
     "minuteur": 480
    },
    {
@@ -1427,8 +1427,8 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l’oignon et l’ail dans l’huile, ajoute les tomates mixées et laisse réduire.",
-    "texte_en": "Soften the onion and garlic in the oil, add the blended tomatoes and let them reduce.",
+    "texte": "Fais revenir l’oignon et l’ail dans l’huile, ajoute les tomates mixées ou râpées et laisse réduire.",
+    "texte_en": "Soften the onion and garlic in the oil, add the blended or grated tomatoes and let them reduce.",
     "minuteur": 480
    },
    {
@@ -1542,8 +1542,8 @@
   ],
   "etapes": [
    {
-    "texte": "Frotte le poulet avec l’ail écrasé, le gingembre, le curcuma, le sel, le poivre et l’huile.",
-    "texte_en": "Rub the chicken with the crushed garlic, ginger, turmeric, salt, pepper and oil.",
+    "texte": "Frotte le poulet avec l’ail écrasé, le gingembre, le curcuma, la moitié du sel, le poivre et l’huile.",
+    "texte_en": "Rub the chicken with the crushed garlic, ginger, turmeric, half the salt, the pepper and oil.",
     "minuteur": null
    },
    {
@@ -1557,8 +1557,8 @@
     "minuteur": 2400
    },
    {
-    "texte": "Ajoute les olives rincées et le citron coupé en quartiers. Laisse réduire à découvert jusqu’à ce que la sauce nappe la cuillère et que le poulet atteigne 74 °C au centre.",
-    "texte_en": "Add the rinsed olives and the lemon cut into wedges. Reduce uncovered until the sauce coats a spoon and the chicken reaches 74 °C inside.",
+    "texte": "Ajoute les olives rincées et le citron coupé en quartiers. Laisse réduire à découvert jusqu’à ce que la sauce nappe la cuillère et que le poulet atteigne 74 °C au centre. Goûte, puis ajoute le reste du sel seulement s’il en faut.",
+    "texte_en": "Add the rinsed olives and the lemon cut into wedges. Reduce uncovered until the sauce coats a spoon and the chicken reaches 74 °C inside. Taste, then add the rest of the salt only if needed.",
     "minuteur": 900
    },
    {
@@ -1567,8 +1567,8 @@
     "minuteur": null
    }
   ],
-  "astuce": "Les olives et le citron sont déjà salés : goûte avant d’ajouter du sel. Se garde 3 jours au frigo.",
-  "astuce_en": "Olives and lemon are already salty: taste before adding salt. Keeps 3 days in the fridge.",
+  "astuce": "Les olives sont déjà salées. Avec un citron confit au lieu du frais, mets seulement l’écorce rincée. Se garde 3 jours au frigo.",
+  "astuce_en": "The olives are already salty. With a preserved lemon instead of a fresh one, use only the rinsed peel. Keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-maroc",
   "validee_par_nom": "Fiche de démonstration",
@@ -1673,8 +1673,8 @@
     "minuteur": 480
    },
    {
-    "texte": "Ajoute les tomates, les épices, la moitié des herbes et 2 litres d’eau. Porte à ébullition.",
-    "texte_en": "Add the tomatoes, spices, half the herbs and 2 litres of water. Bring to a boil.",
+    "texte": "Ajoute les tomates, les épices, le sel, la moitié des herbes et 2 litres d’eau. Porte à ébullition.",
+    "texte_en": "Add the tomatoes, spices, salt, half the herbs and 2 litres of water. Bring to a boil.",
     "minuteur": null
    },
    {
@@ -1926,8 +1926,8 @@
     "minuteur": null
    },
    {
-    "texte": "Coupe le porc en cubes. Mixe l’oignon, l’ail, le persil et le thym avec le jus des oranges et des limes : c’est l’épis. Enrobe la viande et laisse-la au frigo.",
-    "texte_en": "Cut the pork into cubes. Blend the onion, garlic, parsley and thyme with the juice of the oranges and limes: this is epis. Coat the meat and leave it in the fridge.",
+    "texte": "Coupe le porc en cubes. Mixe (ou hache très finement) l’oignon, l’ail, le persil et le thym avec le jus des oranges et des limes : c’est l’épis. Enrobe la viande et laisse-la au frigo.",
+    "texte_en": "Cut the pork into cubes. Blend (or chop very finely) the onion, garlic, parsley and thyme with the juice of the oranges and limes: this is epis. Coat the meat and leave it in the fridge.",
     "minuteur": 3600
    },
    {
@@ -2043,8 +2043,8 @@
     "minuteur": 1200
    }
   ],
-  "astuce": "Avec des haricots en conserve. S’ils sont secs, fais-les tremper une nuit, puis bouillir jusqu’à ce qu’ils soient tendres : jamais crus, ils rendent malade.",
-  "astuce_en": "Uses canned beans. If yours are dried, soak them overnight, then boil until tender: never eat them raw, they make you ill.",
+  "astuce": "Avec des haricots en conserve : garde le jus de la boîte. S’ils sont secs, trempe-les une nuit, jette cette eau, rince, puis fais-les bouillir à gros bouillons 10 minutes et cuire jusqu’à ce qu’ils soient tendres : mal cuits, ils rendent malade.",
+  "astuce_en": "Uses canned beans: keep the liquid from the can. If yours are dried, soak them overnight, throw that water away, rinse, then boil hard for 10 minutes and cook until tender: undercooked, they make you ill.",
   "statut": "validee",
   "validee_par": "seed-ressource-haiti",
   "validee_par_nom": "Fiche de démonstration",
@@ -2154,8 +2154,8 @@
     "minuteur": 2700
    },
    {
-    "texte": "Pendant ce temps, cuis la courge à part dans un peu d’eau jusqu’à ce qu’elle s’écrase, puis mixe-la. Verse la purée dans la marmite.",
-    "texte_en": "Meanwhile, cook the squash separately in a little water until it mashes easily, then blend it. Pour the purée into the pot.",
+    "texte": "Pendant ce temps, cuis la courge à part dans un peu d’eau jusqu’à ce qu’elle s’écrase, puis mixe-la ou écrase-la bien à la fourchette. Verse la purée dans la marmite.",
+    "texte_en": "Meanwhile, cook the squash separately in a little water until it mashes easily, then blend it or mash it well with a fork. Pour the purée into the pot.",
     "minuteur": 1200
    },
    {
@@ -2557,8 +2557,8 @@
     "minuteur": 480
    },
    {
-    "texte": "Hache l’oignon et la coriandre, coupe l’avocat en tranches.",
-    "texte_en": "Chop the onion and coriander, slice the avocado.",
+    "texte": "Hache l’oignon, la coriandre et le piment, coupe l’avocat en tranches.",
+    "texte_en": "Chop the onion, coriander and chili, slice the avocado.",
     "minuteur": null
    },
    {
@@ -2567,8 +2567,8 @@
     "minuteur": null
    },
    {
-    "texte": "Garnis chaque tortilla de poulet, d’oignon, de coriandre et d’avocat. Sers avec l’autre lime en quartiers.",
-    "texte_en": "Fill each tortilla with chicken, onion, coriander and avocado. Serve with the other lime in wedges.",
+    "texte": "Garnis chaque tortilla de poulet, d’oignon, de coriandre, d’avocat et d’un peu de piment. Sers avec l’autre lime en quartiers.",
+    "texte_en": "Fill each tortilla with chicken, onion, coriander, avocado and a little chili. Serve with the other lime in wedges.",
     "minuteur": null
    }
   ],
@@ -2655,8 +2655,8 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l’oignon et l’ail dans la moitié de l’huile, ajoute les tomates et le piment, et laisse épaissir.",
-    "texte_en": "Soften the onion and garlic in half the oil, add the tomatoes and chili, and let the sauce thicken.",
+    "texte": "Fais revenir l’oignon et l’ail dans la moitié de l’huile, ajoute les tomates, le piment et le sel, et laisse épaissir.",
+    "texte_en": "Soften the onion and garlic in half the oil, add the tomatoes, chili and salt, and let the sauce thicken.",
     "minuteur": 600
    },
    {
@@ -2753,8 +2753,8 @@
     "minuteur": null
    }
   ],
-  "astuce": "À manger tout de suite : il brunit. Pour l’attendre une heure, pose un film plastique directement dessus, au frigo.",
-  "astuce_en": "Eat it right away: it browns. To hold it for an hour, press plastic wrap directly on the surface and refrigerate.",
+  "astuce": "À manger tout de suite : il brunit. Pour le garder une heure, pose un film plastique directement dessus, au frigo.",
+  "astuce_en": "Eat it right away: it browns. To keep it for an hour, press plastic wrap directly on the surface and refrigerate.",
   "statut": "validee",
   "validee_par": "seed-ressource-mexique",
   "validee_par_nom": "Fiche de démonstration",
@@ -3356,8 +3356,8 @@
     "minuteur": 360
    },
    {
-    "texte": "Ajoute les pois chiches égouttés et 200 ml d’eau. Laisse mijoter en écrasant quelques pois pour épaissir.",
-    "texte_en": "Add the drained chickpeas and 200 ml of water. Simmer, mashing a few chickpeas to thicken the sauce.",
+    "texte": "Ajoute les pois chiches égouttés, le sel et 200 ml d’eau. Laisse mijoter en écrasant quelques pois pour épaissir.",
+    "texte_en": "Add the drained chickpeas, the salt and 200 ml of water. Simmer, mashing a few chickpeas to thicken the sauce.",
     "minuteur": 900
    },
    {
@@ -3406,8 +3406,8 @@
    },
    {
     "ingredientId": "gingembre",
-    "quantite": 3,
-    "unite": "c_a_soupe",
+    "quantite": 60,
+    "unite": "g",
     "optionnel": false
    },
    {
@@ -3473,8 +3473,8 @@
   ],
   "etapes": [
    {
-    "texte": "Fais griller à sec les oignons coupés en deux et le gingembre, jusqu’à ce qu’ils noircissent un peu.",
-    "texte_en": "Char the halved onions and the ginger in a dry pan until slightly blackened.",
+    "texte": "Fais griller à sec les oignons coupés en deux et le gingembre, en un morceau fendu en long, jusqu’à ce qu’ils noircissent un peu.",
+    "texte_en": "Char the halved onions and the ginger, in one piece split lengthwise, in a dry pan until slightly blackened.",
     "minuteur": 480
    },
    {
@@ -3826,8 +3826,8 @@
     "minuteur": 600
    },
    {
-    "texte": "Verse 2 litres d’eau, ajoute les légumes, le yet et le poisson. Laisse mijoter. Retire le poisson dès qu’il s’effeuille (70 °C au centre), et chaque légume dès qu’il est tendre.",
-    "texte_en": "Pour in 2 litres of water, add the vegetables, the yet and the fish. Simmer. Take out the fish as soon as it flakes (70 °C inside), and each vegetable as soon as it is tender.",
+    "texte": "Verse 2 litres d’eau, ajoute les légumes épluchés (le manioc en morceaux, sans la fibre du centre), le yet et le poisson. Laisse mijoter. Retire le poisson dès qu’il s’effeuille (70 °C au centre), et chaque légume dès qu’il est tendre : le manioc ne se mange que bien cuit.",
+    "texte_en": "Pour in 2 litres of water, add the peeled vegetables (the cassava in chunks, without its woody core), the yet and the fish. Simmer. Take out the fish as soon as it flakes (70 °C inside), and each vegetable as soon as it is tender: cassava must be fully cooked.",
     "minuteur": 2400
    },
    {

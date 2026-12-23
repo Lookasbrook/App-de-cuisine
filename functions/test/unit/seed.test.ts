@@ -1,3 +1,4 @@
+import { simple } from "../../src/ia/demoChat.js";
 import { describe, expect, it } from "vitest";
 import { COOKING_FUNCTIONS, DIFFICULTIES, LEVELS, UNITS, ZONES, parsePhoto, parseRecipe } from "../../src/model.js";
 import { seedAppliances, seedCuisines, seedIngredients, seedRecipes } from "../../src/seedData.js";
@@ -56,7 +57,7 @@ describe("données de départ", () => {
     const risky = /^(poulet|dinde|porc|saucisse|boeuf_hache|poisson_(blanc|entier)|saumon)/;
     const amount = (text: string) => [...text.matchAll(/(\d+)\s?°C/g)].map((m) => m[1]);
     for (const r of seedRecipes()) {
-      expect(r.astuce && r.astuce_en, r.id).toBeTruthy();
+      expect(r.titre_en && r.astuce && r.astuce_en, r.id).toBeTruthy();
       const timers = r.etapes.filter((e) => !/pendant ce temps/i.test(e.texte)).reduce((n, e) => n + (e.minuteur ?? 0), 0);
       expect(timers / 60, r.id).toBeLessThanOrEqual(r.temps);
       for (const e of r.etapes) {
@@ -64,7 +65,26 @@ describe("données de départ", () => {
         // The same temperatures in both languages: a translation must never change how food is cooked.
         expect(amount(e.texte_en!), `${r.id} : ${e.texte}`).toEqual(amount(e.texte));
       }
-      if (r.ingredients.some((i) => risky.test(i.ingredientId))) expect(r.etapes.some((e) => amount(e.texte).length > 0), r.id).toBe(true);
+      if (r.ingredients.some((i) => risky.test(i.ingredientId))) {
+        // The temperature inside the food, not the oven's.
+        expect(r.etapes.some((e) => amount(e.texte).some((t) => Number(t) >= 63 && Number(t) < 100)), r.id).toBe(true);
+      }
+    }
+  });
+
+  it("chaque ingrédient de la liste sert dans une étape, sel et piment compris", () => {
+    const names = new Map(ingredients.map((i) => [i.id, [i.nom, ...i.synonymes].map((n) => simple(n).trim())]));
+    // Said with another word in the steps.
+    const also: Record<string, string> = {
+      sel: "sale", poulet_cuisses: "poulet", poulet_poitrine: "poulet", poulet_entier: "poulet", poisson_entier: "poisson", poisson_blanc: "poisson", poisson_seche: "poisson",
+      boeuf_ragout: "viande", agneau_ragout: "viande", porc_filet: "porc", gingembre: "gingembre", piment_frais: "piment", piment_seche: "piment",
+    };
+    for (const r of seedRecipes()) {
+      const steps = simple(r.etapes.map((e) => e.texte).join(" "));
+      for (const id of ["sel", "piment_frais", "piment_seche", "gingembre", ...r.ingredients.map((i) => i.ingredientId).filter((i) => i in also)]) {
+        if (!r.ingredients.some((i) => i.ingredientId === id)) continue;
+        expect([...(names.get(id) ?? []), also[id] ?? id].some((w) => steps.includes(` ${w}`)), `${r.id} : ${id}`).toBe(true);
+      }
     }
   });
 

@@ -8,7 +8,7 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
       { id: "tomate", confiance: 0.95 }, { id: "oignon", confiance: 0.9 }, { id: "poulet_cuisses", confiance: 0.8 },
       { id: "petits_pois", confiance: 0.7 }, { id: "steak_de_licorne", confiance: 0.99 },
     ],
-    horsListe: 1,
+    horsListe: 1, qualite: "bonne",
   }),
   structurer_recette: () => ({
     titre: "Recette de démonstration", portionsDeBase: null, temps: 45, niveau: "facile", fonctionsRequises: ["mijoter"],
@@ -26,15 +26,13 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
       question?: string; astuce?: string | null; ingredients?: { nom: string; substituts: { nom: string }[] }[];
     };
     const en = request.instructions.includes("en anglais");
-    const note = data.notes?.[0];
-    if (note) return { reponse: note.texte, etape: note.etape, horsFiche: false, notesUtilisees: [note.id] };
-    if (/rempla|substitu|replace|swap/i.test(data.question ?? "")) {
+    if (!data.notes?.length && /rempla|substitu|replace|swap/i.test(data.question ?? "")) {
       const swaps = (data.ingredients ?? []).filter((i) => i.substituts.length > 0).slice(0, 3).map((i) => `${i.nom} → ${i.substituts.map((s) => s.nom).join(en ? " or " : " ou ")}`);
       if (swaps.length > 0) return { reponse: `${en ? "Possible swaps" : "Remplacements possibles"} : ${swaps.join(" ; ")}.`, etape: null, horsFiche: false, notesUtilisees: [] };
     }
     const index = data.etapeCourante ?? null;
     const asks = (pattern: RegExp) => pattern.test(data.question ?? "");
-    if (data.astuce && asks(/avance|conserv|garde|reste|congel|veille|ahead|keep|leftover|freez/i)) return { reponse: data.astuce, etape: null, horsFiche: false, notesUtilisees: [] };
+    if (!data.notes?.length && data.astuce && asks(/avance|conserv|se garde|\brestes\b|congel|la veille|ahead|\bkeeps?\b|leftover|freez/i)) return { reponse: data.astuce, etape: null, horsFiche: false, notesUtilisees: [] };
     if (asks(/minut(eur|erie)|chrono|timer/i)) {
       const said = Number(/(\d+)\s*min/i.exec(data.question ?? "")?.[1] ?? 0) * 60;
       const minuteur = said || (index === null ? 0 : data.etapes?.[index]?.minuteur ?? 0);
@@ -43,6 +41,8 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
     if (index !== null && asks(/suivante|next step/i) && data.etapes?.[index + 1]) {
       return { reponse: data.etapes[index + 1]!.texte, etape: index + 1, horsFiche: false, notesUtilisees: [] };
     }
+    const note = data.notes?.[0];
+    if (note) return { reponse: note.texte, etape: note.etape, horsFiche: false, notesUtilisees: [note.id] };
     const step = index === null ? undefined : data.etapes?.[index];
     if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };
     return { reponse: `D'après l'étape ${index! + 1} : ${step.texte}`, etape: index, horsFiche: false, notesUtilisees: [] };

@@ -49,7 +49,7 @@ export function named(text: string, list: { id: string; noms: string[] }[]): str
   return found;
 }
 
-const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
+export const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
   { id: "arachides", noms: ["arachide", "cacahuète", "cacahouète", "peanut"] },
   { id: "fruits_a_coque", noms: ["noix", "fruits à coque", "amande", "noisette", "cajou", "nut", "tree nut", "almond", "cashew"] },
   { id: "sesame", noms: ["sésame", "sesame"] },
@@ -64,7 +64,7 @@ const ALLERGY_WORDS: { id: string; noms: string[] }[] = [
 ];
 
 /** Everyday words that cover several ingredients of the closed list, the most usual one first. */
-const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
+export const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
   { noms: ["riz", "rice"], ids: ["riz_long", "riz_basmati", "riz_brise"] },
   { noms: ["poulet", "chicken"], ids: ["poulet_cuisses", "poulet_poitrine", "poulet_entier"] },
   { noms: ["bœuf", "beef"], ids: ["boeuf_ragout", "boeuf_hache"] },
@@ -159,12 +159,15 @@ export function demoChat(asked: ChatContent): Answer {
       ? answer(t(`À utiliser vite : ${names(soon.slice(0, 4))}.`, `To use soon: ${names(soon.slice(0, 4))}.`), { plats: top(saving) })
       : answer(t("Rien d’urgent dans ta cuisine d’après les dates notées.", "Nothing urgent in your kitchen, going by the dates noted."), { suggestions: ideas });
   }
-  // A dish called by its name.
+  const replacing = says(/ (remplace\w*|remplacer|substitu\w*|a la place|replace\w*|swap|instead) /);
+  const avoiding = says(/ (n aime pa|n aime pas|aime pa|mange pa|mange pas|deteste|evite|don t like|don t eat|hate|avoid) /);
+  const finished = says(/ (n ai plu|plu de|fini|termine|out of|ran out|no more|jete) /);
+  // A dish called by its name. « Je n’aime pas le yassa », « remplacer le citron du yassa » are not a request for it.
   const firstWord = (p: ChatDish) => p.titre.split(" ")[0]!;
-  const dish = named(data.message, asked.plats.map((p) => {
+  const dish = avoiding || (ids.length > 0 && (replacing || finished)) ? undefined : named(data.message, data.plats.map((p) => {
     const word = firstWord(p);
     // « Le yassa » is enough, unless the word also names a food or another dish.
-    const alone = word.length > 3 && !(word.toLowerCase() in GENERIC) && named(word, data.liste).length === 0
+    const alone = word.length > 3 && !(word.toLowerCase() in GENERIC) && named(word, [...data.liste, ...FAMILIES.map((f) => ({ id: f.noms[0], noms: [...f.noms] }))]).length === 0
       && asked.plats.filter((x) => simple(firstWord(x)) === simple(word)).length === 1;
     return { id: p.id, noms: alone ? [p.titre, word] : [p.titre] };
   }))[0];
@@ -177,20 +180,23 @@ export function demoChat(asked: ChatContent): Answer {
     }
     return answer(t(`Voici : ${p.titre}.`, `Here it is: ${p.titre}.`), {
       plats: [dish],
-      actions: says(/ (commence\w*|on fait|cuisine|cuisiner|go|start|cook|let) /) ? [{ type: "ouvrir", valeur: `cuisiner:${dish}` }] : [],
+      actions: says(/ (commence\w*|on fait|on cuisine|cuisiner|start|cook) /) ? [{ type: "ouvrir", valeur: `cuisiner:${dish}` }] : [],
     });
   }
   if (ids.length > 0) {
-    if (says(/ (remplace\w*|remplacer|substitu\w*|a la place|replace\w*|swap|instead) /)) {
-      const id = ids.find((i) => data.liste.find((x) => x.id === i)?.remplacants?.length);
-      if (id) return answer(t(`Voici ce qui peut remplacer : ${names([id])}.`, `Here is what can replace: ${names([id])}.`), { actions: [{ type: "remplacer", valeur: id }] });
+    if (replacing) {
+      // What follows « remplacer » is what is missing; the rest of the sentence may name the dish or the idea they had.
+      const after = /(?:rempla[cç]\w*|replace|swap|substitute|à la place d[eu’']|instead of)\s*(?:for\s)?(.+?)(?:\s(?:par|avec|with|by|dans|in|pour|for)\s|[?.!]|$)/i.exec(data.message)?.[1] ?? "";
+      const asking = named(after, data.liste);
+      const id = (asking.length > 0 ? asking : ids).find((i) => data.liste.find((x) => x.id === i)?.remplacants?.length);
+      if (id) return answer(t("Des remplacements vérifiés, ceux que tu as déjà en premier.", "Checked substitutes, the ones you already have first."), { actions: [{ type: "remplacer", valeur: id }] });
       return answer(t(`Aucun remplacement vérifié pour : ${names(ids)}. L’app n’en invente pas.`, `No checked substitute for: ${names(ids)}. The app doesn’t make them up.`), { suggestions: ideas });
     }
-    if (says(/ (n ai plu|plu de|fini|termine|out of|ran out|no more|jete) /)) {
+    if (finished) {
       return answer(t(`À retirer de ta cuisine : ${names(ids)}. À ajouter à tes courses aussi ?`, `To take out of your kitchen: ${names(ids)}. Add it to your shopping list too?`),
         { actions: [{ type: "retirer_cuisine", ids }, { type: "ajouter_courses", ids }] });
     }
-    if (says(/ (n aime pa|n aime pas|mange pa|mange pas|deteste|evite|don t like|don t eat|hate|avoid) /)) {
+    if (avoiding) {
       return answer(t(`À écarter : tous les plats avec : ${saidNames}.`, `To leave out: every dish with: ${saidNames}.`),
         { actions: [{ type: "exclure", ids: [...new Set([...groups.flat(), ...carrying(mentions)])] }] });
     }

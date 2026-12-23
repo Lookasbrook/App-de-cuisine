@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { scaleStep } from "../../src/etapes.js";
-import { parseAnswer } from "../../src/repondreQuestion.js";
+import { parseAnswer, safeNotes, type RecipeContext } from "../../src/repondreQuestion.js";
+import { parseEatingProfile } from "../../src/model.js";
 import { describe, expect, it } from "vitest";
 import { filterPhotoAnswer } from "../../src/analyserPhoto.js";
 import { cleanInstallation, matchLabels, parseAppliance } from "../../src/assistantCuisine.js";
@@ -150,5 +151,23 @@ describe("étapes et minuteurs", () => {
   it("la photo dit ce qui l'a gâchée, seulement avec un mot connu", () => {
     expect(filterPhotoAnswer({ ingredients: [], qualite: "sombre" }, new Map()).qualite).toBe("sombre");
     for (const qualite of ["bonne", "parfaite", 3]) expect(filterPhotoAnswer({ ingredients: [], qualite }, new Map())).not.toHaveProperty("qualite");
+  });
+});
+
+describe("notes des cuisinières et profil", () => {
+  it("une note qui propose un aliment interdit n'atteint pas la personne", () => {
+    const list = new Map(seedIngredients().map((i) => [i.id, i]));
+    const note = (texte: string, id = "a") => ({ id, texte, etape: null });
+    const context = (notes: ReturnType<typeof note>[], ids = ["amandes"]): RecipeContext =>
+      ({ titre: "x", cuisineId: "x", data: { ingredients: ids.map((ingredientId) => ({ ingredientId })) }, steps: [], notes, list });
+    const swap = note("Tu peux mettre du beurre d’arachide à la place.");
+    const plain = note("Remue bien.", "b");
+    const eating = (p: unknown) => parseEatingProfile(p);
+    expect(safeNotes(context([swap, plain]), eating({ allergies: ["arachides"] }))).toEqual([plain]);
+    expect(safeNotes(context([swap, plain]), eating({ exclus: ["beurre_arachide"] }))).toEqual([plain]);
+    expect(safeNotes(context([note("Avec du porc haché.")]), eating({ regime: "vegetarien" }))).toEqual([]);
+    expect(safeNotes(context([swap]), eating({}))).toEqual([swap]);
+    // Already in the recipe: the app has warned them, and the cook's advice still helps.
+    expect(safeNotes(context([swap], ["beurre_arachide"]), eating({ allergies: ["arachides"] }))).toEqual([swap]);
   });
 });

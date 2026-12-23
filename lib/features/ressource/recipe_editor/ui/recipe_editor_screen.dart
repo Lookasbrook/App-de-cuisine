@@ -87,7 +87,7 @@ class _IngredientRow {
 
 class _StepRow {
   _StepRow({String text = '', int? seconds, this.english})
-    : original = text,
+    : original = text.trim(),
       text = TextEditingController(text: text),
       minutes = TextEditingController(text: seconds == null ? '' : formatDecimal(seconds / 60));
 
@@ -182,9 +182,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     titre: _title.text.trim(),
     // The editor rewrites the whole document: what it does not show must be carried over.
     photo: _saved.photo,
-    titreEn: _title.text.trim() == _saved.titre ? _saved.titreEn : null,
+    titreEn: _title.text.trim() == _saved.titre.trim() ? _saved.titreEn : null,
     astuce: _tip.text.trim().isEmpty ? null : _tip.text.trim(),
-    astuceEn: _tip.text.trim() == _saved.astuce ? _saved.astuceEn : null,
+    astuceEn: _tip.text.trim() == (_saved.astuce ?? '').trim() ? _saved.astuceEn : null,
     portionsDeBase: int.tryParse(_servings.text.trim()) ?? 0,
     temps: int.tryParse(_time.text.trim()) ?? 0,
     niveau: _level,
@@ -235,17 +235,19 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (problems.isNotEmpty) return;
 
     setState(() => _busy = true);
+    // Read before the first wait: the cook may leave the screen meanwhile.
+    final uid = ref.read(currentUidProvider);
+    final session = ref.read(sessionProvider);
+    final recipes = ref.read(recipeRepositoryProvider);
+    final accounts = ref.read(authRepositoryProvider);
+    final analytics = ref.read(analyticsProvider);
     try {
-      final uid = ref.read(currentUidProvider);
-      final session = ref.read(sessionProvider);
       // The security rules compare the signature with the profile.
       if (publish && session is SignedIn && session.profile.nom != name) {
-        await ref.read(authRepositoryProvider).updateName(uid, name);
+        await accounts.updateName(uid, name);
       }
-      final saved = await ref
-          .read(recipeRepositoryProvider)
-          .save(recipe, signature: publish ? (uid: uid, nom: name) : null);
-      ref.read(analyticsProvider).log(publish ? 'recette_validee' : 'recette_enregistree');
+      final saved = await recipes.save(recipe, signature: publish ? (uid: uid, nom: name) : null);
+      analytics.log(publish ? 'recette_validee' : 'recette_enregistree');
       if (!mounted) return;
       setState(() {
         _saved = saved;
@@ -275,7 +277,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       final result = await ref.read(structureRecipeProvider)(_saved.cuisineId, text);
       if (!mounted) return;
       _change(() {
+        // What the cook already typed wins over what the AI understood.
+        final (title, tip) = (_title.text, _tip.text);
         _fill(result.recipe);
+        if (title.trim().isNotEmpty) _title.text = title;
+        if (tip.trim().isNotEmpty) _tip.text = tip;
         if (result.toComplete.contains('portionsDeBase')) _servings.clear();
         if (result.toComplete.contains('temps')) _time.clear();
         _notices = result.notices(context.lang);

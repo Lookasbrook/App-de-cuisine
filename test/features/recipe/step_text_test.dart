@@ -50,5 +50,32 @@ void main() {
       etapes: [RecipeStep('Cuis le poulet.', minuteur: 1800)],
     );
     expect(publishAdvice(recipe), hasLength(2));
+    Recipe step(String text) => Recipe(
+      id: 'r',
+      titre: 'Poulet',
+      cuisineId: 'c',
+      temps: 60,
+      ingredients: recipe.ingredients,
+      etapes: [RecipeStep(text)],
+    );
+    expect(publishAdvice(step('Au four à 190 °C (375 °F).')), hasLength(1), reason: 'le four ne dit rien du centre');
+    expect(publishAdvice(step('Jusqu’à 74 °C au centre.')), isEmpty);
+    expect(publishAdvice(step('Jusqu’à 165 °F au centre.')), isEmpty);
+  });
+
+  test('dit à voix haute : une cuillère, deux cuillères, et les degrés Fahrenheit', () {
+    expect(
+      spokenStep('Ajoute 1 c. à thé, puis ½ c. à soupe, à 375 °F.', Lang.fr),
+      'Ajoute 1 cuillère à thé, puis ½ cuillère à soupe, à 375 degrés Fahrenheit.',
+    );
+    expect(spokenStep('Add 1 tbsp, then 1 ½ tsp.', Lang.en), 'Add 1 tablespoon, then 1 ½ teaspoons.');
+  });
+
+  test('une étape sans anglais garde les règles du français', () {
+    expect(const RecipeStep('Verse 1 litre d’eau.').textIn(Lang.en, 1.5), 'Verse 1,5 litre d’eau.');
+    expect(
+      (formatTimer(30), formatTimer(90), formatTimer(600), formatTimer(3600)),
+      ('30 s', '1 min 30', '10 min', '1 h'),
+    );
   });
 }

@@ -99,6 +99,17 @@ void main() {
     expect(kitchen.articles.keys.toSet(), {'crevettes', 'oignon'});
   });
 
+  testWidgets('une deuxième photo ne coche rien hors de vue', (tester) async {
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: ['tomate']));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Frigo'));
+    await tester.pumpAndSettle();
+    photos.detection = const Detection(ingredientIds: ['riz_long']);
+    await tapText(tester, 'Ajouter une autre photo');
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Tout')).selected, isTrue);
+    expect(find.text('Vu sur la photo'), findsNWidgets(2));
+    expect(find.text('1 aliment de plus sur cette photo.'), findsOneWidget);
+  });
+
   testWidgets('photo trop sombre : on dit quoi faire', (tester) async {
     await start(tester, (p) => p.detection = const Detection(ingredientIds: [], trouble: PhotoTrouble.dark));
     expect(find.textContaining('trop sombre'), findsOneWidget);

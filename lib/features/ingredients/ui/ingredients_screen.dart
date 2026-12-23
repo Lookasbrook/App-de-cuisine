@@ -71,11 +71,24 @@ class _ChecklistState extends ConsumerState<_Checklist> {
   late final Set<String> _checked = {..._initial, ...?_detection?.ingredientIds};
   late Zone? _zone = widget.zone;
   String _query = '';
+  final _search = TextEditingController();
+
+  /// Unticked by hand: another photo of the same shelf must not tick it again.
+  final _refused = <String>{};
   bool _busy = false;
+
+  /// How many new foods the last extra photo showed.
+  int? _more;
 
   /// Reading one more photo.
   bool _looking = false;
   String? _error;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   Set<String> get _added => _checked.difference(_initial);
   Set<String> get _removed => _initial.difference(_checked);
@@ -111,10 +124,16 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       });
       if (!mounted) return;
       if (more.isEmpty && more.trouble != null) throw troubleFailure(more.trouble!);
-      final before = _detection?.ingredientIds.toSet() ?? const <String>{};
+      final before = {...?_detection?.ingredientIds, ...?_detection?.unsure};
+      final found = {...more.ingredientIds, ...more.unsure}.difference(before).length;
       setState(() {
         _detection = _detection?.plus(more) ?? more;
-        _checked.addAll(more.ingredientIds.where((id) => !before.contains(id)));
+        _checked.addAll(more.ingredientIds.where((id) => !_refused.contains(id)));
+        // Nothing gets ticked out of sight.
+        _zone = null;
+        _query = '';
+        _search.clear();
+        _more = found;
       });
       ref.read(detectionProvider.notifier).set(_detection);
     } catch (error) {
@@ -132,6 +151,9 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     });
     final byId = {for (final i in widget.all) i.id: i};
     final zones = widget.kitchen.zones;
+    // Read before the first wait: the person may leave the screen meanwhile.
+    final analytics = ref.read(analyticsProvider);
+    final detection = ref.read(detectionProvider.notifier);
     try {
       if (_added.isNotEmpty || _removed.isNotEmpty) {
         await ref
@@ -146,12 +168,12 @@ class _ChecklistState extends ConsumerState<_Checklist> {
             );
       }
       final seen = _detection?.ingredientIds.toSet();
-      ref.read(analyticsProvider).log('ingredients_confirmes', {
+      analytics.log('ingredients_confirmes', {
         'nb': _checked.length,
         'source': seen == null ? 'liste' : 'photo',
         if (seen != null) 'corriges': seen.difference(_checked).length + _added.difference(seen).length,
       });
-      ref.read(detectionProvider.notifier).set(null);
+      detection.set(null);
       if (mounted) context.goFromHome(widget.thenChooseCuisine ? '/cuisines' : '/ma-cuisine');
     } catch (error) {
       if (mounted) setState(() => _error = failureText(context, error));
@@ -194,6 +216,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: TextField(
+            controller: _search,
             decoration: InputDecoration(
               labelText: context.t('Chercher', 'Search'),
               prefixIcon: const Icon(Icons.search),
@@ -320,6 +343,11 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                         'Aucun aliment reconnu sur la photo. Coche ce que tu as.',
                         'No food recognised in the photo. Check what you have.',
                       )
+                    : (_detection?.ingredientIds.isEmpty ?? true)
+                    ? context.t(
+                        'L’IA hésite sur ces aliments. Coche ceux que tu as.',
+                        'The AI isn’t sure about these foods. Check the ones you have.',
+                      )
                     : context.t(
                         'Voici ce que l’IA a reconnu. Décoche ce qui est faux, coche ce qui manque.',
                         'Here’s what the AI spotted. Uncheck what’s wrong, check what’s missing.',
@@ -330,6 +358,20 @@ class _ChecklistState extends ConsumerState<_Checklist> {
             ),
           ],
         ),
+        // Written here: a message at the bottom would cover the button.
+        if (_more case final found?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              found == 0
+                  ? context.t('Rien de nouveau sur cette photo.', 'Nothing new in this photo.')
+                  : context.t(
+                      '$found aliment${found > 1 ? 's' : ''} de plus sur cette photo.',
+                      '$found more food${found > 1 ? 's' : ''} in this photo.',
+                    ),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.leafDeep),
+            ),
+          ),
         TextButton.icon(
           onPressed: _looking || _busy ? null : _addPhoto,
           icon: _looking
@@ -355,7 +397,10 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       secondary: IngredientImage(ingredient.id),
       title: Text(ingredient.nomIn(context.lang), style: on ? const TextStyle(fontWeight: FontWeight.w600) : null),
       subtitle: subtitle == null ? null : Text(subtitle),
-      onChanged: (on) => setState(() => on! ? _checked.add(ingredient.id) : _checked.remove(ingredient.id)),
+      onChanged: (on) => setState(() {
+        on! ? _checked.add(ingredient.id) : _checked.remove(ingredient.id);
+        on ? _refused.remove(ingredient.id) : _refused.add(ingredient.id);
+      }),
     );
   }
 }

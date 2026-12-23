@@ -31,7 +31,7 @@ Future<void> showAskAgent(
   required Recipe recipe,
   required int step,
   required void Function(int step) onGoToStep,
-  required void Function(int seconds) onStartTimer,
+  required void Function(int? step, int seconds) onStartTimer,
   int? servings,
   List<AgentExchange>? history,
 }) => showModalBottomSheet<void>(
@@ -63,7 +63,7 @@ class AskAgentSheet extends ConsumerStatefulWidget {
   final Recipe recipe;
   final int step;
   final void Function(int step) onGoToStep;
-  final void Function(int seconds) onStartTimer;
+  final void Function(int? step, int seconds) onStartTimer;
 
   /// The servings being cooked; the recipe's own when null.
   final int? servings;
@@ -321,9 +321,9 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                         Navigator.of(context).pop();
                         widget.onGoToStep(step);
                       },
-                      onStartTimer: (seconds) {
+                      onStartTimer: (step, seconds) {
                         Navigator.of(context).pop();
-                        widget.onStartTimer(seconds);
+                        widget.onStartTimer(step, seconds);
                       },
                     ),
                   ],
@@ -432,7 +432,7 @@ class _AnswerBubble extends StatelessWidget {
   final int currentStep;
   final VoidCallback onListen;
   final void Function(int step) onGoToStep;
-  final void Function(int seconds) onStartTimer;
+  final void Function(int? step, int seconds) onStartTimer;
 
   @override
   Widget build(BuildContext context) {
@@ -472,14 +472,9 @@ class _AnswerBubble extends StatelessWidget {
             ),
             if (answer.minuteur case final seconds?)
               TextButton.icon(
-                onPressed: () => onStartTimer(seconds),
+                onPressed: () => onStartTimer(answer.etape, seconds),
                 icon: const Icon(Icons.timer_outlined, size: 18),
-                label: Text(
-                  context.t(
-                    'Lancer ${formatMinutes((seconds / 60).ceil())}',
-                    'Start ${formatMinutes((seconds / 60).ceil())}',
-                  ),
-                ),
+                label: Text(context.t('Lancer ${formatTimer(seconds)}', 'Start ${formatTimer(seconds)}')),
                 style: TextButton.styleFrom(foregroundColor: p.leafDeep),
               ),
             if (step != null && step != currentStep)

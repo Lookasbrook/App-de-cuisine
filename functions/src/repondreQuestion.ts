@@ -3,6 +3,7 @@ import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asId, asObject, asText, database, fail, requireUid } from "./common.js";
 import { scaleStep } from "./etapes.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
+import { ALLERGY_WORDS, named } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { isOneOf, loadIngredients, parseEatingProfile, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
 import { PROMPT_VERSION, answerQuestionPrompt } from "./prompts/index.js";
@@ -159,8 +160,27 @@ export function questionContent(context: RecipeContext, currentStep: number | nu
   });
 }
 
+/**
+ * A cook's note may suggest « des arachides à la place ». Kept from someone who must not eat it, unless the recipe itself
+ * already contains it: the app has then warned them.
+ */
+export function safeNotes(context: RecipeContext, eating: EatingProfile | null | undefined): Note[] {
+  if (!eating || (eating.allergies.size === 0 && eating.exclus.size === 0 && eating.regime === "tout")) return context.notes;
+  const inRecipe = new Set((Array.isArray(context.data.ingredients) ? context.data.ingredients as Record<string, unknown>[] : []).map((i) => i?.ingredientId));
+  const words = [
+    ...[...context.list.values()].map((i) => ({ id: i.id, noms: [i.nom, ...(i.nom_en ? [i.nom_en] : []), ...i.synonymes] })),
+    ...ALLERGY_WORDS.map((a) => ({ id: `allergene:${a.id}`, noms: a.noms })),
+  ];
+  const present = new Set([...inRecipe].flatMap((id) => context.list.get(id as string)?.allergenes ?? []) as string[]);
+  return context.notes.filter((n) => !named(n.texte, words).some((id) => {
+    if (id.startsWith("allergene:")) { const a = id.slice(10); return (eating.allergies as Set<string>).has(a) && !present.has(a); }
+    return !inRecipe.has(id) && unsafeFor(context.list.get(id), eating);
+  }));
+}
+
 /** Asks the model about one recipe. Shared by the app and by the agent's test list. */
 export async function answer(ai: AiProvider, context: RecipeContext, currentStep: number | null, question: string, lang: Lang, asker: Asker = {}): Promise<AgentAnswer> {
+  context = { ...context, notes: safeNotes(context, asker.eating) };
   return askAi(
     ai,
     { task: "repondre_question", instructions: answerQuestionPrompt(lang), content: questionContent(context, currentStep, question, lang, asker), schema: SCHEMA },

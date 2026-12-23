@@ -273,7 +273,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         ),
                       ],
                     ),
-                    if (servings != recipe.portionsDeBase)
+                    if (servings != recipe.portionsDeBase && recipe.cooked)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
@@ -284,6 +284,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
+                    SectionTitle(
+                      context.t('Ingrédients', 'Ingredients'),
+                      padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+                    ),
                     _group(context.t('Tu l’as', 'You have it'), groups.owned, factor),
                     _group(context.t('Supermarché', 'Supermarket'), groups.supermarket, factor),
                     _group(context.t('Épicerie spécialisée', 'Specialty grocery'), groups.specialty, factor),
@@ -311,7 +315,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                           ].join(',')}',
                         ),
                         icon: const Icon(Icons.place_outlined),
-                        label: Text(context.t('Où l’acheter', 'Where to buy')),
+                        label: Text(
+                          toBuy > 1
+                              ? context.t('Où les acheter', 'Where to buy them')
+                              : context.t('Où l’acheter', 'Where to buy it'),
+                        ),
                       ),
                     SectionTitle(context.t('Étapes', 'Steps')),
                     for (final (index, step) in recipe.etapes.indexed)
@@ -339,8 +347,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                                     if (step.minuteur case final seconds?)
                                       Text(
                                         context.t(
-                                          'Minuteur de ${formatMinutes((seconds / 60).ceil())}',
-                                          '${formatMinutes((seconds / 60).ceil())} timer',
+                                          'Minuteur de ${formatTimer(seconds)}',
+                                          '${formatTimer(seconds)} timer',
                                         ),
                                         style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.muted),
                                       ),
@@ -382,10 +390,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(
-          title,
-          padding: const EdgeInsets.fromLTRB(0, 24, 0, 4),
-          trailing: Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
+                ),
+              ),
+              Text('${items.length}', style: theme.textTheme.titleMedium?.copyWith(color: context.palette.muted)),
+            ],
+          ),
         ),
         for (final (index, needed) in items.indexed) ...[
           if (index > 0) const Divider(),

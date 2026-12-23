@@ -58,7 +58,8 @@ export function filterPhotoAnswer(answer: unknown, list: Map<string, Ingredient>
       .map(([ingredientId, confiance]) => ({ ingredientId, zone: list.get(ingredientId)!.zoneParDefaut, confiance }))
       .sort((a, b) => b.confiance - a.confiance),
     ignores: ignored,
-    ...(isOneOf(TROUBLES, qualite) ? { qualite } : {}),
+    // « Aucun aliment » next to a list of foods: the list is what was seen.
+    ...(isOneOf(TROUBLES, qualite) && !(qualite === "sans_aliment" && best.size > 0) ? { qualite } : {}),
   };
 }
 

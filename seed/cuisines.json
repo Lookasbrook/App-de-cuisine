@@ -996,7 +996,7 @@
     "photo": "assets/photos/tacos-poulet.jpg",
     "chaud": true,
     "recetteId": "tacos-poulet",
-    "envie": "La tortilla chaude, le citron vert qu’on presse, la coriandre fraîche.",
+    "envie": "La tortilla chaude, la lime qu’on presse, la coriandre fraîche.",
     "envie_en": "Warm tortilla, a squeeze of lime, fresh cilantro."
    },
    {
@@ -1008,7 +1008,7 @@
     "photo": "assets/photos/guacamole.jpg",
     "chaud": false,
     "recetteId": "guacamole",
-    "envie": "L’avocat encore en morceaux, le citron vert, le croquant de l’oignon.",
+    "envie": "L’avocat encore en morceaux, la lime, le croquant de l’oignon.",
     "envie_en": "Avocado still chunky, lime, the crunch of onion."
    },
    {

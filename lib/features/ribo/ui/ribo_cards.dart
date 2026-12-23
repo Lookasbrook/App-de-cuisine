@@ -252,7 +252,7 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
                           : IngredientImage(id, size: 26),
                       label: Text(name(id)),
                       selected: _kept.contains(id),
-                      showCheckmark: false,
+                      checkmarkColor: p.leafDeep,
                       selectedColor: p.leafSoft,
                       side: BorderSide.none,
                       onSelected: _done || _busy ? null : (on) => setState(() => on ? _kept.add(id) : _kept.remove(id)),
@@ -336,6 +336,12 @@ class _Swaps extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(ingredient.nomIn(lang), style: theme.textTheme.bodyLarge),
+                        // On its own line: a large text size never squeezes the name.
+                        if (has)
+                          Text(
+                            context.t('Tu l’as', 'You have it'),
+                            style: theme.textTheme.labelLarge?.copyWith(color: p.leaf),
+                          ),
                         Text(
                           capitalize(level.labelIn(lang)),
                           style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
@@ -343,11 +349,6 @@ class _Swaps extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (has)
-                    Text(
-                      context.t('tu l’as', 'you have it'),
-                      style: theme.textTheme.labelLarge?.copyWith(color: p.leaf),
-                    ),
                 ],
               ),
             ),

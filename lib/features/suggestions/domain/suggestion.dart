@@ -45,7 +45,10 @@ class DishSuggestion {
     recetteId: readString(map['recetteId']),
     cuisineId: readString(map['cuisineId']),
     titre: readString(map['titre']),
-    titreEn: map['titre_en'] is String ? map['titre_en'] as String : null,
+    titreEn: switch (map['titre_en']) {
+      final String title when title.trim().isNotEmpty => title,
+      _ => null,
+    },
     temps: readInt(map['temps']),
     niveau: Difficulty.parse(map['niveau']),
     photo: map['photo'] is String ? map['photo'] as String : null,

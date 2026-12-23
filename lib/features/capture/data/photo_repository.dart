@@ -55,7 +55,7 @@ class FunctionsPhotoRepository implements PhotoRepository {
     final data = Map<String, dynamic>.from(result.data! as Map);
     // A server that gives no confidence is taken at its word.
     bool sure(Map<String, dynamic> i) => i['confiance'] is! num || (i['confiance'] as num) >= Detection.sureFrom;
-    final seen = readMaps(data['ingredients']);
+    final seen = readMaps(data['ingredients']).where((i) => readString(i['ingredientId']).isNotEmpty);
     return Detection(
       ingredientIds: [
         for (final i in seen)

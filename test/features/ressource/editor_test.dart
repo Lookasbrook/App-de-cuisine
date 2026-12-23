@@ -88,6 +88,22 @@ void main() {
     expect(analytics.events, containsAll(['recette_enregistree', 'recette_validee']));
   });
 
+  testWidgets('corriger une étape garde la photo, le titre anglais et les autres étapes en anglais', (tester) async {
+    final recipes = FakeRecipes(seedRecipes());
+    final before = seedRecipes().firstWhere((r) => r.id == 'yassa-poulet');
+    await tester.pumpWidget(testApp(auth: cook(), recipes: recipes));
+    await open(tester, '/ressource/recette/yassa-poulet');
+    final first = find.widgetWithText(TextField, before.etapes.first.texte);
+    await tester.ensureVisible(first);
+    await tester.enterText(first, 'Une étape réécrite.');
+    await tester.pump();
+    await tapText(tester, 'Enregistrer en brouillon (retire la recette de l’app)');
+    final after = recipes.recipes['yassa-poulet']!;
+    expect((after.photo, after.titreEn, after.astuceEn), (before.photo, before.titreEn, before.astuceEn));
+    expect(after.etapes.first.texteEn, isNull, reason: 'l’anglais ne dit plus la même chose');
+    expect(after.etapes[1].texteEn, before.etapes[1].texteEn);
+  });
+
   testWidgets('un conflit garde la saisie et l’explique', (tester) async {
     final recipes = FakeRecipes([_draft]);
     await tester.pumpWidget(testApp(auth: cook(), recipes: recipes));

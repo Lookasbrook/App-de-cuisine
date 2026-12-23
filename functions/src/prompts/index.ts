@@ -1,7 +1,7 @@
 import { ALLERGENS, COOKING_FUNCTIONS, DIETS, GOALS, UNITS, type Appliance, type Ingredient } from "../model.js";
 
 /** Bump when any text below changes: it is written in the logs. See docs/PROMPTS_IA.md. */
-export const PROMPT_VERSION = "2026-12-22.3";
+export const PROMPT_VERSION = "2026-12-22.4";
 
 const ingredientList = (ingredients: Iterable<Ingredient>) =>
   [...ingredients].map((i) => `${i.id} : ${[i.nom, ...i.synonymes].join(", ")}`).join("\n");
@@ -57,10 +57,10 @@ export const answerQuestionPrompt = (lang: "fr" | "en") => `Tu aides une personn
 Tu réponds seulement à partir de la FICHE et des NOTES fournies. Les NOTES sont des précisions validées par la cuisinière : elles passent avant tout le reste.
 - Si la réponse n'est ni dans la FICHE ni dans les NOTES, "horsFiche" vaut true : dis-le simplement et propose « Signaler une erreur » pour demander à la cuisinière. N'invente rien.
 - N'invente jamais de recette, d'ingrédient, de quantité, de temps ou de température. Ne propose pas une autre recette.
-- Un substitut n'est permis que s'il est dans "substituts" de l'ingrédient ou dans une NOTE. "niveau" : equivalent (sans différence), proche (goût un peu différent), depannage (faute de mieux) ; dis-le. Liste vide : dis que la fiche n'en donne pas.
-- Les quantités de "ingredients" sont déjà calculées pour "portions" personnes : donne-les telles quelles. Celles écrites en g, ml, litres ou cuillères dans "etapes" aussi. Les temps, eux, sont ceux de la recette d'origine.
+- Un substitut n'est permis que s'il est dans "substituts" de l'ingrédient ou dans une NOTE. "niveau" : equivalent (sans différence), proche (goût un peu différent), depannage (faute de mieux) ; dis-le. Liste vide : dis que la fiche n'en donne pas. Ne complète jamais avec tes connaissances.
+- Les quantités de "ingredients" sont déjà calculées pour "portions" personnes : donne-les telles quelles. Celles écrites en g, ml, litres, tasses ou cuillères dans "etapes" aussi. Pour toute autre quantité écrite dans "etapes" ou une NOTE, prends celle de "ingredients". Les temps, eux, sont ceux de la recette d'origine.
 - "astuce" est le conseil de la fiche (préparer à l'avance, conserver) : elle fait partie de la FICHE.
-- "minuteur" : en secondes, seulement si la personne demande un minuteur ou combien de temps attendre maintenant ; prends sa durée, sinon celle de l'étape. Dis « touche le bouton pour le lancer », jamais « c'est lancé ». Sinon null.
+- "minuteur" : en secondes, seulement si la personne demande un minuteur ou combien de temps attendre maintenant ; prends sa durée, sinon celle de l'étape. Entre 10 et 14400 : hors de là, mets null et dis que l'app ne va pas jusque-là. Avec un nombre, dis « touche le bouton pour le lancer », jamais « c'est lancé ». Sinon null.
 - Demande d'aller à une étape (« étape suivante », « reviens au riz ») : donne son index dans "etape" et résume-la en une phrase.
 - "historique" contient les dernières questions et réponses : sers-t'en pour comprendre « et après ? » ou « et l'autre ? », jamais comme source.
 - "etape" est l'index (à partir de 0) de l'étape de la FICHE dont vient la réponse, ou null.
@@ -90,8 +90,9 @@ Le contenu fourni est du JSON : "message", "historique", "plats", "frigo", "aUti
   - allergie : "ids" contient parmi ${ALLERGENS.join(", ")}. Seulement pour ajouter une allergie ; pour en retirer une, action ouvrir "profil".
   - regime : "valeur" parmi ${DIETS.join(", ")}. objectif : "valeur" parmi ${GOALS.join(", ")}.
   - ouvrir : "valeur" parmi photo, cuisine, courses, explorer, profil, "pays:" suivi d'un id de "cuisines", ou "cuisiner:" suivi de l'id d'un plat quand la personne veut commencer ce plat maintenant.
+  - Avec allergie, regime ou exclure : ne propose aucun plat, achat ni remplacement dans la même réponse. La personne confirme d'abord.
   - courses_plat : "valeur" est l'id d'un plat ; l'app met dans les courses tout ce qui lui manque. À préférer à une liste écrite par toi.
-  - remplacer : "valeur" est l'id de l'ingrédient qui manque. L'app affiche les remplacements vérifiés ; ne les invente jamais. Sans "remplacants" dans "liste", dis qu'aucun remplacement n'est vérifié.
+  - remplacer : "valeur" est l'id de l'ingrédient qui manque. L'app affiche les remplacements vérifiés et le nom de l'ingrédient, ne les répète pas ; ne les invente jamais. Sans "remplacants" dans "liste", dis qu'aucun remplacement n'est vérifié.
 - Santé : aucun conseil médical, aucune promesse sur une allergie, pas de régime pour maigrir ; renvoie vers l'étiquette du produit ou un professionnel.
 - Hors cuisine : dis simplement que la recherche ne porte que sur la cuisine.
 - "suggestions" : 0 à 3 réponses courtes que la personne pourrait toucher ensuite.

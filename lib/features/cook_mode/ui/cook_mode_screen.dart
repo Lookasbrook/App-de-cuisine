@@ -208,7 +208,10 @@ class _StepIngredients extends ConsumerWidget {
 
 /// Stores when it ends, not how much is left: stays right when the app was in the background.
 class _RunningTimer {
-  _RunningTimer(this.step, this.end);
+  _RunningTimer(this.step, this.end, {this.asked = false});
+
+  /// Started from an answer: the step keeps its own button.
+  final bool asked;
 
   final int step;
   final DateTime end;
@@ -262,9 +265,15 @@ class _CookingState extends ConsumerState<_Cooking> {
 
   DateTime get _now => ref.read(clockProvider)();
 
-  void _start(int step, int seconds) {
+  void _start(int step, int seconds, {bool asked = false}) {
+    // The same button tapped twice, before the sheet closes: one timer.
+    final end = _now.add(Duration(seconds: seconds));
+    if (seconds <= 0 ||
+        _timers.any((t) => t.step == step && t.asked == asked && t.end.difference(end).inSeconds.abs() < 3)) {
+      return;
+    }
     ref.read(analyticsProvider).log('minuteur_lance');
-    setState(() => _timers.add(_RunningTimer(step, _now.add(Duration(seconds: seconds)))));
+    setState(() => _timers.add(_RunningTimer(step, end, asked: asked)));
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -296,11 +305,15 @@ class _CookingState extends ConsumerState<_Cooking> {
     if (_readAloud) _speakStep();
   }
 
-  void _speakStep() => _speaker.speak(
-    context.t('Étape ${_index + 1}. ', 'Step ${_index + 1}. ') +
-        spokenStep(widget.recipe.etapes[_index].textIn(context.lang, _factor), context.lang),
-    context.lang,
-  );
+  void _speakStep() {
+    final step = widget.recipe.etapes[_index];
+    // A step with no English yet is French, and is read by a French voice.
+    final lang = step.langIn(context.lang);
+    _speaker.speak(
+      lang.t('Étape ${_index + 1}. ', 'Step ${_index + 1}. ') + spokenStep(step.textIn(context.lang, _factor), lang),
+      lang,
+    );
+  }
 
   void _toggleReadAloud() {
     setState(() => _readAloud = !_readAloud);
@@ -314,7 +327,7 @@ class _CookingState extends ConsumerState<_Cooking> {
     final theme = Theme.of(context);
     final steps = widget.recipe.etapes;
     final step = steps[_index];
-    final running = _timers.any((t) => t.step == _index);
+    final running = _timers.any((t) => t.step == _index && !t.asked);
     final last = _index == steps.length - 1;
     // People who ask the system for less motion get instant changes.
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -377,7 +390,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (step.minuteur case final seconds? when !running)
+                    if (step.minuteur case final seconds? when !running && seconds > 0)
                       FilledButton.tonalIcon(
                         style: FilledButton.styleFrom(
                           backgroundColor: context.palette.mangoSoft,
@@ -423,7 +436,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                         recipe: widget.recipe,
                         step: _index,
                         onGoToStep: _go,
-                        onStartTimer: (seconds) => _start(_index, seconds),
+                        onStartTimer: (step, seconds) => _start(step ?? _index, seconds, asked: true),
                         servings: widget.servings,
                         history: _asked,
                       );

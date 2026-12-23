@@ -169,6 +169,28 @@ describe("outils de l'agent", () => {
     ] }, table(), []);
     expect(reply.actions).toEqual([{ type: "allergie", ids: ["arachides"] }]);
   });
+  it.each([
+    ["allergie", { type: "allergie", ids: ["arachides"] }], ["régime", { type: "regime", valeur: "vegetarien" }], ["exclusion", { type: "exclure", ids: ["oignon"] }],
+  ])("%s annoncée : ni plat ni achat choisis avant, et la phrase ne les promet pas", (_, change) => {
+    const t = table();
+    const ranked = rankRecipes(t.recipes, t.context, 3).map((s) => ({ ...s, aRetirer: [] }));
+    const buy = { type: "ajouter_courses", ids: ["beurre_arachide"] };
+    const reply = parseReply({ message: "Essaie le mafé !", plats: [ranked[0]!.recetteId], suggestions: [], actions: [buy, buy, buy, change] }, t, ranked);
+    expect(reply).toMatchObject({ plats: [], actions: [change] });
+    expect(reply.message).toContain("Confirme d’abord");
+  });
+  it("quantités écrites par le modèle : poids sans « de », litres, liste à puces", () => {
+    const read = (message: string) => parseReply({ message, plats: [], suggestions: [], actions: [] }, table(), []).message;
+    for (const bad of ["Mix 200 g flour and an egg", "Take 2 lb chicken", "Verse 1,5 L d’eau", "Add 2 liters of water", "Il faut :\n- 2 oignons\n- 3 tomates"]) expect(read(bad), bad).toContain("Pas encore de recette validée");
+    for (const good of ["Environ 40 g de protéines par portion, avec du poulet.", "About 40 g protein with chicken.", "Voici 3 plats avec du poulet."]) expect(read(good)).toBe(good);
+  });
+  it("démonstration : l'intention passe avant le nom du plat", () => {
+    const liste = [...ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, ...i.synonymes], remplacants: i.substituts.map((s) => s.ingredientId) }));
+    expect(say("Je n’aime pas le guacamole").plats).not.toContain("guacamole");
+    expect(say("Remplacer la lime du guacamole", "fr", { liste }).actions).toEqual([{ type: "remplacer", valeur: "lime" }]);
+    expect(say("Par quoi remplacer le beurre dans une recette avec du lait de coco ?", "fr", { liste }).actions).toEqual([{ type: "remplacer", valeur: "beurre" }]);
+    expect(say("Le guacamole dans ma cuisine").actions).toEqual([]);
+  });
   it("démonstration : un plat par son nom, ses courses, un remplacement", () => {
     const liste = [...ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, ...i.synonymes], remplacants: i.substituts.map((s) => s.ingredientId) }));
     expect(say("Il me manque quoi pour le yassa ?").actions).toEqual([{ type: "courses_plat", valeur: "yassa-poulet" }]);

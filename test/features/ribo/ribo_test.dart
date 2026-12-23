@@ -51,6 +51,7 @@ void main() {
   Future<void> say(WidgetTester tester, String text, RiboReply reply) async {
     ribo.next = reply;
     await tester.enterText(find.byType(TextField), text);
+    await tester.pump();
     await tester.tap(find.byTooltip('Chercher'));
     await tester.pumpAndSettle();
   }
@@ -151,6 +152,26 @@ void main() {
     await tapText(tester, 'Ajouter à mes allergies');
     expect(find.text('Mafé de bœuf'), findsNothing);
     expect(find.text('Ajouté à tes allergies'), findsOneWidget);
+  });
+
+  testWidgets('une allergie confirmée après un remplacement garde sa confirmation à l’écran', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'par quoi remplacer la lime ? et je suis allergique aux arachides',
+      const RiboReply(
+        message: 'À confirmer.',
+        actions: [
+          RiboAction(RiboActionKind.swap, value: 'lime', options: [Substitute('citron', SubstituteLevel.close)]),
+          RiboAction(RiboActionKind.allergy, ids: ['arachides']),
+        ],
+      ),
+    );
+    expect(find.text('Citron'), findsOneWidget);
+    await tapText(tester, 'Ajouter à mes allergies');
+    expect(find.text('Citron'), findsNothing);
+    expect(find.text('Ajouté à tes allergies'), findsOneWidget);
+    expect(find.text('Ajouter à mes allergies'), findsNothing);
   });
 
   test('« avec ça » : seulement les ingrédients d’une photo', () {
