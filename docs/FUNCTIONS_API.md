@@ -145,7 +145,7 @@ Sortie : `{message, plats (3 au plus, même forme que proposerPlats), actions (3
 | `ajouter_courses`, `ajouter_cuisine`, `retirer_cuisine`, `exclure` | `ids` d'ingrédients de la liste fermée |
 | `allergie` | `ids` d'allergènes ; ajout seulement, retirer se fait dans le Profil |
 | `regime`, `objectif` | `valeur` de la liste fermée |
-| `ouvrir` | `valeur` : photo, cuisine, courses, explorer, profil, `pays:<id>` ou `cuisiner:<id de plat>` |
+| `ouvrir` | `valeur` : photo, cuisine, courses, explorer, profil, `pays:<id>` ou `cuisiner:<id de plat>` (ouvre la fiche, qui porte l'avertissement d'allergie) |
 | `remplacer` | `valeur` : l'ingrédient ; `options` : `{ingredientId, niveau}[]` lues dans le catalogue par le serveur, sans ce que la personne évite |
 
 Le modèle peut aussi demander `courses_plat` (un id de plat) : le serveur calcule ce qui manque et renvoie `ajouter_courses`.

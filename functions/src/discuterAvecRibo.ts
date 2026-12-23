@@ -139,6 +139,9 @@ export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[
   // An allergy is never the action that gets cut.
   const first = (a: unknown) => ((a as { type?: unknown } | null)?.type === "allergie" ? 0 : 1);
   const actions = [...asked].sort((a, b) => first(a) - first(b)).map((a) => parseAction(a, table)).filter((a): a is ChatAction => a !== null).slice(0, 3);
+  // Someone who has just named an allergy, a diet or a food to avoid: nothing chosen before that is confirmed is offered with it.
+  const changing = actions.some((a) => a.type === "allergie" || a.type === "regime" || a.type === "exclure");
+  const kept = changing ? actions.filter((a) => a.type !== "remplacer" && !(a.type === "ouvrir" && a.valeur.startsWith("cuisiner:"))) : actions;
   const notice = leftOut(asked, table, langue);
   const byId = new Map(ranked.map((s) => [s.recetteId, s]));
   const plats = [...new Set(strings(raw.plats))].map((id) => byId.get(id)).filter((s): s is SafeSuggestion => s !== undefined).slice(0, 3);
@@ -152,10 +155,10 @@ export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[
     : instead(plats.length > 0, langue);
   return {
     // With nothing left to confirm, the original sentence would promise something that is not there.
-    message: notice === "" || actions.length > 0 ? said : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
+    message: notice === "" || kept.length > 0 ? said : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
     avis: notice,
     plats,
-    actions,
+    actions: kept,
     suggestions: strings(raw.suggestions).map((s) => readable(s.trim())).filter((s) => s && s.length <= 60).slice(0, 3),
   };
 }

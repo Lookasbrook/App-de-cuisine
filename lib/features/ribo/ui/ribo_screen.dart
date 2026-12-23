@@ -465,7 +465,9 @@ String? riboRoute(String value) => switch (value) {
   'explorer' => '/explorer',
   'profil' => '/profil',
   _ when RegExp(r'^pays:[A-Za-z0-9_-]+$').hasMatch(value) => '/cuisine/${value.substring(5)}',
-  _ when RegExp(r'^cuisiner:[A-Za-z0-9_-]+$').hasMatch(value) => '/recette/${value.substring(9)}/cuisiner',
+  _ when RegExp(r'^cuisiner:[A-Za-z0-9_-]+$').hasMatch(value) =>
+    // Through the recipe card, never straight to the steps: that is where the allergy warning and the servings are.
+    '/recette/${value.substring(9)}',
   _ => null,
 };
 

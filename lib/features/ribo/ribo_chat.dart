@@ -191,7 +191,9 @@ class RiboChat extends Notifier<RiboChatState> {
                 dishes: stale ? const [] : null,
                 actions: [
                   for (final a in reply.actions)
-                    identical(a, action) ? RiboAction(a.kind, ids: ids, value: a.value) : a,
+                    // Chosen for the profile as it was: a dish to open or a substitute no longer holds either.
+                    if (!stale || (a.kind != RiboActionKind.swap && !a.value.startsWith('cuisiner:')))
+                      identical(a, action) ? RiboAction(a.kind, ids: ids, value: a.value) : a,
                 ],
               ),
             )

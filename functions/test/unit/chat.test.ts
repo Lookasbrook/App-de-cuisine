@@ -163,6 +163,12 @@ describe("outils de l'agent", () => {
     expect(parseAction({ type: "ouvrir", valeur: "cuisiner:guacamole" }, table())).toEqual({ type: "ouvrir", valeur: "cuisiner:guacamole" });
     expect(parseAction({ type: "ouvrir", valeur: "cuisiner:pizza" }, table())).toBeNull();
   });
+  it("une allergie annoncée : ni remplacement ni plat à commencer dans la même réponse", () => {
+    const reply = parseReply({ message: "Voici.", plats: [], suggestions: [], actions: [
+      { type: "remplacer", valeur: swappable.id }, { type: "ouvrir", valeur: "cuisiner:mafe-boeuf" }, { type: "allergie", ids: ["arachides"] },
+    ] }, table(), []);
+    expect(reply.actions).toEqual([{ type: "allergie", ids: ["arachides"] }]);
+  });
   it("démonstration : un plat par son nom, ses courses, un remplacement", () => {
     const liste = [...ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, ...i.synonymes], remplacants: i.substituts.map((s) => s.ingredientId) }));
     expect(say("Il me manque quoi pour le yassa ?").actions).toEqual([{ type: "courses_plat", valeur: "yassa-poulet" }]);

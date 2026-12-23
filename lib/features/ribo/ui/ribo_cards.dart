@@ -16,6 +16,7 @@ import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/ui/ingredient_image.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../profile/domain/food_profile.dart';
+import '../../profile/profile_providers.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../suggestions/domain/suggestion.dart';
 import '../domain/ribo_message.dart';
@@ -212,7 +213,7 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
           'courses' => context.t('Voir mes courses', 'See my shopping list'),
           'profil' => context.t('Ouvrir mon profil', 'Open my profile'),
           'explorer' => context.t('Explorer les cuisines', 'Explore cuisines'),
-          final v when v.startsWith('cuisiner:') => context.t('Commencer à cuisiner', 'Start cooking'),
+          final v when v.startsWith('cuisiner:') => context.t('Ouvrir la recette', 'Open the recipe'),
           _ => context.t(
             'Voir les plats · ${country?.nomIn(lang) ?? ''}',
             'See the dishes · ${country?.nomIn(lang) ?? ''}',
@@ -302,10 +303,14 @@ class _Swaps extends ConsumerWidget {
     final wanted = names[action.value];
     if (wanted == null) return const SizedBox.shrink();
     final owned = ref.watch(kitchenProvider).value?.articles.keys.toSet() ?? const <String>{};
+    final food = ref.watch(foodProfileProvider);
     final options = [
       for (final o in action.options)
-        if (names[o.ingredientId] case final ingredient?) (ingredient, o.level, owned.contains(o.ingredientId)),
+        // Checked again here: the profile may have changed since the answer.
+        if (names[o.ingredientId] case final ingredient? when !ingredient.unsafeFor(food))
+          (ingredient, o.level, owned.contains(o.ingredientId)),
     ];
+    if (options.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(

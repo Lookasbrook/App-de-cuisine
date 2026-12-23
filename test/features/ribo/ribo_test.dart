@@ -162,6 +162,32 @@ void main() {
     expect(const RiboReply(message: 'a', actions: actions).seen, isEmpty);
   });
 
+  testWidgets('remplacement : jamais ce que la personne évite, et retiré si le profil change', (tester) async {
+    await show(tester);
+    await say(
+      tester,
+      'par quoi remplacer l’huile ? et je suis allergique aux arachides',
+      const RiboReply(
+        message: 'Voici.',
+        actions: [
+          RiboAction(RiboActionKind.allergy, ids: ['arachides']),
+          RiboAction(
+            RiboActionKind.swap,
+            value: 'huile_vegetale',
+            options: [Substitute('beurre', SubstituteLevel.close), Substitute('huile_olive', SubstituteLevel.close)],
+          ),
+          RiboAction(RiboActionKind.open, value: 'cuisiner:mafe-boeuf'),
+        ],
+      ),
+    );
+    expect(find.text('Huile d’olive'), findsOneWidget);
+    expect(find.text('Beurre'), findsNothing, reason: 'allergie au lait dans le profil');
+    expect(find.text('Ouvrir la recette'), findsOneWidget);
+    await tapText(tester, 'Ajouter à mes allergies');
+    expect(find.text('Huile d’olive'), findsNothing);
+    expect(find.text('Ouvrir la recette'), findsNothing);
+  });
+
   testWidgets('un plat proposé ouvre sa fiche', (tester) async {
     await show(tester);
     await say(
@@ -247,7 +273,7 @@ void main() {
     });
     expect((action?.kind, action?.options.single.ingredientId), (RiboActionKind.swap, 'yogourt_nature'));
     expect(RiboAction.fromMap({'type': 'remplacer', 'valeur': 'creme_sure'}), isNull);
-    expect(riboRoute('cuisiner:yassa-poulet'), '/recette/yassa-poulet/cuisiner');
+    expect(riboRoute('cuisiner:yassa-poulet'), '/recette/yassa-poulet');
     expect(riboRoute('cuisiner:../profil'), isNull);
   });
 
