@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { CACHE_MS } from "../../src/cache.js";
 import { chat } from "../../src/discuterAvecRibo.js";
 import { FakeProvider } from "../../src/ia/fake.js";
 import { suggestDishes } from "../../src/proposerPlats.js";
@@ -41,6 +42,24 @@ describe("discuterAvecRibo", () => {
     expect(sent.plats.map((p) => p.id)).not.toEqual(expect.arrayContaining(["pate-chinois"]));
     // Health data stays here.
     expect(Object.keys(sent)).not.toContain("allergies");
+  });
+  it("une recette retirée ne sort plus, même gardée en mémoire", async () => {
+    CACHE_MS.recettes = 60_000;
+    try {
+      const first = (await suggestDishes(db, USER, null)).plats.map((p) => p.recetteId);
+      await db.doc(`recettes/${first[0]}`).update({ statut: "brouillon" });
+      const next = (await suggestDishes(db, USER, null)).plats.map((p) => p.recetteId);
+      expect(next).not.toContain(first[0]);
+      expect(next).toHaveLength(3);
+      const kept = next[0]!;
+      await db.doc(`recettes/${kept}`).update({ statut: "brouillon" });
+      const ai = new FakeProvider({ discuter: [{ message: "Goûte ce plat !", plats: [kept, next[1]], actions: [], suggestions: [] }] });
+      const reply = await say("Un plat ?", ai);
+      expect(reply.plats.map((p) => p.recetteId)).toEqual([next[1]]);
+      expect(reply.message).toContain("Ouvre un plat");
+    } finally {
+      CACHE_MS.recettes = 0;
+    }
   });
   it("proposerPlats respecte aussi les ingrédients exclus", async () => {
     await prefer({ exclus: ["boeuf_hache"] });

@@ -30,12 +30,15 @@ import '../reminder_planner.dart';
 import 'arrival_view.dart';
 import 'food_choices.dart';
 
-enum _Step { you, cuisines, avoid, eating, staples, reminder, ready }
+enum _Step { you, cuisines, avoid, staples, reminder, ready }
 
 /// How the person eats: one question a page, answered by tapping pictures. The answers make every suggestion safe and
 /// personal. Nothing is saved, nor put in the kitchen, before the last button.
 class WelcomeScreen extends ConsumerStatefulWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({super.key, this.next = '/'});
+
+  /// The page asked for before the questions.
+  final String next;
 
   @override
   ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -149,9 +152,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         'rappel': profile.reminder == null ? 0 : 1,
         'placard': withStaples ? _safeStaples().length : 0,
       });
-      // The guard sends the person home once the profile says it is complete.
       unawaited(ref.read(reminderPlannerProvider).applyProfile(profile, lang));
-      context.go('/');
+      context.go(widget.next);
     } catch (error) {
       if (mounted) setState(() => _error = Failure.from(error).messageIn(lang));
     } finally {
@@ -288,8 +290,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         return QuestionPage(
           title: context.t('On fait connaissance', 'Let’s get to know each other'),
           line: context.t(
-            'Six questions, et chaque plat proposé te ressemble.',
-            'Six questions, and every suggested dish suits you.',
+            'Cinq questions, et chaque plat proposé te ressemble.',
+            'Five questions, and every suggested dish suits you.',
           ),
           action: name.isEmpty ? context.t('Continuer sans prénom', 'Continue without a name') : go,
           onDone: _next,
@@ -330,29 +332,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ),
                 ],
               ),
-              SectionTitle(context.t('Ton niveau (facultatif)', 'Your level (optional)')),
-              for (final level in CookingLevel.values)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: AnswerCard(
-                    icon: switch (level) {
-                      CookingLevel.beginner => Icons.egg_alt_outlined,
-                      CookingLevel.comfortable => Icons.soup_kitchen_outlined,
-                      _ => Icons.local_fire_department_outlined,
-                    },
-                    title: level.labelIn(lang),
-                    line: switch (level) {
-                      CookingLevel.beginner => context.t('Guide-moi étape par étape.', 'Guide me step by step.'),
-                      CookingLevel.comfortable => context.t(
-                        'Je cuisine souvent, donne-moi des idées.',
-                        'I cook often, give me ideas.',
-                      ),
-                      _ => context.t('Emmène-moi loin.', 'Take me far.'),
-                    },
-                    selected: _profile.level == level,
-                    onTap: () => _set(_profile.copyWith(level: level)),
-                  ),
-                ),
+              SectionTitle(context.t('Comment tu manges ?', 'How do you eat?')),
+              DietPicker(
+                selected: _profile.diet,
+                onChanged: (v) => _set(_profile.copyWith(diet: v)),
+              ),
+              SectionTitle(context.t('Ton objectif', 'Your goal')),
+              GoalPicker(
+                selected: _profile.goal,
+                onChanged: (v) => _set(_profile.copyWith(goal: v)),
+              ),
             ],
           ),
         );
@@ -387,26 +376,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               ExclusionPicker(
                 selected: _profile.excluded,
                 onChanged: (v) => _set(_profile.copyWith(excluded: v)),
-              ),
-            ],
-          ),
-        );
-      case _Step.eating:
-        return QuestionPage(
-          title: context.t('Comment tu manges ?', 'How do you eat?'),
-          action: go,
-          onDone: _next,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DietPicker(
-                selected: _profile.diet,
-                onChanged: (v) => _set(_profile.copyWith(diet: v)),
-              ),
-              SectionTitle(context.t('Ton objectif', 'Your goal')),
-              GoalPicker(
-                selected: _profile.goal,
-                onChanged: (v) => _set(_profile.copyWith(goal: v)),
               ),
             ],
           ),

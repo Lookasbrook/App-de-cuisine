@@ -1,6 +1,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onCall } from "firebase-functions/v2/https";
+import { CACHE_MS, forget, remember } from "./cache.js";
 import { CALLABLE, asId, asObject, database, fail, montrealDay, requireUid } from "./common.js";
 import { loadAppliances, loadIngredients, parseEatingProfile, parsePantry, parseRecipe, strings, unsafeFor, type Appliance, type EatingProfile, type Ingredient, type Recipe } from "./model.js";
 import { rankRecipes, type ScoringContext, type Suggestion } from "./score.js";
@@ -31,11 +32,32 @@ export interface Table {
   eating: EatingProfile;
 }
 
-/** Everything needed to suggest a dish to this person. A draft or an unsafe dish never gets into `recipes`. */
-export async function loadTable(db: Firestore, uid: string, now: Date = new Date()): Promise<Table> {
-  const [cuisines, validated, ingredients, catalogue, config, articles, user] = await Promise.all([
+/** Validated dishes of open cuisines, the same for everybody. */
+const loadDishes = (db: Firestore) => remember(db, "recettes", CACHE_MS.recettes, async () => {
+  const [cuisines, validated] = await Promise.all([
     db.collection("cuisines").where("actif", "==", true).get(),
     db.collection("recettes").where("statut", "==", "validee").get(),
+  ]);
+  const active = new Set(cuisines.docs.map((d) => d.id));
+  return {
+    cuisines: cuisines.docs.map((d) => ({ id: d.id, nom: String(d.get("nom") ?? d.id), nom_en: typeof d.get("nom_en") === "string" ? d.get("nom_en") as string : null })),
+    all: validated.docs.map((d) => parseRecipe(d.id, d.data())).filter((r): r is Recipe => r !== null && active.has(r.cuisineId)),
+  };
+});
+
+/** The memory may be a minute old: what is about to be shown is checked again, so that a dish taken back by its cook never goes out. */
+export async function withdrawn(db: Firestore, ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const now = await db.getAll(...ids.map((id) => db.doc(`recettes/${id}`)));
+  const gone = new Set(now.filter((d) => d.get("statut") !== "validee").map((d) => d.id));
+  if (gone.size > 0) forget(db, "recettes");
+  return gone;
+}
+
+/** Everything needed to suggest a dish to this person. A draft or an unsafe dish never gets into `recipes`. */
+export async function loadTable(db: Firestore, uid: string, now: Date = new Date()): Promise<Table> {
+  const [{ cuisines, all }, ingredients, catalogue, config, articles, user] = await Promise.all([
+    loadDishes(db),
     loadIngredients(db),
     loadAppliances(db),
     db.doc(`users/${uid}/cuisine/config`).get(),
@@ -44,16 +66,12 @@ export async function loadTable(db: Firestore, uid: string, now: Date = new Date
   ]);
   const eating = parseEatingProfile(user.get("preferences"));
   if (eating.malformed) logger.warn("préférences illisibles, filtrage le plus strict appliqué", { uid });
-  const active = new Set(cuisines.docs.map((d) => d.id));
-  const all = validated.docs
-    .map((d) => parseRecipe(d.id, d.data()))
-    .filter((r): r is Recipe => r !== null && active.has(r.cuisineId));
   // A dish whose required ingredient is unsafe for this person is never offered; an optional one is left out of it.
   const safe = (r: Recipe) => r.ingredients.every((i) => i.optionnel || !unsafeFor(ingredients.get(i.ingredientId), eating));
   return {
     all,
     recipes: all.filter(safe),
-    cuisines: cuisines.docs.map((d) => ({ id: d.id, nom: String(d.get("nom") ?? d.id), nom_en: typeof d.get("nom_en") === "string" ? d.get("nom_en") as string : null })),
+    cuisines,
     ingredients,
     eating,
     context: {
@@ -81,6 +99,15 @@ export function withRemovals(table: Table, plats: Suggestion[]): SafeSuggestion[
 export async function suggestDishes(
   db: Firestore, uid: string, cuisineId: string | null, now: Date = new Date(),
 ): Promise<SuggestionsResult> {
+  const result = await suggest(db, uid, cuisineId, now);
+  const gone = await withdrawn(db, result.plats.map((s) => s.recetteId));
+  if (gone.size === 0) return result;
+  // Read afresh: another dish takes the place.
+  const again = await suggest(db, uid, cuisineId, now);
+  return { ...again, plats: again.plats.filter((s) => !gone.has(s.recetteId)) };
+}
+
+async function suggest(db: Firestore, uid: string, cuisineId: string | null, now: Date): Promise<SuggestionsResult> {
   const table = await loadTable(db, uid, now);
   const { recipes, all, context, eating } = table;
   if (cuisineId !== null && !table.cuisines.some((c) => c.id === cuisineId)) throw fail("introuvable", "Cette cuisine n'est pas disponible.");

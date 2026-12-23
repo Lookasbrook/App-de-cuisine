@@ -141,15 +141,13 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Awa');
     await tester.pumpAndSettle();
     await tapText(tester, '3 ou 4');
-    await tapText(tester, 'Je débute');
+    await tapText(tester, 'Végétarien');
+    await tapText(tester, 'Prise de masse');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Sénégal');
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Arachides');
     await tapText(tester, 'Champignon');
-    await tapText(tester, 'Continuer');
-    await tapText(tester, 'Végétarien');
-    await tapText(tester, 'Prise de masse');
     await tapText(tester, 'Continuer');
   }
 
@@ -236,6 +234,15 @@ void main() {
     await tapText(tester, 'Voir mes plats');
     expect(auth.currentProfile.food.completed, isTrue);
     expect(kitchen.articles.keys, {'oignon'});
+  });
+
+  testWidgets('un lien ouvert avant les questions s’ouvre après elles', (tester) async {
+    final auth = FakeAuth(uid: 'u1', profile: const Profile(needsWelcome: true));
+    await tester.pumpWidget(testApp(auth: auth, recipes: FakeRecipes(seedRecipes())));
+    await open(tester, '/recette/crepes');
+    await tapText(tester, 'Plus tard');
+    expect(find.text('Crêpes au sirop d’érable'), findsWidgets);
+    expect(find.textContaining('On mange quoi'), findsNothing);
   });
 
   testWidgets('« Plus tard » ne repose pas la question', (tester) async {

@@ -97,8 +97,8 @@ class _ArrivalViewState extends State<ArrivalView> with SingleTickerProviderStat
                           const SizedBox(height: 10),
                           Text(
                             context.t(
-                              'Six questions rapides, et l’app te propose des plats à ton goût.',
-                              'Six quick questions, and the app suggests dishes to your taste.',
+                              'Cinq questions rapides, et l’app te propose des plats à ton goût.',
+                              'Five quick questions, and the app suggests dishes to your taste.',
                             ),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(color: p.muted),

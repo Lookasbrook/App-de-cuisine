@@ -6,18 +6,15 @@ import '../../helpers/fakes.dart';
 
 /// The presentation plays once, before any account, and can always be skipped or watched again.
 void main() {
-  testWidgets('ce qu’est l’app, comment ça marche en trois temps, puis la création du compte', (tester) async {
+  testWidgets('ce qu’est l’app, comment ça marche, puis la création du compte', (tester) async {
     final analytics = FakeAnalytics();
     await tester.pumpWidget(testApp(auth: FakeAuth(), analytics: analytics, introSeen: false));
     await tester.pumpAndSettle();
     expect(find.text('Que cuisiner avec ce que tu as ?'), findsOneWidget);
     expect(find.textContaining('assistée par l’IA'), findsOneWidget);
     await tapText(tester, 'Suivant');
-    expect(find.text('D’abord, montre ce que tu as'), findsOneWidget);
-    await tapText(tester, 'Suivant');
-    expect(find.text('Ensuite, choisis un pays'), findsOneWidget);
-    await tapText(tester, 'Suivant');
-    expect(find.text('Puis cuisine pas à pas'), findsOneWidget);
+    expect(find.text('Montre, choisis, cuisine'), findsOneWidget);
+    expect(find.text('Passer'), findsNothing, reason: 'le bouton du bas fait déjà la même chose');
     await tapText(tester, 'Créer mon compte');
     expect(find.text('Crée ton compte'), findsOneWidget);
     expect(analytics.events, containsAll(['presentation_commence', 'presentation_etape', 'presentation_finie']));
@@ -78,9 +75,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(testApp(auth: FakeAuth(profile: const Profile(needsWelcome: true)), introSeen: false));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 3; i++) {
-      await tapText(tester, 'Suivant');
-    }
+    await tapText(tester, 'Suivant');
     await tapText(tester, 'Créer mon compte');
     await tester.scrollUntilVisible(
       find.text('Continuer avec un courriel'),
@@ -114,13 +109,7 @@ void main() {
       ),
     );
     await open(tester, '/');
-    for (final action in [
-      'Continuer sans prénom',
-      'Surprends-moi',
-      'Je mange de tout',
-      'Continuer',
-      'Je verrai plus tard',
-    ]) {
+    for (final action in ['Continuer sans prénom', 'Surprends-moi', 'Je mange de tout', 'Je verrai plus tard']) {
       expect(find.text(action), findsWidgets, reason: action);
       await tapText(tester, action);
     }

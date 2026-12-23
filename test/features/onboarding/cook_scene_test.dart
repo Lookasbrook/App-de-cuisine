@@ -25,6 +25,6 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(testApp(auth: FakeAuth(), lang: null, introSeen: false));
     await tester.pumpAndSettle();
-    expect(painter(tester).time.value, CookPainter.still(CookAct.toss));
+    expect(painter(tester).time.value, CookPainter.still(CookAct.chop));
   });
 }

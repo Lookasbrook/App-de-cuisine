@@ -12,9 +12,8 @@ import '../../../core/analytics/analytics.dart';
 import '../data/intro_store.dart';
 import 'widgets/cook_scene.dart';
 import 'widgets/photo_wall.dart';
-import 'widgets/plate_stage.dart';
 
-/// The presentation, before any account: what the app is, then how it works in three steps.
+/// The presentation, before any account: what the app is, then how it works.
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key, this.next = '/'});
 
@@ -26,21 +25,11 @@ class IntroScreen extends ConsumerStatefulWidget {
 }
 
 class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProviderStateMixin {
-  static const _tables = [
-    (photo: 'assets/photos/pho-bo.jpg', flag: '🇻🇳', name: 'Phở'),
-    (photo: 'assets/photos/poutine.jpg', flag: '🇨🇦', name: 'Poutine'),
-    (photo: 'assets/photos/thiou.jpg', flag: '🇸🇳', name: 'Thiou'),
-    (photo: 'assets/photos/tacos-poulet.jpg', flag: '🇲🇽', name: 'Tacos'),
-    (photo: 'assets/photos/masala-dosa.jpg', flag: '🇮🇳', name: 'Masala dosa'),
-  ];
-
-  static const _last = 3;
+  static const _last = 1;
 
   final _pages = PageController();
   late final AnimationController _timer = AnimationController(vsync: this, duration: const Duration(seconds: 7));
-  Timer? _tour;
   int _page = 0;
-  int _table = 0;
 
   @override
   void initState() {
@@ -50,7 +39,6 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
 
   @override
   void dispose() {
-    _tour?.cancel();
     _timer.dispose();
     _pages.dispose();
     super.dispose();
@@ -60,17 +48,8 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
     unawaited(HapticFeedback.selectionClick());
     ref.read(analyticsProvider).log('presentation_etape', {'etape': page + 1});
     setState(() => _page = page);
-    _tour?.cancel();
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (page == 2 && !still) {
-      // One trip around the table, then it rests.
-      var left = _tables.length;
-      _tour = Timer.periodic(const Duration(milliseconds: 1900), (timer) {
-        if (--left <= 0) timer.cancel();
-        setState(() => _table = (_table + 1) % _tables.length);
-      });
-    }
-    if (page == 3) still ? _timer.value = 1 : _timer.forward(from: 0);
+    if (page != _last) return;
+    MediaQuery.disableAnimationsOf(context) ? _timer.value = 1 : _timer.forward(from: 0);
   }
 
   void _turn(int by) {
@@ -102,7 +81,6 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     final p = context.palette;
     final theme = Theme.of(context);
-    final table = _tables[_table];
     final words = [
       (
         title: context.t('Que cuisiner avec ce que tu as ?', 'What can you cook with what you have?'),
@@ -112,24 +90,10 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
         ),
       ),
       (
-        title: context.t('D’abord, montre ce que tu as', 'First, show what you have'),
+        title: context.t('Montre, choisis, cuisine', 'Show, choose, cook'),
         body: context.t(
-          'Photographie ton frigo ou coche tes ingrédients. L’IA les reconnaît, tu corriges.',
-          'Photograph your fridge or tick your ingredients. The AI spots them, you correct.',
-        ),
-      ),
-      (
-        title: context.t('Ensuite, choisis un pays', 'Next, pick a country'),
-        body: context.t(
-          'Tu vois les plats possibles avec ce que tu as, et ce qu’il manque. Aucune recette n’est inventée par l’IA.',
-          'See the dishes you can make, and what’s missing. The AI never makes a recipe up.',
-        ),
-      ),
-      (
-        title: context.t('Puis cuisine pas à pas', 'Then cook step by step'),
-        body: context.t(
-          'Les étapes sont lues à voix haute, les minuteurs sont prêts, et tes allergies sont prises en compte.',
-          'Steps are read aloud, timers are ready, and your allergies are taken into account.',
+          'Photographie ton frigo, choisis un pays, puis suis la recette pas à pas. L’IA n’invente jamais de recette.',
+          'Photograph your fridge, pick a country, then follow the recipe step by step. The AI never makes a recipe up.',
         ),
       ),
     ];
@@ -171,28 +135,11 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                                 image: true,
                                 child: PhotoWall(fade: p.hero),
                               ),
-                              1 => const CookScene(key: ValueKey('chop'), act: CookAct.chop),
-                              2 => Semantics(
-                                key: const ValueKey('plate'),
-                                label: context.t('Une assiette servie', 'A dish on its plate'),
-                                image: true,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: PlateStage(photo: table.photo),
-                                ),
-                              ),
                               _ => const CookScene(key: ValueKey('stir'), act: CookAct.stir),
                             },
                           ),
                         ),
-                        if (_page == 2)
-                          Positioned(
-                            left: 16,
-                            right: 16,
-                            bottom: 14,
-                            child: Center(child: _Tag('${table.flag}  ${table.name}')),
-                          ),
-                        if (_page == 3) ...[
+                        if (last) ...[
                           PositionedDirectional(
                             start: 20,
                             top: 48,
@@ -214,18 +161,20 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
                             ),
                           ),
                         ],
-                        PositionedDirectional(
-                          top: 0,
-                          end: 8,
-                          child: TextButton(
-                            style: TextButton.styleFrom(foregroundColor: p.onHero),
-                            onPressed: () {
-                              ref.read(analyticsProvider).log('presentation_passee', {'etape': _page + 1});
-                              _leave(create: true);
-                            },
-                            child: Text(context.t('Passer', 'Skip')),
+                        // On the last page the button below does the same.
+                        if (!last)
+                          PositionedDirectional(
+                            top: 0,
+                            end: 8,
+                            child: TextButton(
+                              style: TextButton.styleFrom(foregroundColor: p.onHero),
+                              onPressed: () {
+                                ref.read(analyticsProvider).log('presentation_passee', {'etape': _page + 1});
+                                _leave(create: true);
+                              },
+                              child: Text(context.t('Passer', 'Skip')),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -343,23 +292,6 @@ class _IntroScreenState extends ConsumerState<IntroScreen> with SingleTickerProv
       ),
     );
   }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 260),
-    child: Container(
-      key: ValueKey(text),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-      decoration: BoxDecoration(color: context.palette.card, borderRadius: BorderRadius.circular(14)),
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-    ),
-  );
 }
 
 /// Something the app does while one cooks, popping in at its moment of the clock.

@@ -91,6 +91,17 @@ describe("réponse du modèle", () => {
     const buy = (id: string) => ({ type: "ajouter_courses", ids: [id] });
     expect(read("À confirmer.", [buy("oignon"), buy("tomate"), buy("ail"), { type: "allergie", ids: ["lait"] }]).actions[0]).toEqual({ type: "allergie", ids: ["lait"] });
   });
+  it("laisse passer une liste de plats connus, jamais une liste d'étapes", () => {
+    const t = table();
+    const [a, b] = t.recipes.map((r) => r.titre) as [string, string];
+    const read = (message: string) => parseReply({ message, plats: [], suggestions: [], actions: [] }, t, []).message;
+    for (const good of [`1. ${a}\n2. ${b}`, `Pour ce soir :\n1) ${a} (45 min)\n2) ${b}.`]) expect(read(good)).toBe(good);
+    for (const bad of [
+      `1. ${a}\n2. Coupe l'oignon`, `1. ${a} : fais revenir l'oignon\n2. ${b}`, "1. Oignon\n2. Poulet", "1. Pizza licorne\n2. Tarte au dragon",
+      `1. ${a}\n2. ${b} avec 250 ml de lait de coco`, "Ajoute 200 g de riz", "Add 1.5 kg of flour",
+    ]) expect(read(bad), bad).toContain("Pas encore de recette validée");
+    expect(read("Environ 40 g de protéines par portion.")).toContain("40 g");
+  });
   it("écarte plats inventés, ingrédients hors liste et écrans inconnus", () => {
     const reply = parseReply({
       message: "Voilà", plats: ["licorne-rotie"], suggestions: ["ok", "x".repeat(80)],

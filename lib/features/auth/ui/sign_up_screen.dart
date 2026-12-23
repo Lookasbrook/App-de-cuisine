@@ -101,7 +101,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _known = false;
     });
     // The keyboard stays up for someone who is typing, and does not jump up for someone who is not.
-    if (typing) WidgetsBinding.instance.addPostFrameCallback((_) => _focus[step]?.requestFocus());
+    if (typing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus[step]?.requestFocus();
+      });
+    }
   }
 
   void _back() {

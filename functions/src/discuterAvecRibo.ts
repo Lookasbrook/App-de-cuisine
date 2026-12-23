@@ -2,11 +2,11 @@ import type { Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, addDays, asObject, asText, database, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
-import type { ChatContent } from "./ia/demoChat.js";
+import { simple, type ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
-import { ALLERGENS, DIETS, GOALS, isOneOf, strings } from "./model.js";
+import { ALLERGENS, DIETS, GOALS, isOneOf, strings, type Ingredient, type Recipe } from "./model.js";
 import { PROMPT_VERSION, chatPrompt } from "./prompts/index.js";
-import { loadTable, withRemovals, type SafeSuggestion, type Table } from "./proposerPlats.js";
+import { loadTable, withRemovals, withdrawn, type SafeSuggestion, type Table } from "./proposerPlats.js";
 import { withQuota } from "./quota.js";
 import { rankRecipes } from "./score.js";
 
@@ -86,8 +86,29 @@ function leftOut(actions: unknown[], table: Table, langue: "fr" | "en"): string 
   return langue === "en" ? `I left this out because of your profile: ${names.join(", ")}.` : `Je n’ajoute pas ceci, à cause de ton profil : ${names.join(", ")}.`;
 }
 
-/** Amounts or numbered steps: a recipe the model wrote itself. Only a cook's validated recipe may give those. */
-const HOMEMADE_RECIPE = /\d\s?(ml|cl|c\.\s?à|cuill\S*|tasses?|cups?|tbsp|tsp|tablespoons?|teaspoons?|°\s?[cf])(?![a-zà-ÿ])|(^|\n)\s*\d+[.)]\s[^\n]+\n\s*\d+[.)]\s/i;
+/** An amount to cook with. « 40 g de protéines » is a fact about the dish, not an amount. */
+const AMOUNT = /\d\s?(ml|cl|c\.\s?à|cuill\S*|tasses?|cups?|tbsp|tsp|tablespoons?|teaspoons?|°\s?[cf])(?![a-zà-ÿ])|\d\s?k?g\s+(de\s+|d['’]|of\s+)(?!prot)/i;
+const NUMBERED = /^\s*\d+[.)]\s+(.+)$/;
+/** What may follow the name of a dish in a list: how long it takes. */
+const AFTER_NAME = /\s*[(:,–—-]?\s*(\d+\s*min(utes?)?)?\s*\)?\s*[.;,]?\s*$/i;
+
+/**
+ * A recipe that the model wrote itself: amounts, or numbered steps. Only a cook's validated recipe may give those.
+ * A numbered list is allowed when every line is the name of a dish this person can be offered, and nothing else.
+ */
+function homemadeRecipe(message: string, recipes: Recipe[]): boolean {
+  if (AMOUNT.test(message)) return true;
+  const lines = message.split("\n").flatMap((line) => NUMBERED.exec(line)?.[1] ?? []);
+  if (lines.length < 2) return false;
+  const titles = new Set(recipes.map((r) => simple(r.titre)));
+  return !lines.every((line) => titles.has(simple(line.replace(AFTER_NAME, ""))));
+}
+
+/** Said in place of the model's own words when they cannot be shown. */
+function instead(withDishes: boolean, langue: "fr" | "en"): string {
+  if (withDishes) return langue === "en" ? "Open a dish to see its full recipe, checked by a cook." : "Ouvre un plat pour voir sa recette complète, validée par une cuisinière.";
+  return langue === "en" ? "No checked recipe for this yet. The app doesn’t make them up." : "Pas encore de recette validée pour ça. L’app n’en invente pas.";
+}
 
 export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[], langue: "fr" | "en" = "fr"): ChatReply {
   const raw = value as Record<string, unknown>;
@@ -106,9 +127,8 @@ export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[
     const i = table.ingredients.get(id);
     return i ? ((en ? i.nom_en : undefined) ?? i.nom).toLowerCase() : id;
   });
-  const said = !HOMEMADE_RECIPE.test(message) ? readable(message).slice(0, 700)
-    : plats.length > 0 ? (en ? "Open a dish to see its full recipe, checked by a cook." : "Ouvre un plat pour voir sa recette complète, validée par une cuisinière.")
-      : (en ? "No checked recipe for this yet. The app doesn’t make them up." : "Pas encore de recette validée pour ça. L’app n’en invente pas.");
+  const said = !homemadeRecipe(message, table.recipes) ? readable(message).slice(0, 700)
+    : instead(plats.length > 0, langue);
   return {
     // With nothing left to confirm, the original sentence would promise something that is not there.
     message: notice === "" || actions.length > 0 ? said : langue === "en" ? "There’s nothing to add here." : "Il n’y a rien à ajouter ici.",
@@ -117,6 +137,11 @@ export function parseReply(value: unknown, table: Table, ranked: SafeSuggestion[
     actions,
     suggestions: strings(raw.suggestions).map((s) => readable(s.trim())).filter((s) => s && s.length <= 60).slice(0, 3),
   };
+}
+
+/** The name shown first, then the other words people use. The other language only when the person speaks it. */
+function names(i: Ingredient, langue: "fr" | "en"): string[] {
+  return langue === "en" ? [i.nom, ...new Set([i.nom_en ?? i.nom, ...i.synonymes])] : [...new Set([i.nom, ...i.synonymes])];
 }
 
 /** Dishes and ingredients come back as ids, checked again here: the app only holds them for us. */
@@ -143,8 +168,10 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
     const soon = addDays(today, SOON_DAYS);
     const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
     // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
+    // What is the same for everybody comes first and the question last: the model service can then reuse what it has already read.
     const content: ChatContent = {
-      message, langue, historique: parseHistory(input.historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
+      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: names(i, langue) })),
+      cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [...new Set([c.nom, ...(c.nom_en ? [c.nom_en] : [])])] })),
       plats: ranked.map((s) => ({
         id: s.recetteId, titre: s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
         appareilsManquants: s.fonctionsManquantes,
@@ -152,14 +179,20 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
       })),
       frigo: [...pantry.keys()].filter((id) => table.ingredients.has(id) && safe(id)),
       aUtiliserVite: [...pantry].filter(([id, i]) => i.peremption !== null && i.peremption >= today && i.peremption <= soon && table.ingredients.has(id) && safe(id)).map(([id]) => id),
-      cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [c.nom, ...(c.nom_en ? [c.nom_en] : [])] })),
-      objectif: table.eating.objectif,
-      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, i.nom_en ?? i.nom, ...i.synonymes] })),
+      objectif: table.eating.objectif, langue,
+      historique: parseHistory(input.historique, (id) => shown.has(id), (id) => table.ingredients.has(id) && safe(id)),
+      message,
     };
     const reply = await askAi(
       deps.ai(), { task: "discuter", instructions: chatPrompt(langue), content: JSON.stringify(content), schema: SCHEMA },
       (value) => parseReply(value, table, ranked, langue),
     );
+    const gone = await withdrawn(deps.db, reply.plats.map((p) => p.recetteId));
+    if (gone.size > 0) {
+      reply.plats = reply.plats.filter((p) => !gone.has(p.recetteId));
+      // The sentence may praise the dish that was just taken back.
+      reply.message = instead(reply.plats.length > 0, langue);
+    }
     // Never the words exchanged: only what is needed to follow quality.
     console.info("ribo_chat", { version: PROMPT_VERSION, plats: reply.plats.length, actions: reply.actions.map((a) => a.type) });
     return reply;

@@ -78,7 +78,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             _fade(context, state, SignUpScreen(next: state.uri.queryParameters['de'] ?? '/')),
       ),
-      GoRoute(path: '/bienvenue', pageBuilder: (context, state) => _fade(context, state, const WelcomeScreen())),
+      GoRoute(
+        path: '/bienvenue',
+        pageBuilder: (context, state) =>
+            _fade(context, state, WelcomeScreen(next: safeTarget(state.uri.queryParameters['de']))),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -169,6 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(router.dispose);
   ref.onDispose(session.dispose);
+  ref.onDispose(language.dispose);
   ref.onDispose(intro.dispose);
   return router;
 });

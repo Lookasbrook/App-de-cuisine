@@ -28,7 +28,7 @@ class LanguageScreen extends ConsumerWidget {
     final p = context.palette;
     return TablePage(
       share: 0.53,
-      stage: const CookScene(act: CookAct.toss),
+      stage: const CookScene(act: CookAct.chop),
       over: Text(appName, style: theme.textTheme.headlineSmall?.copyWith(color: p.onHero)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

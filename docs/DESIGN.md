@@ -126,7 +126,7 @@ Revue externe demandée par Guy, écran par écran.
 
 ## Premiers écrans : la scène de cuisine
 
-Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) : elle fait sauter des légumes (langue, connexion, fin des questions, accueil), coupe une carotte (présentation 1), remue pendant que le téléphone compte (présentation 3). Tout est dessiné par le code. Quelques boucles, puis repos ; un toucher la relance ; image fixe si le téléphone demande moins d'animations. La marmite 3D a été retirée : elle faisait « généré par IA » (Guy, 22 décembre 2026). Les photos de plats montrent toujours la nourriture seule. Les pays apparaissent mélangés d'un continent à l'autre, jamais par ordre alphabétique.
+Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) : elle coupe une carotte (langue), remue pendant que le téléphone parle (présentation, page 2), fait sauter des légumes (fin des questions, accueil). Tout est dessiné par le code. Quelques boucles, puis repos ; un toucher la relance ; image fixe si le téléphone demande moins d'animations. La marmite 3D a été retirée : elle faisait « généré par IA » (Guy, 22 décembre 2026). Les photos de plats montrent toujours la nourriture seule. Les pays apparaissent mélangés d'un continent à l'autre, jamais par ordre alphabétique.
 
 ## Logo, connexion et ton (22 décembre 2026)
 

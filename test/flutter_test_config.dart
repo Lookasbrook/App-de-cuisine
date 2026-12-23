@@ -11,5 +11,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       ..devicePixelRatio = 2.625
       ..physicalSize = const Size(412 * 2.625, 915 * 2.625);
   });
+  // A tap that lands on nothing is a test that proves nothing.
+  WidgetController.hitTestWarningShouldBeFatal = true;
   await testMain();
 }

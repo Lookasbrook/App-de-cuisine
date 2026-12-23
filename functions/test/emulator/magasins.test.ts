@@ -90,8 +90,11 @@ describe("trouverMagasins", () => {
       await expect(findStores({ db, fetcher }, "a", bad)).rejects.toMatchObject({ details: { raison: "entree_invalide" } });
     }
     expect(fetcher).not.toHaveBeenCalled();
-    for (let i = 0; i < 40; i++) await findStores({ db, fetcher }, "a", { lat: 45.52, lng: -73.58 });
+    // Only a new place costs something to the shared map service: the same one again is free, even once the limit is reached.
+    for (let i = 0; i < 40; i++) await findStores({ db, fetcher }, "a", { lat: i, lng: -73.58 });
+    for (let i = 0; i < 5; i++) expect((await findStores({ db, fetcher }, "a", { lat: 3, lng: -73.58 })).magasins).toHaveLength(5);
     await expect(findStores({ db, fetcher }, "a", { lat: 45.52, lng: -73.58 })).rejects.toMatchObject({ details: { raison: "quota_atteint" } });
+    expect(fetcher).toHaveBeenCalledTimes(40);
   });
 
   it("demande un compte, et personne ne lit la mémoire directement", async () => {

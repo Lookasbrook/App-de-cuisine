@@ -42,6 +42,26 @@ void main() {
     expect(go(user, '/decouvrir?revoir=1'), isNull);
   });
 
+  test('langue choisie : droit à la présentation, sans passer par la connexion', () {
+    String? first(Session session, String location) => guard(session, Uri.parse(location), introSeen: false);
+    expect(first(const SignedOut(), '/langue?de=%2Fplats'), '/decouvrir?de=%2Fplats');
+    expect(go(const SessionLoading(), '/langue?de=%2Fplats'), '/chargement?de=%2Fplats');
+  });
+
+  test('nouveau compte : les questions, puis la page voulue au départ', () {
+    const fresh = SignedIn('n', Profile(needsWelcome: true));
+    expect(go(fresh, '/recette/yassa?portions=4'), '/bienvenue?de=%2Frecette%2Fyassa%3Fportions%3D4');
+    expect(go(fresh, '/connexion?de=%2Frecette%2Fyassa'), '/bienvenue?de=%2Frecette%2Fyassa');
+    expect(go(fresh, '/'), '/bienvenue');
+    expect(go(fresh, '/bienvenue?de=%2Frecette%2Fyassa'), isNull);
+    expect(go(user, '/bienvenue?de=%2Frecette%2Fyassa'), '/recette/yassa');
+    expect(go(user, '/bienvenue'), '/');
+    expect(go(user, '/bienvenue?refaire=1'), isNull);
+    expect(go(user, '/bienvenue?de=https%3A%2F%2Fpirate.test'), '/');
+    expect(go(user, '/bienvenue?de=%2Fbienvenue'), '/');
+    expect(go(fresh, '/ressource'), '/', reason: 'le bureau reste fermé sans le rôle');
+  });
+
   test('un visiteur va à la connexion, puis revient où il voulait', () {
     expect(go(const SignedOut(), '/plats?cuisine=senegal'), '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal');
     expect(go(user, '/connexion?de=%2Fplats%3Fcuisine%3Dsenegal'), '/plats?cuisine=senegal');

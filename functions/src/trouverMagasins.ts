@@ -138,11 +138,12 @@ export async function findStores(
   const input = asObject(data);
   const lat = coordinate(input.lat, 85);
   const lng = coordinate(input.lng, 180);
-  await count(db, uid, now);
   const cache = db.doc(`magasins/${lat.toFixed(2)}_${lng.toFixed(2)}`);
   const known = await cache.get();
   const expiry = known.get("expireLe") as Timestamp | undefined;
   if (expiry && expiry.toMillis() > now.getTime()) return { magasins: known.get("magasins") as Store[] };
+  // Only what is asked of the shared map service counts.
+  await count(db, uid, now);
   try {
     let stores: Store[] = [];
     for (const radius of RADII) {

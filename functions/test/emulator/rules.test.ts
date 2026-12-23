@@ -160,6 +160,18 @@ describe("données communes et profils (F8 à F10, F14)", () => {
       await assertFails(setDoc(doc(as(uid), path), { articles: {} }));
     }
   });
+  it("F17 temps par section : un profil sans préférences compte, un refus reste un refus", async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const use = { jour: day, expireLe: new Date(), sections: { recette: { s: 4, v: 1 } } };
+    for (const [uid, data, allowed] of [
+      ["sans", { nom: "S" }, true], ["vide", { nom: "V", preferences: {} }, true], ["refus", { nom: "R", preferences: { mesureUsage: false } }, false],
+    ] as const) {
+      await env.withSecurityRulesDisabled((admin) => setDoc(doc(admin.firestore(), "users", uid), data));
+      const write = setDoc(doc(as(uid), "users", uid, "usage", day), use);
+      await (allowed ? assertSucceeds(write) : assertFails(write));
+    }
+    await assertFails(setDoc(doc(as("fantome"), "users/fantome/usage", day), use));
+  });
   it("F17 temps par section : écrit par soi, lu par soi et l'admin, rien d'autre que des sections connues", async () => {
     const dayIn = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
     const day = dayIn(0);

@@ -197,7 +197,7 @@ service cloud.firestore {
           && request.resource.data.expireLe is timestamp
           && request.resource.data.expireLe <= request.time + duration.value(92, 'd')
           // The person's « no » holds even against an old version of the app.
-          && profile().preferences.get('mesureUsage', true) == true
+          && profile().get('preferences', {}).get('mesureUsage', true) == true
           && request.resource.data.sections is map
           && request.resource.data.sections.keys().hasOnly(['accueil', 'explorer', 'pays', 'cuisiner', 'plats',
                'recette', 'cuisson', 'ma_cuisine', 'ingredients', 'photo', 'courses', 'questions', 'profil'])

@@ -51,7 +51,8 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
   }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!_scroll.hasClients) return;
+    if (!mounted || !_scroll.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) return _scroll.jumpTo(_scroll.position.maxScrollExtent);
     _scroll.animateTo(
       _scroll.position.maxScrollExtent,
       duration: const Duration(milliseconds: 280),

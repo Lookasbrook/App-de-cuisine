@@ -1,3 +1,4 @@
+import { CACHE_MS, remember } from "./cache.js";
 import type { Firestore } from "firebase-admin/firestore";
 
 export const LEVELS = ["equivalent", "proche", "depannage"] as const;
@@ -153,15 +154,15 @@ export function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
-export async function loadIngredients(db: Firestore): Promise<Map<string, Ingredient>> {
+export const loadIngredients = (db: Firestore): Promise<Map<string, Ingredient>> => remember(db, "ingredients", CACHE_MS.catalogue, async () => {
   const snapshot = await db.collection("ingredients").get();
   return new Map(snapshot.docs.map((d) => [d.id, { ...(d.data() as Omit<Ingredient, "id">), id: d.id }]));
-}
+});
 
-export async function loadAppliances(db: Firestore): Promise<Appliance[]> {
+export const loadAppliances = (db: Firestore): Promise<Appliance[]> => remember(db, "appareils", CACHE_MS.catalogue, async () => {
   const snapshot = await db.collection("appareils").get();
   return snapshot.docs.map((d) => ({ ...(d.data() as Omit<Appliance, "id">), id: d.id }));
-}
+});
 
 /** Security rules cannot check list items, so a malformed recipe is dropped here. */
 export function parseRecipe(id: string, data: Record<string, unknown>): Recipe | null {

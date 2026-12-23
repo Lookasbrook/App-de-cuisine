@@ -297,10 +297,18 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
   final finder = find.text(text);
   if (finder.hitTestable().evaluate().isEmpty) {
-    await tester.ensureVisible(finder.first);
-    await tester.pump();
+    // In the middle: at an edge, a bar can lie over it.
+    await Scrollable.ensureVisible(finder.evaluate().first, alignment: 0.5);
+    await tester.pumpAndSettle();
   }
-  await tester.tap(finder.first);
+  final reachable = finder.hitTestable();
+  if (reachable.evaluate().isNotEmpty) {
+    await tester.tap(reachable.first);
+  } else {
+    // Words over a photo: the ink of the whole tile lies on top of them and takes the tap.
+    final tile = find.ancestor(of: finder.first, matching: find.byType(Stack)).first;
+    await tester.tap(find.descendant(of: tile, matching: find.byType(InkWell)).hitTestable().last);
+  }
   await tester.pumpAndSettle();
 }
 
