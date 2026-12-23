@@ -4,12 +4,15 @@ import { fail, montrealDay } from "./common.js";
 export const DAILY_LIMITS = {
   analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40,
   repondreQuestion: 30, discuterAvecRibo: 60, interviewerCuisiniere: 80,
+  parlerTexte: 150,
 } as const;
 
 type AiFunction = keyof typeof DAILY_LIMITS;
 
 /** AI calls allowed per day for everybody together. `config/app.plafondIaParJour` changes it without a new release. */
 export const DEFAULT_DAILY_CEILING = 1500;
+/** The voice counts apart, so that heavy listeners cannot turn the rest of the AI off. `config/app.plafondVoixParJour` changes it. */
+export const DEFAULT_VOICE_DAILY_CEILING = 2000;
 
 /** Accounts younger than this share only part of the ceiling: accounts made in series cannot turn the AI off for the others. */
 const NEW_ACCOUNT_MS = 86_400_000;
@@ -24,6 +27,7 @@ const PAUSED: Record<AiFunction, string> = {
   repondreQuestion: "L'assistant fait une pause. La recette reste complète : suis les étapes.",
   discuterAvecRibo: "La recherche fait une pause. Tu peux toujours explorer les plats.",
   interviewerCuisiniere: "L'entretien IA fait une pause. Tu peux réessayer plus tard.",
+  parlerTexte: "La voix naturelle fait une pause. La voix de ton téléphone prend le relais.",
 };
 
 /**
@@ -35,19 +39,21 @@ export async function consumeQuota(
 ): Promise<void> {
   const ref = db.doc(`quotas/${uid}_${name}_${montrealDay(now)}`);
   // Two underscores: never a Firebase uid.
-  const totalRef = db.doc(`quotas/__total_${montrealDay(now)}`);
+  const voice = name === "parlerTexte";
+  const totalRef = db.doc(`quotas/${voice ? "__total_voix_" : "__total_"}${montrealDay(now)}`);
   await db.runTransaction(async (transaction) => {
     const [mine, total, config, user] = await transaction.getAll(ref, totalRef, db.doc("config/app"), db.doc(`users/${uid}`));
     if (config!.get("agentActif") === false) throw fail("agent_coupe", PAUSED[name]);
-    const set = config!.get("plafondIaParJour") as unknown;
-    const ceiling = typeof set === "number" && set >= 0 ? set : DEFAULT_DAILY_CEILING;
+    const set = config!.get(voice ? "plafondVoixParJour" : "plafondIaParJour") as unknown;
+    const byDefault = voice ? DEFAULT_VOICE_DAILY_CEILING : DEFAULT_DAILY_CEILING;
+    const ceiling = typeof set === "number" && set >= 0 ? set : byDefault;
     const all = (total!.get("n") as number | undefined) ?? 0;
     // The profile's creation time is set by Firestore and nobody can delete the profile from the app: it cannot be faked.
     const created = user!.createTime?.toMillis();
     const recent = created === undefined || now.getTime() - created < NEW_ACCOUNT_MS;
     const byRecent = (total!.get("nouveaux") as number | undefined) ?? 0;
     if (all >= ceiling || (recent && byRecent >= Math.ceil(ceiling * NEW_ACCOUNTS_SHARE))) {
-      console.error("ia_plafond_atteint", { plafond: ceiling, total: all, nouveaux: byRecent });
+      console.error("ia_plafond_atteint", { voix: voice, plafond: ceiling, total: all, nouveaux: byRecent });
       throw fail("agent_coupe", PAUSED[name]);
     }
     const count = (mine!.get("n") as number | undefined) ?? 0;
@@ -56,7 +62,7 @@ export async function consumeQuota(
     }
     // Merge: the refund counter must survive each new call.
     transaction.set(ref, { n: count + 1, expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
-    if (all + 1 === Math.ceil(ceiling * WARN_AT)) console.error("ia_plafond_proche", { plafond: ceiling, total: all + 1, nouveaux: byRecent });
+    if (all + 1 === Math.ceil(ceiling * WARN_AT)) console.error("ia_plafond_proche", { voix: voice, plafond: ceiling, total: all + 1, nouveaux: byRecent });
     transaction.set(totalRef, { n: all + 1, nouveaux: byRecent + (recent ? 1 : 0), expireLe: Timestamp.fromMillis(now.getTime() + 2 * 86_400_000) }, { merge: true });
   });
 }

@@ -160,11 +160,11 @@ Limite acceptée : un ingrédient n'est que dans une zone à la fois. La liste f
 
 ## `quotas/{uid}_{fonction}_{AAAA-MM-JJ}` ➕
 
-`n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement. `quotas/__total_{AAAA-MM-JJ}` compte ceux de tous les comptes (`n`) et ceux des comptes de moins de 24 h (`nouveaux`).
+`n` (int), `expireLe` (Timestamp, pour une règle TTL). Compte les appels IA par jour. Serveur seulement. `quotas/__total_{AAAA-MM-JJ}` compte ceux de tous les comptes (`n`) et ceux des comptes de moins de 24 h (`nouveaux`). La voix (`parlerTexte`) est comptée à part, de la même façon, dans `quotas/__total_voix_{AAAA-MM-JJ}`.
 
 ## `config/app` ➕
 
-`agentActif` (bool, absent = actif) et `plafondIaParJour` (nombre, 1500 si absent). Modifié à la main dans la console, lu par le serveur seulement.
+`agentActif` (bool, absent = actif), `plafondIaParJour` (nombre, 1500 si absent) et `plafondVoixParJour` (nombre, 2000 si absent). Modifié à la main dans la console, lu par le serveur seulement.
 
 ## `questionsAgent/{auto}` ➕
 

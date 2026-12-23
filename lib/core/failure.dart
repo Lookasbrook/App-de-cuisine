@@ -125,6 +125,8 @@ class Failure implements Exception {
         'The recipe was edited during the interview. Reopen the interview to save on the new version.',
     'Cette note mentionne un ingrédient allergène absent de la fiche : ajoute-le dans la recette.':
         'This note mentions an allergen ingredient not listed in the recipe: add it to the recipe first.',
+    'La voix naturelle fait une pause. La voix de ton téléphone prend le relais.':
+        'The natural voice is taking a break. Your phone’s voice takes over.',
   };
 
   static const _generic = 'Quelque chose n’a pas marché. Réessaie.';

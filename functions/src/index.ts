@@ -4,6 +4,7 @@ export { discuterAvecRibo } from "./discuterAvecRibo.js";
 export { gererRoleCuisiniere, listerCuisinieres } from "./gererCuisiniere.js";
 export { enregistrerNoteRecette, interviewerCuisiniere } from "./interviewerCuisiniere.js";
 export { noterReponse } from "./noterReponse.js";
+export { parlerTexte } from "./parlerTexte.js";
 export { repondreQuestion } from "./repondreQuestion.js";
 export { proposerPlats } from "./proposerPlats.js";
 export { purgerPhotos } from "./purgerPhotos.js";

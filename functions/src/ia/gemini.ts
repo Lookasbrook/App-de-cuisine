@@ -7,7 +7,7 @@ const MAX_OUTPUT_TOKENS = 16_384;
 /** Vertex AI Express keys start with "AQ." and use Vertex AI publisher models rather than AI Studio aliases. */
 const VERTEX_DEFAULT_MODEL = "gemini-3-flash-preview";
 
-/** The only file that talks to Gemini. */
+/** Everything asked of Gemini goes through here, except the voice (parlerTexte.ts). */
 export class GeminiProvider implements AiProvider {
   private readonly client: GoogleGenAI;
   private readonly resolvedModel: string;

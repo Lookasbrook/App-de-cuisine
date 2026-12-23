@@ -11,6 +11,9 @@ const inEmulator = process.env.FUNCTIONS_EMULATOR === "true";
 /** The emulator never asks for the key, so it can never spend money. */
 export const aiSecrets = inEmulator ? [] : [geminiKey];
 
+/** Only inside a function that declares `aiSecrets`, and never in the emulator. */
+export const aiKey = () => geminiKey.value();
+
 /** The value set on the dev project until Guy adds the real key. */
 export const PLACEHOLDER_KEY = "pas-encore-de-cle";
 
