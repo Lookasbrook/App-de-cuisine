@@ -6,7 +6,7 @@ Deux passes : l'une a « cuisiné » trois recettes avec les mains sales, l'autr
 
 | Constat | Réponse |
 | --- | --- |
-| Les minuteurs meurent écran verrouillé ou app fermée | Ils sonnent dans tous ces cas ; vérifié sur Pixel 8 |
+| Les minuteurs meurent écran verrouillé ou app fermée | Ils sonnent dans tous ces cas ; vérifié sur Pixel 8 et iPhone 18 Pro, en mode silencieux |
 | Un seul tintement, puis plus rien | Sonnerie d'une minute, canal d'alarme, « Sonné il y a 4 min » ensuite |
 | Un retour accidentel efface tout | Rien n'est perdu : carte « Reprendre » sur l'accueil, minuteurs compris |
 | La croix supprime un minuteur en un faux toucher | Confirmation si le minuteur tourne encore |
@@ -32,7 +32,10 @@ Deux passes : l'une a « cuisiné » trois recettes avec les mains sales, l'autr
 
 ## Reste ouvert
 
-- iPhone : la sonnerie téléphone verrouillé n'a pas été essayée.
 - Commande vocale : testée avec un faux micro seulement, pas dans une vraie cuisine.
 - Pendant une question, la feuille cache la barre d'un minuteur ; il sonne quand même.
 - Après un redémarrage du téléphone, un minuteur Android ne repart pas tout seul.
+
+## Essai sur iPhone 18 Pro (22 décembre 2026)
+
+Joué par un robot XCUITest gardé hors du dépôt : recette, ingrédients cochés, cinq étapes, minuteur demandé par une question, reprise, fin. L'alarme a sonné à l'heure avec l'app quittée, fermée, ouverte, et le téléphone verrouillé. Défaut trouvé et corrigé : le message de l'alarme était vert foncé sur noir ; il est maintenant mangue.

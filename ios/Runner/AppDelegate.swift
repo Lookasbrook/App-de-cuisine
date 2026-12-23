@@ -192,8 +192,9 @@ enum CookingTimers {
           title: LocalizedStringResource(stringLiteral: item.body),
           stopButton: AlarmButton(
             text: LocalizedStringResource(stringLiteral: stop), textColor: .white, systemImageName: "stop.fill"))
+        // Mango: the system writes the message in this colour on black, where the green can't be read.
         let attributes = AlarmAttributes<Metadata>(
-          presentation: AlarmPresentation(alert: alert), tintColor: Color(red: 0x1E / 255, green: 0x5B / 255, blue: 0x45 / 255))
+          presentation: AlarmPresentation(alert: alert), tintColor: Color(red: 0xF0 / 255, green: 0xA0 / 255, blue: 0x30 / 255))
         do {
           _ = try await manager.schedule(
             id: uuid(item.id), configuration: .alarm(schedule: .fixed(item.at), attributes: attributes))
