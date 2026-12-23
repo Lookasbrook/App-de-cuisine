@@ -88,7 +88,11 @@ String spokenStep(String text, Lang lang) {
   said = spoons(said, 'tbsp', 'tablespoon', 'tablespoons');
   said = spoons(said, 'tsp', 'teaspoon', 'teaspoons');
   return said
-      .replaceAll(RegExp(r'\bml\b'), 'millilitres')
+      .replaceAll(RegExp(r'(?<=\d)\s?ml\b'), lang.t(' millilitres', ' millilitres'))
+      .replaceAll(RegExp(r'(?<=\d)\s?kg\b'), lang.t(' kilos', ' kilos'))
+      .replaceAll(RegExp(r'(?<=\d)\s?g\b'), lang.t(' grammes', ' grams'))
+      .replaceAll(RegExp(r'(?<=\d)\s?cm\b'), lang.t(' centimètres', ' centimetres'))
+      .replaceAll(RegExp(r'(?<=\d)\s?L\b'), lang.t(' litres', ' litres'))
       .replaceAll(RegExp(r'\s?°C'), lang.t(' degrés', ' degrees Celsius'))
       .replaceAll(RegExp(r'\s?°F'), lang.t(' degrés Fahrenheit', ' degrees Fahrenheit'));
 }

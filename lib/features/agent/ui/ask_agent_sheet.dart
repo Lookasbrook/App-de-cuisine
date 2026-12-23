@@ -461,7 +461,7 @@ class _AnswerBubble extends StatelessWidget {
           ],
         ),
         footer: Wrap(
-          spacing: 4,
+          spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             TextButton.icon(

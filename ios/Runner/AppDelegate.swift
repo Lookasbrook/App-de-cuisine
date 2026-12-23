@@ -1,6 +1,11 @@
 import Flutter
 import UIKit
 import UserNotifications
+#if canImport(AlarmKit)
+import ActivityKit
+import AlarmKit
+import SwiftUI
+#endif
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -18,6 +23,18 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RiboReminders") {
       RiboReminders.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CookingTimers") {
+      CookingTimers.register(messenger: registrar.messenger())
+    }
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    // With the app in front, the cook screen shows the timer and rings.
+    if notification.request.identifier.hasPrefix(CookingTimers.prefix) { return completionHandler([]) }
+    super.userNotificationCenter(center, willPresent: notification, withCompletionHandler: completionHandler)
   }
 }
 
@@ -81,4 +98,112 @@ enum RiboReminders {
     content.sound = .default
     return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
   }
+}
+
+/// Cooking timers that ring with the phone locked: a real alarm from iOS 26, heard even in silent mode, and a
+/// notification with sound before that or when alarms are refused.
+enum CookingTimers {
+  static let prefix = "ribo.timer."
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "ribo/timers", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "requestPermission":
+        Task { @MainActor in result(await requestPermission()) }
+      case "sync":
+        let args = call.arguments as? [String: Any] ?? [:]
+        let timers = (args["timers"] as? [[String: Any]] ?? []).compactMap(Item.init)
+        let stop = args["stop"] as? String ?? "Stop"
+        Task { @MainActor in result(await sync(timers, stop: stop)) }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private struct Item {
+    let id: Int
+    let at: Date
+    let title: String
+    let body: String
+
+    init?(_ map: [String: Any]) {
+      guard let id = map["id"] as? Int, let millis = map["at"] as? Int else { return nil }
+      self.id = id
+      at = Date(timeIntervalSince1970: TimeInterval(millis) / 1000)
+      title = map["title"] as? String ?? "Ribo"
+      body = map["body"] as? String ?? ""
+    }
+  }
+
+  @MainActor private static func requestPermission() async -> Bool {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) {
+        if AlarmManager.shared.authorizationState == .authorized { return true }
+        if let state = try? await AlarmManager.shared.requestAuthorization(), state == .authorized { return true }
+      }
+    #endif
+    return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+  }
+
+  /// Replaces every timer. True when the phone rings by itself, even with the app in front.
+  @MainActor private static func sync(_ items: [Item], stop: String) async -> Bool {
+    let center = UNUserNotificationCenter.current()
+    let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+    center.removePendingNotificationRequests(withIdentifiers: old)
+    let shown = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
+    center.removeDeliveredNotifications(withIdentifiers: shown)
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *), AlarmManager.shared.authorizationState == .authorized {
+        if await syncAlarms(items, stop: stop) { return true }
+      }
+    #endif
+    for item in items where item.at > Date() {
+      let content = UNMutableNotificationContent()
+      content.title = item.body
+      content.body = item.title
+      content.sound = .default
+      content.interruptionLevel = .timeSensitive
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(item.at.timeIntervalSinceNow, 0.5), repeats: false)
+      try? await center.add(UNNotificationRequest(identifier: "\(prefix)\(item.id)", content: content, trigger: trigger))
+    }
+    return false
+  }
+
+  #if canImport(AlarmKit)
+    @available(iOS 26.0, *)
+    private struct Metadata: AlarmMetadata {}
+
+    @available(iOS 26.0, *)
+    private static func uuid(_ id: Int) -> UUID {
+      UUID(uuidString: "5249424F-0000-4000-8000-" + String(format: "%012X", id & 0xFFFF_FFFF)) ?? UUID()
+    }
+
+    @available(iOS 26.0, *)
+    @MainActor private static func syncAlarms(_ items: [Item], stop: String) async -> Bool {
+      let manager = AlarmManager.shared
+      let wanted = Set(items.map { uuid($0.id) })
+      let known = (try? manager.alarms) ?? []
+      for alarm in known where !wanted.contains(alarm.id) { try? manager.cancel(id: alarm.id) }
+      let kept = Set(known.map(\.id))
+      for item in items where item.at > Date() && !kept.contains(uuid(item.id)) {
+        let alert = AlarmPresentation.Alert(
+          title: LocalizedStringResource(stringLiteral: item.body),
+          stopButton: AlarmButton(
+            text: LocalizedStringResource(stringLiteral: stop), textColor: .white, systemImageName: "stop.fill"))
+        let attributes = AlarmAttributes<Metadata>(
+          presentation: AlarmPresentation(alert: alert), tintColor: Color(red: 0x1E / 255, green: 0x5B / 255, blue: 0x45 / 255))
+        do {
+          _ = try await manager.schedule(
+            id: uuid(item.id), configuration: .alarm(schedule: .fixed(item.at), attributes: attributes))
+        } catch {
+          // Refused or too many alarms: leave none behind, or the notification would ring a second time.
+          for i in items { try? manager.cancel(id: uuid(i.id)) }
+          return false
+        }
+      }
+      return true
+    }
+  #endif
 }

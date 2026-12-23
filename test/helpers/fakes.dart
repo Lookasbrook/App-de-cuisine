@@ -1,3 +1,6 @@
+import 'package:app_cuisine/core/timer_alarms.dart';
+import 'package:app_cuisine/features/cook_mode/data/cooking_store.dart';
+
 import 'dart:async';
 
 import 'package:app_cuisine/core/reminders.dart';
@@ -160,6 +163,8 @@ Widget testApp({
   FakeDictation? dictation,
   FakeLists? lists,
   FakeReminders? reminders,
+  FakeTimerAlarms? timerAlarms,
+  CookingStore? cooking,
   FakeUsage? usage,
   FakeLocation? location,
   FakeStores? stores,
@@ -185,6 +190,8 @@ Widget testApp({
     speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
     dictationProvider.overrideWithValue(dictation ?? FakeDictation()),
     listsRepositoryProvider.overrideWithValue(lists ?? FakeLists()),
+    timerAlarmsProvider.overrideWithValue(timerAlarms ?? FakeTimerAlarms()),
+    cookingStoreProvider.overrideWithValue(cooking ?? MemoryCookingStore()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     usageRepositoryProvider.overrideWithValue(usage ?? FakeUsage()),
     phoneLocationProvider.overrideWithValue(location ?? FakeLocation()),
@@ -692,6 +699,29 @@ class FakeReminders implements Reminders {
 
   @override
   Future<void> scheduleExpiry(List<ExpiryAlert> alerts) async => calls.add('expiry ${alerts.length}');
+}
+
+class FakeTimerAlarms implements TimerAlarms {
+  FakeTimerAlarms({this.allowed = true, this.rings = false});
+
+  final bool allowed;
+
+  /// The phone rings by itself, as Android does.
+  final bool rings;
+  int asked = 0;
+  List<TimerAlarm> scheduled = const [];
+
+  @override
+  Future<bool> requestPermission() async {
+    asked++;
+    return allowed;
+  }
+
+  @override
+  Future<bool> sync(List<TimerAlarm> timers, {required String stop}) async {
+    scheduled = timers;
+    return rings;
+  }
 }
 
 class FakeRibo implements RiboRepository {

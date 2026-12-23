@@ -32,7 +32,7 @@ void main() {
     expect((await of('com-chien'))[3], isEmpty);
   });
 
-  testWidgets('la cuisson montre l’ingrédient, et sa quantité seulement s’il ne sert qu’une fois', (tester) async {
+  testWidgets('la cuisson montre l’ingrédient, et sa quantité, « en tout » s’il sert plusieurs fois', (tester) async {
     await tester.pumpWidget(
       testApp(
         auth: FakeAuth(uid: 'u1'),
@@ -44,8 +44,14 @@ void main() {
     await tester.tap(find.text('Étape suivante'));
     await tester.pumpAndSettle();
     expect(find.text('Gombo'), findsOneWidget);
-    // Named again when serving: no quantity here.
-    expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.text('300\u00A0g')), findsNothing);
+    // Used again when serving: the total, said as a total.
+    expect(
+      find.descendant(
+        of: find.byType(SingleChildScrollView),
+        matching: find.textContaining(RegExp(r'^300.g en tout$')),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('un ingrédient à éviter reste visible, avec son avertissement', (tester) async {

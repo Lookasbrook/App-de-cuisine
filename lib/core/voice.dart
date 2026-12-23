@@ -7,6 +7,7 @@ import '../app/l10n/lang.dart';
 
 /// Reads text aloud with the phone's own voice: free, offline, nothing leaves the phone.
 abstract interface class Speaker {
+  /// Ends with the last word, or when it is stopped.
   Future<void> speak(String text, Lang lang);
   Future<void> stop();
 }
@@ -28,6 +29,13 @@ class DeviceSpeaker implements Speaker {
   Future<void> speak(String text, Lang lang) async {
     try {
       await _tts.stop();
+      await _tts.awaitSpeakCompletion(true);
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        // Heard with the silent switch on, and out loud again after the microphone was used.
+        await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+          IosTextToSpeechAudioCategoryOptions.duckOthers,
+        ], IosTextToSpeechAudioMode.spokenAudio);
+      }
       // Not every phone has a Canadian voice: fall back to any voice of the language.
       final locale = _locale(lang);
       final available = await _tts.isLanguageAvailable(locale) == true;
@@ -52,6 +60,7 @@ class DeviceSpeaker implements Speaker {
 class DeviceDictation implements Dictation {
   final _speech = SpeechToText();
   bool _ready = false;
+  List<String>? _locales;
   void Function(String words, bool done)? _onWords;
   String _last = '';
 
@@ -77,6 +86,7 @@ class DeviceDictation implements Dictation {
             },
           );
       if (!_ready) return false;
+      _locales ??= [for (final l in await _speech.locales()) l.localeId.replaceAll('-', '_')];
       _onWords = onWords;
       _last = '';
       await _speech.listen(
@@ -89,7 +99,7 @@ class DeviceDictation implements Dictation {
           }
         },
         listenOptions: SpeechListenOptions(
-          localeId: _locale(lang).replaceAll('-', '_'),
+          localeId: _recognizer(lang),
           partialResults: true,
           cancelOnError: true,
           listenFor: const Duration(seconds: 60),
@@ -101,6 +111,14 @@ class DeviceDictation implements Dictation {
       debugPrint('[dictée] $error');
       return false;
     }
+  }
+
+  /// Not every phone knows Canadian French: then any other French, rather than nothing.
+  String _recognizer(Lang lang) {
+    final wanted = _locale(lang).replaceAll('-', '_');
+    final known = _locales ?? const <String>[];
+    if (known.isEmpty || known.contains(wanted)) return wanted;
+    return known.where((id) => id.startsWith('${lang.code}_')).firstOrNull ?? wanted;
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../cook_mode/cooking.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../auth/auth_providers.dart';
 import '../../lists/data/lists_repository.dart';
@@ -120,7 +121,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final theme = Theme.of(context);
     final food = ref.watch(foodProfileProvider);
     // Start at the household size the person gave, rescaled from the cook's base portions.
-    final servings = _servings ?? (food.completed ? food.household : recipe.portionsDeBase);
+    // A dish already on the stove goes on, with the amounts it was started with.
+    final cooking = ref.watch(cookingProvider.select((s) => s.progress));
+    final resumed = cooking?.recipeId == recipe.id ? cooking : null;
+    final resumeAt = (resumed?.step ?? 0) > 0 ? resumed!.step : null;
+    final servings = _servings ?? resumed?.servings ?? (food.completed ? food.household : recipe.portionsDeBase);
     // The recipe stays readable when the kitchen cannot be loaded.
     final available = ref.watch(kitchenProvider).value?.available(ref.watch(clockProvider)()) ?? const <String>{};
     final groups = groupIngredients(recipe, list, available, food);
@@ -377,7 +382,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         BottomAction(
           child: FilledButton(
             onPressed: () => context.push('/recette/${recipe.id}/cuisiner?portions=$servings'),
-            child: Text(context.t('Commencer à cuisiner', 'Start cooking')),
+            child: Text(
+              resumeAt == null
+                  ? context.t('Commencer à cuisiner', 'Start cooking')
+                  : context.t('Reprendre à l’étape ${resumeAt + 1}', 'Resume at step ${resumeAt + 1}'),
+            ),
           ),
         ),
       ],

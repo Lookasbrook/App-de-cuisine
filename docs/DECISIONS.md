@@ -120,3 +120,17 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Avant de publier, l'éditeur avertit (minuteurs plus longs que le temps, viande sans température) sans bloquer | La cuisinière décide |
 | Remplacements et courses d'un plat : le modèle nomme, le serveur remplit depuis le catalogue | L'IA n'invente rien et une allergie est toujours respectée |
 | Photo : aliment douteux montré mais pas coché ; on peut ajouter plusieurs photos | Rien n'est placé sans confirmation |
+
+## Cuisiner téléphone à la main, mains sales (22 décembre 2026, à la demande de Guy)
+
+| Décision | Raison |
+| --- | --- |
+| Android : service au premier plan, pas une alarme système | Sans l'autorisation « alarmes exactes », Android peut sonner plusieurs minutes trop tard. À déclarer dans la Play Console avant publication |
+| iPhone : AlarmKit dès iOS 26, sinon notification | Seule une vraie alarme s'entend en mode silencieux |
+| La cuisson en cours est liée au compte et effacée à la déconnexion | Les allergies d'une personne ne valent pas pour une autre |
+| Les ingrédients se cochent dans la feuille existante, pas dans un écran avant l'étape 1 | Un écran de plus ralentit les recettes simples |
+| Pas de glissement pour changer d'étape | Il se confond avec le retour du téléphone et avec les lecteurs d'écran |
+| Commande vocale : une écoute après chaque lecture, jamais en continu | L'écoute continue coupe, bipe et s'entend elle-même |
+| Cinq commandes reconnues par des mots fixes, sans IA | Une phrase dite à quelqu'un d'autre ne doit rien déclencher |
+
+Détail du tri : `docs/reviews/cuisson-gemini.md`.

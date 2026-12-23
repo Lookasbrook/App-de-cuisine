@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Pour faire sonner tes minuteurs de cuisson même quand le téléphone est verrouillé.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Pour reconnaître les aliments de ta cuisine. La photo est supprimée après l'analyse.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -139,5 +139,5 @@ Une personne dessinée en aplats cuisine sur fond vert nuit (`cook_scene.dart`) 
 
 - L'accueil et « Cuisiner » montrent de vrais plats à faire ce soir, même quand la cuisine est vide. Sans ingrédient noté, on donne le temps, pas « 7 à acheter ».
 - Page pays : les plats cuisinables en grand, les autres en lignes sous « À venir ». On ne dit plus « en préparation avec nos cuisinières » : ce n'est pas vérifiable.
-- Mode cuisson : sous l'étape, les ingrédients que son texte nomme. Quantité affichée seulement si l'ingrédient ne sert qu'à une étape. Une étape qui dit « les légumes » ou « les épices » n'a pas de liste : elle serait incomplète.
+- Mode cuisson : sous l'étape, les ingrédients que son texte nomme. Si l'ingrédient sert à plusieurs étapes, sa quantité est suivie de « en tout ». Une étape qui dit « les légumes » ou « les épices » n'a pas de liste : elle serait incomplète.
 - Une information une seule fois : pas de deuxième appareil photo, pas de noms de meubles répétés sous la vue 3D vide, une seule carte pour les rangements vides.

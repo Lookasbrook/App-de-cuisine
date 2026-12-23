@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'dev/demo_tour.dart';
 import 'app/l10n/lang.dart';
+import 'features/cook_mode/data/cooking_store.dart';
 import 'features/ingredients/ui/ingredient_image.dart';
 import 'features/onboarding/data/intro_store.dart';
 import 'core/analytics/analytics.dart';
@@ -38,6 +39,14 @@ Future<void> main() async {
     await reporter.record(error, stack);
     intro = MemoryIntroStore();
   }
+  CookingStore cooking;
+  try {
+    cooking = await DeviceCookingStore.open();
+  } on Object catch (error, stack) {
+    // Cooking works; only « resume » is lost when the app closes.
+    await reporter.record(error, stack);
+    cooking = MemoryCookingStore();
+  }
   final container = ProviderContainer(
     // Screens show their own error with a retry button.
     retry: (_, _) => null,
@@ -47,6 +56,7 @@ Future<void> main() async {
       agentEnabledProvider.overrideWithValue(flags.agent),
       crashReporterProvider.overrideWithValue(reporter),
       languageStoreProvider.overrideWithValue(languages),
+      cookingStoreProvider.overrideWithValue(cooking),
       introStoreProvider.overrideWithValue(intro),
       ingredientImagesProvider.overrideWithValue(ingredientImages),
       analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),

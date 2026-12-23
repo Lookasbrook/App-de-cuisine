@@ -41,6 +41,19 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ribo/timers").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "requestPermission" -> requestNotifications(result)
+                "sync" -> try {
+                    CookingTimers.sync(this, call.argument<List<Map<*, *>>>("timers") ?: emptyList(), call.argument<String>("stop") ?: "Stop")
+                    // The service rings by itself, even with the app in front.
+                    result.success(true)
+                } catch (e: RuntimeException) {
+                    result.error("minuteurs", e.message, null)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun requestNotifications(result: MethodChannel.Result) {

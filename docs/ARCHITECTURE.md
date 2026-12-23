@@ -35,7 +35,7 @@ Choix de la cuisine ──proposerPlats──> lit la cuisine + les recettes `va
 3. **Cuisine.** Seules les cuisines `actif == true` avec au moins une personne ressource sont affichées, plus « Surprends-moi ».
 4. **3 plats.** Score sans IA, côté serveur (formule dans FUNCTIONS_API.md).
 5. **Recette.** Lecture directe avec écoute en temps réel : une recette validée sur le web apparaît sans rechargement ; une recette repassée en brouillon disparaît (Firestore coupe l'écoute avec `permission-denied`, que l'app affiche comme « plus disponible »).
-6. **Mode cuisine.** Une étape à la fois. Un minuteur garde son heure de fin, il reste donc juste si l'app passe en arrière-plan. Il ne sonne pas quand l'app est fermée (pas de notification dans le MVP).
+6. **Mode cuisine.** Une étape à la fois. La cuisson (étape, portions, ingrédients sortis, minuteurs) vit dans `cookingProvider` et sur le téléphone, liée au compte. Un minuteur garde son heure de fin et sonne app fermée : service au premier plan sur Android (`CookingTimers.kt`), AlarmKit ou notification sur iPhone (`AppDelegate.swift`).
 
 ## Rôles
 

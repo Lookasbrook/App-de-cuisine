@@ -22,6 +22,7 @@ import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
 import '../../suggestions/ui/today_dishes.dart';
 import '../../profile/profile_providers.dart';
+import '../../cook_mode/ui/cooking_card.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../cuisine_choice/ui/cuisine_photo_card.dart';
 
@@ -77,6 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
+                const CookingCard(),
                 _Hero(
                   empty: empty,
                   photo: ref.watch(photoEnabledProvider),

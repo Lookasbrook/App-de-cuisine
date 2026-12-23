@@ -46,7 +46,7 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
 | Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang) |
 | Recette | indicateur | « Cette recette n'est plus disponible » | réessayer | `recette_ouverte` (recette), `portions_modifiees` (portions) |
-| Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `minuteur_lance`, `cuisson_terminee`, `articles_consommes` (nb) |
+| Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `cuisson_ingredients_vus`, `cuisson_reprise` (etape), `commande_voix` (commande), `minuteur_lance`, `minuteur_prolonge`, `cuisson_terminee`, `articles_consommes` (nb) |
 | Signaler (feuille) | bouton inactif | champ vide : envoi impossible | le message écrit est gardé | `signalement_envoye` (recette) |
 | Candidature | bouton inactif | formulaire ; candidature en attente : son état | saisie gardée | `candidature_envoyee` |
 | Ressource, liste | indicateur | « Aucune recette » et bouton créer | réessayer | `ressource_ouverte` |
@@ -60,5 +60,5 @@ Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lanc
 
 - **Ingrédients.** Un seul écran pour la photo et la liste. Les ingrédients vus sont cochés et regroupés en haut. Le contenu actuel de la cuisine est coché ; décocher le retire. Le bouton annonce ce qu'il fera (« Ajouter 6 et retirer 1 »).
 - **Recette.** Trois groupes : « Tu l'as », « Supermarché », « Épicerie spécialisée ». Un ingrédient manquant montre ses substituts et signale ceux que l'utilisateur possède. Portions de 1 à 20. Les minuteurs et le temps ne changent pas avec les portions, et l'écran le dit. Nom de la personne qui a validé la fiche.
-- **Mode cuisine.** Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
+- **Mode cuisine.** « Tout sortir d'abord » ouvre la liste à cocher. Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre et sur l'accueil, où une carte propose de reprendre. Avec « Lire », on peut commander à la voix : le micro s'ouvre une fois après chaque lecture. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
 - **Éditeur.** « Enregistrer le brouillon » et « Valider et publier » sont deux boutons distincts. Quitter avec des changements demande une confirmation.

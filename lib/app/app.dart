@@ -8,6 +8,7 @@ import '../core/widgets/ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/cook_mode/cooking.dart';
 import '../features/usage/screen_time.dart';
 import 'l10n/lang.dart';
 import 'router.dart';
@@ -20,6 +21,8 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Lives as long as the app.
     ref.watch(screenTimeProvider);
+    // A timer rings on any page. Listened to, not watched: the app is not rebuilt at every step.
+    ref.listen(cookingProvider, (_, _) {});
     return MaterialApp.router(
       title: appName,
       debugShowCheckedModeBanner: false,
