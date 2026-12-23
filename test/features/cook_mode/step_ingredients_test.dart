@@ -1,4 +1,6 @@
 import 'package:app_cuisine/features/cook_mode/domain/step_ingredients.dart';
+import 'package:app_cuisine/features/auth/domain/session.dart';
+import 'package:app_cuisine/features/profile/domain/food_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,5 +46,22 @@ void main() {
     expect(find.text('Gombo'), findsOneWidget);
     // Named again when serving: no quantity here.
     expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.text('300\u00A0g')), findsNothing);
+  });
+
+  testWidgets('un ingrédient à éviter reste visible, avec son avertissement', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'u1',
+          profile: const Profile(food: FoodProfile(excluded: {'poisson_seche', 'oignon'}, completed: true)),
+        ),
+        recipes: FakeRecipes(seedRecipes()),
+      ),
+    );
+    await open(tester, '/recette/to-sauce-gombo/cuisiner');
+    expect(find.text('Poisson séché'), findsOneWidget);
+    expect(find.text('Tu l’évites : n’en mets pas'), findsOneWidget, reason: 'le poisson séché est optionnel');
+    expect(find.text('Oignon'), findsOneWidget);
+    expect(find.text('Contient ce que tu évites'), findsOneWidget);
   });
 }

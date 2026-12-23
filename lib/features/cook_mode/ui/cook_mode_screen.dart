@@ -150,15 +150,22 @@ class _StepIngredients extends ConsumerWidget {
     if (names == null) return const SizedBox.shrink();
     final uses = stepIngredients(recipe, names);
     final food = ref.watch(foodProfileProvider);
-    // An optional ingredient this person must leave out is not one to have at hand.
-    final here = [
-      for (final item in uses[step])
-        if (!names[item.ingredientId]!.unsafeFor(food)) item,
-    ];
+    final here = uses[step];
     if (here.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    // The step names it, so it is never hidden without a word: it says why to be careful.
+    Widget warning(String text) => Row(
+      spacing: 6,
+      children: [
+        Icon(Icons.shield_outlined, size: context.iconSize(18), color: context.palette.chili),
+        Expanded(
+          child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: context.palette.chili)),
+        ),
+      ],
+    );
     return Column(
       children: [
+        if (!food.known) warning(context.t('Allergies à vérifier', 'Allergies not checked')),
         for (final (index, item) in here.indexed) ...[
           if (index > 0) const Divider(indent: 60),
           Padding(
@@ -179,6 +186,12 @@ class _StepIngredients extends ConsumerWidget {
                         Text(
                           formatQuantity(item.quantite * factor, item.unite, context.lang),
                           style: theme.textTheme.titleMedium,
+                        ),
+                      if (food.known && names[item.ingredientId]!.unsafeFor(food))
+                        warning(
+                          item.optionnel
+                              ? context.t('Tu l’évites : n’en mets pas', 'You avoid this: leave it out')
+                              : context.t('Contient ce que tu évites', 'Contains what you avoid'),
                         ),
                     ],
                   ),
