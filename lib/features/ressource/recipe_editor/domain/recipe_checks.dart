@@ -36,6 +36,34 @@ List<String> publishProblems(
   if (recipe.etapes.any((e) => e.texte.trim().isEmpty)) lang.t('Une étape est vide.', 'A step is empty.'),
 ];
 
+/// Meat and fish that make people ill when undercooked.
+const _toCook = {
+  'poulet_cuisses', 'poulet_poitrine', 'poulet_entier', 'dinde_hachee', 'boeuf_hache', //
+  'porc_hache', 'porc_filet', 'saucisse', 'poisson_blanc', 'poisson_entier', 'saumon',
+};
+
+/// What deserves a second look before publishing. Never blocks: the cook decides.
+List<String> publishAdvice(Recipe recipe, [Lang lang = Lang.fr]) {
+  // A step done « pendant ce temps » adds nothing to the total.
+  final timers = [
+    for (final e in recipe.etapes)
+      if (!e.texte.toLowerCase().contains('pendant ce temps')) e.minuteur ?? 0,
+  ].fold(0, (a, b) => a + b);
+  return [
+    if (timers > recipe.temps * 60)
+      lang.t(
+        'Les minuteurs font ${(timers / 60).ceil()} min, plus que le temps annoncé (${recipe.temps} min).',
+        'The timers add up to ${(timers / 60).ceil()} min, more than the stated time (${recipe.temps} min).',
+      ),
+    if (recipe.ingredients.any((i) => _toCook.contains(i.ingredientId)) &&
+        !recipe.etapes.any((e) => RegExp(r'\d\s?°').hasMatch(e.texte)))
+      lang.t(
+        'Dis comment savoir que la viande ou le poisson est cuit, avec la température au centre.',
+        'Say how to tell the meat or fish is done, with the temperature in the centre.',
+      ),
+  ];
+}
+
 /// Accepts "1,5" and "1.5". Null when it is not a number.
 double? parseDecimal(String text) {
   final value = double.tryParse(text.trim().replaceAll(',', '.'));

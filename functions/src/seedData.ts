@@ -3,7 +3,9 @@ import type { Appliance, Ingredient, Recipe } from "./model.js";
 
 export interface SeedRecipe extends Recipe {
   portionsDeBase: number;
-  etapes: { texte: string; minuteur: number | null }[];
+  astuce?: string;
+  astuce_en?: string;
+  etapes: { texte: string; texte_en?: string; minuteur: number | null }[];
   statut: "validee" | "brouillon";
   validee_par: string | null;
   validee_par_nom: string | null;

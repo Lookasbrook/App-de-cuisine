@@ -12,6 +12,8 @@ import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
+import '../../capture/data/photo_repository.dart';
+import '../../capture/ui/photo_screen.dart' show troubleFailure;
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../kitchen/domain/kitchen.dart';
 import '../data/ingredient_repository.dart';
@@ -64,12 +66,15 @@ class _Checklist extends ConsumerStatefulWidget {
 }
 
 class _ChecklistState extends ConsumerState<_Checklist> {
-  late final Detection? _detection = ref.read(detectionProvider);
+  late Detection? _detection = ref.read(detectionProvider);
   late final Set<String> _initial = widget.kitchen.articles.keys.toSet();
   late final Set<String> _checked = {..._initial, ...?_detection?.ingredientIds};
   late Zone? _zone = widget.zone;
   String _query = '';
   bool _busy = false;
+
+  /// Reading one more photo.
+  bool _looking = false;
   String? _error;
 
   Set<String> get _added => _checked.difference(_initial);
@@ -83,6 +88,41 @@ class _ChecklistState extends ConsumerState<_Checklist> {
       if (removed > 0)
         added > 0 ? context.t('retirer $removed', 'remove $removed') : context.t('Retirer $removed', 'Remove $removed'),
     ].join(context.t(' et ', ' and '));
+  }
+
+  /// The fridge, then the pantry: each photo adds to the last, and corrections already made stay.
+  Future<void> _addPhoto() async {
+    if (_looking || _busy) return;
+    final analytics = ref.read(analyticsProvider);
+    final photos = ref.read(photoRepositoryProvider);
+    setState(() {
+      _looking = true;
+      _error = null;
+    });
+    try {
+      final photo = await photos.pick(camera: true);
+      if (photo == null || !mounted) return;
+      analytics.log('photo_prise', {'source': 'appareil', 'ajout': 1});
+      final more = await photos.analyse(photo);
+      analytics.log('photo_analysee', {
+        'nb': more.ingredientIds.length,
+        'doutes': more.unsure.length,
+        'ignores': more.ignored,
+      });
+      if (!mounted) return;
+      if (more.isEmpty && more.trouble != null) throw troubleFailure(more.trouble!);
+      final before = _detection?.ingredientIds.toSet() ?? const <String>{};
+      setState(() {
+        _detection = _detection?.plus(more) ?? more;
+        _checked.addAll(more.ingredientIds.where((id) => !before.contains(id)));
+      });
+      ref.read(detectionProvider.notifier).set(_detection);
+    } catch (error) {
+      analytics.log('photo_echouee', {'raison': Failure.from(error).reason});
+      if (mounted) setState(() => _error = failureText(context, error));
+    } finally {
+      if (mounted) setState(() => _looking = false);
+    }
   }
 
   Future<void> _confirm() async {
@@ -123,7 +163,8 @@ class _ChecklistState extends ConsumerState<_Checklist> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final seen = _detection?.ingredientIds.toSet() ?? const <String>{};
+    final unsure = _detection?.unsure.toSet() ?? const <String>{};
+    final seen = {...?_detection?.ingredientIds, ...unsure};
     final visible = widget.all.where((i) => i.matches(_query) && (_zone == null || i.zone == _zone)).toList();
     // The catalog comes sorted by its French name; in English, sort by what the person reads.
     if (context.lang == Lang.en) visible.sort((a, b) => fold(a.nomIn(Lang.en)).compareTo(fold(b.nomIn(Lang.en))));
@@ -132,7 +173,11 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     final rows = <Widget>[
       if (_detection != null) _photoSummary(context, seen),
       for (final i in visible)
-        if (seen.contains(i.id)) _tile(i, subtitle: context.t('Vu sur la photo', 'Seen in the photo')),
+        if (seen.contains(i.id) && !unsure.contains(i.id))
+          _tile(i, subtitle: context.t('Vu sur la photo', 'Seen in the photo')),
+      for (final i in visible)
+        if (unsure.contains(i.id))
+          _tile(i, subtitle: context.t('À vérifier : l’IA hésite', 'To check: the AI isn’t sure')),
       if (grouped)
         for (final zone in Zone.values) ...[
           if (visible.any((i) => i.zone == zone && !seen.contains(i.id))) _zoneHeader(zone, visible),
@@ -217,7 +262,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                   textAlign: TextAlign.center,
                 ),
           child: FilledButton(
-            onPressed: _busy ? null : _confirm,
+            onPressed: _busy || _looking ? null : _confirm,
             child: _busy
                 ? SizedBox.square(
                     dimension: 22,
@@ -254,29 +299,46 @@ class _ChecklistState extends ConsumerState<_Checklist> {
     margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: context.palette.leafSoft, borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      spacing: 12,
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        Icon(Icons.photo_camera_outlined, color: context.palette.leafDeep),
-        Expanded(
-          child: Text(
-            (_detection?.demo ?? false)
-                ? context.t(
-                    'Mode démonstration : ces aliments sont un exemple, ils ne viennent pas de ta photo. Décoche ce que tu n’as pas.',
-                    'Demo mode: these foods are an example, they don’t come from your photo. Uncheck what you don’t have.',
-                  )
-                : seen.isEmpty
-                ? context.t(
-                    'Aucun aliment reconnu sur la photo. Coche ce que tu as.',
-                    'I didn’t recognize any food in the photo. Check what you have.',
-                  )
-                : context.t(
-                    'Voici ce que l’IA a reconnu. Décoche ce qui est faux, coche ce qui manque.',
-                    'Here’s what I saw. Uncheck what’s wrong, check what’s missing.',
-                  ),
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.palette.leafDeep, fontWeight: FontWeight.w500),
+        Row(
+          spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.photo_camera_outlined, color: context.palette.leafDeep),
+            Expanded(
+              child: Text(
+                (_detection?.demo ?? false)
+                    ? context.t(
+                        'Mode démonstration : ces aliments sont un exemple, ils ne viennent pas de ta photo. Décoche ce que tu n’as pas.',
+                        'Demo mode: these foods are an example, they don’t come from your photo. Uncheck what you don’t have.',
+                      )
+                    : seen.isEmpty
+                    ? context.t(
+                        'Aucun aliment reconnu sur la photo. Coche ce que tu as.',
+                        'No food recognised in the photo. Check what you have.',
+                      )
+                    : context.t(
+                        'Voici ce que l’IA a reconnu. Décoche ce qui est faux, coche ce qui manque.',
+                        'Here’s what the AI spotted. Uncheck what’s wrong, check what’s missing.',
+                      ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.leafDeep, fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
+        TextButton.icon(
+          onPressed: _looking || _busy ? null : _addPhoto,
+          icon: _looking
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.add_a_photo_outlined),
+          label: Text(
+            _looking
+                ? context.t('Analyse de la photo…', 'Analysing the photo…')
+                : context.t('Ajouter une autre photo', 'Add another photo'),
           ),
         ),
       ],

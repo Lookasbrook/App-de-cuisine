@@ -40,8 +40,12 @@ service cloud.firestore {
     match /recettes/{id} {
       function validRecipe(d) {
         return d.keys().hasOnly(['titre', 'cuisineId', 'portionsDeBase', 'temps', 'niveau', 'fonctionsRequises',
-              'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe', 'photo'])
+              'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe', 'photo',
+              'titre_en', 'astuce', 'astuce_en'])
           && text(d.titre, 1, 120)
+          && (!('titre_en' in d) || text(d.titre_en, 1, 120))
+          && (!('astuce' in d) || text(d.astuce, 1, 400))
+          && (!('astuce_en' in d) || text(d.astuce_en, 1, 400))
           && text(d.cuisineId, 1, 60)
           && whole(d.portionsDeBase, 1, 50)
           && whole(d.temps, 1, 1440)

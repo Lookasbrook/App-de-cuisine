@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -85,10 +86,14 @@ class _IngredientRow {
 }
 
 class _StepRow {
-  _StepRow({String text = '', int? seconds})
-    : text = TextEditingController(text: text),
+  _StepRow({String text = '', int? seconds, this.english})
+    : original = text,
+      text = TextEditingController(text: text),
       minutes = TextEditingController(text: seconds == null ? '' : formatDecimal(seconds / 60));
 
+  /// The English version goes with this exact French text: once a cook rewrites the step, it no longer counts.
+  final String original;
+  final String? english;
   final TextEditingController text;
   final TextEditingController minutes;
 }
@@ -109,6 +114,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   final _servings = TextEditingController();
   final _time = TextEditingController();
   final _name = TextEditingController();
+  final _tip = TextEditingController();
   final _ingredients = <_IngredientRow>[];
   final _steps = <_StepRow>[];
   final _functions = <String>{};
@@ -116,6 +122,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   bool _dirty = false;
   bool _busy = false;
   List<String> _problems = const [];
+  List<String> _advised = const [];
 
   /// What the AI could not fill in: shown at the top, where the cook starts reading.
   List<String> _notices = const [];
@@ -133,6 +140,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     _servings.text = '${recipe.portionsDeBase}';
     _time.text = '${recipe.temps}';
     _level = recipe.niveau;
+    _tip.text = recipe.astuce ?? '';
     _functions
       ..clear()
       ..addAll(recipe.fonctionsRequises);
@@ -140,12 +148,12 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       for (final i in recipe.ingredients)
         _IngredientRow(i.ingredientId, quantity: i.quantite, unit: i.unite, optional: i.optionnel),
     ]);
-    _steps.addAll([for (final e in recipe.etapes) _StepRow(text: e.texte, seconds: e.minuteur)]);
+    _steps.addAll([for (final e in recipe.etapes) _StepRow(text: e.texte, seconds: e.minuteur, english: e.texteEn)]);
   }
 
   @override
   void dispose() {
-    for (final c in [_title, _servings, _time, _name]) {
+    for (final c in [_title, _servings, _time, _name, _tip]) {
       c.dispose();
     }
     for (final row in _ingredients) {
@@ -172,6 +180,11 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     version: _saved.version,
     cuisineId: _saved.cuisineId,
     titre: _title.text.trim(),
+    // The editor rewrites the whole document: what it does not show must be carried over.
+    photo: _saved.photo,
+    titreEn: _title.text.trim() == _saved.titre ? _saved.titreEn : null,
+    astuce: _tip.text.trim().isEmpty ? null : _tip.text.trim(),
+    astuceEn: _tip.text.trim() == _saved.astuce ? _saved.astuceEn : null,
     portionsDeBase: int.tryParse(_servings.text.trim()) ?? 0,
     temps: int.tryParse(_time.text.trim()) ?? 0,
     niveau: _level,
@@ -192,6 +205,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       for (final row in _steps)
         RecipeStep(
           row.text.text.trim(),
+          texteEn: row.text.text.trim() == row.original ? row.english : null,
           minuteur: switch (parseDecimal(row.minutes.text)) {
             final minutes? when minutes > 0 => (minutes * 60).round(),
             _ => null,
@@ -206,6 +220,17 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     final problems = publish
         ? publishProblems(recipe, nom: name, knownIngredients: {for (final i in widget.all) i.id}, lang: context.lang)
         : draftProblems(recipe, context.lang);
+    final doubts = publish && problems.isEmpty ? publishAdvice(recipe, context.lang) : const <String>[];
+    // Said once: the cook knows better, and the second press publishes.
+    if (doubts.isNotEmpty && !listEquals(doubts, _advised)) {
+      return setState(() {
+        _advised = doubts;
+        _problems = [
+          ...doubts,
+          context.t('Corrige, ou touche encore « Valider et publier ».', 'Fix it, or tap “Check and publish” again.'),
+        ];
+      });
+    }
     setState(() => _problems = problems);
     if (problems.isNotEmpty) return;
 
@@ -382,6 +407,21 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 onPressed: () => _change(() => _steps.add(_StepRow())),
                 icon: const Icon(Icons.add),
                 label: Text(context.t('Ajouter une étape', 'Add a step')),
+              ),
+              TextField(
+                controller: _tip,
+                maxLength: 400,
+                minLines: 2,
+                maxLines: 5,
+                decoration: InputDecoration(
+                  labelText: context.t('Bon à savoir (facultatif)', 'Good to know (optional)'),
+                  helperText: context.t(
+                    'Ce qui se prépare à l’avance, combien de temps ça se garde.',
+                    'What can be made ahead, how long it keeps.',
+                  ),
+                  helperMaxLines: 2,
+                ),
+                onChanged: _markDirty,
               ),
               Text(context.t('Ta signature', 'Your signature'), style: headline),
               TextField(

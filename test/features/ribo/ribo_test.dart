@@ -237,6 +237,20 @@ void main() {
     expect(suggestions.asked.length, greaterThan(before));
   });
 
+  test('remplacement : lu avec ses niveaux, ignoré sans proposition', () {
+    final action = RiboAction.fromMap({
+      'type': 'remplacer',
+      'valeur': 'creme_sure',
+      'options': [
+        {'ingredientId': 'yogourt_nature', 'niveau': 'proche'},
+      ],
+    });
+    expect((action?.kind, action?.options.single.ingredientId), (RiboActionKind.swap, 'yogourt_nature'));
+    expect(RiboAction.fromMap({'type': 'remplacer', 'valeur': 'creme_sure'}), isNull);
+    expect(riboRoute('cuisiner:yassa-poulet'), '/recette/yassa-poulet/cuisiner');
+    expect(riboRoute('cuisiner:../profil'), isNull);
+  });
+
   test('une action inconnue ou vide n’est pas montrée, un écran inconnu ne s’ouvre pas', () {
     final reply = RiboReply.fromMap({
       'message': 'x',

@@ -36,7 +36,7 @@ D = {
     "burkina": [
         ("riz-gras", "Riz gras", "Riz gras", "Riz mijoté à la tomate, viande et légumes.", "Rice simmered in tomato, meat and vegetables.", "riz-gras", 1, "riz gras burkina"),
         ("to-sauce-gombo", "Tô, sauce gombo", "Tô with okra sauce", "La pâte de céréales du quotidien et sa sauce filante.", "The everyday grain dough with okra sauce.", "to-sauce-gombo", 1, "tô burkina sauce gombo"),
-        ("poulet-braise-burkina", "Poulet braisé et alloco", "Braised chicken and alloco", "Poulet au charbon, plantains frits.", "Charcoal chicken, fried plantains.", "poulet-braise-burkina", 1, "poulet braisé alloco"),
+        ("poulet-braise-burkina", "Poulet braisé et alloco", "Grilled chicken and alloco", "Poulet au charbon, plantains frits.", "Charcoal chicken, fried plantains.", "poulet-braise-burkina", 1, "poulet braisé alloco"),
         ("babenda", "Babenda", "Babenda", "Feuilles, riz et soumbala : le plat de la soudure.", "Greens, rice and soumbala.", None, 1, "babenda"),
         ("ragout-igname", "Ragoût d’igname", "Yam stew", "Igname fondante dans une sauce tomate.", "Tender yam in tomato sauce.", None, 1, "ragoût igname"),
         ("gonre", "Gonré", "Gonré", "Boulettes de niébé et de feuilles, à la vapeur.", "Steamed black-eyed pea and leaf dumplings.", None, 1, "gonré burkina"),

@@ -46,6 +46,28 @@ void main() {
     expect(find.text('Étape 3 sur 5'), findsOneWidget);
   });
 
+  testWidgets('un minuteur proposé ne part que d’un toucher', (tester) async {
+    final agent = FakeAgent()
+      ..nextAnswer = const AgentAnswer(questionId: 'q1', reponse: 'Touche le bouton.', etape: 0, minuteur: 600);
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(uid: 'u1'),
+        recipes: FakeRecipes(seedRecipes()),
+        agent: agent,
+      ),
+    );
+    await openQuestion(tester);
+    await tester.enterText(questionField(), 'Mets un minuteur de 10 minutes');
+    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Étape 1 : '), findsNothing);
+    await tester.tap(find.text('Lancer 10 min'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Étape 1 : '), findsOneWidget);
+    await tester.tap(find.byTooltip('Arrêter le minuteur de l’étape 1'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('les portions choisies et le fil suivent, même après avoir fermé la fenêtre', (tester) async {
     final agent = FakeAgent();
     await tester.pumpWidget(

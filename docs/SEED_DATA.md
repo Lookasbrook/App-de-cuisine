@@ -1,10 +1,10 @@
 # Données de départ
 
-Source unique : les fichiers JSON de `seed/`. Ce document en est la version lisible ; en cas d'écart, le JSON fait foi et `functions/test/seed.test.ts` vérifie sa cohérence.
+Source unique : les fichiers JSON de `seed/`. Ce document en est la version lisible ; en cas d'écart, le JSON fait foi et `functions/test/unit/seed.test.ts` vérifie sa cohérence.
 
 ## Statut des recettes
 
-**Aucune des 5 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
+**Aucune des 36 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
 
 Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail (voir DECISIONS.md). Hors émulateur, une cuisine est chargée `actif: false` et sans personne ressource.
 
@@ -29,67 +29,11 @@ Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail 
 
 ## Recettes
 
-### Pâté chinois (`pate-chinois`, quebec)
+36 fiches, 12 cuisines : `seed/recettes.json` est la seule source. `tool/seed_world.py` les lit sans jamais les écrire.
 
-4 portions, 60 min, facile. Fonctions requises : cuire_plaque, cuire_four.
+Chaque fiche a un titre et des étapes en français et en anglais, un conseil (`astuce`, `astuce_en`), des temps réalistes et, pour la volaille, le porc, la viande hachée et le poisson, la température à atteindre au centre. `functions/test/unit/seed.test.ts` vérifie tout cela.
 
-Ingrédients : Pomme de terre 1000 g ; Bœuf haché 500 g ; Oignon 1 unite ; Maïs en crème 400 ml ; Maïs en grains 200 g ; Lait 125 ml ; Beurre 30 g ; Sel 1 c_a_the ; Poivre noir 1 pincee ; Paprika 1 pincee (optionnel).
-
-1. Épluche les pommes de terre et coupe-les en morceaux. Fais-les bouillir dans l'eau salée jusqu'à ce qu'une fourchette les traverse. *(minuteur : 20 min)*
-2. Pendant ce temps, hache l'oignon et fais-le revenir à feu moyen. Ajoute le bœuf haché et cuis-le jusqu'à ce qu'il ne reste plus de rose (71 °C au centre). Sale et poivre. *(minuteur : 10 min)*
-3. Égoutte les pommes de terre et écrase-les avec le lait et le beurre.
-4. Dans un plat allant au four, étale la viande, puis le maïs en crème et le maïs en grains, puis la purée. Saupoudre de paprika si tu en as.
-5. Fais cuire au four à 190 °C (375 °F) jusqu'à ce que le dessus soit doré. *(minuteur : 30 min)*
-
-### Soupe aux pois (`soupe-aux-pois`, quebec)
-
-6 portions, 150 min, facile. Fonctions requises : mijoter.
-
-Ingrédients : Pois jaunes secs 450 g ; Jarret de jambon 1 unite ; Oignon 1 unite ; Carotte 2 unite ; Céleri 2 unite ; Feuille de laurier 2 unite ; Sarriette séchée 1 c_a_the ; Sel 1 pincee (optionnel).
-
-1. La veille, couvre les pois d'eau froide et laisse-les tremper toute la nuit. Le temps indiqué ne compte pas ce trempage.
-2. Égoutte et rince les pois. Hache l'oignon, les carottes et le céleri.
-3. Mets tout dans une grande casserole avec 2,5 litres d'eau, le jarret, le laurier et la sarriette. Porte à ébullition et retire l'écume.
-4. Couvre à moitié et laisse mijoter à feu doux jusqu'à ce que les pois se défassent. Remue de temps en temps. *(minuteur : 120 min)*
-5. Retire le laurier et l'os. Effiloche la viande et remets-la dans la soupe. Goûte avant de saler : le jambon l'est déjà.
-
-### Crêpes au sirop d’érable (`crepes`, quebec)
-
-4 portions, 30 min, facile. Fonctions requises : cuire_plaque.
-
-Ingrédients : Farine de blé 250 g ; Œuf 3 unite ; Lait 500 ml ; Beurre 30 g ; Sel 1 pincee ; Sirop d'érable 60 ml (optionnel).
-
-1. Mélange la farine et le sel dans un bol. Ajoute les œufs, puis le lait petit à petit en fouettant pour éviter les grumeaux.
-2. Fais fondre la moitié du beurre et incorpore-le à la pâte. Laisse reposer. *(minuteur : 10 min)*
-3. Fais chauffer une poêle à feu moyen avec un peu de beurre. Verse une louche de pâte et étale-la.
-4. Retourne la crêpe quand les bords se décollent, puis cuis l'autre côté. Recommence avec le reste de la pâte. *(minuteur : 1 min)*
-5. Sers avec le sirop d'érable.
-
-### Yassa au poulet (`yassa-poulet`, senegal)
-
-4 portions, 100 min, moyen. Fonctions requises : cuire_plaque, mijoter.
-
-Ingrédients : Cuisses de poulet 1000 g ; Oignon 5 unite ; Citron 3 unite ; Moutarde 2 c_a_soupe ; Ail 4 unite ; Huile végétale 4 c_a_soupe ; Cube de bouillon 1 unite ; Riz à grain long 400 g ; Poivre noir 1 pincee ; Sel 1 c_a_the ; Olives vertes 60 g (optionnel) ; Piment frais 1 unite (optionnel).
-
-1. Émince les oignons et hache l'ail. Mélange-les avec le jus des citrons, la moutarde, la moitié de l'huile, le sel et le poivre.
-2. Enrobe le poulet de cette marinade et laisse-le au frigo. *(minuteur : 30 min)*
-3. Sors le poulet de la marinade, garde les oignons. Fais dorer le poulet de tous les côtés dans le reste de l'huile, puis réserve-le. *(minuteur : 15 min)*
-4. Dans la même marmite, fais fondre les oignons avec leur marinade à feu moyen, en remuant souvent. La marinade doit bouillir. *(minuteur : 20 min)*
-5. Remets le poulet, ajoute le cube de bouillon, un verre d'eau et le piment entier. Couvre et laisse mijoter jusqu'à ce que le poulet soit cuit (74 °C au centre). *(minuteur : 25 min)*
-6. Pendant ce temps, cuis le riz. Ajoute les olives au poulet en fin de cuisson et sers sur le riz.
-
-### Mafé au bœuf (`mafe-boeuf`, senegal)
-
-4 portions, 120 min, moyen. Fonctions requises : cuire_plaque, mijoter.
-
-Ingrédients : Bœuf à ragoût 700 g ; Beurre d'arachide naturel 200 g ; Concentré de tomate 4 c_a_soupe ; Oignon 2 unite ; Ail 3 unite ; Carotte 3 unite ; Pomme de terre 3 unite ; Chou vert 300 g ; Huile végétale 3 c_a_soupe ; Sel 1 c_a_the ; Riz à grain long 400 g ; Piment frais 1 unite (optionnel).
-
-1. Hache les oignons et l'ail. Coupe les carottes, les pommes de terre et le chou en gros morceaux.
-2. Fais dorer la viande dans l'huile à feu vif, puis ajoute les oignons et l'ail. *(minuteur : 10 min)*
-3. Ajoute le concentré de tomate et remue sans arrêt pour qu'il ne brûle pas. *(minuteur : 5 min)*
-4. Délaye le beurre d'arachide dans un peu d'eau chaude. Verse-le dans la marmite avec 1,5 litre d'eau et le sel. Couvre et laisse mijoter à feu doux, en remuant le fond. *(minuteur : 45 min)*
-5. Ajoute les légumes et le piment entier. Laisse mijoter jusqu'à ce que la viande soit tendre et que l'huile remonte à la surface. *(minuteur : 35 min)*
-6. Pendant ce temps, cuis le riz. Sers la sauce sur le riz.
+Les textes, anglais compris, sont de Claude : à relire par une cuisinière de chaque pays.
 
 ## Ingrédients
 

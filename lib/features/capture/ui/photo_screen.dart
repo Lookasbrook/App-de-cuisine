@@ -16,6 +16,25 @@ import '../data/photo_repository.dart';
 import '../domain/photo.dart';
 import 'scan_line.dart';
 
+/// Says what to change for the next photo to work.
+Failure troubleFailure(PhotoTrouble trouble) => switch (trouble) {
+  PhotoTrouble.dark => const Failure(
+    'La photo est trop sombre. Allume la lumière ou le flash, puis reprends-la.',
+    en: 'The photo is too dark. Turn on a light or the flash, then retake it.',
+    reason: 'photo_sombre',
+  ),
+  PhotoTrouble.blurry => const Failure(
+    'La photo est floue. Tiens le téléphone bien stable, un peu plus près.',
+    en: 'The photo is blurry. Hold the phone steady, a little closer.',
+    reason: 'photo_floue',
+  ),
+  PhotoTrouble.noFood => const Failure(
+    'Aucun aliment sur cette photo. Cadre une tablette du frigo ou tes courses étalées.',
+    en: 'No food in this photo. Frame one fridge shelf, or your groceries spread out.',
+    reason: 'photo_sans_aliment',
+  ),
+};
+
 class PhotoScreen extends ConsumerStatefulWidget {
   const PhotoScreen({super.key});
 
@@ -50,8 +69,14 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
       analytics.log('photo_prise', {'source': camera ? 'appareil' : 'galerie'});
       setState(() => _photo = photo);
       final detection = await repository.analyse(photo);
-      analytics.log('photo_analysee', {'nb': detection.ingredientIds.length, 'ignores': detection.ignored});
+      analytics.log('photo_analysee', {
+        'nb': detection.ingredientIds.length,
+        'doutes': detection.unsure.length,
+        'ignores': detection.ignored,
+      });
       if (!mounted) return;
+      // Nothing to correct on the list: better to say why and take it again.
+      if (detection.isEmpty && detection.trouble != null) throw troubleFailure(detection.trouble!);
       ref.read(detectionProvider.notifier).set(detection);
       context.pushReplacement('/ingredients?suite=cuisines');
     } catch (error) {
@@ -105,7 +130,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
         ),
         (_, final failure?) => MessageView(
           icon: Icons.no_photography_outlined,
-          message: failure.message,
+          message: failure.messageIn(context.lang),
           actions: [
             FilledButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
             OutlinedButton(

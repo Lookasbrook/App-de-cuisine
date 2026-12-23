@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { scaleStep } from "../../src/etapes.js";
+import { parseAnswer } from "../../src/repondreQuestion.js";
 import { describe, expect, it } from "vitest";
 import { filterPhotoAnswer } from "../../src/analyserPhoto.js";
 import { cleanInstallation, matchLabels, parseAppliance } from "../../src/assistantCuisine.js";
@@ -131,5 +134,21 @@ describe("assistant : fonctions pures", () => {
       .toEqual({ id: "perso_gaufrier_electrique", nom: "Gaufrier électrique", type: "cuisson", fonctions: ["griller"] });
     expect(parseAppliance({ reconnu: true, catalogueId: "four" }, catalogue)?.id).toBe("four");
     expect(parseAppliance({ reconnu: false }, catalogue)).toBeNull();
+  });
+});
+
+describe("étapes et minuteurs", () => {
+  it("les quantités écrites suivent les portions, comme dans l'app", () => {
+    const cases = JSON.parse(readFileSync("../test/shared/step_amounts.json", "utf8")) as { text: string; factor: number; lang: "fr" | "en"; expected: string }[];
+    for (const c of cases) expect(scaleStep(c.text, c.factor, c.lang)).toBe(c.expected);
+  });
+  it("un minuteur hors limites est écarté", () => {
+    const answer = (minuteur: unknown) => parseAnswer({ reponse: "ok", etape: 0, horsFiche: false, notesUtilisees: [], minuteur }, 3, new Set());
+    expect(answer(600).minuteur).toBe(600);
+    for (const bad of [null, 0, -5, 999_999, "600", 1.5]) expect(answer(bad)).not.toHaveProperty("minuteur");
+  });
+  it("la photo dit ce qui l'a gâchée, seulement avec un mot connu", () => {
+    expect(filterPhotoAnswer({ ingredients: [], qualite: "sombre" }, new Map()).qualite).toBe("sombre");
+    for (const qualite of ["bonne", "parfaite", 3]) expect(filterPhotoAnswer({ ingredients: [], qualite }, new Map())).not.toHaveProperty("qualite");
   });
 });

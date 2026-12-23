@@ -32,7 +32,9 @@ void main() {
     expect(find.text('My kitchen'), findsOneWidget);
 
     await open(tester, '/recette/crepes?portions=8');
-    expect(find.textContaining('This recipe is in French'), findsOneWidget);
+    // Read in English from end to end: the notice only shows for a recipe not translated yet.
+    expect(find.textContaining('This recipe is in French'), findsNothing);
+    expect(find.text('Maple syrup crêpes'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Egg'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Egg'), findsOneWidget);
     expect(find.textContaining('Easy'), findsOneWidget);

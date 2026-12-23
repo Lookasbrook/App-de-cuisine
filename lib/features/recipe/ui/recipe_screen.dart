@@ -146,7 +146,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         Expanded(
           child: CustomScrollView(
             slivers: [
-              _header(title: typeset(recipe.titre), photo: recipe.photo),
+              _header(title: typeset(recipe.titreIn(context.lang)), photo: recipe.photo),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(side, 18, side, 24),
                 sliver: SliverList.list(
@@ -182,15 +182,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       _SafetyBanner(
                         danger: true,
                         text: context.t(
-                          'Attention : ce plat contient ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, que tu ne manges pas.',
-                          'Careful: this dish contains ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)))}, which you don’t eat.',
+                          'Attention : ce plat contient ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)), context.lang)}, que tu ne manges pas.',
+                          'Careful: this dish contains ${_names(risky.where((r) => !r.optional).map((r) => r.ingredient.nomIn(context.lang)), context.lang)}, which you don’t eat.',
                         ),
                       )
                     else if (risky.isNotEmpty)
                       _SafetyBanner(
                         text: context.t(
-                          'Fais-le sans ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))} : c’est facultatif, et tu n’en manges pas.',
-                          'Make it without ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()))}: it’s optional, and you don’t eat it.',
+                          'Fais-le sans ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()), context.lang)} : c’est facultatif, et tu n’en manges pas.',
+                          'Make it without ${_names(risky.map((r) => r.ingredient.nomIn(context.lang).toLowerCase()), context.lang)}: it’s optional, and you don’t eat it.',
                         ),
                       ),
                     if (contains.isNotEmpty) ...[
@@ -230,8 +230,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         ),
                       ),
                     ],
-                    // Recipes are the cooks' own words: no machine translation (the AI never writes a recipe).
-                    if (context.lang == Lang.en) ...[
+                    // Recipes are the cooks' own words: said when a recipe has no English version yet.
+                    if (context.lang == Lang.en && !recipe.inEnglish) ...[
                       const SizedBox(height: 12),
                       Row(
                         spacing: 10,
@@ -335,7 +335,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   spacing: 6,
                                   children: [
-                                    Text(typeset(step.texte), style: theme.textTheme.bodyLarge),
+                                    Text(typeset(step.textIn(context.lang, factor)), style: theme.textTheme.bodyLarge),
                                     if (step.minuteur case final seconds?)
                                       Text(
                                         context.t(
@@ -351,6 +351,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                           ],
                         ),
                       ),
+                    if (recipe.astuceIn(context.lang) case final tip?) ...[
+                      SectionTitle(context.t('Bon à savoir', 'Good to know')),
+                      Text(typeset(tip), style: theme.textTheme.bodyLarge),
+                      const SizedBox(height: 12),
+                    ],
                     Align(
                       alignment: Alignment.centerLeft,
                       child: ReportButton(recipe: recipe),
@@ -477,9 +482,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   }
 }
 
-String _names(Iterable<String> names) {
+String _names(Iterable<String> names, Lang lang) {
   final list = names.toSet().toList();
-  return list.length < 2 ? list.join() : '${list.sublist(0, list.length - 1).join(', ')} et ${list.last}';
+  return list.length < 2
+      ? list.join()
+      : '${list.sublist(0, list.length - 1).join(', ')} ${lang.t('et', 'and')} ${list.last}';
 }
 
 /// Allergies and diet come before anything else on the card.

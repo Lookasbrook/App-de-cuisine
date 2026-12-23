@@ -4,11 +4,11 @@ import { CALLABLE, addDays, asObject, asText, database, requireUid } from "./com
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { simple, type ChatContent } from "./ia/demoChat.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
-import { ALLERGENS, DIETS, GOALS, isOneOf, strings, type Ingredient, type Recipe } from "./model.js";
+import { ALLERGENS, DIETS, GOALS, LEVELS, isOneOf, strings, type Ingredient, type Recipe, type SubstituteLevel } from "./model.js";
 import { PROMPT_VERSION, chatPrompt } from "./prompts/index.js";
 import { loadTable, outdated, withRemovals, type SafeSuggestion, type Table } from "./proposerPlats.js";
 import { withQuota } from "./quota.js";
-import { rankRecipes } from "./score.js";
+import { rankRecipes, scoreRecipe } from "./score.js";
 
 const MAX_DISHES_SENT = 60;
 const MAX_HISTORY = 8;
@@ -19,7 +19,9 @@ export const SCREENS = ["photo", "cuisine", "courses", "explorer", "profil"] as 
 /** What Ribo may prepare. Nothing is done here: the app does it once the person has tapped. */
 export type ChatAction =
   | { type: "ajouter_courses" | "ajouter_cuisine" | "retirer_cuisine" | "exclure" | "allergie"; ids: string[] }
-  | { type: "regime" | "objectif" | "ouvrir"; valeur: string };
+  | { type: "regime" | "objectif" | "ouvrir"; valeur: string }
+  /** What can stand in for `valeur`: read from the checked catalogue, never from the model. */
+  | { type: "remplacer"; valeur: string; options: { ingredientId: string; niveau: SubstituteLevel }[] };
 
 export interface ChatReply {
   message: string;
@@ -40,7 +42,7 @@ const SCHEMA = {
       items: {
         type: "object",
         properties: {
-          type: { type: "string", enum: ["ajouter_courses", "ajouter_cuisine", "retirer_cuisine", "exclure", "allergie", "regime", "objectif", "ouvrir"] },
+          type: { type: "string", enum: ["ajouter_courses", "ajouter_cuisine", "retirer_cuisine", "exclure", "allergie", "regime", "objectif", "ouvrir", "remplacer", "courses_plat"] },
           ids: { type: "array", items: { type: "string" } },
           valeur: { type: "string" },
         },
@@ -68,9 +70,23 @@ export function parseAction(raw: unknown, table: Table): ChatAction | null {
     case "allergie": return withIds(type, list((id) => isOneOf(ALLERGENS, id) && !eating.allergies.has(id)));
     case "regime": return isOneOf(DIETS, valeur) && valeur !== eating.regime ? { type, valeur } : null;
     case "objectif": return isOneOf(GOALS, valeur) && valeur !== eating.objectif ? { type, valeur } : null;
+    case "remplacer": {
+      const id = typeof valeur === "string" ? valeur : strings(ids)[0];
+      const options = (id === undefined ? [] : ingredients.get(id)?.substituts ?? [])
+        .filter((s) => known(s.ingredientId) && !context.unsafe?.has(s.ingredientId))
+        .sort((a, b) => LEVELS.indexOf(a.niveau) - LEVELS.indexOf(b.niveau));
+      return id !== undefined && options.length > 0 ? { type, valeur: id, options } : null;
+    }
+    // What a dish still needs is worked out here: the model only names the dish.
+    case "courses_plat": {
+      const recipe = table.recipes.find((r) => r.id === valeur);
+      return recipe ? withIds("ajouter_courses", scoreRecipe(recipe, context).manquants) : null;
+    }
     case "ouvrir": {
       if (typeof valeur !== "string") return null;
       const country = valeur.startsWith("pays:") ? valeur.slice(5) : null;
+      const cooking = valeur.startsWith("cuisiner:") ? valeur.slice(9) : null;
+      if (cooking !== null) return table.recipes.some((r) => r.id === cooking) ? { type, valeur } : null;
       return isOneOf(SCREENS, valeur) || (country !== null && table.cuisines.some((c) => c.id === country)) ? { type, valeur } : null;
     }
     default: return null;
@@ -105,7 +121,7 @@ function homemadeRecipe(written: string, recipes: Recipe[]): boolean {
   if (AMOUNT.test(message)) return true;
   const lines = message.split("\n").flatMap((line) => NUMBERED.exec(line)?.[1] ?? []);
   if (lines.length < 2) return false;
-  const titles = new Set(recipes.map((r) => simple(r.titre)));
+  const titles = new Set(recipes.flatMap((r) => [simple(r.titre), ...(r.titre_en ? [simple(r.titre_en)] : [])]));
   return !lines.every((line) => titles.has(simple(dishName(line))));
 }
 
@@ -176,11 +192,15 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
     const needs = new Map(table.recipes.map((r) => [r.id, r.ingredients.map((i) => i.ingredientId).filter(safe)]));
     // The person's allergies and diet stay on the server: the dishes sent are already the ones they can eat.
     // What is the same for everybody comes first and the question last: the model service can then reuse what it has already read.
+    const swaps = (i: Ingredient) => {
+      const remplacants = i.substituts.map((s) => s.ingredientId).filter((id) => table.ingredients.has(id) && safe(id));
+      return remplacants.length > 0 ? { remplacants } : {};
+    };
     const content: ChatContent = {
-      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: names(i, langue) })),
+      liste: [...table.ingredients.values()].map((i) => ({ id: i.id, noms: names(i, langue), ...swaps(i) })),
       cuisines: table.cuisines.map((c) => ({ id: c.id, noms: [...new Set([c.nom, ...(c.nom_en ? [c.nom_en] : [])])] })),
       plats: ranked.map((s) => ({
-        id: s.recetteId, titre: s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
+        id: s.recetteId, titre: (langue === "en" ? s.titre_en : undefined) ?? s.titre, cuisineId: s.cuisineId, temps: s.temps, faisabilite: s.faisabilite, manquants: s.manquants,
         appareilsManquants: s.fonctionsManquantes,
         proteines: s.proteines, ingredients: needs.get(s.recetteId) ?? [],
       })),
@@ -196,7 +216,9 @@ export async function chat(deps: { db: Firestore; ai: () => AiProvider }, uid: s
       (value) => { written = value; return parseReply(value, table, ranked, langue); },
     );
     const bought = reply.actions.flatMap((a) => (a.type === "ajouter_courses" ? a.ids : []));
-    if (await outdated(deps.db, table, reply.plats.map((p) => p.recetteId), bought)) {
+    const offered = reply.actions.flatMap((a) => (a.type === "remplacer" ? [a.valeur, ...a.options.map((o) => o.ingredientId)] : []));
+    const opened = reply.actions.flatMap((a) => (a.type === "ouvrir" && a.valeur.startsWith("cuisiner:") ? [a.valeur.slice(9)] : []));
+    if (await outdated(deps.db, table, [...reply.plats.map((p) => p.recetteId), ...opened], [...bought, ...offered])) {
       // The same answer, read again with what is true now: what is no longer validated or safe falls out.
       const before = reply.plats.length;
       const fresh = await loadTable(deps.db, uid);

@@ -22,8 +22,8 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
   // Answers from the cooks' notes first, then from the current step: enough to show the agent learning in the emulator.
   repondre_question: (request) => {
     const data = JSON.parse(request.content ?? "{}") as {
-      etapes?: { texte: string }[]; notes?: { id: string; texte: string; etape: number | null }[]; etapeCourante?: number | null;
-      question?: string; ingredients?: { nom: string; substituts: { nom: string }[] }[];
+      etapes?: { texte: string; minuteur?: number | null }[]; notes?: { id: string; texte: string; etape: number | null }[]; etapeCourante?: number | null;
+      question?: string; astuce?: string | null; ingredients?: { nom: string; substituts: { nom: string }[] }[];
     };
     const en = request.instructions.includes("en anglais");
     const note = data.notes?.[0];
@@ -33,6 +33,16 @@ const DEFAULTS: Record<AiTask, (request: AiRequest) => unknown> = {
       if (swaps.length > 0) return { reponse: `${en ? "Possible swaps" : "Remplacements possibles"} : ${swaps.join(" ; ")}.`, etape: null, horsFiche: false, notesUtilisees: [] };
     }
     const index = data.etapeCourante ?? null;
+    const asks = (pattern: RegExp) => pattern.test(data.question ?? "");
+    if (data.astuce && asks(/avance|conserv|garde|reste|congel|veille|ahead|keep|leftover|freez/i)) return { reponse: data.astuce, etape: null, horsFiche: false, notesUtilisees: [] };
+    if (asks(/minut(eur|erie)|chrono|timer/i)) {
+      const said = Number(/(\d+)\s*min/i.exec(data.question ?? "")?.[1] ?? 0) * 60;
+      const minuteur = said || (index === null ? 0 : data.etapes?.[index]?.minuteur ?? 0);
+      if (minuteur > 0) return { reponse: en ? "Tap the button to start the timer." : "Touche le bouton pour lancer le minuteur.", etape: index, horsFiche: false, notesUtilisees: [], minuteur };
+    }
+    if (index !== null && asks(/suivante|next step/i) && data.etapes?.[index + 1]) {
+      return { reponse: data.etapes[index + 1]!.texte, etape: index + 1, horsFiche: false, notesUtilisees: [] };
+    }
     const step = index === null ? undefined : data.etapes?.[index];
     if (!step) return { reponse: "La fiche ne le dit pas. Demande à la cuisinière avec « Signaler une erreur ».", etape: null, horsFiche: true, notesUtilisees: [] };
     return { reponse: `D'après l'étape ${index! + 1} : ${step.texte}`, etape: index, horsFiche: false, notesUtilisees: [] };

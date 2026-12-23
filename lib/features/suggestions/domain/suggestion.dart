@@ -1,4 +1,5 @@
 import '../../../core/json.dart';
+import '../../../core/lang.dart';
 import '../../recipe/domain/recipe.dart';
 
 class DishSuggestion {
@@ -8,6 +9,7 @@ class DishSuggestion {
     required this.titre,
     required this.temps,
     required this.niveau,
+    this.titreEn,
     this.photo,
     this.manquants = const [],
     this.remplaces = const {},
@@ -20,6 +22,9 @@ class DishSuggestion {
   final String recetteId;
   final String cuisineId;
   final String titre;
+  final String? titreEn;
+
+  String titreIn(Lang lang) => lang.t(titre, titreEn ?? titre);
   final int temps;
   final Difficulty niveau;
   final String? photo;
@@ -40,6 +45,7 @@ class DishSuggestion {
     recetteId: readString(map['recetteId']),
     cuisineId: readString(map['cuisineId']),
     titre: readString(map['titre']),
+    titreEn: map['titre_en'] is String ? map['titre_en'] as String : null,
     temps: readInt(map['temps']),
     niveau: Difficulty.parse(map['niveau']),
     photo: map['photo'] is String ? map['photo'] as String : null,

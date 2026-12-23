@@ -6,6 +6,7 @@ import '../../core/analytics/analytics.dart';
 import '../../core/failure.dart';
 import '../auth/auth_providers.dart';
 import '../capture/data/photo_repository.dart';
+import '../capture/ui/photo_screen.dart' show troubleFailure;
 import '../ingredients/data/ingredient_repository.dart';
 import '../kitchen/data/kitchen_repository.dart';
 import '../kitchen/domain/kitchen.dart';
@@ -80,8 +81,13 @@ class RiboChat extends Notifier<RiboChatState> {
       state = RiboChatState(messages: messages, busy: true, looking: true);
       final detection = await photos.analyse(photo);
       if (!ref.mounted || ref.read(currentUidProvider) != uid) return;
-      analytics.log('photo_analysee', {'nb': detection.ingredientIds.length, 'ignores': detection.ignored});
-      final found = detection.ingredientIds;
+      analytics.log('photo_analysee', {
+        'nb': detection.ingredientIds.length,
+        'doutes': detection.unsure.length,
+        'ignores': detection.ignored,
+      });
+      if (detection.isEmpty && detection.trouble != null) throw troubleFailure(detection.trouble!);
+      final found = [...detection.ingredientIds, ...detection.unsure];
       state = RiboChatState(
         messages: [
           ...messages,
@@ -99,11 +105,18 @@ class RiboChat extends Notifier<RiboChatState> {
                       'Aucun aliment reconnu. Rapproche-toi un peu, ou écris ce que tu as.',
                       'No food recognised. Get a bit closer, or type what you have.',
                     )
+                  : detection.unsure.isNotEmpty
+                  ? lang.t(
+                      'Voici ce que l’IA a reconnu. Elle hésite sur ce qui n’est pas sélectionné : touche-le si tu l’as.',
+                      'Here’s what the AI spotted. It isn’t sure about what’s not selected: tap it if you have it.',
+                    )
                   : lang.t(
                       'Voici ce que l’IA a reconnu. Retire ce qui est faux, puis confirme.',
                       'Here’s what the AI spotted. Remove what’s wrong, then confirm.',
                     ),
-              actions: [if (found.isNotEmpty) RiboAction(RiboActionKind.stock, ids: found)],
+              actions: [
+                if (found.isNotEmpty) RiboAction(RiboActionKind.stock, ids: found, unsure: detection.unsure.toSet()),
+              ],
               suggestions: [if (found.isNotEmpty) lang.t('Que cuisiner avec ça ?', 'What can I cook with this?')],
             ),
           ),
@@ -153,7 +166,7 @@ class RiboChat extends Notifier<RiboChatState> {
         await save(food.copyWith(diet: Diet.fromId(action.value)));
       case RiboActionKind.goal:
         await save(food.copyWith(goal: Goal.fromId(action.value)));
-      case RiboActionKind.open:
+      case RiboActionKind.open || RiboActionKind.swap:
         break;
     }
     _afterwards(action, ids);

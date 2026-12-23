@@ -46,7 +46,8 @@ La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
 | niveau | `facile` \| `moyen` \| `difficile` | |
 | fonctionsRequises ➕ | string[] | ex. `cuire_four` ; pour tenir compte de l'équipement |
 | ingredients | {ingredientId, quantite, unite, optionnel}[] | 60 au plus ; `optionnel` ➕ : son absence ne compte pas dans le score |
-| etapes | {texte, minuteur}[] | 40 au plus ; `minuteur` en secondes ou `null` |
+| titre_en, astuce, astuce_en ➕ | string (1 à 120, 400, 400) | facultatifs ; `astuce` = conseil de la cuisinière (à l'avance, conservation) |
+| etapes | {texte, texte_en ➕, minuteur}[] | 40 au plus ; `texte_en` facultatif, effacé si le français change ; `minuteur` en secondes ou `null` |
 | statut | `brouillon` \| `validee` | |
 | validee_par | string \| null | uid de la dernière validation |
 | validee_par_nom ➕ | string \| null | la fiche affiche le nom, et un utilisateur ne peut pas lire `users` |

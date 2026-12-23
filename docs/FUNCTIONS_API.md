@@ -30,8 +30,11 @@ Quota : 20 par jour et par compte.
 Entrée : `{"image": "<base64>"}` (JPEG, PNG ou WebP, 4 Mo encodés au plus) : la photo arrive avec l'appel et n'est jamais enregistrée. L'ancienne forme `{"photoPath": "photos/{uid}/{fichier}"}` reste acceptée. `{"reveil": true}` répond tout de suite, sans quota : l'app l'envoie à l'ouverture de l'écran pour réveiller le serveur.
 
 ```json
-{"ingredients": [{"ingredientId": "tomate", "zone": "garde_manger", "confiance": 0.94}], "ignores": 2}
+{"ingredients": [{"ingredientId": "tomate", "zone": "garde_manger", "confiance": 0.94}], "ignores": 2, "qualite": "sombre"}
 ```
+
+- `qualite` : absent si la photo est bonne, sinon `sombre`, `floue` ou `sans_aliment`. Si rien n'est reconnu, l'app dit quoi changer.
+- Sous 0,6 de confiance, l'app montre l'aliment « à vérifier », sans le cocher.
 
 - Triés par confiance décroissante, sans doublon ; sous 0,3, écartés. `ignores` = nombre de réponses hors liste.
 - Liste vide : réponse valide, pas une erreur. L'app propose la liste à cocher.
@@ -121,11 +124,11 @@ L'agent pendant la cuisson. Compte requis, quota 30 par jour.
 
 Entrée : `{ recetteId, etape: entier | null, question: 3 à 300 caractères, langue: "fr" | "en", portions: 1 à 50 | null, historique: [{ question, reponse }] (3 derniers) }`. Une étape hors de la recette devient `null`.
 
-Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | null, horsFiche: booléen, notesUtilisees: ids }`.
+Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | null, horsFiche: booléen, notesUtilisees: ids, minuteur?: secondes (10 à 14 400) }`. L'app propose le minuteur ; il ne part qu'au toucher.
 
 - Recette absente ou en brouillon : `introuvable`. Jamais de réponse sur un brouillon.
 - Le modèle reçoit la fiche validée et les notes de la cuisinière (`recettes/{id}/notes`, les 30 plus récentes), comme données.
-- Les quantités envoyées au modèle sont déjà calculées pour `portions`. Les substituts sont ceux du catalogue, sans ceux que la personne ne peut pas manger ; ses allergies ne partent pas.
+- Les quantités envoyées au modèle, y compris celles écrites dans les étapes (`etapes.ts`), sont déjà calculées pour `portions`. Les substituts sont ceux du catalogue, sans ceux que la personne ne peut pas manger ; ses allergies ne partent pas.
 - Une étape ou une note que le modèle invente est retirée de la sortie.
 - La question et la réponse sont gardées dans `questionsAgent`, **sans l'uid de l'auteur**, 60 jours, pour la cuisinière.
 
@@ -142,7 +145,10 @@ Sortie : `{message, plats (3 au plus, même forme que proposerPlats), actions (3
 | `ajouter_courses`, `ajouter_cuisine`, `retirer_cuisine`, `exclure` | `ids` d'ingrédients de la liste fermée |
 | `allergie` | `ids` d'allergènes ; ajout seulement, retirer se fait dans le Profil |
 | `regime`, `objectif` | `valeur` de la liste fermée |
-| `ouvrir` | `valeur` : photo, cuisine, courses, explorer, profil ou `pays:<id>` |
+| `ouvrir` | `valeur` : photo, cuisine, courses, explorer, profil, `pays:<id>` ou `cuisiner:<id de plat>` |
+| `remplacer` | `valeur` : l'ingrédient ; `options` : `{ingredientId, niveau}[]` lues dans le catalogue par le serveur, sans ce que la personne évite |
+
+Le modèle peut aussi demander `courses_plat` (un id de plat) : le serveur calcule ce qui manque et renvoie `ajouter_courses`.
 
 - Le serveur **n'exécute rien** : l'app montre chaque action, la personne corrige et confirme.
 - Seuls les plats validés et sans danger pour la personne sont envoyés au modèle ; sa réponse est filtrée de nouveau. Ses allergies et son régime ne sont jamais envoyés au modèle.

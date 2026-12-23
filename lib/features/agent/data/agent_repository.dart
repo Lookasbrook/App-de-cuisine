@@ -12,6 +12,7 @@ class AgentAnswer {
     required this.questionId,
     required this.reponse,
     this.etape,
+    this.minuteur,
     this.horsFiche = false,
     this.fromNotes = false,
     this.demo = false,
@@ -21,6 +22,7 @@ class AgentAnswer {
     questionId: readString(map['questionId']),
     reponse: readString(map['reponse']),
     etape: map['etape'] is num ? readInt(map['etape']) : null,
+    minuteur: map['minuteur'] is num ? readInt(map['minuteur']) : null,
     horsFiche: map['horsFiche'] == true,
     fromNotes: (map['notesUtilisees'] as List?)?.isNotEmpty ?? false,
     demo: map['demo'] == true,
@@ -31,6 +33,9 @@ class AgentAnswer {
 
   /// Zero-based step the answer comes from.
   final int? etape;
+
+  /// Seconds of the timer the answer offers. It only starts when the person taps it.
+  final int? minuteur;
 
   /// The recipe does not say: the agent declines instead of inventing.
   final bool horsFiche;

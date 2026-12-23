@@ -2,10 +2,11 @@
  {
   "id": "pate-chinois",
   "titre": "Pâté chinois",
+  "titre_en": "Pâté chinois",
   "photo": "assets/photos/pate-chinois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
-  "temps": 60,
+  "temps": 70,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -75,26 +76,33 @@
   ],
   "etapes": [
    {
-    "texte": "Épluche les pommes de terre et coupe-les en morceaux. Fais-les bouillir dans l'eau salée jusqu'à ce qu'une fourchette les traverse.",
+    "texte": "Épluche les pommes de terre et coupe-les en morceaux égaux. Fais-les bouillir dans l’eau salée jusqu’à ce qu’une fourchette les traverse sans forcer.",
+    "texte_en": "Peel the potatoes and cut them into even chunks. Boil them in salted water until a fork goes through easily.",
     "minuteur": 1200
    },
    {
-    "texte": "Pendant ce temps, hache l'oignon et fais-le revenir à feu moyen. Ajoute le bœuf haché et cuis-le jusqu'à ce qu'il ne reste plus de rose (71 °C au centre). Sale et poivre.",
+    "texte": "Pendant ce temps, hache l’oignon et fais-le revenir à feu moyen. Ajoute le bœuf haché et cuis-le en l’émiettant jusqu’à ce qu’il ne reste plus de rose (71 °C au centre). Sale et poivre.",
+    "texte_en": "Meanwhile, chop the onion and soften it over medium heat. Add the ground beef and cook it, breaking it up, until no pink is left (71 °C inside). Season with salt and pepper.",
     "minuteur": 600
    },
    {
-    "texte": "Égoutte les pommes de terre et écrase-les avec le lait et le beurre.",
+    "texte": "Égoutte les pommes de terre et laisse-les sécher une minute dans la casserole chaude. Écrase-les avec le lait et le beurre jusqu’à une purée lisse.",
+    "texte_en": "Drain the potatoes and let them dry for a minute in the hot pot. Mash them with the milk and butter until smooth.",
     "minuteur": null
    },
    {
-    "texte": "Dans un plat allant au four, étale la viande, puis le maïs en crème et le maïs en grains, puis la purée. Saupoudre de paprika si tu en as.",
+    "texte": "Dans un plat allant au four, étale la viande, puis le maïs en crème et le maïs en grains, puis la purée. Strie le dessus à la fourchette et saupoudre de paprika si tu en as.",
+    "texte_en": "In a baking dish, spread the meat, then the creamed corn and the corn kernels, then the mash. Rough up the top with a fork and dust with paprika if you have some.",
     "minuteur": null
    },
    {
-    "texte": "Fais cuire au four à 190 °C (375 °F) jusqu'à ce que le dessus soit doré.",
+    "texte": "Fais cuire au four à 190 °C (375 °F) jusqu’à ce que le dessus soit doré et que les bords bouillonnent. Laisse reposer quelques minutes avant de couper.",
+    "texte_en": "Bake at 190 °C (375 °F) until the top is golden and the edges bubble. Let it rest a few minutes before cutting.",
     "minuteur": 1800
    }
   ],
+  "astuce": "Se prépare la veille : garde-le au frigo sans le cuire, puis ajoute 10 minutes au four. Les restes se gardent 3 jours au frigo.",
+  "astuce_en": "Can be made the day before: keep it unbaked in the fridge, then bake 10 minutes longer. Leftovers keep 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-quebec",
   "validee_par_nom": "Fiche de démonstration",
@@ -103,6 +111,7 @@
  {
   "id": "soupe-aux-pois",
   "titre": "Soupe aux pois",
+  "titre_en": "Pea soup",
   "photo": "assets/photos/soupe-aux-pois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 6,
@@ -163,26 +172,33 @@
   ],
   "etapes": [
    {
-    "texte": "La veille, couvre les pois d'eau froide et laisse-les tremper toute la nuit. Le temps indiqué ne compte pas ce trempage.",
+    "texte": "La veille, couvre les pois d’eau froide et laisse-les tremper toute la nuit au frigo. Le temps indiqué ne compte pas ce trempage.",
+    "texte_en": "The day before, cover the peas with cold water and soak them overnight in the fridge. The time shown does not include this soaking.",
     "minuteur": null
    },
    {
-    "texte": "Égoutte et rince les pois. Hache l'oignon, les carottes et le céleri.",
+    "texte": "Égoutte et rince les pois. Hache l’oignon, les carottes et le céleri.",
+    "texte_en": "Drain and rinse the peas. Chop the onion, carrots and celery.",
     "minuteur": null
    },
    {
-    "texte": "Mets tout dans une grande casserole avec 2,5 litres d'eau, le jarret, le laurier et la sarriette. Porte à ébullition et retire l'écume.",
+    "texte": "Mets tout dans une grande casserole avec 2,5 litres d’eau, le jarret, le laurier et la sarriette. Porte à ébullition et retire l’écume.",
+    "texte_en": "Put everything in a large pot with 2.5 litres of water, the ham hock, bay leaves and savory. Bring to a boil and skim off the foam.",
     "minuteur": null
    },
    {
-    "texte": "Couvre à moitié et laisse mijoter à feu doux jusqu'à ce que les pois se défassent. Remue de temps en temps.",
+    "texte": "Couvre à moitié et laisse mijoter à feu doux jusqu’à ce que les pois se défassent. Remue le fond de temps en temps, et ajoute de l’eau si la soupe devient trop épaisse.",
+    "texte_en": "Half cover and simmer over low heat until the peas fall apart. Stir the bottom now and then, and add water if the soup gets too thick.",
     "minuteur": 7200
    },
    {
-    "texte": "Retire le laurier et l'os. Effiloche la viande et remets-la dans la soupe. Goûte avant de saler : le jambon l'est déjà.",
+    "texte": "Retire le laurier et l’os. Effiloche la viande et remets-la dans la soupe. Goûte avant de saler : le jambon l’est déjà.",
+    "texte_en": "Take out the bay leaves and the bone. Shred the meat and put it back in the soup. Taste before adding salt: the ham is already salty.",
     "minuteur": null
    }
   ],
+  "astuce": "Encore meilleure le lendemain. Elle épaissit au frigo : ajoute un peu d’eau en la réchauffant. Elle se congèle bien.",
+  "astuce_en": "Even better the next day. It thickens in the fridge: add a little water when you reheat it. It freezes well.",
   "statut": "validee",
   "validee_par": "seed-ressource-quebec",
   "validee_par_nom": "Fiche de démonstration",
@@ -191,10 +207,11 @@
  {
   "id": "crepes",
   "titre": "Crêpes au sirop d’érable",
+  "titre_en": "Maple syrup crêpes",
   "photo": "assets/photos/crepes.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
-  "temps": 30,
+  "temps": 40,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_plaque"
@@ -240,25 +257,32 @@
   "etapes": [
    {
     "texte": "Mélange la farine et le sel dans un bol. Ajoute les œufs, puis le lait petit à petit en fouettant pour éviter les grumeaux.",
+    "texte_en": "Mix the flour and salt in a bowl. Add the eggs, then the milk little by little, whisking so no lumps form.",
     "minuteur": null
    },
    {
-    "texte": "Fais fondre la moitié du beurre et incorpore-le à la pâte. Laisse reposer.",
+    "texte": "Fais fondre la moitié du beurre et incorpore-le à la pâte. Laisse reposer : les crêpes seront plus tendres.",
+    "texte_en": "Melt half the butter and stir it into the batter. Let it rest: the crêpes will be more tender.",
     "minuteur": 600
    },
    {
-    "texte": "Fais chauffer une poêle à feu moyen avec un peu de beurre. Verse une louche de pâte et étale-la.",
+    "texte": "Fais chauffer une poêle à feu moyen avec un peu de beurre. Quand il mousse, verse une petite louche de pâte et incline la poêle pour l’étaler.",
+    "texte_en": "Heat a pan over medium heat with a little butter. When it foams, pour in a small ladle of batter and tilt the pan to spread it.",
     "minuteur": null
    },
    {
-    "texte": "Retourne la crêpe quand les bords se décollent, puis cuis l'autre côté. Recommence avec le reste de la pâte.",
+    "texte": "Retourne la crêpe quand les bords se décollent et que le dessous est doré, puis cuis l’autre côté. Recommence avec le reste de la pâte.",
+    "texte_en": "Flip the crêpe when the edges lift and the underside is golden, then cook the other side. Repeat with the rest of the batter.",
     "minuteur": 60
    },
    {
-    "texte": "Sers avec le sirop d'érable.",
+    "texte": "Sers les crêpes chaudes avec le sirop d’érable.",
+    "texte_en": "Serve the crêpes warm with the maple syrup.",
     "minuteur": null
    }
   ],
+  "astuce": "La pâte se garde une journée au frigo. Empile les crêpes sous un linge propre : elles restent souples.",
+  "astuce_en": "The batter keeps for a day in the fridge. Stack the crêpes under a clean cloth to keep them soft.",
   "statut": "validee",
   "validee_par": "seed-ressource-quebec",
   "validee_par_nom": "Fiche de démonstration",
@@ -267,10 +291,11 @@
  {
   "id": "yassa-poulet",
   "titre": "Yassa au poulet",
+  "titre_en": "Chicken yassa",
   "photo": "assets/photos/yassa-poulet.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
-  "temps": 100,
+  "temps": 110,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -352,30 +377,38 @@
   ],
   "etapes": [
    {
-    "texte": "Émince les oignons et hache l'ail. Mélange-les avec le jus des citrons, la moutarde, la moitié de l'huile, le sel et le poivre.",
+    "texte": "Émince les oignons et hache l’ail. Mélange-les avec le jus des citrons, la moutarde, la moitié de l’huile, le sel et le poivre.",
+    "texte_en": "Slice the onions and chop the garlic. Mix them with the lemon juice, the mustard, half the oil, the salt and pepper.",
     "minuteur": null
    },
    {
     "texte": "Enrobe le poulet de cette marinade et laisse-le au frigo.",
+    "texte_en": "Coat the chicken in this marinade and leave it in the fridge.",
     "minuteur": 1800
    },
    {
-    "texte": "Sors le poulet de la marinade, garde les oignons. Fais dorer le poulet de tous les côtés dans le reste de l'huile, puis réserve-le.",
+    "texte": "Sors le poulet de la marinade et garde les oignons. Fais dorer le poulet de tous les côtés dans le reste de l’huile, puis réserve-le : il finira de cuire plus tard.",
+    "texte_en": "Lift the chicken out of the marinade and keep the onions. Brown the chicken on all sides in the rest of the oil, then set it aside: it finishes cooking later.",
     "minuteur": 900
    },
    {
-    "texte": "Dans la même marmite, fais fondre les oignons avec leur marinade à feu moyen, en remuant souvent. La marinade doit bouillir.",
+    "texte": "Dans la même marmite, fais fondre les oignons avec leur marinade à feu moyen, en remuant souvent. La marinade doit bouillir, et les oignons devenir dorés et confits.",
+    "texte_en": "In the same pot, cook the onions with their marinade over medium heat, stirring often. The marinade must boil, and the onions turn golden and jammy.",
     "minuteur": 1200
    },
    {
-    "texte": "Remets le poulet, ajoute le cube de bouillon, un verre d'eau et le piment entier. Couvre et laisse mijoter jusqu'à ce que le poulet soit cuit (74 °C au centre).",
+    "texte": "Remets le poulet, ajoute le cube de bouillon, 200 ml d’eau et le piment entier. Couvre et laisse mijoter jusqu’à ce que le poulet soit cuit (74 °C au centre, sans toucher l’os).",
+    "texte_en": "Put the chicken back, add the bouillon cube, 200 ml of water and the whole chili. Cover and simmer until the chicken is done (74 °C in the centre, away from the bone).",
     "minuteur": 1500
    },
    {
     "texte": "Pendant ce temps, cuis le riz. Ajoute les olives au poulet en fin de cuisson et sers sur le riz.",
+    "texte_en": "Meanwhile, cook the rice. Add the olives to the chicken at the end and serve over the rice.",
     "minuteur": null
    }
   ],
+  "astuce": "La marinade peut passer la nuit au frigo : le goût sera plus fort. Les restes se gardent 3 jours au frigo.",
+  "astuce_en": "The chicken can marinate overnight in the fridge for more flavour. Leftovers keep 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-senegal",
   "validee_par_nom": "Fiche de démonstration",
@@ -384,6 +417,7 @@
  {
   "id": "mafe-boeuf",
   "titre": "Mafé au bœuf",
+  "titre_en": "Beef mafé",
   "photo": "assets/photos/mafe-boeuf.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
@@ -469,30 +503,38 @@
   ],
   "etapes": [
    {
-    "texte": "Hache les oignons et l'ail. Coupe les carottes, les pommes de terre et le chou en gros morceaux.",
+    "texte": "Hache les oignons et l’ail. Coupe les carottes, les pommes de terre et le chou en gros morceaux.",
+    "texte_en": "Chop the onions and garlic. Cut the carrots, potatoes and cabbage into large pieces.",
     "minuteur": null
    },
    {
-    "texte": "Fais dorer la viande dans l'huile à feu vif, puis ajoute les oignons et l'ail.",
+    "texte": "Fais dorer la viande dans l’huile à feu vif, sans trop remplir la marmite, puis ajoute les oignons et l’ail.",
+    "texte_en": "Brown the meat in the oil over high heat, without crowding the pot, then add the onions and garlic.",
     "minuteur": 600
    },
    {
-    "texte": "Ajoute le concentré de tomate et remue sans arrêt pour qu'il ne brûle pas.",
+    "texte": "Ajoute le concentré de tomate et remue sans arrêt : il doit foncer sans brûler.",
+    "texte_en": "Add the tomato paste and stir constantly: it should darken without burning.",
     "minuteur": 300
    },
    {
-    "texte": "Délaye le beurre d'arachide dans un peu d'eau chaude. Verse-le dans la marmite avec 1,5 litre d'eau et le sel. Couvre et laisse mijoter à feu doux, en remuant le fond.",
+    "texte": "Délaye le beurre d’arachide dans un peu d’eau chaude. Verse-le dans la marmite avec 1,5 litre d’eau et le sel. Couvre et laisse mijoter à feu doux, en remuant le fond : la sauce attache vite.",
+    "texte_en": "Loosen the peanut butter with a little hot water. Pour it into the pot with 1.5 litres of water and the salt. Cover and simmer over low heat, stirring the bottom: the sauce catches quickly.",
     "minuteur": 2700
    },
    {
-    "texte": "Ajoute les légumes et le piment entier. Laisse mijoter jusqu'à ce que la viande soit tendre et que l'huile remonte à la surface.",
+    "texte": "Ajoute les légumes et le piment entier. Laisse mijoter jusqu’à ce que la viande soit tendre et que l’huile remonte à la surface.",
+    "texte_en": "Add the vegetables and the whole chili. Simmer until the meat is tender and the oil rises to the surface.",
     "minuteur": 2100
    },
    {
     "texte": "Pendant ce temps, cuis le riz. Sers la sauce sur le riz.",
+    "texte_en": "Meanwhile, cook the rice. Serve the sauce over the rice.",
     "minuteur": null
    }
   ],
+  "astuce": "Meilleur réchauffé : la sauce se garde 3 jours au frigo et se congèle bien, sans les pommes de terre.",
+  "astuce_en": "Better reheated: the sauce keeps 3 days in the fridge and freezes well, without the potatoes.",
   "statut": "validee",
   "validee_par": "seed-ressource-senegal",
   "validee_par_nom": "Fiche de démonstration",
@@ -501,10 +543,11 @@
  {
   "id": "riz-gras",
   "titre": "Riz gras",
+  "titre_en": "Riz gras",
   "photo": "assets/photos/riz-gras.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
-  "temps": 75,
+  "temps": 85,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -586,26 +629,33 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe la viande en morceaux, sale-la et fais-la dorer dans l'huile chaude à feu vif.",
+    "texte": "Coupe la viande en morceaux, sale-la et fais-la dorer dans l’huile chaude à feu vif.",
+    "texte_en": "Cut the meat into pieces, salt it and brown it in the hot oil over high heat.",
     "minuteur": 480
    },
    {
-    "texte": "Ajoute les oignons émincés et l'ail écrasé, puis les tomates coupées et le concentré. Laisse réduire à feu moyen.",
+    "texte": "Ajoute les oignons émincés et l’ail écrasé, puis les tomates coupées et le concentré. Laisse réduire à feu moyen jusqu’à ce que l’huile se sépare de la sauce.",
+    "texte_en": "Add the sliced onions and crushed garlic, then the chopped tomatoes and the tomato paste. Reduce over medium heat until the oil separates from the sauce.",
     "minuteur": 600
    },
    {
-    "texte": "Verse 1 litre d'eau, ajoute les carottes, le chou et le cube. Couvre et laisse mijoter jusqu'à ce que la viande soit tendre.",
+    "texte": "Verse 1 litre d’eau, ajoute les carottes, le chou et le cube. Couvre et laisse mijoter jusqu’à ce que la viande soit tendre. Retire les légumes quand ils sont cuits.",
+    "texte_en": "Pour in 1 litre of water, add the carrots, cabbage and bouillon cube. Cover and simmer until the meat is tender. Take the vegetables out when they are done.",
     "minuteur": 1800
    },
    {
-    "texte": "Rince le riz, verse-le dans la sauce et mélange. L'eau doit le couvrir d'un doigt : ajoutes-en au besoin.",
+    "texte": "Rince le riz jusqu’à ce que l’eau soit claire, verse-le dans la sauce et mélange. Le liquide doit le couvrir d’un doigt : ajoute de l’eau au besoin.",
+    "texte_en": "Rinse the rice until the water runs clear, add it to the sauce and stir. The liquid should cover it by a finger’s width: add water if needed.",
     "minuteur": null
    },
    {
-    "texte": "Couvre et cuis à feu doux sans remuer jusqu'à ce que le riz ait tout absorbé. Goûte et rectifie le sel.",
+    "texte": "Couvre et cuis à feu doux sans remuer jusqu’à ce que le riz ait tout absorbé. Goûte, rectifie le sel et sers avec les légumes.",
+    "texte_en": "Cover and cook over low heat without stirring until the rice has absorbed everything. Taste, adjust the salt and serve with the vegetables.",
     "minuteur": 1200
    }
   ],
+  "astuce": "Mets les restes au frigo dans les deux heures et mange-les dans les 3 jours, bien réchauffés.",
+  "astuce_en": "Put leftovers in the fridge within two hours and eat them within 3 days, well reheated.",
   "statut": "validee",
   "validee_par": "seed-ressource-burkina",
   "validee_par_nom": "Fiche de démonstration",
@@ -614,6 +664,7 @@
  {
   "id": "to-sauce-gombo",
   "titre": "Tô de maïs, sauce gombo",
+  "titre_en": "Tô with okra sauce",
   "photo": "assets/photos/to-sauce-gombo.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
@@ -681,26 +732,33 @@
   ],
   "etapes": [
    {
-    "texte": "Sauce : fais revenir l'oignon dans l'huile, ajoute les tomates coupées, le soumbala et le poisson émietté.",
+    "texte": "Sauce : fais revenir l’oignon dans l’huile, ajoute les tomates coupées, le soumbala et le poisson émietté.",
+    "texte_en": "Sauce: soften the onion in the oil, add the chopped tomatoes, the soumbala and the flaked dried fish.",
     "minuteur": 480
    },
    {
-    "texte": "Ajoute les gombos coupés en rondelles et 500 ml d'eau. Laisse mijoter en remuant de temps en temps jusqu'à ce que la sauce file.",
+    "texte": "Ajoute les gombos coupés en rondelles et 500 ml d’eau. Laisse mijoter à découvert en remuant de temps en temps, jusqu’à ce que la sauce file.",
+    "texte_en": "Add the sliced okra and 500 ml of water. Simmer uncovered, stirring now and then, until the sauce turns silky and stretchy.",
     "minuteur": 1200
    },
    {
-    "texte": "Tô : porte 1,5 litre d'eau salée à ébullition. Délaye un tiers de la semoule dans un peu d'eau froide et verse-le en remuant : c'est la bouillie.",
+    "texte": "Tô : porte 1,5 litre d’eau salée à ébullition. Délaye un tiers de la semoule dans 250 ml d’eau froide et verse-le en remuant : c’est la bouillie.",
+    "texte_en": "Tô: bring 1.5 litres of salted water to a boil. Stir a third of the cornmeal into 250 ml of cold water and pour it in while stirring: this is the porridge.",
     "minuteur": 300
    },
    {
-    "texte": "Ajoute le reste de la semoule par petites quantités en tournant fort avec une spatule, jusqu'à une pâte ferme et lisse. Couvre 5 minutes à feu doux.",
+    "texte": "Baisse le feu. Ajoute le reste de la semoule par petites quantités en tournant fort avec une spatule, jusqu’à une pâte ferme et lisse. Couvre et laisse cuire encore à feu doux.",
+    "texte_en": "Lower the heat. Add the rest of the cornmeal a little at a time, stirring hard with a spatula, until the dough is firm and smooth. Cover and keep cooking over low heat.",
     "minuteur": 300
    },
    {
     "texte": "Mouille un bol, moule des boules de tô et sers avec la sauce gombo bien chaude.",
+    "texte_en": "Wet a bowl, shape balls of tô in it and serve with the hot okra sauce.",
     "minuteur": null
    }
   ],
+  "astuce": "La sauce se garde 2 jours au frigo. Le tô est meilleur frais ; le lendemain, coupe-le en tranches et fais-le dorer.",
+  "astuce_en": "The sauce keeps 2 days in the fridge. Tô is best fresh; the next day, slice it and pan-fry it.",
   "statut": "validee",
   "validee_par": "seed-ressource-burkina",
   "validee_par_nom": "Fiche de démonstration",
@@ -709,10 +767,11 @@
  {
   "id": "poulet-braise-burkina",
   "titre": "Poulet braisé et alloco",
+  "titre_en": "Grilled chicken and alloco",
   "photo": "assets/photos/poulet-braise-burkina.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
-  "temps": 70,
+  "temps": 115,
   "niveau": "facile",
   "fonctionsRequises": [
    "griller",
@@ -727,7 +786,7 @@
    },
    {
     "ingredientId": "oignon",
-    "quantite": 1,
+    "quantite": 2,
     "unite": "unite",
     "optionnel": false
    },
@@ -782,26 +841,33 @@
   ],
   "etapes": [
    {
-    "texte": "Mixe l'oignon, l'ail, le gingembre avec la moutarde, le jus des limes, la moitié de l'huile, le sel et le piment.",
+    "texte": "Mixe un oignon, l’ail et le gingembre avec la moutarde, le jus des limes, la moitié de l’huile, le sel et le piment.",
+    "texte_en": "Blend one onion, the garlic and the ginger with the mustard, the lime juice, half the oil, the salt and the chili.",
     "minuteur": null
    },
    {
-    "texte": "Entaille le poulet, enrobe-le de cette marinade et laisse-le au frigo.",
+    "texte": "Entaille le poulet jusqu’à l’os, enrobe-le de cette marinade et laisse-le au frigo.",
+    "texte_en": "Slash the chicken to the bone, coat it in this marinade and leave it in the fridge.",
     "minuteur": 3600
    },
    {
-    "texte": "Grille le poulet en le retournant souvent, jusqu'à 74 °C à cœur : le jus doit couler clair.",
+    "texte": "Égoutte le poulet et grille-le en le retournant souvent, jusqu’à 74 °C au centre, sans toucher l’os.",
+    "texte_en": "Drain the chicken and grill it, turning often, until it reaches 74 °C in the centre, away from the bone.",
     "minuteur": 2100
    },
    {
-    "texte": "Pendant ce temps, épluche les plantains bien mûrs, coupe-les en rondelles et fais-les dorer dans le reste de l'huile.",
+    "texte": "Pendant ce temps, épluche les plantains bien mûrs, coupe-les en rondelles et fais-les dorer dans le reste de l’huile, en les retournant. Égoutte-les : c’est l’alloco.",
+    "texte_en": "Meanwhile, peel the very ripe plantains, slice them and fry them in the rest of the oil until golden, turning them over. Drain them: this is alloco.",
     "minuteur": 480
    },
    {
-    "texte": "Sers le poulet avec l'alloco et des rondelles d'oignon cru.",
+    "texte": "Sers le poulet avec l’alloco et le deuxième oignon, cru, en fines rondelles.",
+    "texte_en": "Serve the chicken with the alloco and the second onion, raw, in thin rings.",
     "minuteur": null
    }
   ],
+  "astuce": "Le poulet peut mariner toute la nuit au frigo. Jette la marinade crue : ne t’en sers pas comme sauce.",
+  "astuce_en": "The chicken can marinate overnight in the fridge. Discard the raw marinade: don’t use it as a sauce.",
   "statut": "validee",
   "validee_par": "seed-ressource-burkina",
   "validee_par_nom": "Fiche de démonstration",
@@ -810,10 +876,11 @@
  {
   "id": "attieke-poisson",
   "titre": "Attiéké et poisson braisé",
+  "titre_en": "Attiéké with fish",
   "photo": "assets/photos/attieke-poisson.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
-  "temps": 45,
+  "temps": 50,
   "niveau": "facile",
   "fonctionsRequises": [
    "griller"
@@ -882,26 +949,33 @@
   ],
   "etapes": [
    {
-    "texte": "Écaille et vide les poissons, entaille-les. Frotte-les avec l'ail écrasé, le jus d'une lime, le sel et l'huile.",
+    "texte": "Écaille et vide les poissons si ce n’est pas fait, puis entaille-les. Frotte-les avec l’ail écrasé, le jus d’une lime, le sel et l’huile. Laisse-les au frigo.",
+    "texte_en": "Scale and gut the fish if needed, then slash them. Rub them with the crushed garlic, the juice of one lime, the salt and the oil. Leave them in the fridge.",
     "minuteur": 900
    },
    {
-    "texte": "Grille-les 8 à 10 minutes de chaque côté : la chair doit se détacher de l'arête.",
+    "texte": "Grille-les environ 10 minutes de chaque côté : la chair doit être opaque et se détacher de l’arête (70 °C au centre).",
+    "texte_en": "Grill them for about 10 minutes on each side: the flesh should be opaque and come away from the bone (70 °C inside).",
     "minuteur": 1200
    },
    {
-    "texte": "Coupe tomates, oignon et concombre en petits dés. Arrose du jus de l'autre lime, sale, ajoute le piment.",
+    "texte": "Pendant ce temps, coupe les tomates, l’oignon et le concombre en petits dés. Arrose du jus de l’autre lime, sale et ajoute le piment.",
+    "texte_en": "Meanwhile, dice the tomatoes, onion and cucumber. Add the juice of the other lime, some salt and the chili.",
     "minuteur": null
    },
    {
-    "texte": "Réchauffe l'attiéké à la vapeur ou au micro-ondes avec 2 cuillères d'eau, puis égrène-le à la fourchette.",
+    "texte": "Réchauffe l’attiéké à la vapeur, ou au micro-ondes avec 2 c. à soupe d’eau, puis égrène-le à la fourchette.",
+    "texte_en": "Warm the attiéké by steaming it, or in the microwave with 2 tbsp of water, then fluff it with a fork.",
     "minuteur": 300
    },
    {
-    "texte": "Sers le poisson sur l'attiéké avec la garniture de légumes.",
+    "texte": "Sers le poisson sur l’attiéké avec la garniture fraîche.",
+    "texte_en": "Serve the fish on the attiéké with the fresh garnish.",
     "minuteur": null
    }
   ],
+  "astuce": "Demande au poissonnier d’écailler et de vider le poisson. La garniture de légumes se prépare au dernier moment.",
+  "astuce_en": "Ask the fishmonger to scale and gut the fish. Make the vegetable garnish at the last minute.",
   "statut": "validee",
   "validee_par": "seed-ressource-cote-ivoire",
   "validee_par_nom": "Fiche de démonstration",
@@ -910,6 +984,7 @@
  {
   "id": "kedjenou",
   "titre": "Kedjenou de poulet",
+  "titre_en": "Chicken kedjenou",
   "photo": "assets/photos/kedjenou.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
@@ -982,22 +1057,28 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe le poulet en morceaux. Coupe les légumes en gros morceaux, écrase l'ail et le gingembre.",
+    "texte": "Coupe le poulet en morceaux. Coupe les légumes en gros morceaux, écrase l’ail et le gingembre.",
+    "texte_en": "Cut the chicken into pieces. Cut the vegetables into large chunks, crush the garlic and ginger.",
     "minuteur": null
    },
    {
     "texte": "Mets tout dans une cocotte avec le laurier, le thym et le sel, sans eau ni huile : le poulet cuit dans son jus.",
+    "texte_en": "Put everything in a heavy pot with the bay leaves, thyme and salt, with no water or oil: the chicken cooks in its own juices.",
     "minuteur": null
    },
    {
-    "texte": "Ferme bien le couvercle et cuis à feu doux. Secoue la cocotte toutes les 10 minutes sans l'ouvrir.",
+    "texte": "Ferme bien le couvercle et cuis à feu doux. Secoue la cocotte toutes les 10 minutes sans l’ouvrir, pour que rien n’attache.",
+    "texte_en": "Close the lid tightly and cook over low heat. Shake the pot every 10 minutes without opening it, so nothing sticks.",
     "minuteur": 3600
    },
    {
-    "texte": "Vérifie la cuisson : la viande se détache de l'os. Sers avec du riz ou de l'attiéké.",
+    "texte": "Vérifie la cuisson : la viande se détache de l’os et atteint 74 °C au centre. Sers avec du riz ou de l’attiéké.",
+    "texte_en": "Check that it is done: the meat comes off the bone and reaches 74 °C inside. Serve with rice or attiéké.",
     "minuteur": null
    }
   ],
+  "astuce": "Se garde 3 jours au frigo. Sans piment, il plaît aussi aux enfants : sers le piment à part.",
+  "astuce_en": "Keeps 3 days in the fridge. For children, leave the chili out and serve it on the side.",
   "statut": "validee",
   "validee_par": "seed-ressource-cote-ivoire",
   "validee_par_nom": "Fiche de démonstration",
@@ -1006,10 +1087,11 @@
  {
   "id": "alloco-oeuf",
   "titre": "Alloco et œufs à la tomate",
+  "titre_en": "Alloco and eggs",
   "photo": "assets/photos/alloco-oeuf.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 2,
-  "temps": 25,
+  "temps": 30,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_plaque"
@@ -1060,22 +1142,28 @@
   ],
   "etapes": [
    {
-    "texte": "Épluche les plantains mûrs, coupe-les en biseau et fais-les dorer dans l'huile chaude. Égoutte-les.",
+    "texte": "Épluche les plantains mûrs, coupe-les en biseau et fais-les dorer des deux côtés dans l’huile chaude. Égoutte-les.",
+    "texte_en": "Peel the ripe plantains, slice them on the diagonal and fry them in the hot oil until golden on both sides. Drain them.",
     "minuteur": 480
    },
    {
-    "texte": "Dans un peu d'huile, fais revenir l'oignon puis les tomates coupées jusqu'à ce qu'elles fondent.",
+    "texte": "Garde un peu d’huile dans la poêle, fais revenir l’oignon, puis les tomates coupées et le piment jusqu’à ce qu’elles fondent.",
+    "texte_en": "Keep a little oil in the pan, soften the onion, then add the chopped tomatoes and the chili and cook until they break down.",
     "minuteur": 360
    },
    {
-    "texte": "Casse les œufs dans la poêle, sale, et brouille doucement jusqu'à ce qu'ils soient pris.",
+    "texte": "Casse les œufs dans la poêle, sale, et brouille doucement jusqu’à ce qu’ils soient pris et qu’il ne reste plus de liquide.",
+    "texte_en": "Break the eggs into the pan, add salt, and scramble gently until they are set with no liquid left.",
     "minuteur": 180
    },
    {
-    "texte": "Sers les œufs avec l'alloco bien chaud.",
+    "texte": "Sers les œufs avec l’alloco bien chaud.",
+    "texte_en": "Serve the eggs with the hot alloco.",
     "minuteur": null
    }
   ],
+  "astuce": "Choisis des plantains à la peau jaune tachée de noir : ils sont plus sucrés et dorent mieux.",
+  "astuce_en": "Pick plantains with yellow skin and black spots: they are sweeter and brown better.",
   "statut": "validee",
   "validee_par": "seed-ressource-cote-ivoire",
   "validee_par_nom": "Fiche de démonstration",
@@ -1084,10 +1172,11 @@
  {
   "id": "poulet-dg",
   "titre": "Poulet DG",
+  "titre_en": "Poulet DG",
   "photo": "assets/photos/poulet-dg.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
-  "temps": 70,
+  "temps": 80,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -1163,26 +1252,33 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe le poulet, sale-le et fais-le dorer dans 2 cuillères d'huile. Réserve.",
+    "texte": "Coupe le poulet, sale-le et fais-le dorer dans un tiers de l’huile. Réserve-le.",
+    "texte_en": "Cut up the chicken, salt it and brown it in a third of the oil. Set it aside.",
     "minuteur": 600
    },
    {
-    "texte": "Fais dorer les plantains coupés en rondelles dans 3 cuillères d'huile. Réserve.",
+    "texte": "Fais dorer les plantains coupés en rondelles dans la moitié de l’huile qui reste. Réserve-les.",
+    "texte_en": "Fry the sliced plantains in half of the remaining oil until golden. Set them aside.",
     "minuteur": 480
    },
    {
-    "texte": "Dans la même marmite, fais revenir oignon, ail et gingembre, puis ajoute les tomates mixées.",
+    "texte": "Dans la même marmite, avec le reste de l’huile, fais revenir l’oignon, l’ail et le gingembre, puis ajoute les tomates mixées.",
+    "texte_en": "In the same pot, with the rest of the oil, soften the onion, garlic and ginger, then add the blended tomatoes.",
     "minuteur": 480
    },
    {
-    "texte": "Remets le poulet, ajoute carottes, haricots et poivron coupés, et un verre d'eau. Couvre et laisse mijoter.",
+    "texte": "Remets le poulet, ajoute les carottes, les haricots et le poivron coupés, et 200 ml d’eau. Couvre et laisse mijoter jusqu’à ce que le poulet atteigne 74 °C au centre.",
+    "texte_en": "Put the chicken back, add the sliced carrots, beans and pepper, and 200 ml of water. Cover and simmer until the chicken reaches 74 °C inside.",
     "minuteur": 1500
    },
    {
-    "texte": "Ajoute les plantains, mélange délicatement et cuis encore 5 minutes à découvert.",
+    "texte": "Ajoute les plantains, mélange délicatement et finis la cuisson à découvert : la sauce doit napper le poulet.",
+    "texte_en": "Add the plantains, stir gently and finish cooking uncovered: the sauce should coat the chicken.",
     "minuteur": 300
    }
   ],
+  "astuce": "Se réchauffe bien à feu doux, 3 jours au frigo. Ajoute les plantains au dernier moment pour qu’ils restent fermes.",
+  "astuce_en": "Reheats well over low heat, up to 3 days in the fridge. Add the plantains at the last minute so they stay firm.",
   "statut": "validee",
   "validee_par": "seed-ressource-cameroun",
   "validee_par_nom": "Fiche de démonstration",
@@ -1191,10 +1287,11 @@
  {
   "id": "koki",
   "titre": "Koki de niébé",
+  "titre_en": "Koki",
   "photo": "assets/photos/koki.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
-  "temps": 90,
+  "temps": 210,
   "niveau": "difficile",
   "fonctionsRequises": [
    "mijoter",
@@ -1234,26 +1331,33 @@
   ],
   "etapes": [
    {
-    "texte": "Fais tremper le niébé dans l'eau froide, puis frotte-le entre tes mains pour enlever les peaux. Rince.",
+    "texte": "Fais tremper le niébé dans l’eau froide, puis frotte-le entre tes mains pour enlever les peaux. Rince : les peaux flottent.",
+    "texte_en": "Soak the black-eyed peas in cold water, then rub them between your hands to remove the skins. Rinse: the skins float.",
     "minuteur": 7200
    },
    {
-    "texte": "Mixe-le avec un peu d'eau tiède jusqu'à une pâte lisse et mousseuse.",
+    "texte": "Mixe-le avec un peu d’eau tiède, juste assez pour que la lame tourne, jusqu’à une pâte lisse et mousseuse.",
+    "texte_en": "Blend them with a little warm water, just enough for the blade to turn, into a smooth, airy paste.",
     "minuteur": null
    },
    {
-    "texte": "Fais tiédir l'huile de palme sans la faire fumer, puis incorpore-la à la pâte avec le sel, le cube et le piment.",
+    "texte": "Fais tiédir l’huile de palme sans la faire fumer, puis incorpore-la à la pâte avec le sel, le cube et le piment.",
+    "texte_en": "Gently warm the palm oil without letting it smoke, then stir it into the paste with the salt, bouillon cube and chili.",
     "minuteur": null
    },
    {
-    "texte": "Verse la pâte dans des papillotes de papier aluminium bien fermées (ou des feuilles de bananier si tu en as).",
+    "texte": "Verse la pâte dans des papillotes de papier aluminium bien fermées, ou des feuilles de bananier si tu en as. Laisse un peu d’espace : le koki gonfle.",
+    "texte_en": "Pour the paste into tightly sealed foil parcels, or banana leaves if you have some. Leave a little room: koki rises.",
     "minuteur": null
    },
    {
-    "texte": "Cuis-les à la vapeur jusqu'à ce que la pâte soit ferme au toucher.",
+    "texte": "Cuis-les à la vapeur jusqu’à ce que la pâte soit ferme au toucher. Remets de l’eau dans la casserole au besoin.",
+    "texte_en": "Steam them until the paste is firm to the touch. Top up the water in the pot if needed.",
     "minuteur": 3600
    }
   ],
+  "astuce": "Le niébé peut tremper toute la nuit au frigo : tu gagnes deux heures. Le koki cuit se garde 3 jours au frigo.",
+  "astuce_en": "The beans can soak overnight in the fridge, which saves you two hours. Cooked koki keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-cameroun",
   "validee_par_nom": "Fiche de démonstration",
@@ -1262,10 +1366,11 @@
  {
   "id": "sauce-arachide-cameroun",
   "titre": "Sauce d'arachide au poisson",
+  "titre_en": "Peanut sauce with fish",
   "photo": "assets/photos/sauce-arachide-cameroun.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
-  "temps": 50,
+  "temps": 55,
   "niveau": "facile",
   "fonctionsRequises": [
    "mijoter"
@@ -1322,22 +1427,28 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l'oignon et l'ail dans l'huile, ajoute les tomates mixées et laisse réduire.",
+    "texte": "Fais revenir l’oignon et l’ail dans l’huile, ajoute les tomates mixées et laisse réduire.",
+    "texte_en": "Soften the onion and garlic in the oil, add the blended tomatoes and let them reduce.",
     "minuteur": 480
    },
    {
-    "texte": "Délaye le beurre d'arachide dans 500 ml d'eau tiède et verse-le dans la marmite. Laisse mijoter en remuant : l'huile remonte en surface.",
+    "texte": "Délaye le beurre d’arachide dans 500 ml d’eau tiède et verse-le dans la marmite. Laisse mijoter en remuant le fond, jusqu’à ce que l’huile remonte à la surface.",
+    "texte_en": "Loosen the peanut butter with 500 ml of warm water and pour it into the pot. Simmer, stirring the bottom, until the oil rises to the surface.",
     "minuteur": 1200
    },
    {
-    "texte": "Ajoute le poisson coupé en morceaux et les épinards, sale, et cuis à feu doux sans trop remuer.",
+    "texte": "Ajoute le poisson coupé en morceaux et les épinards, sale, et cuis à feu doux sans trop remuer. Le poisson est prêt quand il est opaque et s’effeuille (70 °C au centre).",
+    "texte_en": "Add the fish in pieces and the spinach, add salt, and cook over low heat without stirring too much. The fish is ready when it is opaque and flakes (70 °C inside).",
     "minuteur": 720
    },
    {
     "texte": "Sers avec du riz, du plantain ou du manioc.",
+    "texte_en": "Serve with rice, plantain or cassava.",
     "minuteur": null
    }
   ],
+  "astuce": "La sauce se garde 2 jours au frigo sans le poisson. Réchauffe-la, puis cuis le poisson dedans.",
+  "astuce_en": "The sauce keeps 2 days in the fridge without the fish. Reheat it, then cook the fish in it.",
   "statut": "validee",
   "validee_par": "seed-ressource-cameroun",
   "validee_par_nom": "Fiche de démonstration",
@@ -1346,10 +1457,11 @@
  {
   "id": "tajine-poulet-olives",
   "titre": "Tajine de poulet aux olives",
+  "titre_en": "Chicken and olive tagine",
   "photo": null,
   "cuisineId": "maroc",
   "portionsDeBase": 4,
-  "temps": 75,
+  "temps": 80,
   "niveau": "moyen",
   "fonctionsRequises": [
    "mijoter"
@@ -1430,26 +1542,33 @@
   ],
   "etapes": [
    {
-    "texte": "Frotte le poulet avec l'ail écrasé, le gingembre, le curcuma, le sel, le poivre et l'huile.",
+    "texte": "Frotte le poulet avec l’ail écrasé, le gingembre, le curcuma, le sel, le poivre et l’huile.",
+    "texte_en": "Rub the chicken with the crushed garlic, ginger, turmeric, salt, pepper and oil.",
     "minuteur": null
    },
    {
-    "texte": "Fais-le dorer dans le tajine ou une cocotte avec les oignons émincés.",
+    "texte": "Fais-le dorer de tous les côtés dans le tajine ou une cocotte, avec les oignons émincés.",
+    "texte_en": "Brown it on all sides in the tagine or a heavy pot, with the sliced onions.",
     "minuteur": 600
    },
    {
-    "texte": "Ajoute 250 ml d'eau, couvre et laisse mijoter à feu doux.",
+    "texte": "Ajoute 250 ml d’eau, couvre et laisse mijoter à feu doux.",
+    "texte_en": "Add 250 ml of water, cover and simmer over low heat.",
     "minuteur": 2400
    },
    {
-    "texte": "Ajoute les olives rincées et le citron coupé en quartiers. Laisse réduire la sauce à découvert.",
+    "texte": "Ajoute les olives rincées et le citron coupé en quartiers. Laisse réduire à découvert jusqu’à ce que la sauce nappe la cuillère et que le poulet atteigne 74 °C au centre.",
+    "texte_en": "Add the rinsed olives and the lemon cut into wedges. Reduce uncovered until the sauce coats a spoon and the chicken reaches 74 °C inside.",
     "minuteur": 900
    },
    {
     "texte": "Parsème de coriandre et de persil hachés au moment de servir.",
+    "texte_en": "Scatter with chopped coriander and parsley just before serving.",
     "minuteur": null
    }
   ],
+  "astuce": "Les olives et le citron sont déjà salés : goûte avant d’ajouter du sel. Se garde 3 jours au frigo.",
+  "astuce_en": "Olives and lemon are already salty: taste before adding salt. Keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-maroc",
   "validee_par_nom": "Fiche de démonstration",
@@ -1458,6 +1577,7 @@
  {
   "id": "harira",
   "titre": "Harira",
+  "titre_en": "Harira",
   "photo": "assets/photos/harira.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
@@ -1548,26 +1668,33 @@
   ],
   "etapes": [
    {
-    "texte": "Dans une grande marmite, fais revenir dans l'huile l'oignon, le céleri haché et la viande en petits dés.",
+    "texte": "Dans une grande marmite, fais revenir dans l’huile l’oignon, le céleri haché et la viande en petits dés, jusqu’à ce qu’elle soit dorée.",
+    "texte_en": "In a large pot, cook the onion, chopped celery and finely diced meat in the oil until the meat is browned.",
     "minuteur": 480
    },
    {
-    "texte": "Ajoute les tomates, les épices, la moitié des herbes et 2 litres d'eau. Porte à ébullition.",
+    "texte": "Ajoute les tomates, les épices, la moitié des herbes et 2 litres d’eau. Porte à ébullition.",
+    "texte_en": "Add the tomatoes, spices, half the herbs and 2 litres of water. Bring to a boil.",
     "minuteur": null
    },
    {
-    "texte": "Ajoute les lentilles rincées et laisse mijoter à couvert.",
+    "texte": "Ajoute les lentilles rincées et laisse mijoter à couvert jusqu’à ce qu’elles soient tendres.",
+    "texte_en": "Add the rinsed lentils and simmer, covered, until they are tender.",
     "minuteur": 2400
    },
    {
-    "texte": "Ajoute les pois chiches égouttés. Délaye la farine dans un verre d'eau froide et verse-la en remuant pour épaissir.",
+    "texte": "Ajoute les pois chiches égouttés. Délaye la farine dans 200 ml d’eau froide et verse-la en filet en remuant, pour épaissir sans grumeaux.",
+    "texte_en": "Add the drained chickpeas. Stir the flour into 200 ml of cold water and pour it in slowly while stirring, to thicken without lumps.",
     "minuteur": 600
    },
    {
     "texte": "Ajoute le reste des herbes. Sers avec un quartier de citron.",
+    "texte_en": "Add the rest of the herbs. Serve with a wedge of lemon.",
     "minuteur": null
    }
   ],
+  "astuce": "Avec des pois chiches en conserve. La soupe épaissit en refroidissant : allonge-la avec un peu d’eau. Elle se congèle bien.",
+  "astuce_en": "Uses canned chickpeas. The soup thickens as it cools: loosen it with a little water. It freezes well.",
   "statut": "validee",
   "validee_par": "seed-ressource-maroc",
   "validee_par_nom": "Fiche de démonstration",
@@ -1576,6 +1703,7 @@
  {
   "id": "couscous-legumes",
   "titre": "Couscous aux sept légumes",
+  "titre_en": "Seven-vegetable couscous",
   "photo": "assets/photos/couscous-legumes.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
@@ -1666,26 +1794,33 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l'oignon dans l'huile avec les épices, ajoute les tomates râpées et 1,5 litre d'eau.",
+    "texte": "Fais revenir l’oignon dans l’huile avec les épices, ajoute les tomates râpées et 1,5 litre d’eau.",
+    "texte_en": "Soften the onion in the oil with the spices, add the grated tomatoes and 1.5 litres of water.",
     "minuteur": 300
    },
    {
-    "texte": "Ajoute les carottes, les navets et le chou. Laisse mijoter.",
+    "texte": "Ajoute les carottes, les navets et le chou en gros morceaux. Laisse mijoter.",
+    "texte_en": "Add the carrots, turnips and cabbage in large pieces. Simmer.",
     "minuteur": 1200
    },
    {
-    "texte": "Ajoute la courge, les courgettes et les pois chiches, et cuis jusqu'à ce que tout soit tendre.",
+    "texte": "Ajoute la courge, les courgettes et les pois chiches, et cuis jusqu’à ce que tout soit tendre sans se défaire.",
+    "texte_en": "Add the squash, zucchini and chickpeas, and cook until everything is tender but still holds its shape.",
     "minuteur": 1200
    },
    {
-    "texte": "Verse sur le couscous autant d'eau bouillante salée que de graine, couvre 5 minutes, puis égrène avec le beurre.",
+    "texte": "Verse sur le couscous le même volume d’eau bouillante salée, couvre et laisse gonfler, puis égrène à la fourchette avec le beurre.",
+    "texte_en": "Pour the same volume of salted boiling water over the couscous, cover and let it swell, then fluff it with a fork and the butter.",
     "minuteur": 300
    },
    {
     "texte": "Dresse le couscous en dôme, les légumes dessus, et arrose de bouillon.",
+    "texte_en": "Mound the couscous, put the vegetables on top and spoon the broth over.",
     "minuteur": null
    }
   ],
+  "astuce": "Avec des pois chiches en conserve. Garde le bouillon et la graine séparés au frigo, 3 jours.",
+  "astuce_en": "Uses canned chickpeas. Keep the broth and the couscous separate in the fridge, up to 3 days.",
   "statut": "validee",
   "validee_par": "seed-ressource-maroc",
   "validee_par_nom": "Fiche de démonstration",
@@ -1694,10 +1829,11 @@
  {
   "id": "griot",
   "titre": "Griot et pikliz",
+  "titre_en": "Griot and pikliz",
   "photo": "assets/photos/griot.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 4,
-  "temps": 120,
+  "temps": 135,
   "niveau": "moyen",
   "fonctionsRequises": [
    "mijoter",
@@ -1786,25 +1922,32 @@
   "etapes": [
    {
     "texte": "Pikliz : émince finement le chou, la carotte et un peu de piment, couvre de vinaigre salé et garde au frigo.",
+    "texte_en": "Pikliz: finely shred the cabbage, carrot and a little chili, cover with salted vinegar and keep in the fridge.",
     "minuteur": null
    },
    {
-    "texte": "Coupe le porc en cubes. Mixe oignon, ail, persil, thym avec le jus des oranges et des limes : c'est l'épis. Fais mariner.",
+    "texte": "Coupe le porc en cubes. Mixe l’oignon, l’ail, le persil et le thym avec le jus des oranges et des limes : c’est l’épis. Enrobe la viande et laisse-la au frigo.",
+    "texte_en": "Cut the pork into cubes. Blend the onion, garlic, parsley and thyme with the juice of the oranges and limes: this is epis. Coat the meat and leave it in the fridge.",
     "minuteur": 3600
    },
    {
-    "texte": "Mets le porc et sa marinade dans une marmite avec un verre d'eau. Couvre et laisse mijoter jusqu'à ce qu'il soit tendre.",
+    "texte": "Mets le porc et sa marinade dans une marmite avec 200 ml d’eau. Couvre et laisse mijoter jusqu’à ce qu’il soit tendre (au moins 71 °C au centre).",
+    "texte_en": "Put the pork and its marinade in a pot with 200 ml of water. Cover and simmer until tender (at least 71 °C inside).",
     "minuteur": 2700
    },
    {
-    "texte": "Égoutte les morceaux et fais-les frire dans l'huile chaude jusqu'à ce qu'ils soient bien dorés.",
+    "texte": "Égoutte et éponge bien les morceaux, sinon l’huile éclabousse. Fais-les frire dans l’huile chaude jusqu’à ce qu’ils soient bien dorés.",
+    "texte_en": "Drain the pieces and pat them dry, or the oil will spit. Fry them in the hot oil until deep golden.",
     "minuteur": 600
    },
    {
     "texte": "Sers le griot avec le pikliz, du riz collé ou des bananes pesées.",
+    "texte_en": "Serve the griot with the pikliz, and rice and beans or fried plantains.",
     "minuteur": null
    }
   ],
+  "astuce": "L’épaule de porc donne un griot plus moelleux que le filet. Le pikliz se garde 2 semaines au frigo et devient meilleur chaque jour.",
+  "astuce_en": "Pork shoulder makes a juicier griot than tenderloin. Pikliz keeps 2 weeks in the fridge and gets better every day.",
   "statut": "validee",
   "validee_par": "seed-ressource-haiti",
   "validee_par_nom": "Fiche de démonstration",
@@ -1813,10 +1956,11 @@
  {
   "id": "riz-colle-pois",
   "titre": "Riz collé aux pois",
+  "titre_en": "Rice and beans",
   "photo": "assets/photos/riz-colle-pois.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 6,
-  "temps": 70,
+  "temps": 60,
   "niveau": "facile",
   "fonctionsRequises": [
    "mijoter"
@@ -1879,22 +2023,28 @@
   ],
   "etapes": [
    {
-    "texte": "Égoutte les haricots en gardant leur jus. Fais-les revenir dans l'huile avec l'oignon et l'ail.",
+    "texte": "Égoutte les haricots en gardant leur jus. Fais-les revenir dans l’huile avec l’oignon et l’ail, jusqu’à ce qu’ils commencent à croustiller.",
+    "texte_en": "Drain the beans and keep their liquid. Fry them in the oil with the onion and garlic until they start to crisp.",
     "minuteur": 300
    },
    {
-    "texte": "Mesure le jus des haricots, complète avec de l'eau (et le lait de coco) pour faire 1 litre. Ajoute thym, clous et sel. Porte à ébullition.",
+    "texte": "Mesure le jus des haricots et complète avec de l’eau, et le lait de coco si tu en as, pour faire 1 litre en tout. Ajoute le thym, les clous de girofle et le sel. Porte à ébullition.",
+    "texte_en": "Measure the bean liquid and top it up with water, and the coconut milk if you have some, to make 1 litre in all. Add the thyme, cloves and salt. Bring to a boil.",
     "minuteur": null
    },
    {
-    "texte": "Verse le riz rincé, mélange une fois, et laisse cuire à feu moyen jusqu'à ce que le liquide affleure.",
+    "texte": "Verse le riz rincé, mélange une fois, et laisse cuire à feu moyen jusqu’à ce que le liquide affleure.",
+    "texte_en": "Add the rinsed rice, stir once, and cook over medium heat until the liquid is level with the rice.",
     "minuteur": 600
    },
    {
-    "texte": "Couvre et cuis à feu très doux sans remuer.",
+    "texte": "Couvre et cuis à feu très doux sans remuer. Laisse reposer 5 minutes hors du feu, puis égrène à la fourchette.",
+    "texte_en": "Cover and cook over very low heat without stirring. Let it rest 5 minutes off the heat, then fluff with a fork.",
     "minuteur": 1200
    }
   ],
+  "astuce": "Avec des haricots en conserve. S’ils sont secs, fais-les tremper une nuit, puis bouillir jusqu’à ce qu’ils soient tendres : jamais crus, ils rendent malade.",
+  "astuce_en": "Uses canned beans. If yours are dried, soak them overnight, then boil until tender: never eat them raw, they make you ill.",
   "statut": "validee",
   "validee_par": "seed-ressource-haiti",
   "validee_par_nom": "Fiche de démonstration",
@@ -1903,6 +2053,7 @@
  {
   "id": "soup-joumou",
   "titre": "Soup joumou",
+  "titre_en": "Soup joumou",
   "photo": "assets/photos/soup-joumou.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 8,
@@ -1993,26 +2144,33 @@
   ],
   "etapes": [
    {
-    "texte": "Frotte la viande avec le jus des limes, l'ail et le persil hachés. Laisse reposer.",
+    "texte": "Frotte la viande avec le jus des limes, l’ail et le persil hachés. Laisse-la au frigo.",
+    "texte_en": "Rub the meat with the lime juice and the chopped garlic and parsley. Leave it in the fridge.",
     "minuteur": 1800
    },
    {
-    "texte": "Fais cuire la viande dans 3 litres d'eau. Écume.",
+    "texte": "Fais cuire la viande dans 3 litres d’eau à petits bouillons. Écume au début.",
+    "texte_en": "Cook the meat in 3 litres of water at a gentle boil. Skim off the foam at the start.",
     "minuteur": 2700
    },
    {
-    "texte": "Cuis la courge à part dans un peu d'eau, puis mixe-la et verse la purée dans la marmite.",
-    "minuteur": null
+    "texte": "Pendant ce temps, cuis la courge à part dans un peu d’eau jusqu’à ce qu’elle s’écrase, puis mixe-la. Verse la purée dans la marmite.",
+    "texte_en": "Meanwhile, cook the squash separately in a little water until it mashes easily, then blend it. Pour the purée into the pot.",
+    "minuteur": 1200
    },
    {
-    "texte": "Ajoute les pommes de terre, carottes, chou, navet et poireau coupés, le thym et le sel. Laisse mijoter.",
+    "texte": "Ajoute les pommes de terre, les carottes, le chou, le navet et le poireau coupés, le thym et le sel. Laisse mijoter jusqu’à ce que la viande soit tendre.",
+    "texte_en": "Add the chopped potatoes, carrots, cabbage, turnip and leek, the thyme and the salt. Simmer until the meat is tender.",
     "minuteur": 1800
    },
    {
-    "texte": "Ajoute les pâtes et cuis jusqu'à ce qu'elles soient tendres.",
+    "texte": "Ajoute les pâtes et cuis jusqu’à ce qu’elles soient tendres.",
+    "texte_en": "Add the pasta and cook until tender.",
     "minuteur": 600
    }
   ],
+  "astuce": "Se prépare la veille, sans les pâtes : ajoute-les en réchauffant, sinon elles boivent le bouillon.",
+  "astuce_en": "Can be made the day before, without the pasta: add it when reheating, or it soaks up the broth.",
   "statut": "validee",
   "validee_par": "seed-ressource-haiti",
   "validee_par_nom": "Fiche de démonstration",
@@ -2021,6 +2179,7 @@
  {
   "id": "houmous",
   "titre": "Houmous",
+  "titre_en": "Hummus",
   "photo": "assets/photos/houmous.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
@@ -2081,22 +2240,28 @@
   ],
   "etapes": [
    {
-    "texte": "Égoutte les pois chiches en gardant un peu de leur eau.",
+    "texte": "Égoutte les pois chiches en gardant un peu de leur eau. Pour un houmous très lisse, enlève les peaux qui se détachent.",
+    "texte_en": "Drain the chickpeas and keep a little of their liquid. For a very smooth hummus, remove the loose skins.",
     "minuteur": null
    },
    {
-    "texte": "Mixe-les avec le tahini, le jus du citron, l'ail, le cumin et le sel.",
+    "texte": "Mixe-les avec le tahini, le jus du citron, l’ail, le cumin et le sel.",
+    "texte_en": "Blend them with the tahini, lemon juice, garlic, cumin and salt.",
     "minuteur": null
    },
    {
-    "texte": "Ajoute leur eau cuillère par cuillère jusqu'à une crème très lisse.",
+    "texte": "Ajoute leur eau cuillère par cuillère, en mixant toujours, jusqu’à une crème très lisse.",
+    "texte_en": "Add their liquid spoon by spoon, still blending, until very smooth and creamy.",
     "minuteur": null
    },
    {
-    "texte": "Étale dans une assiette, creuse un sillon, arrose d'huile d'olive et saupoudre de paprika.",
+    "texte": "Étale dans une assiette, creuse un sillon, arrose d’huile d’olive et saupoudre de paprika.",
+    "texte_en": "Spread on a plate, make a groove, drizzle with olive oil and dust with paprika.",
     "minuteur": null
    }
   ],
+  "astuce": "Avec des pois chiches en conserve. Se garde 4 jours au frigo, un filet d’huile sur le dessus.",
+  "astuce_en": "Uses canned chickpeas. Keeps 4 days in the fridge with a drizzle of oil on top.",
   "statut": "validee",
   "validee_par": "seed-ressource-liban",
   "validee_par_nom": "Fiche de démonstration",
@@ -2105,23 +2270,24 @@
  {
   "id": "taboule",
   "titre": "Taboulé libanais",
+  "titre_en": "Tabbouleh",
   "photo": "assets/photos/taboule.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
-  "temps": 30,
+  "temps": 35,
   "niveau": "facile",
   "fonctionsRequises": [],
   "ingredients": [
    {
     "ingredientId": "persil",
-    "quantite": 4,
-    "unite": "c_a_soupe",
+    "quantite": 120,
+    "unite": "g",
     "optionnel": false
    },
    {
     "ingredientId": "menthe",
-    "quantite": 2,
-    "unite": "c_a_soupe",
+    "quantite": 20,
+    "unite": "g",
     "optionnel": false
    },
    {
@@ -2163,22 +2329,28 @@
   ],
   "etapes": [
    {
-    "texte": "Rince le boulgour et laisse-le gonfler dans le jus des citrons.",
+    "texte": "Rince le boulgour fin et laisse-le gonfler dans le jus des citrons.",
+    "texte_en": "Rinse the fine bulgur and let it swell in the lemon juice.",
     "minuteur": 900
    },
    {
-    "texte": "Hache très finement le persil et la menthe, sans les écraser : c'est le cœur du plat.",
+    "texte": "Pendant ce temps, lave, sèche et hache très finement le persil et la menthe au couteau, sans les écraser : c’est le cœur du plat.",
+    "texte_en": "Meanwhile, wash, dry and very finely chop the parsley and mint with a knife, without crushing them: they are the heart of the dish.",
     "minuteur": null
    },
    {
     "texte": "Coupe les tomates en petits dés et émince les oignons verts.",
+    "texte_en": "Finely dice the tomatoes and slice the green onions.",
     "minuteur": null
    },
    {
-    "texte": "Mélange le tout avec l'huile et le sel juste avant de servir.",
+    "texte": "Mélange le tout avec l’huile et le sel juste avant de servir.",
+    "texte_en": "Toss everything with the oil and salt just before serving.",
     "minuteur": null
    }
   ],
+  "astuce": "Sèche bien les herbes avant de les hacher : mouillées, elles noircissent et détrempent la salade.",
+  "astuce_en": "Dry the herbs well before chopping: wet herbs turn black and make the salad soggy.",
   "statut": "validee",
   "validee_par": "seed-ressource-liban",
   "validee_par_nom": "Fiche de démonstration",
@@ -2187,10 +2359,11 @@
  {
   "id": "fattouche",
   "titre": "Fattouche",
+  "titre_en": "Fattoush",
   "photo": "assets/photos/fattouche.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
-  "temps": 20,
+  "temps": 25,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_four"
@@ -2265,22 +2438,28 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe le pain pita en carrés, huile-les et fais-les griller au four jusqu'à ce qu'ils croustillent.",
+    "texte": "Coupe le pain pita en carrés, huile-les légèrement et fais-les griller au four à 190 °C (375 °F) jusqu’à ce qu’ils soient dorés et croustillants.",
+    "texte_en": "Cut the pita into squares, oil them lightly and toast them in the oven at 190 °C (375 °F) until golden and crisp.",
     "minuteur": 480
    },
    {
     "texte": "Coupe les légumes en morceaux, hache les herbes.",
+    "texte_en": "Chop the vegetables and herbs.",
     "minuteur": null
    },
    {
-    "texte": "Fouette le jus du citron, l'huile et le sel.",
+    "texte": "Fouette le jus du citron, le reste de l’huile et le sel.",
+    "texte_en": "Whisk the lemon juice, the rest of the oil and the salt.",
     "minuteur": null
    },
    {
-    "texte": "Mélange légumes, herbes et vinaigrette, puis ajoute le pain grillé au dernier moment.",
+    "texte": "Mélange les légumes, les herbes et la vinaigrette, puis ajoute le pain grillé au dernier moment.",
+    "texte_en": "Toss the vegetables, herbs and dressing, then add the toasted bread at the last moment.",
     "minuteur": null
    }
   ],
+  "astuce": "Le pain grillé se garde 3 jours dans une boîte fermée. Ne l’ajoute qu’au moment de servir.",
+  "astuce_en": "The toasted bread keeps 3 days in a closed container. Add it only when serving.",
   "statut": "validee",
   "validee_par": "seed-ressource-liban",
   "validee_par_nom": "Fiche de démonstration",
@@ -2289,6 +2468,7 @@
  {
   "id": "tacos-poulet",
   "titre": "Tacos au poulet",
+  "titre_en": "Chicken tacos",
   "photo": "assets/photos/tacos-poulet.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
@@ -2367,26 +2547,33 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe le poulet en lanières, enrobe-le de cumin, paprika, sel et du jus d'une lime.",
+    "texte": "Coupe le poulet en lanières, enrobe-le de cumin, de paprika, de sel et du jus d’une lime.",
+    "texte_en": "Cut the chicken into strips and coat it with the cumin, paprika, salt and the juice of one lime.",
     "minuteur": null
    },
    {
-    "texte": "Saisis-le à feu vif dans l'huile jusqu'à ce qu'il ne soit plus rose au centre.",
+    "texte": "Saisis-le à feu vif dans l’huile, sans le remuer tout de suite, jusqu’à ce qu’il soit doré et qu’il ne reste plus de rose (74 °C au centre).",
+    "texte_en": "Sear it over high heat in the oil, without stirring right away, until golden with no pink left (74 °C inside).",
     "minuteur": 480
    },
    {
-    "texte": "Hache l'oignon et la coriandre, coupe l'avocat en tranches.",
+    "texte": "Hache l’oignon et la coriandre, coupe l’avocat en tranches.",
+    "texte_en": "Chop the onion and coriander, slice the avocado.",
     "minuteur": null
    },
    {
     "texte": "Réchauffe les tortillas à sec dans une poêle, 30 secondes de chaque côté.",
+    "texte_en": "Warm the tortillas in a dry pan, 30 seconds on each side.",
     "minuteur": null
    },
    {
-    "texte": "Garnis chaque tortilla de poulet, oignon, coriandre et avocat. Sers avec des quartiers de lime.",
+    "texte": "Garnis chaque tortilla de poulet, d’oignon, de coriandre et d’avocat. Sers avec l’autre lime en quartiers.",
+    "texte_en": "Fill each tortilla with chicken, onion, coriander and avocado. Serve with the other lime in wedges.",
     "minuteur": null
    }
   ],
+  "astuce": "Garde les tortillas au chaud dans un linge propre : elles restent souples.",
+  "astuce_en": "Keep the tortillas warm in a clean cloth so they stay soft.",
   "statut": "validee",
   "validee_par": "seed-ressource-mexique",
   "validee_par_nom": "Fiche de démonstration",
@@ -2395,10 +2582,11 @@
  {
   "id": "huevos-rancheros",
   "titre": "Huevos rancheros",
+  "titre_en": "Huevos rancheros",
   "photo": "assets/photos/huevos-rancheros.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 2,
-  "temps": 25,
+  "temps": 30,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_plaque"
@@ -2467,22 +2655,28 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l'oignon et l'ail dans l'huile, ajoute les tomates et le piment, et laisse épaissir.",
+    "texte": "Fais revenir l’oignon et l’ail dans la moitié de l’huile, ajoute les tomates et le piment, et laisse épaissir.",
+    "texte_en": "Soften the onion and garlic in half the oil, add the tomatoes and chili, and let the sauce thicken.",
     "minuteur": 600
    },
    {
-    "texte": "Réchauffe les haricots noirs écrasés à la fourchette avec un peu d'eau.",
+    "texte": "Pendant ce temps, réchauffe les haricots noirs écrasés à la fourchette avec un peu d’eau.",
+    "texte_en": "Meanwhile, heat the black beans, mashed with a fork, with a little water.",
     "minuteur": 300
    },
    {
-    "texte": "Fais cuire les œufs au plat.",
+    "texte": "Réchauffe les tortillas à sec dans une poêle, puis fais cuire les œufs au plat dans le reste de l’huile, jusqu’à ce que le blanc soit pris.",
+    "texte_en": "Warm the tortillas in a dry pan, then fry the eggs in the rest of the oil until the whites are set.",
     "minuteur": 240
    },
    {
     "texte": "Sur chaque tortilla chaude, étale les haricots, pose un œuf, nappe de sauce et parsème de coriandre.",
+    "texte_en": "Spread beans on each warm tortilla, add an egg, spoon the sauce over and scatter with coriander.",
     "minuteur": null
    }
   ],
+  "astuce": "Avec des haricots noirs en conserve. La sauce se fait à l’avance et se garde 3 jours au frigo.",
+  "astuce_en": "Uses canned black beans. The sauce can be made ahead and keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-mexique",
   "validee_par_nom": "Fiche de démonstration",
@@ -2491,6 +2685,7 @@
  {
   "id": "guacamole",
   "titre": "Guacamole",
+  "titre_en": "Guacamole",
   "photo": "assets/photos/guacamole.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
@@ -2543,18 +2738,23 @@
   ],
   "etapes": [
    {
-    "texte": "Écrase la chair des avocats à la fourchette avec le jus de la lime et le sel.",
+    "texte": "Écrase la chair des avocats à la fourchette avec le jus de la lime et le sel, en laissant quelques morceaux.",
+    "texte_en": "Mash the avocado flesh with a fork, the lime juice and the salt, leaving some chunks.",
     "minuteur": null
    },
    {
-    "texte": "Ajoute l'oignon, la tomate et le piment hachés fin, puis la coriandre.",
+    "texte": "Ajoute l’oignon, la tomate épépinée et le piment hachés fin, puis la coriandre.",
+    "texte_en": "Add the finely chopped onion, seeded tomato and chili, then the coriander.",
     "minuteur": null
    },
    {
     "texte": "Goûte et rectifie. Sers tout de suite avec des tortillas grillées.",
+    "texte_en": "Taste and adjust. Serve right away with toasted tortillas.",
     "minuteur": null
    }
   ],
+  "astuce": "À manger tout de suite : il brunit. Pour l’attendre une heure, pose un film plastique directement dessus, au frigo.",
+  "astuce_en": "Eat it right away: it browns. To hold it for an hour, press plastic wrap directly on the surface and refrigerate.",
   "statut": "validee",
   "validee_par": "seed-ressource-mexique",
   "validee_par_nom": "Fiche de démonstration",
@@ -2563,6 +2763,7 @@
  {
   "id": "pates-tomate-basilic",
   "titre": "Pâtes à la tomate et au basilic",
+  "titre_en": "Tomato basil pasta",
   "photo": "assets/photos/pates-tomate-basilic.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
@@ -2617,22 +2818,28 @@
   ],
   "etapes": [
    {
-    "texte": "Fais chauffer doucement l'huile avec l'ail écrasé, sans le laisser brunir.",
+    "texte": "Fais chauffer doucement l’huile avec l’ail écrasé, sans le laisser brunir.",
+    "texte_en": "Gently warm the oil with the crushed garlic, without letting it brown.",
     "minuteur": 120
    },
    {
-    "texte": "Ajoute les tomates écrasées et une pincée de sel. Laisse mijoter à feu moyen.",
+    "texte": "Ajoute les tomates écrasées et une pincée de sel. Laisse mijoter à feu moyen jusqu’à ce que la sauce épaississe.",
+    "texte_en": "Add the crushed tomatoes and a pinch of salt. Simmer over medium heat until the sauce thickens.",
     "minuteur": 900
    },
    {
-    "texte": "Cuis les pâtes dans une grande casserole d'eau bouillante salée selon le paquet. Garde une tasse d'eau de cuisson.",
+    "texte": "Pendant ce temps, cuis les pâtes dans une grande casserole d’eau bouillante avec le reste du sel, selon le temps du paquet. Garde une tasse d’eau de cuisson.",
+    "texte_en": "Meanwhile, cook the pasta in a large pot of boiling water with the rest of the salt, following the time on the package. Save a cup of the cooking water.",
     "minuteur": 600
    },
    {
-    "texte": "Mélange les pâtes à la sauce avec un peu d'eau de cuisson. Ajoute le basilic déchiré et le parmesan râpé.",
+    "texte": "Mélange les pâtes à la sauce avec un peu d’eau de cuisson, jusqu’à ce que la sauce les enrobe. Ajoute le basilic déchiré et le parmesan râpé.",
+    "texte_en": "Toss the pasta in the sauce with a little of the cooking water until coated. Add the torn basil and grated parmesan.",
     "minuteur": null
    }
   ],
+  "astuce": "La sauce se garde 4 jours au frigo et se congèle. Ajoute le basilic seulement au moment de servir.",
+  "astuce_en": "The sauce keeps 4 days in the fridge and freezes well. Add the basil only when serving.",
   "statut": "validee",
   "validee_par": "seed-ressource-italie",
   "validee_par_nom": "Fiche de démonstration",
@@ -2641,10 +2848,11 @@
  {
   "id": "risotto-champignons",
   "titre": "Risotto aux champignons",
+  "titre_en": "Mushroom risotto",
   "photo": "assets/photos/risotto-champignons.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
-  "temps": 40,
+  "temps": 45,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque"
@@ -2708,25 +2916,32 @@
   "etapes": [
    {
     "texte": "Garde le bouillon chaud sur un feu doux.",
+    "texte_en": "Keep the broth hot over low heat.",
     "minuteur": null
    },
    {
-    "texte": "Fais revenir les champignons émincés dans l'huile, sale, et réserve.",
+    "texte": "Fais revenir les champignons émincés dans l’huile à feu vif, jusqu’à ce que leur eau s’évapore et qu’ils dorent. Sale-les et réserve-les.",
+    "texte_en": "Cook the sliced mushrooms in the oil over high heat until their water evaporates and they brown. Salt them and set them aside.",
     "minuteur": 360
    },
    {
-    "texte": "Fais fondre l'oignon haché dans la moitié du beurre, ajoute le riz et remue jusqu'à ce qu'il devienne nacré.",
+    "texte": "Fais fondre l’oignon haché dans la moitié du beurre, ajoute le riz et remue jusqu’à ce qu’il devienne nacré.",
+    "texte_en": "Soften the chopped onion in half the butter, add the rice and stir until it looks pearly.",
     "minuteur": 180
    },
    {
-    "texte": "Ajoute le bouillon louche par louche en remuant : attends qu'il soit absorbé avant d'en remettre.",
+    "texte": "Ajoute le bouillon louche par louche en remuant : attends qu’il soit absorbé avant d’en remettre. Le riz est prêt quand il est crémeux, encore un peu ferme au centre.",
+    "texte_en": "Add the broth ladle by ladle while stirring: wait until it is absorbed before adding more. The rice is ready when creamy, still slightly firm in the centre.",
     "minuteur": 1080
    },
    {
-    "texte": "Hors du feu, ajoute les champignons, le reste du beurre et le parmesan. Couvre une minute et sers.",
+    "texte": "Hors du feu, ajoute les champignons, le reste du beurre, le parmesan et le poivre. Couvre une minute et sers.",
+    "texte_en": "Off the heat, add the mushrooms, the rest of the butter, the parmesan and the pepper. Cover for a minute and serve.",
     "minuteur": null
    }
   ],
+  "astuce": "Un risotto n’attend pas : fais asseoir tout le monde avant la dernière étape. Des restes, fais des galettes dorées à la poêle.",
+  "astuce_en": "Risotto doesn’t wait: get everyone seated before the last step. Turn leftovers into pan-fried cakes.",
   "statut": "validee",
   "validee_par": "seed-ressource-italie",
   "validee_par_nom": "Fiche de démonstration",
@@ -2735,10 +2950,11 @@
  {
   "id": "frittata-courgette",
   "titre": "Frittata aux courgettes",
+  "titre_en": "Zucchini frittata",
   "photo": "assets/photos/frittata-courgette.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
-  "temps": 25,
+  "temps": 30,
   "niveau": "facile",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -2796,22 +3012,28 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir l'oignon et les courgettes en fines rondelles dans l'huile, dans une poêle qui va au four.",
+    "texte": "Fais revenir l’oignon et les courgettes en fines rondelles dans l’huile, dans une poêle qui va au four, jusqu’à ce que leur eau s’évapore.",
+    "texte_en": "Cook the onion and thinly sliced zucchini in the oil, in an ovenproof pan, until their water evaporates.",
     "minuteur": 480
    },
    {
     "texte": "Bats les œufs avec le parmesan, le sel, le poivre et le basilic.",
+    "texte_en": "Beat the eggs with the parmesan, salt, pepper and basil.",
     "minuteur": null
    },
    {
-    "texte": "Verse sur les légumes et laisse prendre à feu doux sans remuer.",
+    "texte": "Verse sur les courgettes et laisse prendre à feu doux sans remuer : les bords doivent être fermes.",
+    "texte_en": "Pour over the zucchini and let it set over low heat without stirring: the edges should be firm.",
     "minuteur": 360
    },
    {
-    "texte": "Termine sous le gril du four jusqu'à ce que le dessus soit doré.",
+    "texte": "Termine sous le gril du four jusqu’à ce que le dessus soit doré et le centre pris (74 °C).",
+    "texte_en": "Finish under the broiler until the top is golden and the centre is set (74 °C).",
     "minuteur": 240
    }
   ],
+  "astuce": "Bonne chaude ou froide, dans une boîte à lunch. Se garde 3 jours au frigo.",
+  "astuce_en": "Good hot or cold, in a lunch box. Keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-italie",
   "validee_par_nom": "Fiche de démonstration",
@@ -2820,10 +3042,11 @@
  {
   "id": "dal-lentilles",
   "titre": "Dal de lentilles",
+  "titre_en": "Lentil dal",
   "photo": "assets/photos/dal-lentilles.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
-  "temps": 40,
+  "temps": 50,
   "niveau": "facile",
   "fonctionsRequises": [
    "mijoter"
@@ -2898,22 +3121,28 @@
   ],
   "etapes": [
    {
-    "texte": "Rince les lentilles et cuis-les dans 1 litre d'eau avec le curcuma jusqu'à ce qu'elles se défassent.",
+    "texte": "Rince les lentilles et cuis-les à petits bouillons dans 1 litre d’eau avec le curcuma, jusqu’à ce qu’elles se défassent.",
+    "texte_en": "Rinse the lentils and simmer them in 1 litre of water with the turmeric until they fall apart.",
     "minuteur": 1500
    },
    {
-    "texte": "Dans une poêle, fais crépiter le cumin dans l'huile, puis ajoute l'oignon, l'ail et le gingembre.",
+    "texte": "Dans une poêle, fais crépiter le cumin dans l’huile quelques secondes, puis ajoute l’oignon, l’ail et le gingembre.",
+    "texte_en": "In a pan, let the cumin sizzle in the oil for a few seconds, then add the onion, garlic and ginger.",
     "minuteur": 360
    },
    {
     "texte": "Ajoute les tomates coupées et le garam masala, et laisse compoter.",
+    "texte_en": "Add the chopped tomatoes and garam masala, and cook until they break down.",
     "minuteur": 360
    },
    {
     "texte": "Verse ce mélange sur les lentilles, sale, et laisse mijoter encore un peu. Parsème de coriandre.",
+    "texte_en": "Pour this mixture over the lentils, add salt, and simmer a little longer. Scatter with coriander.",
     "minuteur": 300
    }
   ],
+  "astuce": "Avec des lentilles corail, compte environ 15 minutes de cuisson ; vertes ou brunes, plutôt 30. Se congèle bien.",
+  "astuce_en": "With red lentils, allow about 15 minutes of cooking; with green or brown ones, closer to 30. It freezes well.",
   "statut": "validee",
   "validee_par": "seed-ressource-inde",
   "validee_par_nom": "Fiche de démonstration",
@@ -2922,10 +3151,11 @@
  {
   "id": "poulet-beurre",
   "titre": "Poulet au beurre",
+  "titre_en": "Butter chicken",
   "photo": "assets/photos/poulet-beurre.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
-  "temps": 60,
+  "temps": 80,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -3001,22 +3231,28 @@
   ],
   "etapes": [
    {
-    "texte": "Coupe le poulet en morceaux et fais-le mariner avec le yogourt, la moitié des épices et le sel.",
+    "texte": "Coupe le poulet en morceaux et fais-le mariner au frigo avec le yogourt, la moitié des épices et le sel.",
+    "texte_en": "Cut the chicken into pieces and marinate it in the fridge with the yogurt, half the spices and the salt.",
     "minuteur": 1800
    },
    {
-    "texte": "Fais-le dorer dans la moitié du beurre et réserve.",
+    "texte": "Fais-le dorer dans la moitié du beurre et réserve-le : il finira de cuire dans la sauce.",
+    "texte_en": "Brown it in half the butter and set it aside: it finishes cooking in the sauce.",
     "minuteur": 480
    },
    {
-    "texte": "Dans le reste du beurre, fais fondre l'oignon, l'ail et le gingembre, puis ajoute les tomates et le reste des épices. Laisse réduire.",
+    "texte": "Dans le reste du beurre, fais fondre l’oignon, l’ail et le gingembre, puis ajoute les tomates et le reste des épices. Laisse réduire.",
+    "texte_en": "In the rest of the butter, soften the onion, garlic and ginger, then add the tomatoes and the rest of the spices. Let it reduce.",
     "minuteur": 720
    },
    {
-    "texte": "Mixe la sauce si tu la veux lisse, remets le poulet et la crème, et laisse mijoter jusqu'à ce qu'il soit cuit.",
+    "texte": "Mixe la sauce si tu la veux lisse. Remets le poulet, ajoute la crème et laisse mijoter à feu doux jusqu’à 74 °C au centre du poulet.",
+    "texte_en": "Blend the sauce if you want it smooth. Put the chicken back, add the cream and simmer gently until the chicken reaches 74 °C inside.",
     "minuteur": 900
    }
   ],
+  "astuce": "Le poulet peut mariner toute la nuit au frigo. Le plat se garde 3 jours au frigo ; réchauffe-le à feu doux.",
+  "astuce_en": "The chicken can marinate overnight in the fridge. The dish keeps 3 days in the fridge; reheat it gently.",
   "statut": "validee",
   "validee_par": "seed-ressource-inde",
   "validee_par_nom": "Fiche de démonstration",
@@ -3025,10 +3261,11 @@
  {
   "id": "chana-masala",
   "titre": "Chana masala",
+  "titre_en": "Chana masala",
   "photo": "assets/photos/chana-masala.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
-  "temps": 35,
+  "temps": 45,
   "niveau": "facile",
   "fonctionsRequises": [
    "mijoter"
@@ -3109,22 +3346,28 @@
   ],
   "etapes": [
    {
-    "texte": "Fais revenir les oignons hachés dans l'huile jusqu'à ce qu'ils soient bien dorés.",
+    "texte": "Fais revenir les oignons hachés dans l’huile jusqu’à ce qu’ils soient bien dorés : c’est ce qui donne le goût.",
+    "texte_en": "Cook the chopped onions in the oil until well browned: that is where the flavour comes from.",
     "minuteur": 600
    },
    {
-    "texte": "Ajoute l'ail, le gingembre et les épices, remue une minute, puis les tomates coupées.",
+    "texte": "Ajoute l’ail, le gingembre et les épices, remue une minute, puis ajoute les tomates coupées.",
+    "texte_en": "Add the garlic, ginger and spices, stir for a minute, then add the chopped tomatoes.",
     "minuteur": 360
    },
    {
-    "texte": "Ajoute les pois chiches égouttés et un verre d'eau. Laisse mijoter en écrasant quelques pois pour épaissir.",
+    "texte": "Ajoute les pois chiches égouttés et 200 ml d’eau. Laisse mijoter en écrasant quelques pois pour épaissir.",
+    "texte_en": "Add the drained chickpeas and 200 ml of water. Simmer, mashing a few chickpeas to thicken the sauce.",
     "minuteur": 900
    },
    {
     "texte": "Termine avec le jus du citron et la coriandre.",
+    "texte_en": "Finish with the lemon juice and coriander.",
     "minuteur": null
    }
   ],
+  "astuce": "Avec des pois chiches en conserve. Meilleur le lendemain ; se garde 4 jours au frigo.",
+  "astuce_en": "Uses canned chickpeas. Better the next day; keeps 4 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-inde",
   "validee_par_nom": "Fiche de démonstration",
@@ -3133,10 +3376,11 @@
  {
   "id": "pho-bo",
   "titre": "Phở au bœuf",
+  "titre_en": "Beef phở",
   "photo": "assets/photos/pho-bo.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
-  "temps": 150,
+  "temps": 160,
   "niveau": "difficile",
   "fonctionsRequises": [
    "mijoter"
@@ -3229,26 +3473,33 @@
   ],
   "etapes": [
    {
-    "texte": "Fais griller à sec les oignons coupés en deux et le gingembre jusqu'à ce qu'ils noircissent un peu.",
+    "texte": "Fais griller à sec les oignons coupés en deux et le gingembre, jusqu’à ce qu’ils noircissent un peu.",
+    "texte_en": "Char the halved onions and the ginger in a dry pan until slightly blackened.",
     "minuteur": 480
    },
    {
-    "texte": "Mets la viande dans 3 litres d'eau, porte à ébullition et écume bien.",
+    "texte": "Mets la viande dans 3 litres d’eau, porte à ébullition et écume bien : le bouillon restera clair.",
+    "texte_en": "Put the meat in 3 litres of water, bring to a boil and skim well: the broth will stay clear.",
     "minuteur": null
    },
    {
-    "texte": "Ajoute oignons, gingembre, anis, cannelle et clous. Laisse frémir à petit feu.",
+    "texte": "Ajoute les oignons, le gingembre, l’anis, la cannelle et les clous de girofle. Laisse frémir à petit feu, sans gros bouillons.",
+    "texte_en": "Add the onions, ginger, star anise, cinnamon and cloves. Simmer very gently, without a rolling boil.",
     "minuteur": 7200
    },
    {
     "texte": "Assaisonne le bouillon avec la sauce de poisson, le sucre et le sel. Retire la viande et coupe-la en tranches fines.",
+    "texte_en": "Season the broth with the fish sauce, sugar and salt. Take out the meat and slice it thinly.",
     "minuteur": null
    },
    {
-    "texte": "Trempe les nouilles dans l'eau chaude, répartis-les dans les bols avec la viande, verse le bouillon brûlant et garnis d'herbes et de lime.",
+    "texte": "Prépare les nouilles selon le paquet et répartis-les dans les bols avec la viande. Verse le bouillon brûlant et garnis d’herbes, d’oignon vert et de lime.",
+    "texte_en": "Prepare the noodles following the package and divide them between the bowls with the meat. Pour over the steaming broth and top with herbs, green onion and lime.",
     "minuteur": null
    }
   ],
+  "astuce": "Le bouillon se fait la veille : au froid, le gras fige et s’enlève facilement. Il se congèle bien.",
+  "astuce_en": "Make the broth the day before: once cold, the fat sets and lifts off easily. It freezes well.",
   "statut": "validee",
   "validee_par": "seed-ressource-vietnam",
   "validee_par_nom": "Fiche de démonstration",
@@ -3257,6 +3508,7 @@
  {
   "id": "com-chien",
   "titre": "Riz frit aux œufs",
+  "titre_en": "Egg fried rice",
   "photo": "assets/photos/com-chien.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 2,
@@ -3268,7 +3520,7 @@
   "ingredients": [
    {
     "ingredientId": "riz_long",
-    "quantite": 300,
+    "quantite": 150,
     "unite": "g",
     "optionnel": false
    },
@@ -3323,22 +3575,28 @@
   ],
   "etapes": [
    {
-    "texte": "Utilise du riz cuit la veille et bien froid : il ne collera pas.",
+    "texte": "La veille, cuis le riz, étale-le sur une plaque pour qu’il refroidisse vite et mets-le au frigo. Bien froid, il ne collera pas. Le temps indiqué ne compte pas cette cuisson.",
+    "texte_en": "The day before, cook the rice, spread it on a tray to cool quickly and put it in the fridge. Cold rice won’t stick. The time shown does not include this.",
     "minuteur": null
    },
    {
-    "texte": "Fais sauter l'ail, la carotte en petits dés et les petits pois dans l'huile très chaude.",
+    "texte": "Fais sauter l’ail, la carotte en petits dés et les petits pois dans l’huile très chaude.",
+    "texte_en": "Stir-fry the garlic, finely diced carrot and peas in very hot oil.",
     "minuteur": 180
    },
    {
-    "texte": "Pousse les légumes sur le côté, casse les œufs et brouille-les.",
+    "texte": "Pousse-les sur le côté, casse les œufs et brouille-les jusqu’à ce qu’ils soient pris.",
+    "texte_en": "Push them to the side, break in the eggs and scramble until set.",
     "minuteur": 120
    },
    {
-    "texte": "Ajoute le riz et fais sauter en remuant sans arrêt. Assaisonne avec les sauces et ajoute l'oignon vert.",
+    "texte": "Ajoute le riz et fais sauter en remuant sans arrêt, jusqu’à ce qu’il soit fumant. Assaisonne avec les sauces et ajoute l’oignon vert.",
+    "texte_en": "Add the rice and stir-fry without stopping until steaming hot. Season with the sauces and add the green onion.",
     "minuteur": 300
    }
   ],
+  "astuce": "Le riz se pèse cru. Une fois cuit, il ne doit pas traîner sur le comptoir : au frigo dans l’heure, et mangé le lendemain.",
+  "astuce_en": "Weigh the rice raw. Once cooked, don’t leave it on the counter: into the fridge within the hour, and eat it the next day.",
   "statut": "validee",
   "validee_par": "seed-ressource-vietnam",
   "validee_par_nom": "Fiche de démonstration",
@@ -3347,10 +3605,11 @@
  {
   "id": "poulet-citronnelle",
   "titre": "Poulet à la citronnelle",
+  "titre_en": "Lemongrass chicken",
   "photo": "assets/photos/poulet-citronnelle.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
-  "temps": 40,
+  "temps": 55,
   "niveau": "moyen",
   "fonctionsRequises": [
    "cuire_plaque"
@@ -3413,26 +3672,33 @@
   ],
   "etapes": [
    {
-    "texte": "Hache très finement la citronnelle et l'ail. Mélange avec la sauce de poisson et le sucre.",
+    "texte": "Hache très finement la citronnelle et l’ail. Mélange avec la sauce de poisson et le sucre.",
+    "texte_en": "Very finely chop the lemongrass and garlic. Mix with the fish sauce and sugar.",
     "minuteur": null
    },
    {
-    "texte": "Coupe le poulet en morceaux et fais-le mariner dans ce mélange.",
+    "texte": "Coupe le poulet en morceaux et fais-le mariner au frigo dans ce mélange.",
+    "texte_en": "Cut the chicken into pieces and marinate it in this mixture in the fridge.",
     "minuteur": 1200
    },
    {
-    "texte": "Saisis-le dans l'huile chaude, puis ajoute l'oignon émincé et le piment.",
+    "texte": "Saisis-le dans l’huile chaude, puis ajoute l’oignon émincé et le piment.",
+    "texte_en": "Sear it in the hot oil, then add the sliced onion and chili.",
     "minuteur": 480
    },
    {
-    "texte": "Ajoute 4 cuillères d'eau, couvre et cuis jusqu'à ce que la sauce caramélise légèrement.",
+    "texte": "Ajoute 4 c. à soupe d’eau, couvre et cuis jusqu’à ce que la sauce caramélise légèrement et que le poulet atteigne 74 °C au centre.",
+    "texte_en": "Add 4 tbsp of water, cover and cook until the sauce lightly caramelises and the chicken reaches 74 °C inside.",
     "minuteur": 600
    },
    {
     "texte": "Parsème de coriandre et sers avec du riz.",
+    "texte_en": "Scatter with coriander and serve with rice.",
     "minuteur": null
    }
   ],
+  "astuce": "N’utilise que le cœur tendre de la citronnelle : le reste est trop dur à manger. Se garde 3 jours au frigo.",
+  "astuce_en": "Use only the tender heart of the lemongrass: the rest is too tough to eat. Keeps 3 days in the fridge.",
   "statut": "validee",
   "validee_par": "seed-ressource-vietnam",
   "validee_par_nom": "Fiche de démonstration",
@@ -3441,10 +3707,11 @@
  {
   "id": "thieboudienne",
   "titre": "Thiéboudienne",
+  "titre_en": "Thieboudienne",
   "photo": "assets/photos/thieboudienne.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 6,
-  "temps": 120,
+  "temps": 130,
   "niveau": "difficile",
   "fonctionsRequises": [
    "cuire_plaque",
@@ -3544,30 +3811,38 @@
   ],
   "etapes": [
    {
-    "texte": "Pile l'ail, le persil, le piment et un peu de sel : c'est le rof. Farcis-en le poisson entaillé.",
+    "texte": "Pile l’ail, le persil, le piment et un peu de sel : c’est le rof. Farcis-en le poisson entaillé.",
+    "texte_en": "Pound the garlic, parsley, chili and a little salt: this is rof. Stuff it into slits cut in the fish.",
     "minuteur": null
    },
    {
-    "texte": "Fais dorer le poisson dans l'huile chaude, puis réserve-le.",
+    "texte": "Fais dorer le poisson dans l’huile chaude, puis réserve-le.",
+    "texte_en": "Brown the fish in the hot oil, then set it aside.",
     "minuteur": 480
    },
    {
-    "texte": "Dans la même huile, fais revenir les oignons, ajoute le concentré délayé dans un peu d'eau, et laisse frire en remuant.",
+    "texte": "Dans la même huile, fais revenir les oignons, ajoute le concentré délayé dans un peu d’eau, et laisse frire en remuant jusqu’à ce qu’il fonce.",
+    "texte_en": "In the same oil, soften the onions, add the tomato paste loosened with a little water, and let it fry, stirring, until it darkens.",
     "minuteur": 600
    },
    {
-    "texte": "Verse 2 litres d'eau, ajoute les légumes, le yet et le poisson. Laisse mijoter, et retire chaque légume dès qu'il est tendre.",
+    "texte": "Verse 2 litres d’eau, ajoute les légumes, le yet et le poisson. Laisse mijoter. Retire le poisson dès qu’il s’effeuille (70 °C au centre), et chaque légume dès qu’il est tendre.",
+    "texte_en": "Pour in 2 litres of water, add the vegetables, the yet and the fish. Simmer. Take out the fish as soon as it flakes (70 °C inside), and each vegetable as soon as it is tender.",
     "minuteur": 2400
    },
    {
-    "texte": "Retire le poisson. Lave le riz, mets-le dans la sauce (elle doit le couvrir) et cuis à couvert à feu doux.",
+    "texte": "Lave le riz, mets-le dans la sauce (elle doit juste le couvrir) et cuis à couvert à feu doux, jusqu’à ce qu’il soit tendre.",
+    "texte_en": "Wash the rice, add it to the sauce (which should just cover it) and cook, covered, over low heat until tender.",
     "minuteur": 1800
    },
    {
     "texte": "Sers le riz rouge avec le poisson et les légumes dessus. Gratte le fond : le xooñ croustillant se partage.",
+    "texte_en": "Serve the red rice with the fish and vegetables on top. Scrape the bottom: the crispy xooñ is for sharing.",
     "minuteur": null
    }
   ],
+  "astuce": "Garde un bol de sauce avant d’y mettre le riz : elle sert à arroser le plat à table.",
+  "astuce_en": "Keep a bowl of sauce before adding the rice: spoon it over the dish at the table.",
   "statut": "validee",
   "validee_par": "seed-ressource-senegal",
   "validee_par_nom": "Fiche de démonstration",

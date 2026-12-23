@@ -1,4 +1,5 @@
 import '../../../core/json.dart';
+import '../../ingredients/domain/ingredient.dart';
 import '../../suggestions/domain/suggestion.dart';
 
 /// Something Ribo prepared. It only happens once the person taps it.
@@ -10,6 +11,9 @@ enum RiboActionKind {
   allergy('allergie'),
   diet('regime'),
   goal('objectif'),
+
+  /// What can stand in for an ingredient, from the checked list. Only shows: there is nothing to confirm.
+  swap('remplacer'),
   open('ouvrir');
 
   const RiboActionKind(this.id);
@@ -22,17 +26,35 @@ enum RiboActionKind {
 }
 
 class RiboAction {
-  const RiboAction(this.kind, {this.ids = const [], this.value = ''});
+  const RiboAction(this.kind, {this.ids = const [], this.value = '', this.unsure = const {}, this.options = const []});
 
   final RiboActionKind kind;
   final List<String> ids;
+
+  /// Part of [ids] the AI hesitated on: shown, not selected in advance.
+  final Set<String> unsure;
+
+  /// For [RiboActionKind.swap]: what can replace the ingredient [value], best first.
+  final List<Substitute> options;
   final String value;
 
   /// Null for an action this version of the app does not know: it is not shown.
   static RiboAction? fromMap(Map<String, dynamic> map) {
     final kind = RiboActionKind.fromId(map['type']);
     if (kind == null) return null;
-    final action = RiboAction(kind, ids: readStrings(map['ids']), value: readString(map['valeur']));
+    final action = RiboAction(
+      kind,
+      ids: readStrings(map['ids']),
+      value: readString(map['valeur']),
+      options: [
+        for (final o in readMaps(map['options']))
+          Substitute(
+            readString(o['ingredientId']),
+            readEnum(SubstituteLevel.values, (l) => l.id, o['niveau'], SubstituteLevel.fallback),
+          ),
+      ],
+    );
+    if (kind == RiboActionKind.swap && action.options.isEmpty) return null;
     return (kind.hasIds ? action.ids.isEmpty : action.value.isEmpty) ? null : action;
   }
 }
@@ -76,7 +98,7 @@ class RiboReply {
   List<String> get seen => fromPhoto
       ? [
           for (final a in actions)
-            if (a.kind == RiboActionKind.stock) ...a.ids,
+            if (a.kind == RiboActionKind.stock) ...a.ids.where((id) => !a.unsure.contains(id)),
         ]
       : const [];
 

@@ -53,8 +53,19 @@ class FunctionsPhotoRepository implements PhotoRepository {
       'image': base64Encode(photo.bytes),
     });
     final data = Map<String, dynamic>.from(result.data! as Map);
+    // A server that gives no confidence is taken at its word.
+    bool sure(Map<String, dynamic> i) => i['confiance'] is! num || (i['confiance'] as num) >= Detection.sureFrom;
+    final seen = readMaps(data['ingredients']);
     return Detection(
-      ingredientIds: [for (final i in readMaps(data['ingredients'])) readString(i['ingredientId'])],
+      ingredientIds: [
+        for (final i in seen)
+          if (sure(i)) readString(i['ingredientId']),
+      ],
+      unsure: [
+        for (final i in seen)
+          if (!sure(i)) readString(i['ingredientId']),
+      ],
+      trouble: PhotoTrouble.fromId(data['qualite']),
       ignored: readInt(data['ignores']),
       demo: data['demo'] == true,
     );

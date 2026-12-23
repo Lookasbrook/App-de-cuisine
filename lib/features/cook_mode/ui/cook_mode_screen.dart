@@ -27,6 +27,7 @@ import '../domain/step_ingredients.dart';
 import '../../kitchen/data/kitchen_repository.dart';
 import '../../recipe/data/recipe_repository.dart';
 import '../../recipe/domain/recipe.dart';
+import '../../recipe/domain/step_text.dart';
 import '../../recipe/ui/recipe_screen.dart';
 import '../../report/ui/report_sheet.dart';
 
@@ -52,7 +53,7 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
     final recipe = _recipe ??= value.value;
     return Scaffold(
       appBar: AppBar(
-        title: Text(typeset(recipe?.titre ?? '')),
+        title: Text(typeset(recipe?.titreIn(context.lang) ?? '')),
         actions: [
           // Checking a quantity must not mean leaving: going back would drop the running timers.
           if (recipe != null && recipe.ingredients.isNotEmpty)
@@ -296,7 +297,8 @@ class _CookingState extends ConsumerState<_Cooking> {
   }
 
   void _speakStep() => _speaker.speak(
-    context.t('Étape ${_index + 1}. ', 'Step ${_index + 1}. ') + widget.recipe.etapes[_index].texte,
+    context.t('Étape ${_index + 1}. ', 'Step ${_index + 1}. ') +
+        spokenStep(widget.recipe.etapes[_index].textIn(context.lang, _factor), context.lang),
     context.lang,
   );
 
@@ -368,7 +370,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                       style: theme.textTheme.labelLarge?.copyWith(color: context.palette.leaf),
                     ),
                     Text(
-                      typeset(step.texte),
+                      typeset(step.textIn(context.lang, _factor)),
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontSize: 26,
                         height: 1.3,
@@ -421,6 +423,7 @@ class _CookingState extends ConsumerState<_Cooking> {
                         recipe: widget.recipe,
                         step: _index,
                         onGoToStep: _go,
+                        onStartTimer: (seconds) => _start(_index, seconds),
                         servings: widget.servings,
                         history: _asked,
                       );

@@ -139,6 +139,39 @@ describe("réponse du modèle", () => {
   });
 });
 
+describe("outils de l'agent", () => {
+  const swappable = [...ingredients.values()].find((i) => i.substituts.length > 1)!;
+  it("remplacer : seulement les substituts vérifiés, sans ce que la personne évite", () => {
+    const all = parseAction({ type: "remplacer", valeur: swappable.id, options: [{ ingredientId: "inventé" }] }, table());
+    expect(all).toMatchObject({ type: "remplacer", valeur: swappable.id });
+    const options = (a: typeof all) => (a?.type === "remplacer" ? a.options.map((o) => o.ingredientId) : []);
+    expect(options(all).sort()).toEqual(swappable.substituts.map((s) => s.ingredientId).sort());
+    const avoided = swappable.substituts[0]!.ingredientId;
+    const t = table({ exclus: [avoided] });
+    t.context.unsafe = new Set([avoided]);
+    expect(options(parseAction({ type: "remplacer", valeur: swappable.id }, t))).not.toContain(avoided);
+    expect(parseAction({ type: "remplacer", valeur: "licorne" }, table())).toBeNull();
+  });
+  it("courses d'un plat : ce qui manque est calculé ici, pas par le modèle", () => {
+    const guacamole = recipes.find((r) => r.id === "guacamole")!;
+    const needed = guacamole.ingredients.filter((i) => !i.optionnel).map((i) => i.ingredientId);
+    const action = parseAction({ type: "courses_plat", valeur: "guacamole", ids: ["porc_filet"] }, table({}, { avocat: { zone: "frigo" } }));
+    expect(action).toEqual({ type: "ajouter_courses", ids: needed.filter((id) => id !== "avocat") });
+    expect(parseAction({ type: "courses_plat", valeur: "inventé" }, table())).toBeNull();
+  });
+  it("commencer un plat : seulement un plat validé", () => {
+    expect(parseAction({ type: "ouvrir", valeur: "cuisiner:guacamole" }, table())).toEqual({ type: "ouvrir", valeur: "cuisiner:guacamole" });
+    expect(parseAction({ type: "ouvrir", valeur: "cuisiner:pizza" }, table())).toBeNull();
+  });
+  it("démonstration : un plat par son nom, ses courses, un remplacement", () => {
+    const liste = [...ingredients.values()].map((i) => ({ id: i.id, noms: [i.nom, ...i.synonymes], remplacants: i.substituts.map((s) => s.ingredientId) }));
+    expect(say("Il me manque quoi pour le yassa ?").actions).toEqual([{ type: "courses_plat", valeur: "yassa-poulet" }]);
+    expect(say("On commence le guacamole").actions).toEqual([{ type: "ouvrir", valeur: "cuisiner:guacamole" }]);
+    expect(say(`Par quoi remplacer : ${swappable.nom} ?`, "fr", { liste }).actions).toEqual([{ type: "remplacer", valeur: swappable.id }]);
+    expect(say("Une recette avec du poulet").actions).toEqual([]);
+  });
+});
+
 describe("ce que la personne ne mange pas, et son objectif", () => {
   it("un ingrédient exclu est écarté sans autre restriction ; illisible, on applique le plus strict", () => {
     const eating = parseEatingProfile({ exclus: ["champignon"] });

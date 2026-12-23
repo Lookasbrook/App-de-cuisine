@@ -1,5 +1,6 @@
 import '../../../core/json.dart';
 import '../../../core/lang.dart';
+import 'step_text.dart';
 
 enum Difficulty {
   easy('facile', 'Facile', 'Easy'),
@@ -82,14 +83,20 @@ class RecipeIngredient {
 }
 
 class RecipeStep {
-  const RecipeStep(this.texte, {this.minuteur});
+  const RecipeStep(this.texte, {this.minuteur, this.texteEn});
 
   final String texte;
+
+  /// The English version, when there is one: the French text stays the reference.
+  final String? texteEn;
+
+  /// In the language read, with the amounts written in it set for the servings being cooked.
+  String textIn(Lang lang, [double factor = 1]) => scaleStep(lang.t(texte, texteEn ?? texte), factor, lang);
 
   /// Seconds.
   final int? minuteur;
 
-  Map<String, Object?> toMap() => {'texte': texte, 'minuteur': minuteur};
+  Map<String, Object?> toMap() => {'texte': texte, 'texte_en': ?texteEn, 'minuteur': minuteur};
 }
 
 class Recipe {
@@ -107,10 +114,18 @@ class Recipe {
     this.valideeParNom,
     this.version = 0,
     this.photo,
+    this.titreEn,
+    this.astuce,
+    this.astuceEn,
   });
 
   final String id;
   final String titre;
+  final String? titreEn;
+
+  /// The cook's advice: making it ahead, keeping it, what changes the taste.
+  final String? astuce;
+  final String? astuceEn;
   final String cuisineId;
   final int portionsDeBase;
   final int temps;
@@ -124,6 +139,12 @@ class Recipe {
 
   /// App asset (`assets/photos/…`) or https URL; null when the cook has not added one.
   final String? photo;
+
+  String titreIn(Lang lang) => lang.t(titre, titreEn ?? titre);
+  String? astuceIn(Lang lang) => lang == Lang.en ? astuceEn ?? astuce : astuce;
+
+  /// Every step can be read in English.
+  bool get inEnglish => etapes.every((e) => e.texteEn != null);
 
   factory Recipe.fromMap(String id, Map<String, dynamic> map) => Recipe(
     id: id,
@@ -144,13 +165,22 @@ class Recipe {
     ],
     etapes: [
       for (final e in readMaps(map['etapes']))
-        RecipeStep(readString(e['texte']), minuteur: e['minuteur'] is num ? readInt(e['minuteur']) : null),
+        RecipeStep(
+          readString(e['texte']),
+          texteEn: _text(e['texte_en']),
+          minuteur: e['minuteur'] is num ? readInt(e['minuteur']) : null,
+        ),
     ],
     validee: map['statut'] == 'validee',
     valideeParNom: map['validee_par_nom'] as String?,
     version: readInt(map['version']),
     photo: map['photo'] is String ? map['photo'] as String : null,
+    titreEn: _text(map['titre_en']),
+    astuce: _text(map['astuce']),
+    astuceEn: _text(map['astuce_en']),
   );
+
+  static String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value : null;
 
   Map<String, Object> contentToMap() => {
     'titre': titre,
@@ -163,6 +193,9 @@ class Recipe {
     'etapes': [for (final e in etapes) e.toMap()],
     // Kept on every save: the editor rewrites the whole document.
     'photo': ?photo,
+    'titre_en': ?titreEn,
+    'astuce': ?astuce,
+    'astuce_en': ?astuceEn,
   };
 }
 

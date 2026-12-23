@@ -79,6 +79,32 @@ void main() {
     expect(analytics.parameters['ingredients_confirmes'], {'nb': 1, 'source': 'photo', 'corriges': 1});
   });
 
+  testWidgets('un doute est montré sans être coché', (tester) async {
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: ['tomate'], unsure: ['crevettes']));
+    expect(find.text('Vu sur la photo'), findsOneWidget);
+    expect(find.text('À vérifier : l’IA hésite'), findsOneWidget);
+    await tapText(tester, 'Ajouter 1');
+    expect(kitchen.articles.keys, {'tomate'});
+  });
+
+  testWidgets('une deuxième photo s’ajoute, sans défaire les corrections', (tester) async {
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: ['tomate'], unsure: ['crevettes']));
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Tomate'));
+    await tester.pump();
+    photos.detection = const Detection(ingredientIds: ['tomate', 'crevettes', 'oignon']);
+    await tapText(tester, 'Ajouter une autre photo');
+    expect(photos.sent, hasLength(2));
+    expect(find.text('À vérifier : l’IA hésite'), findsNothing);
+    await tapText(tester, 'Ajouter 2');
+    expect(kitchen.articles.keys.toSet(), {'crevettes', 'oignon'});
+  });
+
+  testWidgets('photo trop sombre : on dit quoi faire', (tester) async {
+    await start(tester, (p) => p.detection = const Detection(ingredientIds: [], trouble: PhotoTrouble.dark));
+    expect(find.textContaining('trop sombre'), findsOneWidget);
+    expect(find.text('Reprendre une photo'), findsOneWidget);
+  });
+
   testWidgets('aucun aliment reconnu : la liste prend le relais', (tester) async {
     await start(tester, (p) => p.detection = const Detection(ingredientIds: []));
     expect(find.textContaining('Aucun aliment reconnu'), findsOneWidget);

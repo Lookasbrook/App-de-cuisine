@@ -3,16 +3,21 @@ import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asObject, database, fail, requireUid } from "./common.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
-import { loadIngredients, type Ingredient, type Zone } from "./model.js";
+import { isOneOf, loadIngredients, type Ingredient, type Zone } from "./model.js";
 import { photoBucket, requireOwnPhoto, withPhoto, type Bucket } from "./photos.js";
 import { PROMPT_VERSION, analysePhotoPrompt } from "./prompts/index.js";
 import { withQuota } from "./quota.js";
 
 const MIN_CONFIDENCE = 0.3;
 
+const TROUBLES = ["sombre", "floue", "sans_aliment"] as const;
+export type PhotoTrouble = (typeof TROUBLES)[number];
+
 export interface PhotoResult {
   ingredients: { ingredientId: string; zone: Zone; confiance: number }[];
   ignores: number;
+  /** Only when something spoiled the photo. */
+  qualite?: PhotoTrouble;
 }
 
 export const PHOTO_SCHEMA = {
@@ -22,18 +27,20 @@ export const PHOTO_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { id: { type: "string" }, confiance: { type: "number" } },
-        required: ["id", "confiance"],
+        // What is seen comes before the name: the model describes first, and names what it described.
+        properties: { vu: { type: "string" }, id: { type: "string" }, confiance: { type: "number" } },
+        required: ["vu", "id", "confiance"],
       },
     },
     horsListe: { type: "integer" },
+    qualite: { type: "string", enum: ["bonne", "sombre", "floue", "sans_aliment"] },
   },
-  required: ["ingredients", "horsListe"],
+  required: ["ingredients", "horsListe", "qualite"],
 };
 
 /** The closed list is enforced here, whatever the model answers. */
 export function filterPhotoAnswer(answer: unknown, list: Map<string, Ingredient>): PhotoResult {
-  const { ingredients, horsListe } = answer as { ingredients?: unknown; horsListe?: unknown };
+  const { ingredients, horsListe, qualite } = answer as { ingredients?: unknown; horsListe?: unknown; qualite?: unknown };
   if (!Array.isArray(ingredients)) throw new Error("réponse sans liste");
   let ignored = typeof horsListe === "number" && horsListe > 0 ? Math.floor(horsListe) : 0;
   const best = new Map<string, number>();
@@ -51,6 +58,7 @@ export function filterPhotoAnswer(answer: unknown, list: Map<string, Ingredient>
       .map(([ingredientId, confiance]) => ({ ingredientId, zone: list.get(ingredientId)!.zoneParDefaut, confiance }))
       .sort((a, b) => b.confiance - a.confiance),
     ignores: ignored,
+    ...(isOneOf(TROUBLES, qualite) ? { qualite } : {}),
   };
 }
 
@@ -82,6 +90,7 @@ export async function analysePhoto(
     );
     console.info("photo_analysee", {
       version: PROMPT_VERSION, ms: Date.now() - started, trouves: result.ingredients.length, ignores: result.ignores,
+      doutes: result.ingredients.filter((i) => i.confiance < 0.6).length, qualite: result.qualite ?? "bonne",
     });
     return result;
   });

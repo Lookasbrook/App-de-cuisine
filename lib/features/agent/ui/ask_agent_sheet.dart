@@ -12,6 +12,7 @@ import '../../../core/voice.dart';
 import '../../../core/widgets/chat.dart';
 import '../../../core/widgets/ui.dart';
 import '../../recipe/domain/recipe.dart';
+import '../../recipe/domain/step_text.dart';
 import '../../report/ui/report_sheet.dart';
 import '../data/agent_repository.dart';
 
@@ -30,6 +31,7 @@ Future<void> showAskAgent(
   required Recipe recipe,
   required int step,
   required void Function(int step) onGoToStep,
+  required void Function(int seconds) onStartTimer,
   int? servings,
   List<AgentExchange>? history,
 }) => showModalBottomSheet<void>(
@@ -37,8 +39,14 @@ Future<void> showAskAgent(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) =>
-      AskAgentSheet(recipe: recipe, step: step, onGoToStep: onGoToStep, servings: servings, history: history),
+  builder: (_) => AskAgentSheet(
+    recipe: recipe,
+    step: step,
+    onGoToStep: onGoToStep,
+    onStartTimer: onStartTimer,
+    servings: servings,
+    history: history,
+  ),
 );
 
 class AskAgentSheet extends ConsumerStatefulWidget {
@@ -47,6 +55,7 @@ class AskAgentSheet extends ConsumerStatefulWidget {
     required this.recipe,
     required this.step,
     required this.onGoToStep,
+    required this.onStartTimer,
     this.servings,
     this.history,
   });
@@ -54,6 +63,7 @@ class AskAgentSheet extends ConsumerStatefulWidget {
   final Recipe recipe;
   final int step;
   final void Function(int step) onGoToStep;
+  final void Function(int seconds) onStartTimer;
 
   /// The servings being cooked; the recipe's own when null.
   final int? servings;
@@ -179,7 +189,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
         _pendingQuestion = null;
       });
       _scrollToBottom();
-      if (byVoice) unawaited(_speaker.speak(answer.reponse, lang));
+      if (byVoice) unawaited(_speaker.speak(spokenStep(answer.reponse, lang), lang));
     } catch (error) {
       final failure = Failure.from(error);
       analytics.log('agent_erreur', {'raison': failure.reason});
@@ -248,10 +258,10 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                             Text(
                               totalSteps > 0
                                   ? context.t(
-                                      'Étape ${widget.step + 1} sur $totalSteps · ${widget.recipe.titre}',
-                                      'Step ${widget.step + 1} of $totalSteps · ${widget.recipe.titre}',
+                                      'Étape ${widget.step + 1} sur $totalSteps · ${widget.recipe.titreIn(context.lang)}',
+                                      'Step ${widget.step + 1} of $totalSteps · ${widget.recipe.titreIn(context.lang)}',
                                     )
-                                  : widget.recipe.titre,
+                                  : widget.recipe.titreIn(context.lang),
                               style: theme.textTheme.labelMedium?.copyWith(color: p.leafDeep),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -306,10 +316,14 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                       answer: exchange.answer,
                       recipe: widget.recipe,
                       currentStep: widget.step,
-                      onListen: () => _speaker.speak(exchange.answer.reponse, context.lang),
+                      onListen: () => _speaker.speak(spokenStep(exchange.answer.reponse, context.lang), context.lang),
                       onGoToStep: (step) {
                         Navigator.of(context).pop();
                         widget.onGoToStep(step);
+                      },
+                      onStartTimer: (seconds) {
+                        Navigator.of(context).pop();
+                        widget.onStartTimer(seconds);
                       },
                     ),
                   ],
@@ -410,6 +424,7 @@ class _AnswerBubble extends StatelessWidget {
     required this.currentStep,
     required this.onListen,
     required this.onGoToStep,
+    required this.onStartTimer,
   });
 
   final AgentAnswer answer;
@@ -417,6 +432,7 @@ class _AnswerBubble extends StatelessWidget {
   final int currentStep;
   final VoidCallback onListen;
   final void Function(int step) onGoToStep;
+  final void Function(int seconds) onStartTimer;
 
   @override
   Widget build(BuildContext context) {
@@ -454,6 +470,18 @@ class _AnswerBubble extends StatelessWidget {
               label: Text(context.t('Écouter', 'Listen')),
               style: TextButton.styleFrom(foregroundColor: p.leaf),
             ),
+            if (answer.minuteur case final seconds?)
+              TextButton.icon(
+                onPressed: () => onStartTimer(seconds),
+                icon: const Icon(Icons.timer_outlined, size: 18),
+                label: Text(
+                  context.t(
+                    'Lancer ${formatMinutes((seconds / 60).ceil())}',
+                    'Start ${formatMinutes((seconds / 60).ceil())}',
+                  ),
+                ),
+                style: TextButton.styleFrom(foregroundColor: p.leafDeep),
+              ),
             if (step != null && step != currentStep)
               TextButton.icon(
                 onPressed: () => onGoToStep(step),

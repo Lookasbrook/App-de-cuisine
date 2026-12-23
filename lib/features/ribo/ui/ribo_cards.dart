@@ -10,9 +10,11 @@ import '../../../app/theme.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/living_photo.dart';
+import '../../../core/widgets/ui.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/ui/ingredient_image.dart';
+import '../../kitchen/data/kitchen_repository.dart';
 import '../../profile/domain/food_profile.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../suggestions/domain/suggestion.dart';
@@ -66,7 +68,7 @@ class RiboDishes extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            dish.titre,
+                            dish.titreIn(context.lang),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),
@@ -114,7 +116,7 @@ class RiboActionCard extends ConsumerStatefulWidget {
 }
 
 class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticKeepAliveClientMixin {
-  late final Set<String> _kept = {...widget.action.ids};
+  late final Set<String> _kept = widget.action.ids.toSet().difference(widget.action.unsure);
   bool _busy = false;
   bool _done = false;
 
@@ -152,6 +154,7 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
     final action = widget.action;
     final lang = context.lang;
     if (action.kind == RiboActionKind.open && riboRoute(action.value) == null) return const SizedBox.shrink();
+    if (action.kind == RiboActionKind.swap) return _Swaps(action);
     final country = action.value.startsWith('pays:')
         ? (ref.watch(cuisinesProvider).value ?? const []).where((c) => c.id == action.value.substring(5)).firstOrNull
         : null;
@@ -198,6 +201,8 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
         context.t('En faire mon objectif', 'Make it my goal'),
         context.t('C’est ton objectif', 'It’s your goal now'),
       ),
+      // Shown by its own card, above.
+      RiboActionKind.swap => (Icons.swap_horiz, '', '', ''),
       RiboActionKind.open => (
         Icons.arrow_forward,
         '',
@@ -207,6 +212,7 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
           'courses' => context.t('Voir mes courses', 'See my shopping list'),
           'profil' => context.t('Ouvrir mon profil', 'Open my profile'),
           'explorer' => context.t('Explorer les cuisines', 'Explore cuisines'),
+          final v when v.startsWith('cuisiner:') => context.t('Commencer à cuisiner', 'Start cooking'),
           _ => context.t(
             'Voir les plats · ${country?.nomIn(lang) ?? ''}',
             'See the dishes · ${country?.nomIn(lang) ?? ''}',
@@ -275,6 +281,71 @@ class _RiboActionCardState extends ConsumerState<RiboActionCard> with AutomaticK
                     ),
                   ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What can stand in for an ingredient, from the checked list, with what the person already has first.
+class _Swaps extends ConsumerWidget {
+  const _Swaps(this.action);
+
+  final RiboAction action;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final lang = context.lang;
+    final theme = Theme.of(context);
+    final names = ref.watch(ingredientsByIdProvider).value ?? const {};
+    final wanted = names[action.value];
+    if (wanted == null) return const SizedBox.shrink();
+    final owned = ref.watch(kitchenProvider).value?.articles.keys.toSet() ?? const <String>{};
+    final options = [
+      for (final o in action.options)
+        if (names[o.ingredientId] case final ingredient?) (ingredient, o.level, owned.contains(o.ingredientId)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          Text(
+            context.t(
+              'À la place de\u00A0: ${wanted.nomIn(lang).toLowerCase()}',
+              'Instead of ${wanted.nomIn(lang).toLowerCase()}',
+            ),
+            style: theme.textTheme.titleMedium,
+          ),
+          for (final (ingredient, level, has) in [...options.where((o) => o.$3), ...options.where((o) => !o.$3)])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                spacing: 12,
+                children: [
+                  IngredientImage(ingredient.id, size: 40),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(ingredient.nomIn(lang), style: theme.textTheme.bodyLarge),
+                        Text(
+                          capitalize(level.labelIn(lang)),
+                          style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (has)
+                    Text(
+                      context.t('tu l’as', 'you have it'),
+                      style: theme.textTheme.labelLarge?.copyWith(color: p.leaf),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

@@ -52,6 +52,22 @@ describe("données de départ", () => {
     }
   });
 
+  it("chaque fiche est complète : anglais, conseil, temps tenable, repère de cuisson des viandes à risque", () => {
+    const risky = /^(poulet|dinde|porc|saucisse|boeuf_hache|poisson_(blanc|entier)|saumon)/;
+    const amount = (text: string) => [...text.matchAll(/(\d+)\s?°C/g)].map((m) => m[1]);
+    for (const r of seedRecipes()) {
+      expect(r.astuce && r.astuce_en, r.id).toBeTruthy();
+      const timers = r.etapes.filter((e) => !/pendant ce temps/i.test(e.texte)).reduce((n, e) => n + (e.minuteur ?? 0), 0);
+      expect(timers / 60, r.id).toBeLessThanOrEqual(r.temps);
+      for (const e of r.etapes) {
+        expect(e.texte_en, r.id).toBeTruthy();
+        // The same temperatures in both languages: a translation must never change how food is cooked.
+        expect(amount(e.texte_en!), `${r.id} : ${e.texte}`).toEqual(amount(e.texte));
+      }
+      if (r.ingredients.some((i) => risky.test(i.ingredientId))) expect(r.etapes.some((e) => amount(e.texte).length > 0), r.id).toBe(true);
+    }
+  });
+
   it("le catalogue n'utilise que des fonctions de cuisson connues", () => {
     for (const a of seedAppliances()) for (const f of a.fonctions) expect(COOKING_FUNCTIONS).toContain(f);
   });

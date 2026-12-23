@@ -241,7 +241,7 @@ class _DishCard extends ConsumerWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: Text(dish.titre, style: theme.textTheme.headlineSmall)),
+                        Expanded(child: Text(dish.titreIn(context.lang), style: theme.textTheme.headlineSmall)),
                         Padding(
                           padding: const EdgeInsets.only(left: 8, top: 4),
                           child: Icon(Icons.arrow_forward, color: context.palette.leaf),

@@ -19,7 +19,8 @@ export interface ChatContent {
   aUtiliserVite?: string[];
   cuisines: { id: string; noms: string[] }[];
   objectif: string;
-  liste: { id: string; noms: string[] }[];
+  /** `remplacants`: what can stand in for it, for this person. */
+  liste: { id: string; noms: string[]; remplacants?: string[] }[];
 }
 interface Answer {
   message: string;
@@ -75,6 +76,9 @@ const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
   { noms: ["huile", "oil"], ids: ["huile_vegetale"] },
   { noms: ["farine", "flour"], ids: ["farine_ble"] },
 ];
+
+/** First words of a title that name a kind of dish, not that dish. */
+const GENERIC: Record<string, true> = { soupe: true, soup: true, sauce: true, tajine: true, tacos: true, riz: true, pâtes: true, poulet: true, salade: true, frittata: true, crêpes: true, chicken: true, beef: true, lentil: true, tomato: true, mushroom: true, zucchini: true, butter: true, peanut: true, rice: true, maple: true, egg: true, lemongrass: true, grilled: true };
 
 export function demoChat(asked: ChatContent): Answer {
   // « Une autre idée » : not the dishes already shown.
@@ -155,7 +159,33 @@ export function demoChat(asked: ChatContent): Answer {
       ? answer(t(`À utiliser vite : ${names(soon.slice(0, 4))}.`, `To use soon: ${names(soon.slice(0, 4))}.`), { plats: top(saving) })
       : answer(t("Rien d’urgent dans ta cuisine d’après les dates notées.", "Nothing urgent in your kitchen, going by the dates noted."), { suggestions: ideas });
   }
+  // A dish called by its name.
+  const firstWord = (p: ChatDish) => p.titre.split(" ")[0]!;
+  const dish = named(data.message, asked.plats.map((p) => {
+    const word = firstWord(p);
+    // « Le yassa » is enough, unless the word also names a food or another dish.
+    const alone = word.length > 3 && !(word.toLowerCase() in GENERIC) && named(word, data.liste).length === 0
+      && asked.plats.filter((x) => simple(firstWord(x)) === simple(word)).length === 1;
+    return { id: p.id, noms: alone ? [p.titre, word] : [p.titre] };
+  }))[0];
+  if (dish) {
+    const p = asked.plats.find((x) => x.id === dish)!;
+    if (says(/ (achete\w*|acheter|course|liste|manque|buy|shopping|grocer\w*|missing) /)) {
+      return p.manquants.length === 0
+        ? answer(t(`Tu as tout pour : ${p.titre}.`, `You have everything for: ${p.titre}.`), { plats: [dish] })
+        : answer(t(`Ce qui te manque pour : ${p.titre}. À confirmer.`, `What you’re missing for: ${p.titre}. Confirm to add it.`), { plats: [dish], actions: [{ type: "courses_plat", valeur: dish }] });
+    }
+    return answer(t(`Voici : ${p.titre}.`, `Here it is: ${p.titre}.`), {
+      plats: [dish],
+      actions: says(/ (commence\w*|on fait|cuisine|cuisiner|go|start|cook|let) /) ? [{ type: "ouvrir", valeur: `cuisiner:${dish}` }] : [],
+    });
+  }
   if (ids.length > 0) {
+    if (says(/ (remplace\w*|remplacer|substitu\w*|a la place|replace\w*|swap|instead) /)) {
+      const id = ids.find((i) => data.liste.find((x) => x.id === i)?.remplacants?.length);
+      if (id) return answer(t(`Voici ce qui peut remplacer : ${names([id])}.`, `Here is what can replace: ${names([id])}.`), { actions: [{ type: "remplacer", valeur: id }] });
+      return answer(t(`Aucun remplacement vérifié pour : ${names(ids)}. L’app n’en invente pas.`, `No checked substitute for: ${names(ids)}. The app doesn’t make them up.`), { suggestions: ideas });
+    }
     if (says(/ (n ai plu|plu de|fini|termine|out of|ran out|no more|jete) /)) {
       return answer(t(`À retirer de ta cuisine : ${names(ids)}. À ajouter à tes courses aussi ?`, `To take out of your kitchen: ${names(ids)}. Add it to your shopping list too?`),
         { actions: [{ type: "retirer_cuisine", ids }, { type: "ajouter_courses", ids }] });

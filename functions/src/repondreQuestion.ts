@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { CALLABLE, asId, asObject, asText, database, fail, requireUid } from "./common.js";
+import { scaleStep } from "./etapes.js";
 import { aiProvider, aiSecrets, usesDemoAi } from "./ia/config.js";
 import { askAi, type AiProvider } from "./ia/provider.js";
 import { isOneOf, loadIngredients, parseEatingProfile, strings, unsafeFor, type EatingProfile, type Ingredient } from "./model.js";
@@ -16,6 +17,7 @@ export const MAX_NOTES = 30;
 
 export interface Step {
   texte: string;
+  texte_en?: string;
   minuteur: number | null;
 }
 export interface Note {
@@ -29,6 +31,8 @@ export interface AgentAnswer {
   etape: number | null;
   horsFiche: boolean;
   notesUtilisees: string[];
+  /** Seconds of the timer to offer. The app only starts it when the person taps it. */
+  minuteur?: number;
 }
 export interface AskResult extends AgentAnswer {
   questionId: string | null;
@@ -46,16 +50,22 @@ const SCHEMA = {
     etape: { type: ["integer", "null"] },
     horsFiche: { type: "boolean" },
     notesUtilisees: { type: "array", items: { type: "string" } },
+    minuteur: { type: ["integer", "null"] },
   },
   required: ["reponse", "etape", "horsFiche", "notesUtilisees"],
 };
+
+/** From ten seconds to four hours. */
+const TIMER = { min: 10, max: 4 * 3600 };
 
 export function parseAnswer(value: unknown, steps: number, noteIds: Set<string>): AgentAnswer {
   const raw = value as Record<string, unknown>;
   const reponse = typeof raw?.reponse === "string" ? raw.reponse.trim() : "";
   if (!reponse || typeof raw.horsFiche !== "boolean") throw new Error("réponse invalide");
   const etape = Number.isInteger(raw.etape) && (raw.etape as number) >= 0 && (raw.etape as number) < steps ? (raw.etape as number) : null;
+  const timer = Number.isInteger(raw.minuteur) ? raw.minuteur as number : 0;
   return {
+    ...(timer >= TIMER.min && timer <= TIMER.max ? { minuteur: timer } : {}),
     reponse: reponse.slice(0, 600),
     etape,
     horsFiche: raw.horsFiche,
@@ -65,7 +75,8 @@ export function parseAnswer(value: unknown, steps: number, noteIds: Set<string>)
 
 export function parseSteps(value: unknown): Step[] {
   return (Array.isArray(value) ? value : [])
-    .map((s: { texte?: unknown; minuteur?: unknown }) => ({
+    .map((s: { texte?: unknown; texte_en?: unknown; minuteur?: unknown }) => ({
+      ...(typeof s?.texte_en === "string" && s.texte_en ? { texte_en: s.texte_en } : {}),
       texte: typeof s?.texte === "string" ? s.texte : "",
       minuteur: typeof s?.minuteur === "number" ? s.minuteur : null,
     }))
@@ -134,12 +145,13 @@ export function questionContent(context: RecipeContext, currentStep: number | nu
       };
     });
   return JSON.stringify({
-    titre: context.titre,
+    titre: (lang === "en" && typeof data.titre_en === "string" ? data.titre_en : "") || context.titre,
     portionsDeBase: base,
     portions,
     temps: data.temps ?? null,
     ingredients,
-    etapes: context.steps,
+    etapes: context.steps.map((s) => ({ texte: scaleStep((lang === "en" ? s.texte_en : undefined) ?? s.texte, factor, lang), minuteur: s.minuteur })),
+    astuce: (lang === "en" ? data.astuce_en : undefined) ?? data.astuce ?? null,
     notes: context.notes,
     etapeCourante: currentStep,
     historique: asker.historique ?? [],

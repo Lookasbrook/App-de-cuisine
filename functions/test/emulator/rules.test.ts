@@ -90,6 +90,12 @@ describe("recettes : écriture (F4 à F7)", () => {
     await assertFails(setDoc(doc(as(USER), "recettes/d"), recipe()));
     await assertFails(setDoc(doc(as(SENEGAL), "recettes/e"), recipe({ version: 2 })));
   });
+  it("F4 titre anglais et conseil : facultatifs, de longueur limitée", async () => {
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/t1"), recipe({ titre_en: "Chicken yassa", astuce: "Meilleur le lendemain.", astuce_en: "Better the next day." })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/t2"), recipe({ titre_en: "" })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/t3"), recipe({ astuce: "a".repeat(401) })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/t4"), recipe({ astuce_en: 3 })));
+  });
   it("F4 photo du plat : un asset de l'app ou une image https, rien d'autre", async () => {
     await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p1"), recipe({ photo: "assets/photos/yassa-poulet.jpg" })));
     await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p2"), recipe({ photo: "https://exemple.sn/yassa.jpg" })));

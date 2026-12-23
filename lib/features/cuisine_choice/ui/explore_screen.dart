@@ -199,7 +199,7 @@ class _FavouriteCard extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                   child: Text(
-                    recipe.titre,
+                    recipe.titreIn(context.lang),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall,

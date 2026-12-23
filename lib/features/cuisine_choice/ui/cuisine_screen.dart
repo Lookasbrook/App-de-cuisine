@@ -33,7 +33,8 @@ List<CuisineDish> dishesOf(Cuisine cuisine, List<Recipe> validated) {
     for (final s in cuisine.specialites) (dish: s, recipe: byId[s.recetteId]),
     // A recipe a cook added on their own has its place here too.
     for (final r in validated)
-      if (!known.contains(r.id)) (dish: Specialty(id: r.id, nom: r.titre, photo: r.photo, recetteId: r.id), recipe: r),
+      if (!known.contains(r.id))
+        (dish: Specialty(id: r.id, nom: r.titre, nomEn: r.titreEn, photo: r.photo, recetteId: r.id), recipe: r),
   ];
   return [...all.where((d) => d.recipe != null), ...all.where((d) => d.recipe == null)];
 }

@@ -87,7 +87,7 @@ class _TodayDish extends ConsumerWidget {
                   spacing: 3,
                   children: [
                     Text(
-                      dish.titre,
+                      dish.titreIn(context.lang),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, height: 1.15),

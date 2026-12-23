@@ -123,6 +123,7 @@ export interface RecipeIngredient {
 export interface Recipe {
   id: string;
   titre: string;
+  titre_en?: string;
   cuisineId: string;
   temps: number;
   niveau: Difficulty;
@@ -190,7 +191,8 @@ export function parseRecipe(id: string, data: Record<string, unknown>): Recipe |
     });
   }
   if (!parsed.some((i) => !i.optionnel)) return null;
-  return { id, titre, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed, photo: parsePhoto(data.photo),
+  const english = typeof data.titre_en === "string" && data.titre_en.trim() ? { titre_en: data.titre_en } : {};
+  return { id, titre, ...english, cuisineId, temps, niveau, fonctionsRequises: strings(data.fonctionsRequises), ingredients: parsed, photo: parsePhoto(data.photo),
     portionsDeBase: typeof data.portionsDeBase === "number" && data.portionsDeBase > 0 ? data.portionsDeBase : 4 };
 }
 

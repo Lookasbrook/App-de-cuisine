@@ -1,0 +1,10 @@
+[
+ {"text": "Verse 1,5 litre d’eau et cuis 20 minutes à 190 °C (375 °F).", "factor": 2, "lang": "fr", "expected": "Verse 3 litres d’eau et cuis 20 minutes à 190 °C (375 °F)."},
+ {"text": "Ajoute 200 ml d’eau.", "factor": 0.5, "lang": "fr", "expected": "Ajoute 100 ml d’eau."},
+ {"text": "Verse 500 ml d’eau.", "factor": 3, "lang": "fr", "expected": "Verse 1,5 litre d’eau."},
+ {"text": "Verse 1 litre d’eau.", "factor": 0.5, "lang": "fr", "expected": "Verse 500 ml d’eau."},
+ {"text": "Avec 2 c. à soupe d’eau.", "factor": 0.25, "lang": "fr", "expected": "Avec ½ c. à soupe d’eau."},
+ {"text": "Pour in 1.5 litres of water, add 4 tbsp of oil.", "factor": 1.5, "lang": "en", "expected": "Pour in 2.3 litres of water, add 6 tbsp of oil."},
+ {"text": "Coupe des morceaux de 3 cm, au goût de 2 grands.", "factor": 2, "lang": "fr", "expected": "Coupe des morceaux de 3 cm, au goût de 2 grands."},
+ {"text": "Add 500 ml.", "factor": 2, "lang": "en", "expected": "Add 1 litre."}
+]
