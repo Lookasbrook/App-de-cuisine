@@ -11,21 +11,41 @@ import '../../contribute/domain/application.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../cuisine_choice/domain/cuisine.dart';
 import '../../../app/l10n/lang.dart';
+import '../data/contribution_repository.dart';
 import '../data/cook_role_repository.dart';
+import 'approvals_tab.dart';
 
 class AdminScreen extends ConsumerWidget {
-  const AdminScreen({super.key});
+  const AdminScreen({super.key, this.toApprove = false});
+
+  /// Opens on what the cooks sent.
+  final bool toApprove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
-    length: 2,
+    length: 3,
+    initialIndex: toApprove ? 2 : 0,
     child: Scaffold(
       appBar: AppBar(
         title: Text(context.t('Administration', 'Admin')),
         bottom: TabBar(
+          // Each tab as wide as its words: three do not share a phone's width with a large text size.
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: [
             Tab(text: context.t('Candidatures', 'Applications')),
             Tab(text: context.t('Cuisinières', 'Cooks')),
+            Tab(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Text(context.t('À approuver', 'To approve')),
+                  if (ref.watch(pendingContributionsProvider).value?.length case final count? when count > 0)
+                    _CountPill(count),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -59,8 +79,28 @@ class AdminScreen extends ConsumerWidget {
                     ),
             ),
             const _CooksTab(),
+            const ApprovalsTab(),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+/// How many contributions wait, next to the name of the tab.
+class _CountPill extends StatelessWidget {
+  const _CountPill(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: context.palette.mangoSoft, borderRadius: BorderRadius.circular(10)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: Text(
+        '$count',
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.palette.mangoInk),
       ),
     ),
   );

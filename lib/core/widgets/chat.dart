@@ -161,6 +161,7 @@ class ChatComposer extends StatelessWidget {
     required this.onSend,
     required this.sendTooltip,
     this.enabled = true,
+    this.readOnly = false,
     this.maxLength = 300,
     this.onChanged,
     this.leading,
@@ -173,6 +174,9 @@ class ChatComposer extends StatelessWidget {
   final VoidCallback onSend;
   final String sendTooltip;
   final bool enabled;
+
+  /// While the voice writes: typed words would be overwritten. Sending stays possible.
+  final bool readOnly;
   final int maxLength;
   final ValueChanged<String>? onChanged;
   final Widget? leading;
@@ -201,6 +205,7 @@ class ChatComposer extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   enabled: enabled,
+                  readOnly: readOnly,
                   minLines: 1,
                   maxLines: 4,
                   maxLength: maxLength,

@@ -14,6 +14,7 @@ import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../onboarding/ui/widgets/cook_scene.dart';
 import '../../../core/widgets/ui.dart';
+import '../../admin/data/contribution_repository.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../ingredients/data/ingredient_repository.dart';
@@ -83,6 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
+                if (session.profile.roles.admin) const _ApprovalBanner(),
                 const CookingCard(),
                 _Hero(
                   empty: empty,
@@ -192,6 +194,47 @@ class _Hero extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Admin only: cooks are waiting for an answer. Nothing pending, or not known yet: nothing shown.
+class _ApprovalBanner extends ConsumerWidget {
+  const _ApprovalBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(pendingContributionsProvider).value?.length ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: p.mangoSoft,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/admin?onglet=approuver'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Text(
+                    context.t(
+                      '$count contribution${count > 1 ? 's' : ''} à approuver',
+                      '$count contribution${count > 1 ? 's' : ''} to approve',
+                    ),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: p.mangoInk),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: p.mangoInk),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

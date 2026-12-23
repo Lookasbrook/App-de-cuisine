@@ -65,6 +65,7 @@ class RecipeTruthNote {
     this.etape,
     this.versionRecette,
     this.source = 'rating',
+    this.statut = 'approuvee',
   });
 
   final String id;
@@ -74,6 +75,12 @@ class RecipeTruthNote {
   final int? etape;
   final int? versionRecette;
   final String source;
+
+  /// `approuvee`, `en_attente` or `refusee`: what the admin decided.
+  final String statut;
+
+  bool get approved => statut == 'approuvee';
+  bool get pending => statut == 'en_attente';
 
   /// Whether the assistant uses it for this [version] of the recipe. Same rule as `loadNotes` on the server: a note
   /// without a version always counts.
@@ -87,6 +94,8 @@ class RecipeTruthNote {
     etape: map['etape'] is int ? map['etape'] as int : null,
     versionRecette: map['versionRecette'] is int ? map['versionRecette'] as int : null,
     source: readString(map['source'], 'rating'),
+    // Notes from before the approvals have none: they count.
+    statut: readString(map['statut'], 'approuvee'),
   );
 }
 
@@ -99,7 +108,8 @@ abstract interface class InterviewRepository {
     String? answer,
   });
 
-  Future<void> saveNote({
+  /// Returns the status of the note: `approuvee`, or `en_attente` until the admin has read it.
+  Future<String> saveNote({
     required String recipeId,
     required int versionRecette,
     required InterviewRubrique rubrique,
@@ -135,21 +145,24 @@ class FirebaseInterviewRepository implements InterviewRepository {
   }
 
   @override
-  Future<void> saveNote({
+  Future<String> saveNote({
     required String recipeId,
     required int versionRecette,
     required InterviewRubrique rubrique,
     required String question,
     required String texte,
     int? etape,
-  }) => appFunctions.httpsCallable('enregistrerNoteRecette').call<Object?>({
-    'recipeId': recipeId,
-    'versionRecette': versionRecette,
-    'rubrique': rubrique.id,
-    'question': question,
-    'texte': texte,
-    'etape': etape,
-  });
+  }) async {
+    final result = await appFunctions.httpsCallable('enregistrerNoteRecette').call<Object?>({
+      'recipeId': recipeId,
+      'versionRecette': versionRecette,
+      'rubrique': rubrique.id,
+      'question': question,
+      'texte': texte,
+      'etape': etape,
+    });
+    return readString((result.data! as Map)['statut'], 'approuvee');
+  }
 
   @override
   Stream<List<RecipeTruthNote>> watchNotes(String recipeId, String cuisineId) => _db

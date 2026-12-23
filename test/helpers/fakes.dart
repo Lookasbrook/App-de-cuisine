@@ -30,6 +30,7 @@ import 'package:app_cuisine/features/auth/domain/auth_repository.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/contribute/data/application_repository.dart';
 import 'package:app_cuisine/features/contribute/domain/application.dart';
+import 'package:app_cuisine/features/admin/data/contribution_repository.dart';
 import 'package:app_cuisine/features/admin/data/cook_role_repository.dart';
 import 'package:app_cuisine/features/cook_mode/data/cook_history_repository.dart';
 import 'package:app_cuisine/features/cook_mode/domain/cook_history.dart';
@@ -206,6 +207,7 @@ Widget testApp({
   FakeReports? reports,
   FakeApplications? applications,
   FakeCookRoles? cookRoles,
+  FakeContributions? contributions,
   FakeCookHistory? cookHistory,
   FakeInterview? interview,
   FakeScreenAwake? screenAwake,
@@ -237,6 +239,7 @@ Widget testApp({
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
     cookRoleRepositoryProvider.overrideWithValue(cookRoles ?? FakeCookRoles()),
+    contributionRepositoryProvider.overrideWithValue(contributions ?? FakeContributions()),
     cookHistoryRepositoryProvider.overrideWithValue(cookHistory ?? FakeCookHistory()),
     interviewRepositoryProvider.overrideWithValue(interview ?? FakeInterview()),
     screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
@@ -560,14 +563,22 @@ class FakeDictation implements Dictation {
   void Function(String words, bool done)? _onWords;
   bool listening = false;
 
+  /// Whether the last start asked for a long dictation.
+  bool continuous = false;
+
   void say(String words, {bool done = true}) {
     _onWords?.call(words, done);
     if (done) listening = false;
   }
 
   @override
-  Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords}) async {
+  Future<bool> start({
+    required Lang lang,
+    required void Function(String words, bool done) onWords,
+    bool continuous = false,
+  }) async {
     if (!available) return false;
+    this.continuous = continuous;
     _onWords = onWords;
     return listening = true;
   }
@@ -843,6 +854,53 @@ class FakeCookRoles implements CookRoleRepository {
   }
 }
 
+class FakeContributions implements ContributionRepository {
+  FakeContributions([List<Contribution> all = const []]) : all = [...all];
+
+  final List<Contribution> all;
+  final submitted = <String>[];
+  final reviewed = <({String id, bool approve, String? texte})>[];
+  final _changes = StreamController<void>.broadcast();
+  Object? nextError;
+
+  void _fail() {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+  }
+
+  Stream<List<Contribution>> _watch(bool Function(Contribution c) keep) async* {
+    yield all.where(keep).toList();
+    yield* _changes.stream.map((_) => all.where(keep).toList());
+  }
+
+  @override
+  Stream<List<Contribution>> watchPending() => _watch((c) => c.isPending);
+
+  @override
+  Stream<List<Contribution>> watchMine(String uid) => _watch((_) => true);
+
+  @override
+  Future<void> submitRecipe(String recipeId) async {
+    _fail();
+    submitted.add(recipeId);
+    final id = 'recette_$recipeId';
+    all
+      ..removeWhere((c) => c.id == id)
+      ..insert(0, Contribution(id: id, type: Contribution.recipe, recetteId: recipeId, recetteTitre: recipeId));
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> review(String contributionId, {required bool approve, String? texte}) async {
+    _fail();
+    reviewed.add((id: contributionId, approve: approve, texte: texte));
+    all.removeWhere((c) => c.id == contributionId);
+    _changes.add(null);
+  }
+}
+
 class FakeCookHistory implements CookHistoryRepository {
   FakeCookHistory([List<CookHistoryEntry> initial = const []]) : entries = [...initial];
 
@@ -887,6 +945,9 @@ class FakeInterview implements InterviewRepository {
   );
   Object? nextError;
 
+  /// What the server says of the next note: an admin's is approved at once, a cook's waits.
+  String nextStatus = 'approuvee';
+
   @override
   Future<InterviewReply> ask({
     required String recipeId,
@@ -910,7 +971,7 @@ class FakeInterview implements InterviewRepository {
   }
 
   @override
-  Future<void> saveNote({
+  Future<String> saveNote({
     required String recipeId,
     required int versionRecette,
     required InterviewRubrique rubrique,
@@ -940,9 +1001,11 @@ class FakeInterview implements InterviewRepository {
         etape: etape,
         versionRecette: versionRecette,
         source: 'interview',
+        statut: nextStatus,
       ),
     );
     _changes.add(null);
+    return nextStatus;
   }
 
   @override

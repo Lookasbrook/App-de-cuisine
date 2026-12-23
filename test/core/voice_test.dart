@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:app_cuisine/app/l10n/lang.dart';
+import 'package:app_cuisine/core/continuous_listening.dart';
 import 'package:app_cuisine/core/voice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -347,6 +348,99 @@ void main() {
       expect(bestVoice([voice('x', 'fr-CA', 'very high', '1')], 'fr-CA'), isNull);
       expect(bestVoice(null, 'fr-CA'), isNull);
       expect(bestVoice(['x', 3], 'fr-CA'), isNull);
+    });
+  });
+
+  // testWidgets for its clock: the pauses and the 20 minutes pass at once.
+  group('ContinuousListening', () {
+    late List<(String, bool)> heard;
+    late void Function(String words, bool isFinal) burst;
+    late bool open;
+    late int bursts;
+
+    ContinuousListening dictation() {
+      heard = [];
+      open = false;
+      bursts = 0;
+      return ContinuousListening(
+        listen: (onBurst) async {
+          bursts++;
+          open = true;
+          burst = onBurst;
+        },
+        stopListening: () async => open = false,
+        isListening: () => open,
+        onWords: (words, done) => heard.add((words, done)),
+      );
+    }
+
+    testWidgets('les morceaux s’ajoutent malgré les pauses, et la fin n’arrive qu’une fois', (tester) async {
+      final long = dictation();
+      await long.start();
+      burst('Je coupe', false);
+      burst('Je coupe les oignons', true);
+      open = false;
+      long
+        ..burstEnded()
+        ..burstEnded();
+      await tester.pump(ContinuousListening.restartDelay);
+      expect(bursts, 2);
+      burst('puis je les dore', false);
+      expect(heard.last, ('Je coupe les oignons puis je les dore', false));
+      expect(heard.where((h) => h.$2), isEmpty);
+
+      final stopped = long.stop();
+      await tester.pump();
+      burst('puis je les fais dorer', true);
+      await tester.pump(const Duration(seconds: 1));
+      await stopped;
+      expect(heard.last, ('Je coupe les oignons puis je les fais dorer', true));
+      await tester.pump(const Duration(minutes: 1));
+      expect(heard.where((h) => h.$2), hasLength(1));
+      expect(bursts, 2);
+      expect(open, isFalse);
+    });
+
+    testWidgets('un long silence n’arrête rien, et un résultat vide n’efface rien', (tester) async {
+      final long = dictation();
+      await long.start();
+      burst('Le secret, c’est le citron', false);
+      burst('', true);
+      for (var i = 0; i < 20; i++) {
+        open = false;
+        long.burstFailed('error_no_match');
+        await tester.pump(const Duration(seconds: 6));
+      }
+      expect(heard.where((h) => h.$2), isEmpty);
+      burst('mariné la veille', false);
+      expect(heard.last.$1, 'Le secret, c’est le citron mariné la veille');
+      final stopped = long.stop();
+      await tester.pump(const Duration(seconds: 1));
+      await stopped;
+      expect(heard.last, ('Le secret, c’est le citron mariné la veille', true));
+    });
+
+    testWidgets('des échecs répétés terminent la dictée sans perdre le texte', (tester) async {
+      final long = dictation();
+      await long.start();
+      burst('Vingt minutes', false);
+      for (var i = 0; i < ContinuousListening.maxFailures; i++) {
+        open = false;
+        long.burstFailed('error_network');
+        await tester.pump(const Duration(seconds: 3));
+      }
+      expect(heard.last, ('Vingt minutes', true));
+      expect(heard.where((h) => h.$2), hasLength(1));
+    });
+
+    testWidgets('un téléphone oublié cesse d’écouter après 20 minutes', (tester) async {
+      final long = dictation();
+      await long.start();
+      burst('Fini', false);
+      await tester.pump(ContinuousListening.limit);
+      await tester.pump(const Duration(seconds: 1));
+      expect(heard.last, ('Fini', true));
+      expect(open, isFalse);
     });
   });
 }

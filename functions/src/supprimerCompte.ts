@@ -29,12 +29,18 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
   // Notes a cook wrote for the agent stay with the recipe, signed with the name they chose; the uid goes.
   const notes = await db.collectionGroup("notes").where("auteurId", "==", uid).get();
   const ratings = await db.collection("questionsAgent").where("noteePar", "==", uid).get();
+  const approvedNotes = await db.collectionGroup("notes").where("approuveePar", "==", uid).get();
+  const sent = await db.collection("contributions").where("auteurId", "==", uid).get();
+  const reviewed = await db.collection("contributions").where("traiteePar", "==", uid).get();
   const writer = db.bulkWriter();
   for (const doc of reports.docs) void writer.update(doc.ref, { auteurId: FieldValue.delete() });
   for (const doc of cuisines.docs) void writer.update(doc.ref, { ressourcesIds: FieldValue.arrayRemove(uid) });
   for (const doc of recipes.docs) void writer.update(doc.ref, { validee_par: null });
   for (const doc of notes.docs) void writer.update(doc.ref, { auteurId: null });
   for (const doc of ratings.docs) void writer.update(doc.ref, { noteePar: null });
+  for (const doc of approvedNotes.docs) void writer.update(doc.ref, { approuveePar: null });
+  for (const doc of sent.docs) void writer.update(doc.ref, { auteurId: null });
+  for (const doc of reviewed.docs) void writer.update(doc.ref, { traiteePar: null });
   await writer.close();
 
   await deps.bucket().deleteFiles({ prefix: `photos/${uid}/` });

@@ -303,7 +303,7 @@ void main() {
       await tester.tap(find.text('Dicter ou coller mon explication'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Le thiakry.');
-      await tester.tap(find.text('Dicter'));
+      await tester.tap(find.text('Dicter la recette (jusqu’à 15 min)'));
       await tester.pump();
       dictation.say('Mélange le mil et le lait caillé, ajoute le sucre.');
       await tester.pumpAndSettle();

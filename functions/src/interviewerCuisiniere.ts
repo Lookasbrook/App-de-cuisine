@@ -26,7 +26,12 @@ export interface InterviewTurnResult {
 export interface SaveNoteResult {
   noteId: string;
   versionRecette: number;
+  /** A cook's note waits for the admin before the AI reads it. */
+  statut: "approuvee" | "en_attente";
 }
+
+/** Fifteen minutes of fast dictation, in characters: a little more than the 15 000 the app lets through. */
+const MAX_REPONSE = 16_000;
 
 const SCHEMA = {
   type: "object",
@@ -59,8 +64,17 @@ function parseHistory(raw: unknown): { question: string; reponse: string }[] {
   return raw.slice(-MAX_HISTORY).flatMap((item) => {
     const o = item as { question?: unknown; reponse?: unknown } | null;
     if (typeof o?.question !== "string" || typeof o?.reponse !== "string") return [];
-    return [{ question: o.question.trim().slice(0, 300), reponse: o.reponse.trim().slice(0, 600) }];
+    return [{ question: o.question.trim().slice(0, 300), reponse: o.reponse.trim().slice(0, 1200) }];
   });
+}
+
+/** The ids of the ingredients written in a recipe. */
+export function declaredIngredientIds(value: unknown): Set<string> {
+  return new Set(
+    (Array.isArray(value) ? value as Record<string, unknown>[] : [])
+      .map((i) => i?.ingredientId)
+      .filter((id): id is string => typeof id === "string"),
+  );
 }
 
 /** Normalizes French text for accent-, ligature-, and apostrophe-insensitive word matching. */
@@ -125,7 +139,7 @@ export async function runCookInterview(
   const rubrique = input.rubrique;
   if (!isOneOf(RUBRIQUES, rubrique)) throw fail("entree_invalide", "Rubrique invalide.");
   const reponse = typeof input.reponse === "string" && input.reponse.trim()
-    ? asText(input.reponse, "reponse", 1, 1000)
+    ? asText(input.reponse, "reponse", 1, MAX_REPONSE)
     : null;
   const questionCourante = typeof input.questionCourante === "string" && input.questionCourante.trim()
     ? input.questionCourante.trim().slice(0, 400)
@@ -204,12 +218,7 @@ export async function saveInterviewNote(db: Firestore, uid: string, data: unknow
     if (!roles.admin && !roles.ressource.includes(cuisineId)) {
       throw fail("role_requis", "Seule une cuisinière de cette cuisine peut documenter cette recette.");
     }
-    const recipeIngredientIds = new Set(
-      (Array.isArray(recipe.ingredients) ? recipe.ingredients as Record<string, unknown>[] : [])
-        .map((i) => i?.ingredientId)
-        .filter((id): id is string => typeof id === "string"),
-    );
-    if (findUndeclaredAllergenIngredient(texte, recipeIngredientIds, ingredientsMap)) {
+    if (findUndeclaredAllergenIngredient(texte, declaredIngredientIds(recipe.ingredients), ingredientsMap)) {
       throw fail(
         "entree_invalide",
         "Cette note mentionne un ingrédient allergène absent de la fiche : ajoute-le dans la recette.",
@@ -224,19 +233,26 @@ export async function saveInterviewNote(db: Firestore, uid: string, data: unknow
       throw fail("entree_invalide", "Étape invalide.");
     }
     const noteRef = db.collection(`recettes/${recipeId}/notes`).doc();
-    transaction.set(noteRef, {
+    const statut = roles.admin ? "approuvee" as const : "en_attente" as const;
+    const shared = {
       texte,
       question,
       rubrique,
       etape,
       cuisineId,
-      source: "interview",
       versionRecette: currentVersion,
       auteurId: uid,
       auteurNom: typeof author === "string" ? author.slice(0, 80) : null,
+      statut,
       creeLe: FieldValue.serverTimestamp(),
-    });
-    return { noteId: noteRef.id, versionRecette: currentVersion };
+    };
+    transaction.set(noteRef, { ...shared, source: "interview" });
+    if (!roles.admin) {
+      transaction.set(db.doc(`contributions/${noteRef.id}`), {
+        ...shared, type: "note", noteId: noteRef.id, recetteId: recipeId, recetteTitre: String(recipe.titre ?? ""),
+      });
+    }
+    return { noteId: noteRef.id, versionRecette: currentVersion, statut };
   });
 }
 

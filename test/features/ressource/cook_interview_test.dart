@@ -166,6 +166,69 @@ void main() {
     await open(tester, '/ressource/recette/yassa/affiner');
   }
 
+  testWidgets('parler librement : le temps défile, l’écran reste allumé et le texte s’ajoute à ce qui est écrit', (
+    tester,
+  ) async {
+    final (dictation, awake) = (FakeDictation(), FakeScreenAwake());
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'cook1',
+          profile: const Profile(roles: Roles(ressource: ['senegal'])),
+        ),
+        recipes: FakeRecipes([_recipe]),
+        dictation: dictation,
+        screenAwake: awake,
+      ),
+    );
+    await open(tester, '/ressource/recette/yassa/affiner');
+    await tester.enterText(find.byType(TextField).last, 'Alors.');
+    await tester.tap(find.text('Parler librement (15 min+)'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    expect(dictation.continuous, isTrue);
+    expect(awake.on, isTrue);
+    expect(find.text('00:03'), findsOneWidget);
+
+    dictation.say('Je marine la veille', done: false);
+    await tester.pump();
+    expect(find.text('Terminer l’enregistrement'), findsOneWidget, reason: 'une pause n’arrête rien');
+    await tester.tap(find.text('Terminer l’enregistrement'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alors. Je marine la veille'), findsOneWidget);
+    expect(awake.on, isFalse);
+    expect(find.text('Parler librement (15 min+)'), findsOneWidget);
+  });
+
+  testWidgets('la note d’une cuisinière attend l’administrateur, et ne compte pas encore', (tester) async {
+    final interview = FakeInterview()
+      ..nextStatus = 'en_attente'
+      ..nextReply = const InterviewReply(question: 'Combien de temps ?', versionRecette: 2);
+    await show(tester, interview);
+    interview.nextReply = const InterviewReply(
+      question: 'À quel feu ?',
+      noteProposee: 'Mijoter 20 minutes à couvert.',
+      versionRecette: 2,
+    );
+    await tester.enterText(find.byType(TextField).last, 'Vingt minutes.');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Envoyer'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Enregistrer dans la base de vérité');
+    expect(find.text('Envoyée à l’administrateur pour validation avant ajout dans l’IA.'), findsOneWidget);
+    expect(find.textContaining('précision active'), findsNothing);
+    await tester.scrollUntilVisible(find.text('En attente'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('En attente'), findsOneWidget);
+  });
+
+  testWidgets('la recette se relit sans quitter l’entretien', (tester) async {
+    await show(tester, FakeInterview());
+    await tester.scrollUntilVisible(find.text('Voir la recette'), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('Faire mariner le poulet.'), findsNothing);
+    await tapText(tester, 'Voir la recette');
+    expect(find.textContaining('Faire mariner le poulet.'), findsOneWidget);
+  });
+
   testWidgets('passer une question : la suivante arrive, sans réponse inventée ; un échec se rejoue', (tester) async {
     final interview = FakeInterview()
       ..nextReply = const InterviewReply(question: 'Quelle couleur pour les oignons ?', versionRecette: 2);

@@ -12,6 +12,7 @@ import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/reminders.dart';
 import '../../../core/widgets/ui.dart';
+import '../../admin/data/contribution_repository.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
@@ -172,6 +173,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final p = context.palette;
     final cuisines = ref.watch(cuisinesProvider).value ?? const [];
     final names = ref.watch(ingredientsByIdProvider).value ?? const {};
+    final toApprove = profile.roles.admin ? ref.watch(pendingContributionsProvider).value?.length ?? 0 : 0;
     final favourites = [
       for (final c in cuisines)
         if (food.cuisines.contains(c.id)) c.nomIn(lang),
@@ -408,8 +410,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     if (profile.roles.admin)
                       _Row(
                         title: context.t('Tableau de bord', 'Dashboard'),
-                        value: context.t('Candidatures en attente', 'Pending applications'),
-                        onTap: () => context.push('/admin'),
+                        value: toApprove == 0
+                            ? context.t('Candidatures en attente', 'Pending applications')
+                            : context.t(
+                                '$toApprove contribution${toApprove > 1 ? 's' : ''} à approuver',
+                                '$toApprove contribution${toApprove > 1 ? 's' : ''} to approve',
+                              ),
+                        highlight: toApprove > 0,
+                        onTap: () => context.push(toApprove > 0 ? '/admin?onglet=approuver' : '/admin'),
                       ),
                   ],
                 ),

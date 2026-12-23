@@ -319,6 +319,32 @@ describe("agent : questions, notes et tests (F15)", () => {
   });
 });
 
+describe("contributions : file d'approbation (F18)", () => {
+  beforeEach(() => env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore() as unknown as Firestore;
+    await setDoc(doc(db, "contributions", "c1"), { type: "note", cuisineId: "senegal", auteurId: SENEGAL, statut: "en_attente", creeLe: new Date() });
+  }));
+
+  it("F18 lue par l'admin et son auteur seulement, seule ou en liste", async () => {
+    await assertSucceeds(getDoc(doc(as(ADMIN), "contributions/c1")));
+    await assertSucceeds(getDoc(doc(as(SENEGAL), "contributions/c1")));
+    await assertFails(getDoc(doc(as(QUEBEC), "contributions/c1")));
+    await assertFails(getDoc(doc(as(USER), "contributions/c1")));
+    await assertFails(getDoc(doc(visitor(), "contributions/c1")));
+    const pending = (uid: string) => getDocs(query(collection(as(uid), "contributions"), where("statut", "==", "en_attente"), orderBy("creeLe", "desc")));
+    await assertSucceeds(pending(ADMIN));
+    await assertFails(pending(SENEGAL));
+    await assertSucceeds(getDocs(query(collection(as(SENEGAL), "contributions"), where("auteurId", "==", SENEGAL), orderBy("creeLe", "desc"))));
+  });
+  it("F18 personne ne l'écrit depuis l'app, même l'admin", async () => {
+    for (const uid of [SENEGAL, ADMIN]) {
+      await assertFails(updateDoc(doc(as(uid), "contributions/c1"), { statut: "approuvee" }));
+      await assertFails(setDoc(doc(as(uid), "contributions/c2"), { type: "note", auteurId: uid, statut: "en_attente" }));
+      await assertFails(deleteDoc(doc(as(uid), "contributions/c1")));
+    }
+  });
+});
+
 describe("historique de préparation", () => {
   const entry = (overrides: Record<string, unknown> = {}) => ({
     recetteId: "publiee",

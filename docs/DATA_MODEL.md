@@ -51,6 +51,7 @@ La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
 | statut | `brouillon` \| `validee` | |
 | validee_par | string \| null | uid de la dernière validation |
 | validee_par_nom ➕ | string \| null | la fiche affiche le nom, et un utilisateur ne peut pas lire `users` |
+| validee_le ➕ | Timestamp | posé par `traiterContribution` seulement |
 | version | int | +1 à chaque écriture ; empêche deux personnes de s'écraser |
 | modifieeLe ➕ | Timestamp | tri dans l'éditeur |
 
@@ -179,9 +180,15 @@ Questions posées à l'agent, en attente de la cuisinière. Écrites par `repond
 
 ## `recettes/{id}/notes/{auto}` ➕
 
-Précisions validées par la cuisinière, lues par l'agent avant de répondre. Écrites par `noterReponse` seulement.
+Précisions de la cuisinière, lues par l'agent avant de répondre. Écrites par `noterReponse`, `enregistrerNoteRecette` et `traiterContribution` seulement.
 
-`texte`, `etape` (int | null), `question` (celle qui l'a fait naître), `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `questionId`, `creeLe`.
+`texte`, `etape` (int | null), `question` (celle qui l'a fait naître), `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `questionId`, `creeLe`, `statut` (`en_attente`, `approuvee`, `refusee` ; absent = approuvée), `approuveePar` (null après suppression du compte), `approuveeLe`.
+
+## `contributions/{id}` ➕
+
+Ce que les cuisinières envoient, en attente de l'admin (F18). Id : celui de la note, ou `recette_{recetteId}`.
+
+`type` (`note`, `recette`), `recetteId`, `recetteTitre`, `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `statut` (`en_attente`, `approuvee`, `refusee`), `creeLe`, `traiteePar`, `traiteeLe` ; pour une note : `noteId`, `rubrique`, `question`, `texte`, `etape`, `versionRecette`.
 
 ## `testsAgent/{auto}` ➕
 
@@ -194,6 +201,8 @@ Liste de tests de l'agent, construite par les notations. `recetteId`, `cuisineId
 | signalements | cuisineId ↑, creeLe ↓ | file de la personne ressource |
 | recettes | cuisineId ↑, modifieeLe ↓ | liste de l'éditeur |
 | candidatures | statut ↑, creeLe ↑ | tableau de bord admin |
+| contributions | statut ↑, creeLe ↓ | file d'approbation de l'admin |
+| contributions | auteurId ↑, creeLe ↓ | envois d'une cuisinière |
 
 `recettes` par `cuisineId` et `statut` (égalités seules) n'a pas besoin d'index composite.
 

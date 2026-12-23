@@ -9,6 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../app/l10n/lang.dart';
+import 'continuous_listening.dart';
 import 'firebase/firebase_bootstrap.dart';
 
 /// Reads text aloud.
@@ -18,11 +19,20 @@ abstract interface class Speaker {
   Future<void> stop();
 }
 
-/// Turns the voice into text with the phone's recognizer. Short phrases only: a question, a few sentences.
+/// Turns the voice into text with the phone's recognizer: a short phrase, or a long explanation when continuous.
 abstract interface class Dictation {
   /// False when the phone has no recognizer or the person refused the microphone.
-  /// [onWords] always ends with one call where done is true: after the last words, a silence, a timeout or an error.
-  Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords});
+  ///
+  /// A short phrase ends by itself: [onWords] ends with one call where done is true, after the last words, a silence, a
+  /// timeout or an error.
+  ///
+  /// With [continuous], silences end nothing: [onWords] gets everything said since the start, and done is true once,
+  /// after [stop], at [ContinuousListening.limit], or when the recognizer keeps failing.
+  Future<bool> start({
+    required Lang lang,
+    required void Function(String words, bool done) onWords,
+    bool continuous = false,
+  });
   Future<void> stop();
 }
 
@@ -337,6 +347,7 @@ class DeviceSpeaker implements Speaker {
 
 class DeviceDictation implements Dictation {
   final _speech = SpeechToText();
+  ContinuousListening? _continuous;
   bool _ready = false;
   List<String>? _locales;
   void Function(String words, bool done)? _onWords;
@@ -350,21 +361,57 @@ class DeviceDictation implements Dictation {
   }
 
   @override
-  Future<bool> start({required Lang lang, required void Function(String words, bool done) onWords}) async {
+  Future<bool> start({
+    required Lang lang,
+    required void Function(String words, bool done) onWords,
+    bool continuous = false,
+  }) async {
     try {
+      // One microphone: a long dictation still open gives its words back first.
+      await _continuous?.stop();
+      _continuous = null;
       _ready =
           _ready ||
           await _speech.initialize(
             onError: (error) {
               debugPrint('[dictée] ${error.errorMsg}');
-              _finish();
+              if (_continuous case final long?) {
+                long.burstFailed(error.errorMsg);
+              } else {
+                _finish();
+              }
             },
             onStatus: (status) {
-              if (status == SpeechToText.doneStatus || status == SpeechToText.notListeningStatus) _finish();
+              if (status != SpeechToText.doneStatus && status != SpeechToText.notListeningStatus) return;
+              if (_continuous case final long?) {
+                long.burstEnded();
+              } else {
+                _finish();
+              }
             },
           );
       if (!_ready) return false;
       _locales ??= [for (final l in await _speech.locales()) l.localeId.replaceAll('-', '_')];
+      if (continuous) {
+        _onWords = null;
+        final long = _continuous = ContinuousListening(
+          listen: (onBurst) => _speech.listen(
+            onResult: (result) => onBurst(result.recognizedWords, result.finalResult),
+            // No limit of ours: the phone ends each burst when it must.
+            listenOptions: SpeechListenOptions(
+              localeId: _recognizer(lang),
+              partialResults: true,
+              cancelOnError: true,
+              listenMode: ListenMode.dictation,
+            ),
+          ),
+          stopListening: _speech.stop,
+          isListening: () => _speech.isListening,
+          onWords: onWords,
+        );
+        await long.start();
+        return true;
+      }
       _onWords = onWords;
       _last = '';
       await _speech.listen(
@@ -387,6 +434,7 @@ class DeviceDictation implements Dictation {
       return true;
     } catch (error) {
       debugPrint('[dictée] $error');
+      _continuous = null;
       return false;
     }
   }
@@ -401,6 +449,11 @@ class DeviceDictation implements Dictation {
 
   @override
   Future<void> stop() async {
+    if (_continuous case final long?) {
+      await long.stop();
+      if (identical(_continuous, long)) _continuous = null;
+      return;
+    }
     _onWords = null;
     try {
       await _speech.stop();

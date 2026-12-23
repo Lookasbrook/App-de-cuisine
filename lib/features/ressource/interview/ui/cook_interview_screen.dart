@@ -9,10 +9,17 @@ import '../../../../app/l10n/lang.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/analytics/analytics.dart';
 import '../../../../core/failure.dart';
+import '../../../../core/screen_awake.dart';
 import '../../../../core/voice.dart';
+import '../../../../core/voice_recorder.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/chat.dart';
+import '../../../../core/widgets/recording.dart';
 import '../../../../core/widgets/ui.dart';
+import '../../../auth/auth_providers.dart';
+import '../../../auth/domain/session.dart';
+import '../../../ingredients/data/ingredient_repository.dart';
+import '../../../ingredients/domain/ingredient.dart';
 import '../../../recipe/data/recipe_repository.dart';
 import '../../../recipe/domain/recipe.dart';
 import '../data/interview_repository.dart';
@@ -54,7 +61,8 @@ class CookInterviewScreen extends ConsumerWidget {
               ],
             );
           }
-          return _InterviewBody(recipe: recipe);
+          // Read here: the Scaffold hides the keyboard's height from its body.
+          return _InterviewBody(recipe: recipe, typing: MediaQuery.viewInsetsOf(context).bottom > 0);
         },
       ),
     ),
@@ -62,9 +70,12 @@ class CookInterviewScreen extends ConsumerWidget {
 }
 
 class _InterviewBody extends ConsumerStatefulWidget {
-  const _InterviewBody({required this.recipe});
+  const _InterviewBody({required this.recipe, required this.typing});
 
   final Recipe recipe;
+
+  /// The keyboard is open.
+  final bool typing;
 
   @override
   ConsumerState<_InterviewBody> createState() => _InterviewBodyState();
@@ -77,22 +88,23 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
   /// (`cookInterviewPrompt`) knows these exact words.
   static const _skipped = 'Passée par la cuisinière';
 
+  /// About fifteen minutes of speech. The server takes a little more.
+  static const _maxAnswer = 15000;
+
   final _answerController = TextEditingController();
   final _noteController = TextEditingController();
   final _history = <({String question, String reponse})>[];
 
   late final Speaker _speaker;
-  late final Dictation _dictation;
+  late final VoiceRecorder _recorder;
 
   InterviewRubrique _rubrique = InterviewRubrique.cuisson;
   InterviewReply? _reply;
   String? _lastQuestion;
   String? _lastRawAnswer;
   bool _autoRead = true;
-  bool _listening = false;
   bool _busy = false;
   bool _savingNote = false;
-  int _dictationSession = 0;
   String? _error;
   _FailedOp? _failedOp;
 
@@ -100,29 +112,36 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
   void initState() {
     super.initState();
     _speaker = ref.read(speakerProvider);
-    _dictation = ref.read(dictationProvider);
+    _recorder = VoiceRecorder(
+      dictation: ref.read(dictationProvider),
+      awake: ref.read(screenAwakeProvider),
+      text: _answerController,
+      maxLength: _maxAnswer,
+    );
     ref.read(analyticsProvider).log('interview_cuisiniere_ouverte', {'recette': widget.recipe.id});
     WidgetsBinding.instance.addPostFrameCallback((_) => _askNext());
   }
 
   @override
   void dispose() {
-    _dictationSession++;
-    _dictation.stop();
+    _recorder.dispose();
     _speaker.stop();
     _answerController.dispose();
     _noteController.dispose();
     super.dispose();
   }
 
-  Future<void> _stopAudio() async {
-    _dictationSession++;
-    if (_listening && mounted) setState(() => _listening = false);
-    await Future.wait([_dictation.stop(), _speaker.stop()]);
+  Future<void> _stopAudio() => Future.wait([_recorder.discard(), _speaker.stop()]);
+
+  /// Changing the question erases the answer: never minutes of voice, by a slip of the finger.
+  bool _keepsRecording() {
+    if (!_recorder.recording) return false;
+    showMessage(context, context.t('Termine d’abord l’enregistrement.', 'Finish the recording first.'));
+    return true;
   }
 
   void _selectRubrique(InterviewRubrique rubrique) {
-    if (_busy || _savingNote || rubrique == _rubrique) return;
+    if (_busy || _savingNote || rubrique == _rubrique || _keepsRecording()) return;
     unawaited(HapticFeedback.selectionClick());
     unawaited(_stopAudio());
     setState(() {
@@ -131,7 +150,6 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
       _reply = null;
       _lastQuestion = null;
       _lastRawAnswer = null;
-      _listening = false;
       _error = null;
       _failedOp = null;
     });
@@ -213,51 +231,34 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
   }
 
   Future<void> _sendAnswer() async {
+    if (_busy || _savingNote) return;
+    // The last words arrive while it stops: read the answer after.
+    await _recorder.stop();
+    if (!mounted) return;
     final text = _answerController.text.trim();
-    if (text.isEmpty || _busy || _savingNote) return;
-    if (_listening) {
-      _dictationSession++;
-      await _dictation.stop();
-      if (mounted) setState(() => _listening = false);
-    }
+    if (text.isEmpty) return;
+    _recorder.clearNotice();
     await _askNext(answer: text);
   }
 
   Future<void> _skipQuestion() async {
-    if (_busy || _savingNote) return;
+    if (_busy || _savingNote || _keepsRecording()) return;
     unawaited(HapticFeedback.selectionClick());
     unawaited(_stopAudio());
     await _askNext(skip: true);
   }
 
   Future<void> _toggleMic() async {
-    if (_listening) {
-      _dictationSession++;
-      await _dictation.stop();
-      if (mounted) setState(() => _listening = false);
-      return;
-    }
+    if (_recorder.recording) return _recorder.stop();
+    if (_busy) return;
     await _speaker.stop();
     if (!mounted) return;
-    final session = ++_dictationSession;
     unawaited(HapticFeedback.selectionClick());
-    setState(() {
-      _listening = true;
-      _error = null;
-    });
-    final started = await _dictation.start(
-      lang: Lang.fr,
-      onWords: (words, done) {
-        if (!mounted || session != _dictationSession) return;
-        setState(() {
-          _answerController.text = words;
-          if (done) _listening = false;
-        });
-      },
-    );
-    if (!started && mounted && session == _dictationSession) {
+    setState(() => _error = null);
+    ref.read(analyticsProvider).log('interview_dictee', {'rubrique': _rubrique.id});
+    final started = await _recorder.start(Lang.fr);
+    if (!started && mounted) {
       setState(() {
-        _listening = false;
         _error = context.t(
           'Le micro n’est pas disponible. Autorise-le dans les réglages, ou écris ta réponse.',
           'The microphone isn’t available. Allow it in Settings, or type your answer.',
@@ -277,7 +278,7 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
       _failedOp = null;
     });
     try {
-      await ref
+      final statut = await ref
           .read(interviewRepositoryProvider)
           .saveNote(
             recipeId: widget.recipe.id,
@@ -300,7 +301,15 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
       });
       showMessage(
         context,
-        context.t('Précision enregistrée dans la base de vérité de l’IA.', 'Detail saved to the AI’s trusted notes.'),
+        statut == 'en_attente'
+            ? context.t(
+                'Envoyée à l’administrateur pour validation avant ajout dans l’IA.',
+                'Sent to the admin for approval before it reaches the AI.',
+              )
+            : context.t(
+                'Précision enregistrée dans la base de vérité de l’IA.',
+                'Detail saved to the AI’s trusted notes.',
+              ),
       );
     } catch (error) {
       if (mounted) {
@@ -320,11 +329,14 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
     final theme = Theme.of(context);
     final reply = _reply;
     final notesAsync = ref.watch(recipeNotesProvider((recipeId: widget.recipe.id, cuisineId: widget.recipe.cuisineId)));
-    // Notes from an older version are no longer read by the assistant: they cover nothing until confirmed again.
+    // The assistant reads neither the notes the admin has not approved, nor those from an older version: they cover
+    // nothing.
     final active = [
       for (final note in notesAsync.value ?? const <RecipeTruthNote>[])
-        if (note.isCurrentFor(widget.recipe.version)) note,
+        if (note.approved && note.isCurrentFor(widget.recipe.version)) note,
     ];
+    final session = ref.watch(sessionProvider);
+    final admin = session is SignedIn && session.profile.roles.admin;
 
     return Column(
       children: [
@@ -354,9 +366,11 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
               const SizedBox(height: 6),
               Text(
                 context.t(
-                  'Choisis une rubrique et réponds à la voix ou par écrit : chaque précision confirmée devient une source de vérité pour l’assistant. '
+                  'Choisis une rubrique et réponds à la voix ou par écrit : chaque précision confirmée devient une source de vérité pour l’assistant'
+                      '${admin ? '' : ', une fois validée par l’administrateur'}. '
                       'Note : par sécurité allergènes, les notes libres ne sont pas envoyées aux personnes ayant une restriction alimentaire.',
-                  'Pick a topic and answer by voice or in writing: each detail you confirm becomes a trusted source for the assistant. '
+                  'Pick a topic and answer by voice or in writing: each detail you confirm becomes a trusted source for the assistant'
+                      '${admin ? '' : ', once the admin has approved it'}. '
                       'The interview is in French. For allergy safety, free notes are not sent to people with a dietary restriction.',
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
@@ -441,6 +455,9 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                           if (_lastRawAnswer != null)
                             Text(
                               context.t('Ta réponse : « $_lastRawAnswer »', 'Your answer: “$_lastRawAnswer”'),
+                              // Fifteen minutes of speech would push the note off the screen.
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
                             ),
                           TextField(
@@ -475,11 +492,9 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                       children: [
                         TextButton.icon(
                           onPressed: () async {
-                            if (_listening) {
-                              _dictationSession++;
-                              await _dictation.stop();
-                              if (mounted) setState(() => _listening = false);
-                            }
+                            // The microphone would write down the question.
+                            await _recorder.stop();
+                            if (!mounted) return;
                             unawaited(_speaker.speak(reply.question, Lang.fr));
                           },
                           icon: const Icon(Icons.volume_up_outlined, size: 18),
@@ -543,6 +558,8 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                     ],
                   ),
                 ),
+              const SizedBox(height: 12),
+              _RecipePeek(widget.recipe),
               const SizedBox(height: 18),
               SectionTitle(
                 context.t('Base de vérité documentée', 'Trusted notes so far'),
@@ -571,6 +588,10 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
                                 children: [
                                   if (InterviewRubrique.fromId(note.rubrique) case final r?)
                                     MetaPill(icon: Icons.label_outline, label: r.labelIn(context.lang)),
+                                  if (note.pending)
+                                    MetaPill(icon: Icons.hourglass_empty, label: context.t('En attente', 'Pending'))
+                                  else if (!note.approved)
+                                    MetaPill(icon: Icons.block, label: context.t('Refusée', 'Turned down')),
                                   if (!note.isCurrentFor(widget.recipe.version))
                                     MetaPill(
                                       icon: Icons.history,
@@ -597,26 +618,132 @@ class _InterviewBodyState extends ConsumerState<_InterviewBody> {
             ],
           ),
         ),
-        ChatComposer(
-          controller: _answerController,
-          enabled: !_busy,
-          maxLength: 1000,
-          hintText: _listening
-              ? context.t('Je t’écoute…', 'Listening…')
-              : context.t('Parle au micro ou écris ta précision', 'Speak or type your detail, in French'),
-          sendTooltip: context.t('Envoyer', 'Send'),
-          onSend: _sendAnswer,
-          trailingExtra: IconButton.filledTonal(
-            tooltip: _listening
-                ? context.t('Arrêter la dictée', 'Stop dictation')
-                : context.t('Répondre à la voix', 'Answer by voice'),
-            isSelected: _listening,
-            onPressed: _busy ? null : _toggleMic,
-            style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-            icon: Icon(_listening ? Icons.stop : Icons.mic_none, size: 20),
-          ),
+        ListenableBuilder(
+          listenable: _recorder,
+          builder: (context, _) {
+            final recording = _recorder.recording;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Someone who types needs the room, unless the microphone is open.
+                if (recording || !widget.typing) _RecordingBar(recorder: _recorder, onToggle: _busy ? null : _toggleMic),
+                ChatComposer(
+                  controller: _answerController,
+                  enabled: !_busy,
+                  readOnly: recording,
+                  maxLength: _maxAnswer,
+                  hintText: recording
+                      ? context.t('Je t’écoute…', 'Listening…')
+                      : context.t('Parle au micro ou écris ta précision', 'Speak or type your detail, in French'),
+                  sendTooltip: context.t('Envoyer', 'Send'),
+                  onSend: _sendAnswer,
+                  trailingExtra: IconButton.filledTonal(
+                    tooltip: recording
+                        ? context.t('Arrêter la dictée', 'Stop dictation')
+                        : context.t('Répondre à la voix', 'Answer by voice'),
+                    isSelected: recording,
+                    onPressed: _busy ? null : _toggleMic,
+                    style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                    icon: Icon(recording ? Icons.stop : Icons.mic_none, size: 20),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ],
+    );
+  }
+}
+
+/// The voice comes first: one large button, always at hand above the text.
+class _RecordingBar extends StatelessWidget {
+  const _RecordingBar({required this.recorder, required this.onToggle});
+
+  final VoiceRecorder recorder;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final recording = recorder.recording;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: recording ? p.mangoSoft : p.card,
+        border: Border(top: BorderSide(color: p.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            if (recording) Center(child: RecordingTimer(elapsed: recorder.elapsed)),
+            if (recorder.notice case final notice?) RecordingNoticeText(notice),
+            FilledButton.icon(
+              onPressed: onToggle,
+              icon: Icon(recording ? Icons.stop : Icons.mic),
+              label: Text(
+                recording
+                    ? context.t('Terminer l’enregistrement', 'Finish recording')
+                    : context.t('Parler librement (15 min+)', 'Speak freely (15 min+)'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The recipe as people read it, to check a detail without leaving the interview.
+class _RecipePeek extends ConsumerWidget {
+  const _RecipePeek(this.recipe);
+
+  final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(ingredientsByIdProvider).value ?? const <String, Ingredient>{};
+    final theme = Theme.of(context);
+    final lang = context.lang;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        leading: const Icon(Icons.menu_book_outlined),
+        title: Text(context.t('Voir la recette', 'See the recipe')),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t('Ingrédients', 'Ingredients'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          for (final i in recipe.ingredients)
+            Text(
+              [
+                '• ${names[i.ingredientId]?.nomIn(lang) ?? capitalize(i.ingredientId.replaceAll('_', ' '))}',
+                if (i.quantite > 0) formatQuantity(i.quantite, i.unite, lang),
+                if (i.optionnel) context.t('facultatif', 'optional'),
+              ].join(' · '),
+              style: theme.textTheme.bodyLarge,
+            ),
+          const SizedBox(height: 12),
+          Text(context.t('Étapes', 'Steps'), style: theme.textTheme.titleMedium),
+          for (final (index, step) in recipe.etapes.indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                [
+                  '${index + 1}. ${step.textIn(lang)}',
+                  if (step.minuteur case final seconds?) formatTimer(seconds),
+                ].join(' · '),
+                style: theme.textTheme.bodyLarge,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

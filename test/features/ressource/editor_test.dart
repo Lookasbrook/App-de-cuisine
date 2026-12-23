@@ -185,6 +185,49 @@ void main() {
     expect(recipes.recipes, isEmpty);
   });
 
+  testWidgets('soumettre depuis la fiche : brouillon enregistré, puis envoyé à l’admin', (tester) async {
+    final (recipes, contributions) = (FakeRecipes([_draft]), FakeContributions());
+    await tester.pumpWidget(testApp(auth: cook(), recipes: recipes, contributions: contributions));
+    await open(tester, '/ressource/recette/x');
+    await tester.enterText(field('Titre'), 'Thiakry de fête');
+    await tester.pump();
+    await tapText(tester, 'Soumettre pour approbation');
+    expect(contributions.submitted, ['x']);
+    expect(recipes.recipes['x']!.titre, 'Thiakry de fête');
+    expect(recipes.recipes['x']!.validee, isFalse, reason: 'seul l’admin publie une recette soumise');
+    expect(find.text('Envoyée à l’administrateur pour approbation.'), findsOneWidget);
+  });
+
+  testWidgets('l’admin publie directement, sans rien soumettre', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'a',
+          profile: const Profile(roles: Roles(admin: true)),
+        ),
+        recipes: FakeRecipes([_draft]),
+      ),
+    );
+    await open(tester, '/ressource/recette/x');
+    expect(find.text('Valider et publier'), findsOneWidget);
+    expect(find.text('Soumettre pour approbation'), findsNothing);
+  });
+
+  testWidgets('studio : soumettre un brouillon le montre en attente, une recette publiée s’affine', (tester) async {
+    final contributions = FakeContributions();
+    final yassa = seedRecipes().firstWhere((r) => r.id == 'yassa-poulet');
+    await tester.pumpWidget(testApp(auth: cook(), recipes: FakeRecipes([_draft, yassa]), contributions: contributions));
+    await open(tester, '/ressource');
+    expect(find.text('Créer une nouvelle recette (voix ou texte)'), findsOneWidget);
+    expect(find.text('Affiner avec l’IA (vocal)'), findsOneWidget);
+    expect(find.text('Mes contributions envoyées'), findsNothing);
+    await tapText(tester, 'Soumettre à l’admin');
+    expect(contributions.submitted, ['x']);
+    expect(find.text('Mes contributions envoyées'), findsOneWidget);
+    expect(find.text('En attente de l’admin'), findsOneWidget);
+    expect(find.text('Soumettre à l’admin'), findsNothing);
+  });
+
   test('vérifications avant publication', () {
     List<String> check(Recipe r) => publishProblems(r, nom: 'Awa', knownIngredients: {'couscous_mil'});
     expect(check(_draft), isEmpty);

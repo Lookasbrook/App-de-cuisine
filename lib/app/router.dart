@@ -179,7 +179,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/contribuer', builder: (_, _) => const ContributeScreen()),
       GoRoute(
         path: '/admin',
-        builder: (_, _) => const AdminScreen(),
+        builder: (_, state) => AdminScreen(toApprove: state.uri.queryParameters['onglet'] == 'approuver'),
         routes: [GoRoute(path: 'temps', builder: (_, _) => const UsageScreen())],
       ),
     ],

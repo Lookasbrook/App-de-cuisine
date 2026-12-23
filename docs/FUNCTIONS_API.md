@@ -72,7 +72,7 @@ Si la cuisine n'a aucune recette validée, `aucuneRecettePourCuisine` vaut `true
 
 Rôle ressource sur `cuisineId`, ou admin. Quota : 30 par jour. N'écrit rien.
 
-Entrée : `{"cuisineId": "senegal", "texte": "…"}` (20 à 8000 caractères).
+Entrée : `{"cuisineId": "senegal", "texte": "…"}` (20 à 15 000 caractères).
 
 ```json
 {"fiche": {"titre": "…", "portionsDeBase": 4, "temps": 90, "niveau": "moyen", "fonctionsRequises": ["mijoter"],
@@ -166,6 +166,14 @@ Sortie : `{ statut, noteId: id | null, testId }`.
 - `a_corriger` : la correction devient une note de la recette ; l'agent la lit à chaque question suivante.
 - Les deux verdicts ajoutent un cas à `testsAgent` (référence : la réponse juste, ou la correction).
 - Erreurs : `role_requis` (autre cuisine), `deja_traitee` (déjà notée), `introuvable`, `entree_invalide`.
+
+## File d'approbation : `enregistrerNoteRecette`, `soumettreRecette`, `traiterContribution`
+
+- `enregistrerNoteRecette` : la note d'une cuisinière est enregistrée `en_attente`, avec une entrée `contributions/{noteId}` ; celle de l'admin est `approuvee` d'emblée. Sortie : `{ noteId, versionRecette, statut }`. L'IA ne lit que les notes `approuvee`, ou sans statut (anciennes notes).
+- `soumettreRecette` : ressource de la cuisine, ou admin. Entrée : `{ recipeId }`. Sortie : `{ contributionId: "recette_<id>", statut: "en_attente" }`. Soumettre de nouveau remplace la demande précédente.
+- `traiterContribution` : admin seulement. Entrée : `{ contributionId, decision: "approuver" | "refuser", texte?: 5 à 600 caractères }`. `texte` remplace celui de la note ; les allergènes absents de la fiche sont revérifiés. Sortie : `{ contributionId, statut: "approuvee" | "refusee" }`.
+- Recette approuvée : publiée (`validee`), signée du nom de l'admin, `version` + 1 si elle était en brouillon. Fiche sans ingrédient ou sans étape : `entree_invalide`. Recette refusée : elle reste telle quelle.
+- Erreurs : `role_requis`, `introuvable`, `deja_traitee`, `entree_invalide`.
 
 ## Liste de tests de l'agent : `npm run tests-agent`
 

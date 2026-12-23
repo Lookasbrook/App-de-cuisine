@@ -98,7 +98,7 @@ export async function structureRecipe(
 ): Promise<StructuredRecipe> {
   const input = asObject(data);
   const cuisineId = asId(input.cuisineId, "cuisineId");
-  const text = asText(input.texte, "texte", 20, 8000);
+  const text = asText(input.texte, "texte", 20, 15_000);
   const roles = await readRoles(deps.db, uid);
   if (!roles.admin && !roles.ressource.includes(cuisineId)) throw fail("role_requis", "Réservé à la personne ressource de cette cuisine.");
   return withQuota(deps.db, uid, "structurerRecette", async () => {

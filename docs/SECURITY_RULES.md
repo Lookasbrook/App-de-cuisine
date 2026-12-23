@@ -23,6 +23,7 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 | F15 | `questionsAgent`, `testsAgent` et `recettes/{id}/notes` : lus par la ressource de la cuisine et l'admin ; écrits par les fonctions `repondreQuestion` et `noterReponse` seulement | ressource du Sénégal lit et liste les questions à noter | ressource du Québec ou utilisateur lit ; ressource note en écrivant directement le document |
 | F16 | `users/{uid}/cuisine/courses` et `favoris` : soi seulement, tailles bornées | écrire sa liste | lire celle d'un autre, même en admin ; plus de 150 articles |
 | F17 | `users/{uid}/usage/{jour}` : secondes et visites par section connue, valeurs bornées, jour d'il y a 8 jours au plus et jamais futur, effacé après 90 jours ; refusé si la personne a dit non ; lu par soi et l'admin | ajouter son temps du jour ; effacer | écrire pour un autre ; valeur non entière ; jour futur ; section inconnue ; écrire après un refus |
+| F18 | `contributions` : lues par l'admin et leur auteur ; écrites par les fonctions `enregistrerNoteRecette`, `soumettreRecette` et `traiterContribution` seulement | admin liste la file ; cuisinière liste ses envois | autre cuisinière ou utilisateur lit ; cuisinière ou admin écrit directement |
 
 ## Storage
 

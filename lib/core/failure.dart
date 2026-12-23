@@ -125,6 +125,14 @@ class Failure implements Exception {
         'The recipe was edited during the interview. Reopen the interview to save on the new version.',
     'Cette note mentionne un ingrédient allergène absent de la fiche : ajoute-le dans la recette.':
         'This note mentions an allergen ingredient not listed in the recipe: add it to the recipe first.',
+    'Seule une cuisinière de cette cuisine peut soumettre cette recette.':
+        'Only a cook of this cuisine can submit this recipe.',
+    "Cette contribution n'existe plus.": 'This contribution no longer exists.',
+    'Cette contribution est déjà traitée.': 'This contribution has already been handled.',
+    'Contribution invalide.': 'Invalid contribution.',
+    "Cette note n'existe plus.": 'This note no longer exists.',
+    'Cette fiche est incomplète : il faut au moins un ingrédient et une étape.':
+        'This recipe is incomplete: it needs at least one ingredient and one step.',
     'La voix naturelle fait une pause. La voix de ton téléphone prend le relais.':
         'The natural voice is taking a break. Your phone’s voice takes over.',
   };

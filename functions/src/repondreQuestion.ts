@@ -83,11 +83,15 @@ export function parseSteps(value: unknown): Step[] {
     .filter((s) => s.texte);
 }
 
-/** A cook's notes on this version of the recipe: once she edits it, notes written for the old steps stop counting. */
+/**
+ * A cook's notes on this version of the recipe: once she edits it, notes written for the old steps stop counting.
+ * Only what the admin approved, or notes from before approvals existed, which have no status.
+ */
 export async function loadNotes(db: Firestore, recipeId: string, version?: unknown): Promise<Note[]> {
   // Fetch a bounded window before filtering by version so stale notes cannot crowd out current ones without scanning unbounded history.
   const snapshot = await db.collection(`recettes/${recipeId}/notes`).orderBy("creeLe", "desc").limit(MAX_NOTES * 4).get();
   return snapshot.docs.filter((d) => {
+    if ((d.get("statut") ?? "approuvee") !== "approuvee") return false;
     const noted = d.get("versionRecette");
     return noted === undefined || noted === null || version === undefined || noted === version;
   }).map((d) => ({

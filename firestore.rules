@@ -97,6 +97,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // What cooks send, waiting for the admin: written by enregistrerNoteRecette, soumettreRecette and traiterContribution only.
+    match /contributions/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.auteurId == request.auth.uid);
+      allow write: if false;
+    }
+
     match /signalements/{id} {
       function matchesRecipe(d) {
         let recipe = get(/databases/$(database)/documents/recettes/$(d.recetteId)).data;

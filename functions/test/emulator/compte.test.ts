@@ -51,6 +51,16 @@ describe("supprimerCompte", () => {
     expect((await bucket.file(`photos/${OTHER}/frigo.jpg`).exists())[0]).toBe(true);
   });
 
+  it("retire l'uid des contributions envoyées ou traitées, et des notes approuvées", async () => {
+    await db.doc("contributions/envoyee").set({ type: "recette", auteurId: USER, statut: "en_attente" });
+    await db.doc("contributions/traitee").set({ type: "note", auteurId: OTHER, traiteePar: USER, statut: "approuvee" });
+    await db.doc("recettes/yassa-poulet/notes/n1").set({ texte: "Émince finement.", auteurId: OTHER, approuveePar: USER });
+    await deleteAccount({ db, bucket: () => bucket, deleteLogin: async () => {} }, USER);
+    expect((await db.doc("contributions/envoyee").get()).get("auteurId")).toBeNull();
+    expect((await db.doc("contributions/traitee").get()).data()).toMatchObject({ auteurId: OTHER, traiteePar: null });
+    expect((await db.doc("recettes/yassa-poulet/notes/n1").get()).data()).toMatchObject({ auteurId: OTHER, approuveePar: null });
+  });
+
   it("un compte sans données se supprime aussi", async () => {
     const deletedLogins: string[] = [];
     await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, "nouveau-venu");

@@ -49,10 +49,11 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `cuisson_ingredients_vus`, `cuisson_reprise` (etape), `commande_voix` (commande), `minuteur_lance`, `minuteur_prolonge`, `cuisson_terminee`, `articles_consommes` (nb) |
 | Signaler (feuille) | bouton inactif | champ vide : envoi impossible | le message écrit est gardé | `signalement_envoye` (recette) |
 | Candidature | bouton inactif | formulaire ; candidature en attente : son état | saisie gardée | `candidature_envoyee` |
-| Ressource, liste | indicateur | « Aucune recette » et bouton créer | réessayer | `ressource_ouverte` |
-| Éditeur | indicateur | fiche vierge | saisie gardée ; conflit de version expliqué | `recette_enregistree`, `recette_validee` |
+| Studio Cuisinière | indicateur | « Aucune recette » et bouton créer ; rien d'envoyé : la section est cachée | réessayer | `ressource_ouverte`, `recette_soumise` |
+| Éditeur | indicateur | fiche vierge | saisie gardée ; conflit de version expliqué | `recette_enregistree`, `recette_validee`, `recette_soumise`, `recette_dictee` |
+| Entretien (`/ressource/recette/:id/affiner`) | « L'IA analyse la recette… » | « Cette rubrique est bien couverte » | réponse et note gardées, réessayer ; l'enregistrement s'arrête seul : le texte reste | `interview_cuisiniere_ouverte`, `interview_dictee`, `interview_question_passee`, `interview_note_enregistree` (rubrique) |
 | Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
-| Tableau de bord | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+| Tableau de bord (`?onglet=approuver` ouvre la file) | indicateur | « Aucune candidature », « Rien à approuver » | réessayer | `candidature_traitee` (decision), `contribution_traitee` (type, decision) |
 
 Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.
 

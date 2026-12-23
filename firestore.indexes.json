@@ -10,7 +10,11 @@
       { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "statut", "order": "ASCENDING" },
       { "fieldPath": "creeLe", "order": "DESCENDING" }] },
     { "collectionGroup": "notes", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] }
+      { "fieldPath": "cuisineId", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] },
+    { "collectionGroup": "contributions", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] },
+    { "collectionGroup": "contributions", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "auteurId", "order": "ASCENDING" }, { "fieldPath": "creeLe", "order": "DESCENDING" }] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "usage", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
@@ -21,6 +25,8 @@
     { "collectionGroup": "magasins", "fieldPath": "magasins", "indexes": [] },
     { "collectionGroup": "quotas", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
     { "collectionGroup": "questionsAgent", "fieldPath": "expireLe", "ttl": true, "indexes": [] },
+    { "collectionGroup": "notes", "fieldPath": "approuveePar", "indexes": [
+      { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] },
     { "collectionGroup": "notes", "fieldPath": "auteurId", "indexes": [
       { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] }
   ]
