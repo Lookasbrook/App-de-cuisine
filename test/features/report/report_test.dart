@@ -10,13 +10,11 @@ void main() {
 
   testWidgets('signaler une étape, puis la ressource de la cuisine le reçoit et le règle', (tester) async {
     final (reports, analytics) = (FakeReports(), FakeAnalytics());
+    final recipes = FakeRecipes(seedRecipes());
     await tester.pumpWidget(
       testApp(
-        auth: FakeAuth(
-          uid: 'u1',
-          profile: const Profile(roles: Roles(ressource: ['senegal'])),
-        ),
-        recipes: FakeRecipes(seedRecipes()),
+        auth: FakeAuth(uid: 'u1'),
+        recipes: recipes,
         reports: reports,
         analytics: analytics,
       ),
@@ -31,6 +29,17 @@ void main() {
     expect((sent.recetteId, sent.etape, sent.message), ('yassa-poulet', 1, 'Trop court'));
     expect(analytics.parameters['signalement_envoye'], {'recette': 'yassa-poulet'});
 
+    await tester.pumpWidget(
+      testApp(
+        auth: FakeAuth(
+          uid: 'r1',
+          profile: const Profile(roles: Roles(ressource: ['senegal'])),
+        ),
+        recipes: recipes,
+        reports: reports,
+        analytics: analytics,
+      ),
+    );
     await open(tester, '/ressource/signalements');
     expect(find.text('Yassa au poulet, étape 2'), findsOneWidget);
     await tapText(tester, 'Marquer comme réglé');

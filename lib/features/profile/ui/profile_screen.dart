@@ -174,6 +174,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final cuisines = ref.watch(cuisinesProvider).value ?? const [];
     final names = ref.watch(ingredientsByIdProvider).value ?? const {};
     final toApprove = profile.roles.admin ? ref.watch(pendingContributionsProvider).value?.length ?? 0 : 0;
+    final cookOnly = profile.roles.isCookOnly;
+    final assignedCuisines = [
+      for (final c in cuisines)
+        if (profile.roles.ressource.contains(c.id)) '${c.drapeau} ${c.nomIn(lang)}',
+    ];
     final favourites = [
       for (final c in cuisines)
         if (food.cuisines.contains(c.id)) c.nomIn(lang),
@@ -209,10 +214,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           : capitalize(profile.nom),
                       style: theme.textTheme.titleMedium,
                     ),
+                    subtitle: cookOnly ? Text(context.t('Cuisinière contributrice', 'Contributing cook')) : null,
                     trailing: Icon(Icons.edit_outlined, color: p.muted),
                     onTap: () => _editName(profile, session.uid),
                   ),
                 ),
+                if (cookOnly) ...[
+                  SectionTitle(context.t('Mon espace cuisinière', 'My cook studio')),
+                  _Group(
+                    children: [
+                      ListTile(
+                        title: Text(context.t('Cuisines autorisées', 'Authorized cuisines')),
+                        subtitle: Text(
+                          assignedCuisines.isEmpty
+                              ? profile.roles.ressource.join(', ')
+                              : assignedCuisines.join(' · '),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SectionTitle(context.t('Réglages', 'Settings')),
+                  _Group(
+                    children: [
+                      _Row(title: context.t('Langue', 'Language'), value: lang.name, onTap: _chooseLanguage),
+                      _Row(
+                        title: context.t('Crédits des photos', 'Photo credits'),
+                        value: context.t('Les photographes de nos plats', 'The people who shot our dishes'),
+                        onTap: () => context.push('/credits'),
+                      ),
+                    ],
+                  ),
+                ] else ...[
                 SectionTitle(context.t('Ce que je mange', 'How I eat')),
                 _Group(
                   children: [
@@ -421,6 +453,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                   ],
                 ),
+                ],
                 SectionTitle(context.t('Compte', 'Account')),
                 _Group(
                   children: [

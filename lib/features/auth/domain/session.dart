@@ -10,6 +10,9 @@ class Roles {
 
   bool get canOpenRessource => admin || ressource.isNotEmpty;
 
+  /// Dedicated cook account (not an admin): lives in Studio Cuisinière instead of the consumer app.
+  bool get isCookOnly => !admin && ressource.isNotEmpty;
+
   factory Roles.fromMap(Object? value) {
     if (value is! Map) return const Roles();
     final list = value['ressource'];

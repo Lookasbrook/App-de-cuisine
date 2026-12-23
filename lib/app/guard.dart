@@ -29,6 +29,12 @@ String? guard(Session session, Uri uri, {bool languageChosen = true, bool introS
       if (path == '/creer-compte' && page == '/connexion') return null;
       return path == page ? null : withTarget(page);
     case SignedIn(:final profile):
+      // Dedicated cook accounts live exclusively in Studio Cuisinière (no consumer home or welcome survey).
+      if (profile.roles.isCookOnly) {
+        if (waiting) return _isUnder(wanted, '/ressource') ? wanted : '/ressource';
+        if (_isUnder(path, '/ressource') || path == '/profil' || path == '/credits') return null;
+        return '/ressource';
+      }
       // A new account first says how it eats (once; « Plus tard » counts). The web desk of cooks skips it.
       final desk = _isDesk(wanted) || _isDesk(path);
       if (profile.needsWelcome && !desk) return path == '/bienvenue' ? null : withTarget('/bienvenue');

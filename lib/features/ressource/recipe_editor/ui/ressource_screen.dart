@@ -35,56 +35,136 @@ class _RessourceScreenState extends ConsumerState<RessourceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(context.t('Studio Cuisinière', 'Cook’s studio')),
-      actions: [
-        IconButton(
-          tooltip: context.t('Réponses de l’assistant', 'Assistant answers'),
-          onPressed: () => context.push('/ressource/assistant'),
-          icon: const Icon(Icons.forum_outlined),
-        ),
-        IconButton(
-          tooltip: context.t('Signalements', 'Reports'),
-          onPressed: () => context.push('/ressource/signalements'),
-          icon: const Icon(Icons.flag_outlined),
-        ),
-      ],
-    ),
-    body: PageBody(
-      maxWidth: 800,
-      child: AsyncView(
-        value: ref.watch(managedCuisinesProvider),
-        onRetry: () => ref.invalidate(cuisinesProvider),
-        builder: (managed) {
-          final cuisine = ref.currentCuisine(managed);
-          if (cuisine == null) {
-            return MessageView(
-              icon: Icons.menu_book_outlined,
-              message: context.t('Aucune cuisine ne t’est encore confiée.', 'No cuisine has been given to you yet.'),
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              _CuisineStep(managed: managed, selected: cuisine),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}'),
-                icon: const Icon(Icons.mic),
-                label: Text(
-                  context.t('Créer une nouvelle recette (voix ou texte)', 'Create a new recipe (voice or text)'),
+  Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    final profile = session is SignedIn ? session.profile : null;
+    final cookOnly = profile?.roles.isCookOnly ?? false;
+    final p = context.palette;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: !cookOnly,
+        titleSpacing: cookOnly ? 16 : null,
+        title: Text(context.t('Studio Cuisinière', 'Cook’s studio')),
+        actions: [
+          IconButton(
+            tooltip: context.t('Réponses de l’assistant', 'Assistant answers'),
+            onPressed: () => context.push('/ressource/assistant'),
+            icon: const Icon(Icons.forum_outlined),
+          ),
+          IconButton(
+            tooltip: context.t('Signalements', 'Reports'),
+            onPressed: () => context.push('/ressource/signalements'),
+            icon: const Icon(Icons.flag_outlined),
+          ),
+          if (cookOnly)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                tooltip: context.t('Mon profil', 'My profile'),
+                onPressed: () => context.push('/profil'),
+                icon: CircleAvatar(
+                  radius: 17,
+                  backgroundColor: p.mangoSoft,
+                  foregroundColor: p.mangoInk,
+                  child: (profile?.nom ?? '').isEmpty
+                      ? const Icon(Icons.person_outline, size: 18)
+                      : Text(
+                          profile!.nom.characters.first.toUpperCase(),
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: p.mangoInk),
+                        ),
                 ),
               ),
-              const _MyContributions(),
-              SectionTitle(context.t('Mes recettes', 'My recipes')),
-              _RecipeList(cuisine),
-            ],
-          );
-        },
+            ),
+        ],
       ),
-    ),
-  );
+      body: PageBody(
+        maxWidth: 800,
+        child: AsyncView(
+          value: ref.watch(managedCuisinesProvider),
+          onRetry: () => ref.invalidate(cuisinesProvider),
+          builder: (managed) {
+            final cuisine = ref.currentCuisine(managed);
+            if (cuisine == null) {
+              return MessageView(
+                icon: Icons.menu_book_outlined,
+                message: context.t('Aucune cuisine ne t’est encore confiée.', 'No cuisine has been given to you yet.'),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                if (cookOnly) ...[
+                  _CookWelcomeBanner(name: profile?.nom ?? ''),
+                  const SizedBox(height: 16),
+                ],
+                _CuisineStep(managed: managed, selected: cuisine),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}'),
+                  icon: const Icon(Icons.mic),
+                  label: Text(
+                    context.t('Créer une nouvelle recette (voix ou texte)', 'Create a new recipe (voice or text)'),
+                  ),
+                ),
+                const _MyContributions(),
+                SectionTitle(context.t('Mes recettes', 'My recipes')),
+                _RecipeList(cuisine),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Warm editorial header shown to dedicated cook accounts so they immediately know they are in their studio.
+class _CookWelcomeBanner extends StatelessWidget {
+  const _CookWelcomeBanner({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final theme = Theme.of(context);
+    final firstName = name.trim().split(RegExp(r'\s+')).firstOrNull ?? '';
+    final greeting = firstName.isEmpty
+        ? context.t('Bienvenue dans ton Studio', 'Welcome to your Studio')
+        : context.t('Bonjour $firstName', 'Hello $firstName');
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: p.hero, borderRadius: BorderRadius.circular(24)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: p.mango, borderRadius: BorderRadius.circular(14)),
+            child: Icon(Icons.mic_none_rounded, color: p.onMango, size: 24),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Text(greeting, style: theme.textTheme.titleLarge?.copyWith(color: p.onHero)),
+                Text(
+                  context.t(
+                    'Espace dédié à l’affinage et à la création des recettes. Parle librement à l’IA : chaque ajout est relu par l’administrateur avant d’enrichir l’assistant.',
+                    'Dedicated studio for refining and adding recipes. Speak freely with the AI: every contribution is reviewed by the admin before updating the assistant.',
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: p.heroSub),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Step 1: everything below is about this cuisine.

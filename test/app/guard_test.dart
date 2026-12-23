@@ -14,11 +14,26 @@ void main() {
     }
   });
 
-  test('la ressource ouvre /ressource mais pas /admin ; l’admin ouvre les deux', () {
+  test('la ressource vit dans /ressource (jamais l’app grand public) ; l’admin ouvre tout', () {
+    expect(go(cook, '/'), '/ressource');
+    expect(go(cook, '/explorer'), '/ressource');
+    expect(go(cook, '/ma-cuisine'), '/ressource');
+    expect(go(cook, '/admin'), '/ressource');
+    expect(go(cook, '/ressource'), isNull);
     expect(go(cook, '/ressource/recette/x'), isNull);
-    expect(go(cook, '/admin'), '/');
+    expect(go(cook, '/profil'), isNull);
+    expect(go(cook, '/credits'), isNull);
+    expect(go(admin, '/'), isNull);
     expect(go(admin, '/ressource'), isNull);
     expect(go(admin, '/admin'), isNull);
+  });
+
+  test('une nouvelle cuisinière saute le questionnaire d’accueil et arrive dans /ressource', () {
+    const freshCook = SignedIn('rc', Profile(needsWelcome: true, roles: Roles(ressource: ['burkina'])));
+    expect(go(freshCook, '/'), '/ressource');
+    expect(go(freshCook, '/connexion'), '/ressource');
+    expect(go(freshCook, '/bienvenue'), '/ressource');
+    expect(go(freshCook, '/ressource'), isNull);
   });
 
   test('premier lancement : la langue d’abord, puis la connexion, puis la page voulue', () {
