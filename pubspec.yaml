@@ -57,7 +57,7 @@ dependencies:
   geolocator: ^14.0.1
   url_launcher: ^6.3.3
   # Ribo+ subscriptions: StoreKit 2 and Google Play Billing through RevenueCat (docs/PAYMENTS_SETUP.md).
-  purchases_flutter: ^9.8.0
+  purchases_flutter: ^12.6.0
 
 dev_dependencies:
   flutter_test:
