@@ -32,6 +32,7 @@ import '../../kitchen/data/kitchen_repository.dart';
 import '../../recipe/data/recipe_repository.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../recipe/domain/step_text.dart';
+import '../../recipe/ui/rating.dart';
 import '../../recipe/ui/recipe_screen.dart';
 import '../../report/ui/report_sheet.dart';
 
@@ -662,6 +663,7 @@ class _FinishedState extends ConsumerState<_Finished> {
                   ),
                 ),
               ],
+              if (widget.recipe.validee) ...[const SizedBox(height: 28), RateRecipe(recipeId: widget.recipe.id)],
             ],
           ),
         ),

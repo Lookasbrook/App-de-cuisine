@@ -311,7 +311,7 @@
     "ligne_en": "Greens, rice and soumbala.",
     "photo": "assets/photos/babenda.jpg",
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "babenda",
     "envie": "Des feuilles fondantes et du riz, avec le goût profond du soumbala.",
     "envie_en": "Melting greens and rice, with the deep taste of soumbala."
    },
@@ -323,7 +323,7 @@
     "ligne_en": "Tender yam in tomato sauce.",
     "photo": "assets/photos/ragout-igname.jpg",
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "ragout-igname",
     "envie": "L’igname qui s’écrase à la fourchette dans une sauce tomate brillante.",
     "envie_en": "Yam that gives way to the fork in a shiny tomato sauce."
    },
@@ -398,6 +398,66 @@
     "recetteId": "riz-sauce-tomate-poulet",
     "envie": "Une louche de sauce bien rouge qui coule entre les grains de riz blanc.",
     "envie_en": "A ladle of deep red sauce running between grains of white rice."
+   },
+   {
+    "id": "spaghetti-gras",
+    "nom": "Spaghetti gras",
+    "nom_en": "One-pot spaghetti gras",
+    "ligne": "Spaghettis cuits dans la sauce, avec la viande.",
+    "ligne_en": "Spaghetti cooked in the sauce, with the meat.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "spaghetti-gras",
+    "envie": "Des spaghettis brillants qui ont bu toute la sauce, avec des bouts de viande tendre.",
+    "envie_en": "Shiny spaghetti that drank up all the sauce, with bites of tender meat."
+   },
+   {
+    "id": "benga",
+    "nom": "Benga",
+    "nom_en": "Benga",
+    "ligne": "Niébé et riz, sauce tomate bien frite.",
+    "ligne_en": "Black-eyed peas and rice, well-fried tomato sauce.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "benga",
+    "envie": "Des haricots crémeux, du riz tendre et la sauce rouge qui coule dessus.",
+    "envie_en": "Creamy beans, soft rice and red sauce running over the top."
+   },
+   {
+    "id": "riz-sauce-arachide",
+    "nom": "Riz, sauce pâte d’arachide",
+    "nom_en": "Rice with peanut butter sauce",
+    "ligne": "Sauce d’arachide épaisse, poulet, riz blanc.",
+    "ligne_en": "Thick peanut sauce, chicken, white rice.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "riz-sauce-arachide",
+    "envie": "Une sauce épaisse et dorée, l’huile qui perle dessus, le riz qui l’attend.",
+    "envie_en": "A thick golden sauce, beads of oil on top, and rice waiting for it."
+   },
+   {
+    "id": "riz-soumbala",
+    "nom": "Riz au soumbala",
+    "nom_en": "Soumbala rice",
+    "ligne": "Riz brun et parfumé au soumbala.",
+    "ligne_en": "Brown rice, fragrant with soumbala.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "riz-soumbala",
+    "envie": "Du riz brun qui sent le soumbala dès qu’on soulève le couvercle.",
+    "envie_en": "Brown rice that smells of soumbala the moment you lift the lid."
+   },
+   {
+    "id": "to-sauce-oseille",
+    "nom": "Tô, sauce oseille",
+    "nom_en": "Tô with sorrel leaf sauce",
+    "ligne": "Pâte de maïs, feuilles acidulées et arachide.",
+    "ligne_en": "Corn dough, tangy leaves and peanut.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "to-sauce-oseille",
+    "envie": "Un morceau de tô bien chaud trempé dans une sauce verte et acidulée.",
+    "envie_en": "A piece of hot tô dipped in a tangy green sauce."
    }
   ]
  },
@@ -457,7 +517,7 @@
     "ligne_en": "Attiéké and fried tuna: king of the street.",
     "photo": "assets/photos/garba.jpg",
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "garba",
     "envie": "Le thon frit bien croustillant, l’attiéké, le piment frais, mangés avec les doigts.",
     "envie_en": "Crisp fried tuna, attiéké, fresh chili, eaten with your fingers."
    },
@@ -469,7 +529,7 @@
     "ligne_en": "Pounded plantain and cassava, palm nut sauce.",
     "photo": "assets/photos/foutou-sauce-graine.jpg",
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "foutou-sauce-graine",
     "envie": "Une boule de foutou souple dans une sauce graine rouge et onctueuse.",
     "envie_en": "Supple foutou in a red, silky palm nut sauce."
    },
@@ -493,7 +553,7 @@
     "ligne_en": "Light eggplant and fish broth.",
     "photo": null,
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "sauce-claire",
     "envie": "Un bouillon léger et piquant qui réchauffe jusqu’au bout des doigts.",
     "envie_en": "A light, peppery broth that warms you to your fingertips."
    },
@@ -532,6 +592,30 @@
     "recetteId": "riz-saute-poulet",
     "envie": "Le riz qui grille un peu, les légumes de toutes les couleurs, le poulet doré.",
     "envie_en": "Rice toasting a little, vegetables of every colour, golden chicken."
+   },
+   {
+    "id": "spaghetti-sauce-a-part",
+    "nom": "Spaghetti, sauce tomate à part",
+    "nom_en": "Spaghetti with the sauce on the side",
+    "ligne": "Spaghettis nature, sauce à la viande hachée.",
+    "ligne_en": "Plain spaghetti, ground beef sauce.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "spaghetti-sauce-a-part",
+    "envie": "La sauce épaisse qu’on verse soi-même, encore fumante, sur les spaghettis.",
+    "envie_en": "Thick, steaming sauce you ladle over the spaghetti yourself."
+   },
+   {
+    "id": "riz-sauce-tomate-boeuf",
+    "nom": "Riz, sauce tomate au bœuf",
+    "nom_en": "Rice with beef tomato sauce",
+    "ligne": "Riz blanc, sauce rouge brillante, bœuf fondant.",
+    "ligne_en": "White rice, glossy red sauce, melting beef.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "riz-sauce-tomate-boeuf",
+    "envie": "Du bœuf qui se défait à la cuillère dans une sauce rouge et brillante.",
+    "envie_en": "Beef that falls apart under the spoon in a glossy red sauce."
    }
   ]
  },
@@ -627,7 +711,7 @@
     "ligne_en": "Charcoal sea bass, green sauce, miondo.",
     "photo": "assets/photos/poisson-braise.jpg",
     "chaud": true,
-    "recetteId": null,
+    "recetteId": "poisson-braise",
     "envie": "La peau marquée par la grille, la chair blanche, la marinade verte qui embaume.",
     "envie_en": "Grill-marked skin, white flesh, a fragrant green marinade."
    },
@@ -800,6 +884,18 @@
     "recetteId": null,
     "envie": "Des couches dorées qui se séparent, le beurre et le miel qui coulent entre.",
     "envie_en": "Golden layers pulling apart, butter and honey running between."
+   },
+   {
+    "id": "couscous-poulet-legumes",
+    "nom": "Couscous au poulet et aux légumes",
+    "nom_en": "Chicken and vegetable couscous",
+    "ligne": "Semoule légère, poulet fondant, bouillon parfumé.",
+    "ligne_en": "Fluffy couscous, tender chicken, fragrant broth.",
+    "photo": null,
+    "chaud": true,
+    "recetteId": "couscous-poulet-legumes",
+    "envie": "La semoule légère qui boit le bouillon, le poulet qui se détache tout seul.",
+    "envie_en": "Fluffy couscous soaking up the broth, chicken falling off the bone."
    }
   ]
  },

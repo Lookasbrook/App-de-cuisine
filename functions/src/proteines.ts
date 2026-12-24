@@ -7,7 +7,7 @@ import type { Recipe, Unit } from "./model.js";
 const PER_100G: Record<string, number> = {
   poulet_cuisses: 18, poulet_poitrine: 23, poulet_entier: 13, boeuf_hache: 20, boeuf_ragout: 21, porc_hache: 18, porc_filet: 21,
   jambon: 18, jarret_jambon: 14, lard_sale: 9, bacon: 13, saucisse: 13, agneau_ragout: 19, dinde_hachee: 20, poisson_blanc: 18, saumon: 20,
-  thon_conserve: 25, sardines_conserve: 23, crevettes: 20, poisson_entier: 11, poisson_seche: 55, crevettes_sechees: 50, yete: 20,
+  thon_conserve: 25, thon_frais: 24, sardines_conserve: 23, crevettes: 20, poisson_entier: 11, poisson_seche: 55, crevettes_sechees: 50, yete: 20,
   oeuf: 12, lait: 3, yogourt_nature: 4, fromage_cheddar: 24, fromage_grains: 23, mozzarella: 22, parmesan: 35, feta: 14, lait_evapore: 7,
   lait_concentre_sucre: 8, creme_sure: 3, tofu: 13, boisson_soya: 3, riz_long: 7, riz_brise: 7, riz_basmati: 8, riz_arborio: 7, pates: 13,
   nouilles_riz: 6, couscous: 13, couscous_mil: 10, boulgour: 12, fonio: 8, farine_ble: 10, semoule_mais: 8, flocons_avoine: 13, chapelure: 13,

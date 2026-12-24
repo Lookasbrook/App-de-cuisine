@@ -137,7 +137,11 @@ void main() {
 
     final asksBeforeSave = interview.asked.length;
     interview.nextError = Exception('réseau');
-    await tester.scrollUntilVisible(find.text('Oui, c’est ça : envoyer'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Oui, c’est ça : envoyer'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapText(tester, 'Oui, c’est ça : envoyer');
     expect(interview.saved, isEmpty);
     await tester.scrollUntilVisible(find.text('Réessayer'), 200, scrollable: find.byType(Scrollable).first);

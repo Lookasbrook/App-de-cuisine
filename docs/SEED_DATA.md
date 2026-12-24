@@ -4,7 +4,7 @@ Source unique : les fichiers JSON de `seed/`. Ce document en est la version lisi
 
 ## Statut des recettes
 
-**Aucune des 42 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
+**Aucune des 56 recettes n'a été validée par une vraie cuisinière.** Elles ont été rédigées par Claude pour tester l'app. Dans l'émulateur, elles sont chargées en `validee` sous le nom « Fiche de démonstration ». Ailleurs, le script de chargement les force en `brouillon`, sans `validee_par` : une personne ressource doit les relire et les valider.
 
 Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail (voir DECISIONS.md). Hors émulateur, une cuisine est chargée `actif: false` et sans personne ressource.
 
@@ -29,17 +29,21 @@ Les 2 cuisines sont le Québec et le Sénégal. C'est une hypothèse de travail 
 
 ## Recettes
 
-42 fiches, 12 cuisines : `seed/recettes.json` est la seule source. `tool/seed_world.py` les lit sans jamais les écrire.
+56 fiches, 12 cuisines : `seed/recettes.json` est la seule source. `tool/seed_world.py` les lit sans jamais les écrire.
 
 Dont 6 classiques rapides de la diaspora africaine, sans photo pour l'instant : `spaghetti-poulet` et `riz-sauce-tomate-poulet` (Burkina Faso), `riz-saute-poulet` (Côte d'Ivoire), `spaghetti-sardines` et `omelette-spaghetti` (Cameroun), `poulet-roti-pommes-de-terre` (Sénégal).
 
-Chaque fiche a un titre et des étapes en français et en anglais, un conseil (`astuce`, `astuce_en`), des temps réalistes et, pour la volaille, le porc, la viande hachée et le poisson, la température à atteindre au centre. `functions/test/unit/seed.test.ts` vérifie tout cela.
+Et 14 classiques ajoutés le 23 décembre 2026 : `spaghetti-gras`, `benga`, `riz-sauce-arachide`, `babenda`, `riz-soumbala`, `to-sauce-oseille`, `ragout-igname` (Burkina Faso), `spaghetti-sauce-a-part`, `riz-sauce-tomate-boeuf`, `sauce-claire`, `garba`, `foutou-sauce-graine` (Côte d'Ivoire), `poisson-braise` (Cameroun), `couscous-poulet-legumes` (Maroc). `poisson-braise` et `poulet-braise-burkina` donnent quatre cuissons : four, air fryer, poêle, barbecue.
+
+Chaque fiche a un titre, une description (`description`, `description_en`) et des étapes en français et en anglais, un conseil (`astuce`, `astuce_en`), des temps réalistes et, pour la volaille, le porc, la viande hachée et le poisson, la température à atteindre au centre. `functions/test/unit/seed.test.ts` vérifie tout cela.
 
 Les textes, anglais compris, sont de Claude : à relire par une cuisinière de chaque pays.
 
 ## Ingrédients
 
-150 ingrédients : 130 en supermarché, 20 en épicerie spécialisée.
+168 ingrédients : 140 en supermarché, 28 en épicerie spécialisée. Les tableaux ci-dessous décrivent les 150 premiers ; la liste complète est dans `seed/ingredients.json`.
+
+Chaque épice, et quelques produits difficiles à trouver, disent où les acheter (`ouTrouver`, `ouTrouver_en`).
 
 Un substitut se lit dans un seul sens : la ligne de l'ingrédient demandé liste ce qui peut le remplacer. Niveaux : `equivalent` (même résultat), `proche` (goût ou texture un peu différents), `depannage` (le plat change).
 

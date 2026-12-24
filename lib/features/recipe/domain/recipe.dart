@@ -120,6 +120,8 @@ class Recipe {
     this.titreEn,
     this.astuce,
     this.astuceEn,
+    this.description,
+    this.descriptionEn,
   });
 
   final String id;
@@ -129,6 +131,10 @@ class Recipe {
   /// The cook's advice: making it ahead, keeping it, what changes the taste.
   final String? astuce;
   final String? astuceEn;
+
+  /// What the dish is, how it tastes and where it comes from: one or two sentences.
+  final String? description;
+  final String? descriptionEn;
   final String cuisineId;
   final int portionsDeBase;
   final int temps;
@@ -145,10 +151,14 @@ class Recipe {
 
   String titreIn(Lang lang) => lang.t(titre, titreEn ?? titre);
   String? astuceIn(Lang lang) => lang == Lang.en ? astuceEn ?? astuce : astuce;
+  String? descriptionIn(Lang lang) => lang == Lang.en ? descriptionEn ?? description : description;
 
   /// Every step can be read in English.
   bool get inEnglish =>
-      titreEn != null && (astuce == null || astuceEn != null) && etapes.every((e) => e.texteEn != null);
+      titreEn != null &&
+      (astuce == null || astuceEn != null) &&
+      (description == null || descriptionEn != null) &&
+      etapes.every((e) => e.texteEn != null);
 
   /// Something is heated: a time then depends on the amount.
   bool get cooked => fonctionsRequises.isNotEmpty || etapes.any((e) => (e.minuteur ?? 0) > 0);
@@ -185,6 +195,8 @@ class Recipe {
     titreEn: _text(map['titre_en']),
     astuce: _text(map['astuce']),
     astuceEn: _text(map['astuce_en']),
+    description: _text(map['description']),
+    descriptionEn: _text(map['description_en']),
   );
 
   static String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value : null;
@@ -203,6 +215,8 @@ class Recipe {
     'titre_en': ?titreEn,
     'astuce': ?astuce,
     'astuce_en': ?astuceEn,
+    'description': ?description,
+    'description_en': ?descriptionEn,
   };
 }
 

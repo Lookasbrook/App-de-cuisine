@@ -86,6 +86,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "frigo",
   "substituts": [],
+  "ouTrouver": "Au supermarché, avec les légumes frais. Garde-le au congélateur et râpe-le sans le décongeler.",
+  "ouTrouver_en": "Supermarket, with the fresh vegetables. Keep it in the freezer and grate it from frozen.",
   "allergenes": [],
   "animal": null
  },
@@ -513,6 +515,8 @@
     "niveau": "proche"
    }
   ],
+  "ouTrouver": "Au supermarché, avec les légumes. Le piment antillais (habanero ou Scotch bonnet) est à l’épicerie africaine ou antillaise.",
+  "ouTrouver_en": "Supermarket, with the vegetables. Habanero and Scotch bonnet are at an African or Caribbean grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2090,6 +2094,8 @@
     "niveau": "proche"
    }
   ],
+  "ouTrouver": "Au supermarché, rayon des soupes. Le cube Maggi du pays est à l’épicerie africaine.",
+  "ouTrouver_en": "Supermarket, soup aisle. The Maggi cube from back home is at an African grocery.",
   "allergenes": [
    "ble"
   ],
@@ -2337,6 +2343,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Dans tous les supermarchés, au rayon des épices.",
+  "ouTrouver_en": "Any supermarket, spice aisle.",
   "allergenes": [],
   "animal": null
  },
@@ -2350,6 +2358,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Dans tous les supermarchés, au rayon des épices.",
+  "ouTrouver_en": "Any supermarket, spice aisle.",
   "allergenes": [],
   "animal": null
  },
@@ -2361,6 +2371,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices. Doux ou fumé, les deux vont.",
+  "ouTrouver_en": "Supermarket, spice aisle. Sweet or smoked, both work.",
   "allergenes": [],
   "animal": null
  },
@@ -2372,6 +2384,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices. En plus gros sachet et moins cher à l’épicerie orientale ou indienne.",
+  "ouTrouver_en": "Supermarket, spice aisle. Bigger and cheaper bags at a Middle Eastern or Indian grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2383,6 +2397,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices, ou à l’épicerie indienne.",
+  "ouTrouver_en": "Supermarket, spice aisle, or an Indian grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2401,6 +2417,8 @@
     "niveau": "proche"
    }
   ],
+  "ouTrouver": "Au supermarché, rayon des épices. La sarriette ou l’origan dépannent bien.",
+  "ouTrouver_en": "Supermarket, spice aisle. Savory or oregano works in a pinch.",
   "allergenes": [],
   "animal": null
  },
@@ -2414,6 +2432,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices, en feuilles entières. Introuvable ? Le plat reste bon sans.",
+  "ouTrouver_en": "Supermarket, spice aisle, as whole leaves. Can’t find it? The dish is still good without.",
   "allergenes": [],
   "animal": null
  },
@@ -2432,6 +2452,8 @@
     "niveau": "proche"
    }
   ],
+  "ouTrouver": "Au supermarché, rayon des épices, surtout au Québec. Ailleurs, prends du thym.",
+  "ouTrouver_en": "Supermarket, spice aisle, mostly in Quebec. Elsewhere, use thyme.",
   "allergenes": [],
   "animal": null
  },
@@ -2451,6 +2473,8 @@
     "niveau": "proche"
    }
   ],
+  "ouTrouver": "Au supermarché, rayon des épices (Cayenne ou flocons). Plus fort et plus parfumé à l’épicerie africaine.",
+  "ouTrouver_en": "Supermarket, spice aisle (cayenne or flakes). Hotter and more fragrant at an African grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2462,6 +2486,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices ou de la pâtisserie. En bâtons à l’épicerie asiatique ou orientale.",
+  "ouTrouver_en": "Supermarket, spice or baking aisle. In sticks at an Asian or Middle Eastern grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2475,6 +2501,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices ou de la pâtisserie, moulue ou entière à râper.",
+  "ouTrouver_en": "Supermarket, spice or baking aisle, ground or whole to grate.",
   "allergenes": [],
   "animal": null
  },
@@ -2488,6 +2516,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices. Moins cher à l’épicerie indienne ou orientale.",
+  "ouTrouver_en": "Supermarket, spice aisle. Cheaper at an Indian or Middle Eastern grocery.",
   "allergenes": [],
   "animal": null
  },
@@ -2502,6 +2532,8 @@
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "À l’épicerie africaine, en boules, en grains ou en poudre. Demande du soumbala, du nététou ou du dawadawa : c’est le même.",
+  "ouTrouver_en": "African grocery, as balls, grains or powder. Ask for soumbala, netetou or dawadawa: it is the same thing.",
   "allergenes": [],
   "animal": null
  },
@@ -2541,6 +2573,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon de la pâtisserie, en extrait ou en gousse.",
+  "ouTrouver_en": "Supermarket, baking aisle, as extract or a pod.",
   "allergenes": [],
   "animal": null
  },
@@ -2612,6 +2646,8 @@
   "rayon": "supermarche",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au supermarché, rayon des épices ou des noix. En gros sachet à l’épicerie asiatique ou orientale.",
+  "ouTrouver_en": "Supermarket, spice or nut aisle. Big bags at an Asian or Middle Eastern grocery.",
   "allergenes": [
    "sesame"
   ],
@@ -2630,6 +2666,8 @@
     "niveau": "depannage"
    }
   ],
+  "ouTrouver": "À l’épicerie indienne, et dans beaucoup de supermarchés au rayon du monde. En dépannage : cumin et une pincée de cannelle.",
+  "ouTrouver_en": "Indian grocery, and the world food aisle of many supermarkets. In a pinch: cumin and a pinch of cinnamon.",
   "allergenes": [],
   "animal": null
  },
@@ -2759,6 +2797,8 @@
     "niveau": "depannage"
    }
   ],
+  "ouTrouver": "Au marché asiatique, fraîche ou surgelée. En dépannage : le zeste d’une lime.",
+  "ouTrouver_en": "Asian market, fresh or frozen. In a pinch: the zest of a lime.",
   "allergenes": [],
   "animal": null
  },
@@ -2775,6 +2815,8 @@
     "niveau": "depannage"
    }
   ],
+  "ouTrouver": "À l’épicerie orientale ou maghrébine, parfois au rayon du monde du supermarché. En dépannage : cumin, cannelle et curcuma.",
+  "ouTrouver_en": "Middle Eastern or North African grocery, sometimes the supermarket’s world food aisle. In a pinch: cumin, cinnamon and turmeric.",
   "allergenes": [],
   "animal": null
  },
@@ -2788,7 +2830,53 @@
   "rayon": "epicerie_specialisee",
   "zoneParDefaut": "epices",
   "substituts": [],
+  "ouTrouver": "Au marché asiatique, rayon des épices entières. On l’appelle aussi badiane.",
+  "ouTrouver_en": "Asian market, with the whole spices. Also sold as badian.",
   "allergenes": [],
   "animal": null
+ },
+ {
+  "id": "noix_palme_conserve",
+  "nom": "Concentré de noix de palme (sauce graine)",
+  "nom_en": "Palm nut concentrate",
+  "synonymes": [
+   "sauce graine",
+   "graines de palme",
+   "crème de noix de palme"
+  ],
+  "rayon": "epicerie_specialisee",
+  "zoneParDefaut": "garde_manger",
+  "substituts": [],
+  "ouTrouver": "À l’épicerie africaine, en grosse boîte de conserve. Cherche « sauce graine » ou « palm nut concentrate ».",
+  "ouTrouver_en": "African grocery, in a large can. Look for “palm nut concentrate” or “sauce graine”.",
+  "allergenes": [],
+  "animal": null
+ },
+ {
+  "id": "thon_frais",
+  "nom": "Thon frais ou surgelé",
+  "nom_en": "Fresh or frozen tuna",
+  "synonymes": [
+   "steak de thon",
+   "darne de thon"
+  ],
+  "rayon": "supermarche",
+  "zoneParDefaut": "congelateur",
+  "substituts": [
+   {
+    "ingredientId": "saumon",
+    "niveau": "proche"
+   },
+   {
+    "ingredientId": "poisson_blanc",
+    "niveau": "proche"
+   }
+  ],
+  "ouTrouver": "À la poissonnerie ou au rayon surgelé du supermarché. Moins cher, en darnes surgelées, à l’épicerie africaine ou asiatique.",
+  "ouTrouver_en": "Fish counter or freezer aisle of the supermarket. Cheaper as frozen steaks at an African or Asian grocery.",
+  "allergenes": [
+   "poisson"
+  ],
+  "animal": "poisson"
  }
 ]

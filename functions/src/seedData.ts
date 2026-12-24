@@ -3,6 +3,9 @@ import type { Appliance, Ingredient, Recipe } from "./model.js";
 
 export interface SeedRecipe extends Recipe {
   portionsDeBase: number;
+  /** What the dish is, how it tastes and where it comes from: one or two sentences. */
+  description?: string;
+  description_en?: string;
   astuce?: string;
   astuce_en?: string;
   etapes: { texte: string; texte_en?: string; minuteur: number | null }[];

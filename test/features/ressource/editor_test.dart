@@ -101,6 +101,8 @@ void main() {
     await tapText(tester, 'Garder pour plus tard (retire la recette de l’app)');
     final after = recipes.recipes['yassa-poulet']!;
     expect((after.photo, after.titreEn, after.astuceEn), (before.photo, before.titreEn, before.astuceEn));
+    expect(before.description, isNotNull);
+    expect((after.description, after.descriptionEn), (before.description, before.descriptionEn));
     expect(after.etapes.first.texteEn, isNull, reason: 'l’anglais ne dit plus la même chose');
     expect(after.etapes[1].texteEn, before.etapes[1].texteEn);
   });

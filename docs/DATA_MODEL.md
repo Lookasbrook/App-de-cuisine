@@ -26,6 +26,7 @@ La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
 | synonymes | string[] | recherche et consigne de vision |
 | rayon | `supermarche` \| `epicerie_specialisee` | |
 | zoneParDefaut ➕ | `frigo` \| `congelateur` \| `garde_manger` \| `epices` | pour placer un ingrédient dans « la bonne zone » |
+| ouTrouver, ouTrouver_en ➕ | string | facultatifs ; où l'acheter (type de magasin, rayon). Présents sur toutes les épices |
 | substituts | {ingredientId, niveau}[] | niveau : `equivalent`, `proche`, `depannage` |
 | allergenes ➕ | string[] | allergènes prioritaires ; liste vide si aucun. Absent ou inconnu : l'ingrédient est écarté pour qui a une restriction |
 | animal ➕ | `viande` \| `porc` \| `poisson` \| `fruits_de_mer` \| null | pour les régimes ; la clé doit exister |
@@ -46,6 +47,7 @@ La liste fermée. L'identifiant est stable (`poulet_cuisses`) et sert partout.
 | niveau | `facile` \| `moyen` \| `difficile` | |
 | fonctionsRequises ➕ | string[] | ex. `cuire_four` ; pour tenir compte de l'équipement |
 | ingredients | {ingredientId, quantite, unite, optionnel}[] | 60 au plus ; `optionnel` ➕ : son absence ne compte pas dans le score |
+| description, description_en ➕ | string (1 à 400) | facultatifs ; ce qu'est le plat, son goût, son origine |
 | titre_en, astuce, astuce_en ➕ | string (1 à 120, 400, 400) | facultatifs ; `astuce` = conseil de la cuisinière (à l'avance, conservation) |
 | etapes | {texte, texte_en ➕, minuteur}[] | 40 au plus ; `texte_en` facultatif, effacé si le français change ; `minuteur` en secondes ou `null` |
 | statut | `brouillon` \| `validee` | |
@@ -183,6 +185,10 @@ Questions posées à l'agent, en attente de la cuisinière. Écrites par `repond
 Précisions de la cuisinière, lues par l'agent avant de répondre. Écrites par `noterReponse`, `enregistrerNoteRecette` et `traiterContribution` seulement.
 
 `texte`, `etape` (int | null), `question` (celle qui l'a fait naître), `cuisineId`, `auteurId` (null après suppression du compte), `auteurNom`, `questionId`, `creeLe`, `statut` (`en_attente`, `approuvee`, `refusee` ; absent = approuvée), `approuveePar` (null après suppression du compte), `approuveeLe`.
+
+## `recettes/{id}/avis/{uid}` ➕
+
+La note d'une personne, une seule par recette : la suivante remplace la précédente. `note` (int, 1 à 5), `majLe` (heure du serveur). La moyenne et le nombre sont calculés à la lecture (agrégation), rien n'est recopié sur la recette. Effacée avec le compte.
 
 ## `contributions/{id}` ➕
 

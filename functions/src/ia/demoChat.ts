@@ -70,7 +70,7 @@ export const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
   { noms: ["bœuf", "beef"], ids: ["boeuf_ragout", "boeuf_hache"] },
   { noms: ["porc", "pork"], ids: ["porc_filet", "porc_hache"] },
   { noms: ["agneau", "lamb"], ids: ["agneau_ragout"] },
-  { noms: ["poisson", "fish"], ids: ["poisson_entier", "poisson_blanc", "saumon", "thon_conserve", "sardines_conserve"] },
+  { noms: ["poisson", "fish"], ids: ["poisson_entier", "poisson_blanc", "saumon", "thon_frais", "thon_conserve", "sardines_conserve"] },
   { noms: ["haricots", "beans"], ids: ["haricots_rouges", "haricots_blancs", "haricots_noirs"] },
   { noms: ["piment", "chili"], ids: ["piment_frais", "piment_seche"] },
   { noms: ["huile", "oil"], ids: ["huile_vegetale"] },
@@ -78,7 +78,7 @@ export const FAMILIES: { noms: [string, string]; ids: string[] }[] = [
 ];
 
 /** First words of a title that name a kind of dish, not that dish. */
-const GENERIC: Record<string, true> = { soupe: true, soup: true, sauce: true, tajine: true, tacos: true, riz: true, pâtes: true, poulet: true, salade: true, frittata: true, crêpes: true, chicken: true, beef: true, lentil: true, tomato: true, mushroom: true, zucchini: true, butter: true, peanut: true, rice: true, maple: true, egg: true, lemongrass: true, grilled: true };
+const GENERIC: Record<string, true> = { soupe: true, soup: true, sauce: true, tajine: true, tacos: true, riz: true, pâtes: true, poulet: true, salade: true, frittata: true, crêpes: true, chicken: true, beef: true, lentil: true, tomato: true, mushroom: true, zucchini: true, butter: true, peanut: true, rice: true, maple: true, egg: true, lemongrass: true, grilled: true, ragoût: true };
 
 export function demoChat(asked: ChatContent): Answer {
   // « Une autre idée » : not the dishes already shown.

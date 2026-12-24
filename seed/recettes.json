@@ -3,6 +3,8 @@
   "id": "pate-chinois",
   "titre": "Pâté chinois",
   "titre_en": "Pâté chinois",
+  "description": "Le plat familial du Québec : du bœuf haché, du maïs et une purée de pommes de terre, gratinés ensemble. Doux, nourrissant, encore meilleur le lendemain.",
+  "description_en": "Quebec’s family classic: ground beef, corn and mashed potatoes, baked together until golden. Mellow, filling and even better the next day.",
   "photo": "assets/photos/pate-chinois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
@@ -112,6 +114,8 @@
   "id": "soupe-aux-pois",
   "titre": "Soupe aux pois",
   "titre_en": "Pea soup",
+  "description": "Une soupe québécoise épaisse aux pois jaunes et au jambon, mijotée jusqu’à devenir veloutée. Un goût fumé et doux, fait pour les soirs d’hiver.",
+  "description_en": "A thick Quebec soup of yellow peas and ham, simmered until velvety. Smoky, gentle, made for winter evenings.",
   "photo": "assets/photos/soupe-aux-pois.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 6,
@@ -208,6 +212,8 @@
   "id": "crepes",
   "titre": "Crêpes au sirop d’érable",
   "titre_en": "Maple syrup crêpes",
+  "description": "Des crêpes fines et tendres, dorées au beurre et nappées de sirop d’érable. Le déjeuner du dimanche au Québec, qui plaît à toute la table.",
+  "description_en": "Thin, tender crêpes, browned in butter and covered in maple syrup. A Quebec Sunday breakfast the whole table loves.",
   "photo": "assets/photos/crepes.jpg",
   "cuisineId": "quebec",
   "portionsDeBase": 4,
@@ -292,6 +298,8 @@
   "id": "yassa-poulet",
   "titre": "Yassa au poulet",
   "titre_en": "Chicken yassa",
+  "description": "Un grand plat du Sénégal, né en Casamance : du poulet mariné au citron et à la moutarde, sous une montagne d’oignons fondants. Acidulé, doux et très parfumé.",
+  "description_en": "A great Senegalese dish from Casamance: chicken marinated in lemon and mustard under a pile of melting onions. Tangy, sweet and full of aroma.",
   "photo": "assets/photos/yassa-poulet.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
@@ -418,6 +426,8 @@
   "id": "mafe-boeuf",
   "titre": "Mafé au bœuf",
   "titre_en": "Beef mafé",
+  "description": "Du bœuf fondant dans une sauce onctueuse à la pâte d’arachide, servi sur du riz. Venu du pays mandingue, le mafé se partage dans toute l’Afrique de l’Ouest.",
+  "description_en": "Tender beef in a silky peanut sauce, served over rice. Born in Mandinka country, mafé is shared all across West Africa.",
   "photo": "assets/photos/mafe-boeuf.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 4,
@@ -544,6 +554,8 @@
   "id": "riz-gras",
   "titre": "Riz gras",
   "titre_en": "Riz gras",
+  "description": "Le riz des fêtes et des dimanches au Burkina Faso : il cuit dans une sauce tomate avec la viande et les légumes, et en garde tout le goût.",
+  "description_en": "The rice of feasts and Sundays in Burkina Faso: it cooks in tomato sauce with meat and vegetables, and soaks up all the flavour.",
   "photo": "assets/photos/riz-gras.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
@@ -665,6 +677,8 @@
   "id": "to-sauce-gombo",
   "titre": "Tô de maïs, sauce gombo",
   "titre_en": "Tô with okra sauce",
+  "description": "Le plat du quotidien au Burkina Faso : une pâte de maïs souple, à tremper dans une sauce gombo filante relevée de soumbala. Simple, nourrissant, comme à la maison.",
+  "description_en": "Burkina Faso’s everyday meal: soft corn dough dipped in a stretchy okra sauce with soumbala. Simple, filling, just like home.",
   "photo": "assets/photos/to-sauce-gombo.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
@@ -768,13 +782,14 @@
   "id": "poulet-braise-burkina",
   "titre": "Poulet braisé et alloco",
   "titre_en": "Grilled chicken and alloco",
+  "description": "Le poulet des maquis de Ouagadougou, mariné à l’ail, au gingembre et à la moutarde, puis grillé jusqu’à ce que la peau croustille. L’alloco sucré l’accompagne à merveille.",
+  "description_en": "The chicken of Ouagadougou’s open-air grills: marinated in garlic, ginger and mustard, then grilled until the skin crisps. Sweet alloco is its perfect partner.",
   "photo": "assets/photos/poulet-braise-burkina.jpg",
   "cuisineId": "burkina",
   "portionsDeBase": 4,
-  "temps": 115,
+  "temps": 120,
   "niveau": "facile",
   "fonctionsRequises": [
-   "griller",
    "cuire_plaque"
   ],
   "ingredients": [
@@ -837,28 +852,57 @@
     "quantite": 1,
     "unite": "pincee",
     "optionnel": true
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "paprika",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
    }
   ],
   "etapes": [
    {
-    "texte": "Mixe (ou râpe finement) un oignon, l’ail et le gingembre avec la moutarde, le jus des limes, la moitié de l’huile, le sel et le piment.",
-    "texte_en": "Blend (or finely grate) one onion, the garlic and the ginger with the mustard, the lime juice, half the oil, the salt and the chili.",
+    "texte": "Marinade : mixe (ou râpe finement) un oignon, l’ail et le gingembre avec la moutarde, le jus des limes, la moitié de l’huile et le sel. Ajoute le poivre, le paprika, le thym, le cube émietté et le piment si tu en as : ils donnent la couleur et le goût du maquis.",
+    "texte_en": "Marinade: blend (or finely grate) one onion, the garlic and the ginger with the mustard, the lime juice, half the oil and the salt. Add the pepper, paprika, thyme, crumbled bouillon cube and chili if you have them: they give the colour and taste of a maquis grill.",
     "minuteur": null
    },
    {
-    "texte": "Entaille le poulet jusqu’à l’os, enrobe-le de cette marinade et laisse-le au frigo.",
-    "texte_en": "Slash the chicken to the bone, coat it in this marinade and leave it in the fridge.",
+    "texte": "Entaille le poulet jusqu’à l’os, enrobe-le de cette marinade, surtout dans les entailles, et laisse-le au frigo.",
+    "texte_en": "Slash the chicken to the bone, coat it in this marinade, especially inside the slits, and leave it in the fridge.",
     "minuteur": 3600
    },
    {
-    "texte": "Égoutte le poulet et grille-le en le retournant souvent, jusqu’à 74 °C au centre, sans toucher l’os.",
-    "texte_en": "Drain the chicken and grill it, turning often, until it reaches 74 °C in the centre, away from the bone.",
-    "minuteur": 2100
+    "texte": "Égoutte le poulet, puis choisis ta cuisson. Four : 200 °C (400 °F), 35 à 45 minutes sur une grille, en retournant à mi-cuisson, puis 3 minutes sous le gril. Air fryer : 190 °C (375 °F), 25 à 30 minutes sans superposer les morceaux, en retournant à mi-cuisson. Poêle : feu moyen, 30 à 35 minutes, d’abord à couvert, puis à découvert pour faire croustiller la peau. Gril ou barbecue : chaleur moyenne, 35 à 40 minutes, en retournant souvent. Le minuteur sonne pour le premier coup d’œil.",
+    "texte_en": "Drain the chicken, then choose how to cook it. Oven: 200 °C (400 °F), 35 to 45 minutes on a rack, turning halfway, then 3 minutes under the broiler. Air fryer: 190 °C (375 °F), 25 to 30 minutes in a single layer, turning halfway. Pan: medium heat, 30 to 35 minutes, covered at first, then uncovered to crisp the skin. Grill or barbecue: medium heat, 35 to 40 minutes, turning often. The timer rings for the first check.",
+    "minuteur": 1500
    },
    {
     "texte": "Pendant ce temps, épluche les plantains bien mûrs, coupe-les en rondelles et fais-les dorer dans le reste de l’huile, en les retournant. Égoutte-les : c’est l’alloco.",
     "texte_en": "Meanwhile, peel the very ripe plantains, slice them and fry them in the rest of the oil until golden, turning them over. Drain them: this is alloco.",
     "minuteur": 480
+   },
+   {
+    "texte": "C’est cuit à 74 °C au centre, sans toucher l’os, quand le jus sort clair. Sinon, remets-le quelques minutes et vérifie encore.",
+    "texte_en": "It is done at 74 °C in the centre, away from the bone, when the juices run clear. If not, give it a few more minutes and check again.",
+    "minuteur": null
    },
    {
     "texte": "Sers le poulet avec l’alloco et le deuxième oignon, cru, en fines rondelles.",
@@ -877,6 +921,8 @@
   "id": "attieke-poisson",
   "titre": "Attiéké et poisson braisé",
   "titre_en": "Attiéké with fish",
+  "description": "La semoule de manioc ivoirienne, légère et un peu acidulée, avec un poisson braisé et une salade de tomates bien fraîche. Un plat de bord de lagune.",
+  "description_en": "Ivorian cassava couscous, light and slightly tangy, with grilled fish and a fresh tomato salad. A dish from the edge of the lagoon.",
   "photo": "assets/photos/attieke-poisson.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
@@ -985,6 +1031,8 @@
   "id": "kedjenou",
   "titre": "Kedjenou de poulet",
   "titre_en": "Chicken kedjenou",
+  "description": "Du poulet cuit à l’étouffée avec ses légumes, sans une goutte d’eau ajoutée. Ce plat baoulé de Côte d’Ivoire donne une viande fondante et un jus très parfumé.",
+  "description_en": "Chicken sealed in a pot with its vegetables, without a drop of added water. This Baoulé dish from Côte d’Ivoire gives tender meat and a deeply fragrant juice.",
   "photo": "assets/photos/kedjenou.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
@@ -1088,6 +1136,8 @@
   "id": "alloco-oeuf",
   "titre": "Alloco et œufs à la tomate",
   "titre_en": "Alloco and eggs",
+  "description": "Des bananes plantains bien mûres, frites et sucrées, avec des œufs dans une sauce tomate relevée. Le petit plaisir des rues d’Abidjan, prêt en une demi-heure.",
+  "description_en": "Very ripe plantains, fried and sweet, with eggs in a lively tomato sauce. An Abidjan street treat, ready in half an hour.",
   "photo": "assets/photos/alloco-oeuf.jpg",
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 2,
@@ -1173,6 +1223,8 @@
   "id": "poulet-dg",
   "titre": "Poulet DG",
   "titre_en": "Poulet DG",
+  "description": "Le « poulet du directeur général » du Cameroun : du poulet, des plantains et des légumes de toutes les couleurs, sautés ensemble. Généreux, un peu sucré, fait pour recevoir.",
+  "description_en": "Cameroon’s “managing director’s chicken”: chicken, plantain and colourful vegetables sautéed together. Generous, a little sweet, made for guests.",
   "photo": "assets/photos/poulet-dg.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
@@ -1288,6 +1340,8 @@
   "id": "koki",
   "titre": "Koki de niébé",
   "titre_en": "Koki",
+  "description": "Un gâteau de niébé moelleux, coloré par l’huile de palme et cuit à la vapeur. Une spécialité du Cameroun, douce et nourrissante, sans viande.",
+  "description_en": "A soft black-eyed pea cake, coloured by palm oil and steamed. A Cameroonian specialty, gentle and filling, with no meat.",
   "photo": "assets/photos/koki.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
@@ -1367,6 +1421,8 @@
   "id": "sauce-arachide-cameroun",
   "titre": "Sauce d'arachide au poisson",
   "titre_en": "Peanut sauce with fish",
+  "description": "Du poisson blanc dans une sauce d’arachide douce et crémeuse, comme on la prépare au Cameroun. À verser bien chaude sur du riz.",
+  "description_en": "White fish in a mild, creamy peanut sauce, the way it is made in Cameroon. Pour it hot over rice.",
   "photo": "assets/photos/sauce-arachide-cameroun.jpg",
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
@@ -1458,6 +1514,8 @@
   "id": "tajine-poulet-olives",
   "titre": "Tajine de poulet aux olives",
   "titre_en": "Chicken and olive tagine",
+  "description": "Un tajine marocain où le poulet mijote avec les oignons, le gingembre et le curcuma, réveillé par le citron et les olives. Parfumé sans être piquant.",
+  "description_en": "A Moroccan tagine where chicken simmers with onions, ginger and turmeric, brightened by lemon and olives. Fragrant, not hot.",
   "photo": null,
   "cuisineId": "maroc",
   "portionsDeBase": 4,
@@ -1578,6 +1636,8 @@
   "id": "harira",
   "titre": "Harira",
   "titre_en": "Harira",
+  "description": "La soupe marocaine qui rompt le jeûne du ramadan : tomates, lentilles, pois chiches et herbes fraîches. Épaisse, parfumée, un repas dans un bol.",
+  "description_en": "The Moroccan soup that breaks the Ramadan fast: tomatoes, lentils, chickpeas and fresh herbs. Thick, fragrant, a meal in a bowl.",
   "photo": "assets/photos/harira.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
@@ -1704,6 +1764,8 @@
   "id": "couscous-legumes",
   "titre": "Couscous aux sept légumes",
   "titre_en": "Seven-vegetable couscous",
+  "description": "Le couscous du vendredi au Maroc, avec sept légumes fondants et un bouillon au ras el hanout. Un grand plat à poser au milieu de la table.",
+  "description_en": "Morocco’s Friday couscous, with seven tender vegetables and a ras el hanout broth. A big dish for the middle of the table.",
   "photo": "assets/photos/couscous-legumes.jpg",
   "cuisineId": "maroc",
   "portionsDeBase": 6,
@@ -1830,6 +1892,8 @@
   "id": "griot",
   "titre": "Griot et pikliz",
   "titre_en": "Griot and pikliz",
+  "description": "Le porc des fêtes haïtiennes, mariné à l’orange et à la lime, puis doré jusqu’à croustiller. Le pikliz, un chou vinaigré et piquant, réveille chaque bouchée.",
+  "description_en": "Haiti’s party pork, marinated in orange and lime, then browned until crisp. Pikliz, a tangy spicy slaw, wakes up every bite.",
   "photo": "assets/photos/griot.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 4,
@@ -1957,6 +2021,8 @@
   "id": "riz-colle-pois",
   "titre": "Riz collé aux pois",
   "titre_en": "Rice and beans",
+  "description": "Le riz et les haricots rouges d’Haïti, cuits ensemble avec le thym et le girofle. Un plat du quotidien, parfumé et économique.",
+  "description_en": "Haiti’s rice and red beans, cooked together with thyme and clove. An everyday dish, fragrant and easy on the budget.",
   "photo": "assets/photos/riz-colle-pois.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 6,
@@ -2054,6 +2120,8 @@
   "id": "soup-joumou",
   "titre": "Soup joumou",
   "titre_en": "Soup joumou",
+  "description": "La soupe de courge qu’Haïti partage chaque 1er janvier pour fêter son indépendance. Bœuf, légumes et pâtes dans un bouillon doré, riche d’histoire.",
+  "description_en": "The squash soup Haiti shares every January 1 to celebrate its independence. Beef, vegetables and pasta in a golden broth, rich with history.",
   "photo": "assets/photos/soup-joumou.jpg",
   "cuisineId": "haiti",
   "portionsDeBase": 8,
@@ -2180,6 +2248,8 @@
   "id": "houmous",
   "titre": "Houmous",
   "titre_en": "Hummus",
+  "description": "Une crème de pois chiches au tahini, au citron et à l’ail, lisse et onctueuse. Au cœur du mezzé libanais, à tremper avec du pain chaud.",
+  "description_en": "A smooth cream of chickpeas with tahini, lemon and garlic. The heart of a Lebanese mezze, to scoop up with warm bread.",
   "photo": "assets/photos/houmous.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
@@ -2271,6 +2341,8 @@
   "id": "taboule",
   "titre": "Taboulé libanais",
   "titre_en": "Tabbouleh",
+  "description": "Le vrai taboulé du Liban : beaucoup de persil, de la menthe, et juste un peu de boulgour. Très frais, citronné, parfait quand il fait chaud.",
+  "description_en": "The real Lebanese tabbouleh: lots of parsley, some mint and just a little bulgur. Very fresh, lemony, perfect on a hot day.",
   "photo": "assets/photos/taboule.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
@@ -2360,6 +2432,8 @@
   "id": "fattouche",
   "titre": "Fattouche",
   "titre_en": "Fattoush",
+  "description": "Une salade libanaise pleine de croquant, avec des légumes frais, des herbes et des morceaux de pain pita grillé. Acidulée et légère.",
+  "description_en": "A Lebanese salad full of crunch, with fresh vegetables, herbs and pieces of toasted pita. Tangy and light.",
   "photo": "assets/photos/fattouche.jpg",
   "cuisineId": "liban",
   "portionsDeBase": 4,
@@ -2469,6 +2543,8 @@
   "id": "tacos-poulet",
   "titre": "Tacos au poulet",
   "titre_en": "Chicken tacos",
+  "description": "Des tortillas de maïs chaudes, du poulet au cumin et au paprika, de l’avocat et un trait de lime. Le Mexique à manger avec les mains, en semaine.",
+  "description_en": "Warm corn tortillas, chicken with cumin and paprika, avocado and a squeeze of lime. Mexico to eat with your hands, any weeknight.",
   "photo": "assets/photos/tacos-poulet.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
@@ -2583,6 +2659,8 @@
   "id": "huevos-rancheros",
   "titre": "Huevos rancheros",
   "titre_en": "Huevos rancheros",
+  "description": "Le déjeuner des fermes mexicaines : des œufs sur une tortilla, avec des haricots noirs et une sauce tomate relevée. Simple, coloré, il tient jusqu’au soir.",
+  "description_en": "The breakfast of Mexican farms: eggs on a tortilla with black beans and a lively tomato sauce. Simple, colourful, and it keeps you going.",
   "photo": "assets/photos/huevos-rancheros.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 2,
@@ -2686,6 +2764,8 @@
   "id": "guacamole",
   "titre": "Guacamole",
   "titre_en": "Guacamole",
+  "description": "De l’avocat écrasé avec de la lime, de la coriandre et de l’oignon. Une recette mexicaine qui date des Aztèques, prête en dix minutes.",
+  "description_en": "Crushed avocado with lime, cilantro and onion. A Mexican recipe that goes back to the Aztecs, ready in ten minutes.",
   "photo": "assets/photos/guacamole.jpg",
   "cuisineId": "mexique",
   "portionsDeBase": 4,
@@ -2764,6 +2844,8 @@
   "id": "pates-tomate-basilic",
   "titre": "Pâtes à la tomate et au basilic",
   "titre_en": "Tomato basil pasta",
+  "description": "Des pâtes, une sauce tomate à l’ail et du basilic frais : l’Italie dans ce qu’elle a de plus simple. Douce, parfumée, prête en moins d’une demi-heure.",
+  "description_en": "Pasta, garlicky tomato sauce and fresh basil: Italy at its simplest. Sweet, fragrant, ready in under half an hour.",
   "photo": "assets/photos/pates-tomate-basilic.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
@@ -2849,6 +2931,8 @@
   "id": "risotto-champignons",
   "titre": "Risotto aux champignons",
   "titre_en": "Mushroom risotto",
+  "description": "Un riz crémeux du nord de l’Italie, nourri de bouillon louche après louche, avec des champignons dorés et du parmesan. Du réconfort dans une assiette creuse.",
+  "description_en": "Creamy rice from northern Italy, fed with broth ladle by ladle, with golden mushrooms and parmesan. Comfort in a shallow bowl.",
   "photo": "assets/photos/risotto-champignons.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
@@ -2951,6 +3035,8 @@
   "id": "frittata-courgette",
   "titre": "Frittata aux courgettes",
   "titre_en": "Zucchini frittata",
+  "description": "L’omelette épaisse des Italiens, garnie de courgettes et de parmesan. Bonne chaude ou froide, au souper comme dans la boîte à lunch.",
+  "description_en": "Italy’s thick omelette, filled with zucchini and parmesan. Good hot or cold, for supper or in a lunch box.",
   "photo": "assets/photos/frittata-courgette.jpg",
   "cuisineId": "italie",
   "portionsDeBase": 4,
@@ -3043,6 +3129,8 @@
   "id": "dal-lentilles",
   "titre": "Dal de lentilles",
   "titre_en": "Lentil dal",
+  "description": "Des lentilles fondantes au curcuma, avec de l’ail et du cumin. Le plat de tous les jours en Inde : doux, économique et plein de protéines.",
+  "description_en": "Melting lentils with turmeric, garlic and cumin. India’s everyday dish: gentle, affordable and full of protein.",
   "photo": "assets/photos/dal-lentilles.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
@@ -3152,6 +3240,8 @@
   "id": "poulet-beurre",
   "titre": "Poulet au beurre",
   "titre_en": "Butter chicken",
+  "description": "Le célèbre poulet au beurre, né à Delhi : des morceaux tendres dans une sauce tomate crémeuse aux épices douces. Parfumé sans brûler, même les enfants l’adorent.",
+  "description_en": "The famous butter chicken, born in Delhi: tender pieces in a creamy tomato sauce with gentle spices. Fragrant without the burn, even children love it.",
   "photo": "assets/photos/poulet-beurre.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
@@ -3262,6 +3352,8 @@
   "id": "chana-masala",
   "titre": "Chana masala",
   "titre_en": "Chana masala",
+  "description": "Des pois chiches mijotés dans une sauce tomate au gingembre, au cumin et au garam masala. Un classique du nord de l’Inde, relevé et sans viande.",
+  "description_en": "Chickpeas simmered in tomato sauce with ginger, cumin and garam masala. A North Indian classic, lively and meat-free.",
   "photo": "assets/photos/chana-masala.jpg",
   "cuisineId": "inde",
   "portionsDeBase": 4,
@@ -3377,6 +3469,8 @@
   "id": "pho-bo",
   "titre": "Phở au bœuf",
   "titre_en": "Beef phở",
+  "description": "La grande soupe du Vietnam : un bouillon clair parfumé à l’anis étoilé et à la cannelle, des nouilles de riz et du bœuf. Légère et réconfortante à la fois.",
+  "description_en": "Vietnam’s great soup: a clear broth scented with star anise and cinnamon, rice noodles and beef. Light and comforting at once.",
   "photo": "assets/photos/pho-bo.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
@@ -3509,6 +3603,8 @@
   "id": "com-chien",
   "titre": "Riz frit aux œufs",
   "titre_en": "Egg fried rice",
+  "description": "Le riz frit vietnamien, avec des œufs, des petits pois et une touche de sauce de poisson. La meilleure façon de finir le riz de la veille, en vingt minutes.",
+  "description_en": "Vietnamese fried rice with eggs, peas and a touch of fish sauce. The best way to use up yesterday’s rice, in twenty minutes.",
   "photo": "assets/photos/com-chien.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 2,
@@ -3606,6 +3702,8 @@
   "id": "poulet-citronnelle",
   "titre": "Poulet à la citronnelle",
   "titre_en": "Lemongrass chicken",
+  "description": "Du poulet sauté à la citronnelle et à l’ail, caramélisé dans un peu de sucre et de sauce de poisson. Frais, salé, sucré : le Vietnam en une poêle.",
+  "description_en": "Chicken fried with lemongrass and garlic, caramelized in a little sugar and fish sauce. Fresh, salty, sweet: Vietnam in one pan.",
   "photo": "assets/photos/poulet-citronnelle.jpg",
   "cuisineId": "vietnam",
   "portionsDeBase": 4,
@@ -3708,6 +3806,8 @@
   "id": "thieboudienne",
   "titre": "Thiéboudienne",
   "titre_en": "Thieboudienne",
+  "description": "Le plat national du Sénégal, né à Saint-Louis : du riz cuit dans la sauce tomate du poisson, avec de gros légumes fondants. Un grand bol qu’on partage.",
+  "description_en": "Senegal’s national dish, born in Saint-Louis: rice cooked in the fish’s own tomato sauce, with big tender vegetables. One large bowl to share.",
   "photo": "assets/photos/thieboudienne.jpg",
   "cuisineId": "senegal",
   "portionsDeBase": 6,
@@ -3852,6 +3952,8 @@
   "id": "spaghetti-poulet",
   "titre": "Spaghetti au poulet",
   "titre_en": "African-style chicken spaghetti",
+  "description": "Les spaghettis comme on les fait dans les familles d’Afrique de l’Ouest : sautés avec du poulet doré, de la tomate et des légumes. Relevés et jamais noyés dans la sauce.",
+  "description_en": "Spaghetti the way West African families make it: tossed with golden chicken, tomato and vegetables. Well seasoned and never drowned in sauce.",
   "photo": null,
   "cuisineId": "burkina",
   "portionsDeBase": 4,
@@ -3984,6 +4086,8 @@
   "id": "riz-sauce-tomate-poulet",
   "titre": "Riz, sauce tomate au poulet",
   "titre_en": "Rice with chicken tomato sauce",
+  "description": "Du riz blanc et une sauce tomate longuement frite, où le poulet devient fondant. Un plat de tous les jours au Burkina Faso comme en Côte d’Ivoire.",
+  "description_en": "White rice and a slow-fried tomato sauce where the chicken turns meltingly tender. Everyday food in Burkina Faso and Côte d’Ivoire alike.",
   "photo": null,
   "cuisineId": "burkina",
   "portionsDeBase": 4,
@@ -4105,6 +4209,8 @@
   "id": "riz-saute-poulet",
   "titre": "Riz sauté au poulet",
   "titre_en": "West African chicken fried rice",
+  "description": "Le riz sauté des maquis d’Abidjan : des dés de poulet, des légumes croquants et une touche de sauce soya. Coloré et vite prêt.",
+  "description_en": "The fried rice of Abidjan’s maquis: diced chicken, crisp vegetables and a touch of soy sauce. Colourful and quick.",
   "photo": null,
   "cuisineId": "cote-ivoire",
   "portionsDeBase": 4,
@@ -4225,6 +4331,8 @@
   "id": "spaghetti-sardines",
   "titre": "Spaghetti aux sardines, sauce tomate",
   "titre_en": "Spaghetti with sardines and tomato sauce",
+  "description": "Le dépanneur préféré des étudiants camerounais : une boîte de sardines, de la tomate, de l’oignon et des spaghettis. Peu cher, relevé, prêt en une demi-heure.",
+  "description_en": "The favourite quick fix of Cameroonian students: a can of sardines, tomato, onion and spaghetti. Cheap, lively, ready in half an hour.",
   "photo": null,
   "cuisineId": "cameroun",
   "portionsDeBase": 4,
@@ -4339,6 +4447,8 @@
   "id": "omelette-spaghetti",
   "titre": "Omelette spaghetti",
   "titre_en": "Spaghetti omelette",
+  "description": "L’omelette des petits kiosques du Cameroun, garnie de spaghettis, de tomate et d’oignon. Dorée à la poêle, elle cale pour la matinée.",
+  "description_en": "The omelette of Cameroon’s little street stalls, filled with spaghetti, tomato and onion. Browned in the pan, it keeps you full all morning.",
   "photo": null,
   "cuisineId": "cameroun",
   "portionsDeBase": 2,
@@ -4441,6 +4551,8 @@
   "id": "poulet-roti-pommes-de-terre",
   "titre": "Poulet rôti épicé et pommes de terre",
   "titre_en": "Spicy roast chicken and potatoes",
+  "description": "Du poulet mariné à la moutarde, au citron et à l’ail, rôti au four sur ses pommes de terre. Tout cuit dans un seul plat, avec les saveurs de Dakar.",
+  "description_en": "Chicken marinated in mustard, lemon and garlic, roasted over its potatoes. Everything cooks in one dish, with the flavours of Dakar.",
   "photo": null,
   "cuisineId": "senegal",
   "portionsDeBase": 4,
@@ -4554,6 +4666,1651 @@
   "astuce_en": "Even more flavour if the chicken marinates for a few hours, always in the fridge. No potatoes? Serve it with white rice.",
   "statut": "validee",
   "validee_par": "seed-ressource-senegal",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "spaghetti-gras",
+  "titre": "Spaghetti gras",
+  "titre_en": "One-pot spaghetti gras",
+  "description": "Des spaghettis cuits directement dans une sauce tomate à la viande, comme un riz gras. Un plat des familles burkinabè : tout le goût reste dans les pâtes, et une seule marmite à laver.",
+  "description_en": "Spaghetti cooked right in a meaty tomato sauce, the way riz gras is made. A Burkinabè family dish: all the flavour stays in the pasta, with a single pot to wash.",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 90,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe la viande en petits dés, sale-la et poivre-la. Fais-la dorer dans l’huile chaude à feu vif, sans trop remplir la marmite.",
+    "texte_en": "Cut the meat into small cubes and season it with the salt and pepper. Brown it in the hot oil over high heat, without crowding the pot.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les oignons émincés et l’ail écrasé, puis les tomates coupées et le concentré. Laisse frire en remuant jusqu’à ce que l’huile remonte.",
+    "texte_en": "Add the sliced onions and crushed garlic, then the chopped tomatoes and the tomato paste. Let it fry, stirring, until the oil rises.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Verse 1,5 litre d’eau, ajoute le cube émietté et le piment entier si tu en veux. Couvre et laisse mijoter à feu doux jusqu’à ce que la viande soit tendre.",
+    "texte_en": "Pour in 1.5 litres of water, add the crumbled bouillon cube and the whole chili if you like. Cover and simmer over low heat until the meat is tender.",
+    "minuteur": 2400
+   },
+   {
+    "texte": "Casse les spaghettis en deux et plonge-les dans la sauce avec les carottes en bâtonnets et le poivron en lanières. Le liquide doit juste les couvrir : ajoute un peu d’eau chaude au besoin.",
+    "texte_en": "Break the spaghetti in half and push it into the sauce with the carrots cut into sticks and the sliced pepper. The liquid should just cover it: add a little hot water if needed.",
+    "minuteur": null
+   },
+   {
+    "texte": "Couvre et laisse cuire à feu moyen. Remue souvent pour que rien ne colle, jusqu’à ce que les pâtes soient cuites et aient bu la sauce.",
+    "texte_en": "Cover and cook over medium heat. Stir often so nothing sticks, until the pasta is cooked and has drunk up the sauce.",
+    "minuteur": 720
+   }
+  ],
+  "astuce": "Les pâtes doivent rester juteuses : arrête le feu quand il reste un peu de sauce au fond, elles la boiront en reposant.",
+  "astuce_en": "The pasta should stay juicy: turn off the heat while a little sauce is left at the bottom, it will soak in as it rests.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "benga",
+  "titre": "Benga, haricots sauce tomate",
+  "titre_en": "Benga, black-eyed peas in tomato sauce",
+  "description": "Du niébé et du riz cuits ensemble, arrosés d’une sauce tomate bien frite. Au Burkina Faso, le benga se mange à midi, au bord de la route comme à la maison : doux, nourrissant et sans viande.",
+  "description_en": "Black-eyed peas and rice cooked together, topped with a well-fried tomato sauce. In Burkina Faso benga is lunch, by the roadside or at home: gentle, filling and meat-free.",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 90,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter",
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "niebe",
+    "quantite": 300,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "riz_long",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 5,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Trie et rince le niébé. Couvre-le largement d’eau froide, porte à ébullition, puis laisse cuire à feu moyen jusqu’à ce qu’il s’écrase presque entre les doigts. Remets de l’eau chaude s’il en manque.",
+    "texte_en": "Sort and rinse the black-eyed peas. Cover them well with cold water, bring to a boil, then cook over medium heat until they almost crush between your fingers. Top up with hot water if needed.",
+    "minuteur": 3000
+   },
+   {
+    "texte": "Pendant ce temps, fais dorer les oignons émincés dans l’huile. Ajoute l’ail, les tomates coupées, le concentré et le piment si tu en veux. Laisse frire en remuant jusqu’à ce que l’huile remonte. Sale et ajoute le cube si tu en as.",
+    "texte_en": "Meanwhile, brown the sliced onions in the oil. Add the garlic, the chopped tomatoes, the tomato paste and the chili if you like. Fry, stirring, until the oil rises. Add salt, and the bouillon cube if you have one.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Rince le riz et verse-le sur le niébé, avec une pincée de sel. Le liquide doit dépasser d’un doigt. Couvre et cuis à feu doux, sans remuer, jusqu’à ce que le riz soit tendre.",
+    "texte_en": "Rinse the rice and pour it over the peas with a pinch of salt. The liquid should sit one finger above. Cover and cook over low heat, without stirring, until the rice is tender.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Sers le benga bien chaud, avec la sauce tomate par-dessus.",
+    "texte_en": "Serve the benga hot, with the tomato sauce on top.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Trempe le niébé quelques heures : il cuit plus vite. Tu peux aussi le servir sans riz, juste avec la sauce ou un filet d’huile et de l’oignon cru.",
+  "astuce_en": "Soak the peas for a few hours and they cook faster. You can also skip the rice and serve them with just the sauce, or with a little oil and raw onion.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-sauce-arachide",
+  "titre": "Riz, sauce pâte d’arachide",
+  "titre_en": "Rice with peanut butter sauce",
+  "description": "Du riz blanc et du poulet dans une sauce épaisse à la pâte d’arachide, douce et un peu grillée. On la retrouve sur toutes les tables, de Bobo-Dioulasso à Abidjan.",
+  "description_en": "White rice and chicken in a thick peanut butter sauce, mellow and slightly toasty. You will find it on every table from Bobo-Dioulasso to Abidjan.",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre_arachide",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "aubergine_africaine",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le poulet en morceaux, sale-le et fais-le dorer de tous les côtés dans l’huile chaude.",
+    "texte_en": "Cut the chicken into pieces, salt it and brown it on all sides in the hot oil.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute les oignons hachés, l’ail écrasé, les tomates coupées et le concentré. Laisse réduire en remuant.",
+    "texte_en": "Add the chopped onions, crushed garlic, chopped tomatoes and tomato paste. Let it reduce, stirring.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Délaye la pâte d’arachide dans un bol d’eau chaude jusqu’à ce qu’elle soit lisse. Verse-la dans la marmite avec 1 litre d’eau et le cube émietté.",
+    "texte_en": "Loosen the peanut butter in a bowl of hot water until smooth. Pour it into the pot with 1 litre of water and the crumbled bouillon cube.",
+    "minuteur": null
+   },
+   {
+    "texte": "Ajoute les aubergines africaines et le piment entier si tu en as. Laisse mijoter à feu doux, en raclant le fond, jusqu’à ce que l’huile remonte à la surface et que le poulet soit bien cuit (74 °C au centre).",
+    "texte_en": "Add the African eggplants and the whole chili if you have them. Simmer over low heat, scraping the bottom, until the oil rises to the surface and the chicken is cooked through (74 °C inside).",
+    "minuteur": 2100
+   },
+   {
+    "texte": "Pendant ce temps, rince le riz et cuis-le à couvert dans l’eau salée.",
+    "texte_en": "Meanwhile, rinse the rice and cook it, covered, in salted water.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Goûte, rectifie le sel et sers la sauce sur le riz.",
+    "texte_en": "Taste, adjust the salt and serve the sauce over the rice.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Prends une pâte d’arachide naturelle, sans sucre. L’huile qui remonte est le signe que la sauce est cuite : pas avant.",
+  "astuce_en": "Use natural peanut butter with no added sugar. Oil rising to the top is the sign that the sauce is done: not before.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "babenda",
+  "titre": "Babenda",
+  "titre_en": "Babenda, greens and rice",
+  "description": "Un plat mossi du Burkina Faso, cuisiné quand les greniers se vident : beaucoup de feuilles, un peu de riz, de l’arachide et du soumbala. Acidulé, profond et plein de verdure.",
+  "description_en": "A Mossi dish from Burkina Faso, cooked when the granaries run low: lots of greens, a little rice, peanut and soumbala. Tangy, deep and very green.",
+  "photo": "assets/photos/babenda.jpg",
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "epinard",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "feuilles_oseille",
+    "quantite": 200,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "netetou",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre_arachide",
+    "quantite": 80,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_seche",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Lave bien les épinards et l’oseille, puis hache-les. Plonge l’oseille dans l’eau bouillante et égoutte-la : elle sera moins acide.",
+    "texte_en": "Wash the spinach and sorrel leaves well, then chop them. Dip the sorrel in boiling water and drain it: it will be less sour.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Dans une marmite, porte 1,5 litre d’eau à ébullition avec l’oignon haché, le soumbala écrasé et le sel. Ajoute le poisson émietté, sans arêtes, et le piment entier si tu en as.",
+    "texte_en": "In a pot, bring 1.5 litres of water to a boil with the chopped onion, crushed soumbala and salt. Add the flaked fish, bones removed, and the whole chili if you have them.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute le riz rincé et toutes les feuilles. Laisse cuire à feu doux en remuant de temps en temps, jusqu’à ce que le riz s’écrase et que tout s’épaississe.",
+    "texte_en": "Add the rinsed rice and all the greens. Cook over low heat, stirring now and then, until the rice is very soft and everything thickens.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Délaye le beurre d’arachide dans un peu d’eau chaude, verse-le et mélange. Laisse cuire encore un peu, puis sers bien chaud.",
+    "texte_en": "Loosen the peanut butter in a little hot water, pour it in and stir. Cook a little longer, then serve hot.",
+    "minuteur": 420
+   }
+  ],
+  "astuce": "Au pays, on mélange plusieurs feuilles (amarante, oseille, feuilles de niébé). Ici, prends les verdures que tu trouves, mais garde l’oseille : c’est elle qui donne l’acidité.",
+  "astuce_en": "Back home, several leaves go in (amaranth, sorrel, cowpea leaves). Here, use the greens you find, but keep the sorrel: it brings the tang.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-soumbala",
+  "titre": "Riz au soumbala",
+  "titre_en": "Soumbala rice",
+  "description": "Du riz parfumé au soumbala, la graine de néré fermentée au goût puissant. Un plat simple du Burkina Faso, brun, savoureux, qui sent la maison dès la porte.",
+  "description_en": "Rice flavoured with soumbala, the powerful fermented seed of the néré tree. A simple dish from Burkina Faso, brown and savoury, that smells of home from the doorway.",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 50,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "netetou",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_seche",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écrase le soumbala avec l’ail. Émince les oignons et fais-les dorer dans l’huile chaude.",
+    "texte_en": "Crush the soumbala with the garlic. Slice the onions and brown them in the hot oil.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute le soumbala à l’ail et le poisson émietté, sans arêtes, si tu en as. Remue jusqu’à ce que ça embaume, sans laisser brûler.",
+    "texte_en": "Add the garlic soumbala and the flaked fish, bones removed, if you have some. Stir until fragrant, without letting it burn.",
+    "minuteur": 180
+   },
+   {
+    "texte": "Verse 1 litre d’eau, ajoute le sel, puis le cube et le piment entier si tu en veux. Laisse bouillir pour que le goût passe dans l’eau.",
+    "texte_en": "Pour in 1 litre of water, add the salt, then the bouillon cube and whole chili if you like. Let it boil so the flavour goes into the water.",
+    "minuteur": 420
+   },
+   {
+    "texte": "Rince le riz et verse-le dans la marmite. Couvre et cuis à feu doux jusqu’à ce qu’il ait bu toute l’eau.",
+    "texte_en": "Rinse the rice and pour it into the pot. Cover and cook over low heat until it has absorbed all the water.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Laisse reposer hors du feu, puis égrène à la fourchette et sers.",
+    "texte_en": "Let it rest off the heat, then fluff with a fork and serve.",
+    "minuteur": 300
+   }
+  ],
+  "astuce": "Le soumbala sent fort à cru : c’est normal, il s’adoucit en cuisant. Range-le dans un bocal bien fermé.",
+  "astuce_en": "Raw soumbala smells strong: that is normal, it softens as it cooks. Keep it in a tightly closed jar.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "to-sauce-oseille",
+  "titre": "Tô, sauce oseille",
+  "titre_en": "Tô with sorrel leaf sauce",
+  "description": "La pâte de maïs du Burkina Faso avec une sauce de feuilles d’oseille et d’arachide. L’acidité des feuilles et la douceur de l’arachide se répondent à chaque bouchée.",
+  "description_en": "Burkina Faso’s corn dough with a sauce of sorrel leaves and peanut. The tang of the leaves and the mellow peanut answer each other in every bite.",
+  "photo": null,
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 65,
+  "niveau": "moyen",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "semoule_mais",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "feuilles_oseille",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "beurre_arachide",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "netetou",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_seche",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Sauce : lave et hache les feuilles d’oseille. Fais-les bouillir, égoutte-les bien et presse-les.",
+    "texte_en": "Sauce: wash and chop the sorrel leaves. Boil them, drain them well and squeeze them.",
+    "minuteur": 420
+   },
+   {
+    "texte": "Fais revenir l’oignon haché dans l’huile, avec le soumbala écrasé et le poisson émietté si tu en as.",
+    "texte_en": "Fry the chopped onion in the oil, with the crushed soumbala and the flaked fish if you have some.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Délaye le beurre d’arachide dans 750 ml d’eau chaude et verse-le. Ajoute l’oseille, le sel et le piment entier si tu en veux. Laisse mijoter à feu doux en remuant le fond.",
+    "texte_en": "Loosen the peanut butter in 750 ml of hot water and pour it in. Add the sorrel, the salt and the whole chili if you like. Simmer over low heat, stirring the bottom.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Tô : porte 1,5 litre d’eau salée à ébullition. Délaye un tiers de la semoule dans 250 ml d’eau froide et verse-le en remuant : c’est la bouillie.",
+    "texte_en": "Tô: bring 1.5 litres of salted water to a boil. Mix a third of the cornmeal with 250 ml of cold water and pour it in, stirring: this is the porridge.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Baisse le feu. Ajoute le reste de la semoule par petites quantités en tournant fort avec une spatule, jusqu’à une pâte ferme et lisse. Couvre et laisse cuire encore à feu doux.",
+    "texte_en": "Lower the heat. Add the rest of the cornmeal a little at a time, stirring hard with a spatula, until you have a firm, smooth dough. Cover and keep cooking over low heat.",
+    "minuteur": 420
+   },
+   {
+    "texte": "Mouille un bol, moule des boules de tô et sers avec la sauce bien chaude.",
+    "texte_en": "Wet a bowl, shape balls of tô and serve with the hot sauce.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Pas d’oseille ? Des épinards avec un filet de citron en fin de cuisson s’en approchent.",
+  "astuce_en": "No sorrel leaves? Spinach with a squeeze of lemon at the end comes close.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "ragout-igname",
+  "titre": "Ragoût d’igname",
+  "titre_en": "Yam stew",
+  "description": "De gros morceaux d’igname qui fondent dans une sauce tomate parfumée au laurier. Un ragoût de tous les jours au Burkina Faso, doux et rassasiant.",
+  "description_en": "Big chunks of yam melting into a tomato sauce scented with bay leaf. An everyday stew in Burkina Faso, gentle and filling.",
+  "photo": "assets/photos/ragout-igname.jpg",
+  "cuisineId": "burkina",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "igname",
+    "quantite": 1000,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_seche",
+    "quantite": 100,
+    "unite": "g",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Épluche l’igname et coupe-la en gros morceaux. Garde-les dans l’eau froide pour qu’ils ne noircissent pas.",
+    "texte_en": "Peel the yam and cut it into large chunks. Keep them in cold water so they don’t darken.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais dorer les oignons émincés dans l’huile. Ajoute l’ail, les tomates coupées et le concentré, et laisse frire jusqu’à ce que l’huile remonte.",
+    "texte_en": "Brown the sliced onions in the oil. Add the garlic, chopped tomatoes and tomato paste, and fry until the oil rises.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Verse 1 litre d’eau, ajoute le cube, le laurier, le sel et les carottes. Ajoute le poisson émietté et le piment entier si tu en as. Porte à ébullition.",
+    "texte_en": "Pour in 1 litre of water, add the bouillon cube, bay leaf, salt and carrots. Add the flaked fish and the whole chili if you have them. Bring to a boil.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Égoutte l’igname et ajoute-la. Couvre et laisse mijoter jusqu’à ce que la pointe d’un couteau entre sans effort.",
+    "texte_en": "Drain the yam and add it. Cover and simmer until the tip of a knife slides in easily.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Écrase deux ou trois morceaux contre la marmite pour lier la sauce, retire le laurier et sers.",
+    "texte_en": "Crush two or three pieces against the side of the pot to thicken the sauce, remove the bay leaf and serve.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "L’igname crue peut piquer la peau : mouille-la ou mets des gants pour l’éplucher.",
+  "astuce_en": "Raw yam can make your skin itch: wet it or wear gloves to peel it.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-burkina",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "spaghetti-sauce-a-part",
+  "titre": "Spaghetti, sauce tomate à part",
+  "titre_en": "Spaghetti with the sauce on the side",
+  "description": "Des spaghettis nature et une sauce tomate à la viande hachée, servie à part pour que chacun dose comme il aime. La version des maisons d’Abidjan, bien frite et relevée.",
+  "description_en": "Plain spaghetti and a ground beef tomato sauce, served on the side so everyone takes as much as they like. The way homes in Abidjan make it: well fried and full of flavour.",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 60,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "pates",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_hache",
+    "quantite": 500,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomates_conserve",
+    "quantite": 800,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thym_seche",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Fais dorer la viande hachée dans l’huile chaude en l’émiettant, jusqu’à ce qu’il ne reste plus de rose (71 °C au centre).",
+    "texte_en": "Brown the ground beef in the hot oil, breaking it up, until no pink is left (71 °C inside).",
+    "minuteur": 480
+   },
+   {
+    "texte": "Ajoute les oignons hachés, l’ail écrasé et la carotte râpée, puis le concentré. Laisse frire en remuant : le concentré doit foncer.",
+    "texte_en": "Add the chopped onions, crushed garlic and grated carrot, then the tomato paste. Fry, stirring: the paste should darken.",
+    "minuteur": 420
+   },
+   {
+    "texte": "Verse les tomates, ajoute le laurier, le sel, le poivre, et le thym et le piment si tu en as. Laisse mijoter à feu doux jusqu’à ce que la sauce soit épaisse et brillante.",
+    "texte_en": "Pour in the tomatoes, add the bay leaf, salt, pepper, and the thyme and chili if you have them. Simmer over low heat until the sauce is thick and glossy.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Pendant ce temps, cuis les spaghettis dans l’eau bouillante salée, puis égoutte-les avec un filet d’huile.",
+    "texte_en": "Meanwhile, cook the spaghetti in boiling salted water, then drain it with a drizzle of oil.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Retire le laurier. Sers les spaghettis d’un côté et la sauce de l’autre.",
+    "texte_en": "Remove the bay leaf. Serve the spaghetti on one side and the sauce on the other.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "La sauce se congèle très bien : fais-en le double et garde la moitié pour un soir pressé.",
+  "astuce_en": "The sauce freezes very well: make double and keep half for a busy night.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "riz-sauce-tomate-boeuf",
+  "titre": "Riz, sauce tomate au bœuf",
+  "titre_en": "Rice with beef tomato sauce",
+  "description": "Du riz blanc et une sauce tomate rouge et brillante, où le bœuf mijote jusqu’à fondre. La sauce de tous les jours en Côte d’Ivoire et au Burkina Faso, celle qu’on ne rate jamais.",
+  "description_en": "White rice and a glossy red tomato sauce where the beef simmers until it melts. The everyday sauce of Côte d’Ivoire and Burkina Faso, the one that never fails.",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 100,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "boeuf_ragout",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "concentre_tomate",
+    "quantite": 3,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "laurier",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe la viande en morceaux, sale-la et poivre-la. Fais-la dorer dans l’huile chaude, puis réserve-la.",
+    "texte_en": "Cut the meat into pieces and season it with the salt and pepper. Brown it in the hot oil, then set it aside.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Dans la même huile, fais fondre les oignons. Ajoute l’ail et le concentré, et laisse frire en remuant jusqu’à ce que la tomate fonce.",
+    "texte_en": "In the same oil, soften the onions. Add the garlic and tomato paste, and fry, stirring, until the paste darkens.",
+    "minuteur": 480
+   },
+   {
+    "texte": "Mixe ou râpe les tomates et verse-les. Remets la viande avec 750 ml d’eau, le cube, le laurier et le piment entier si tu en veux. Couvre et laisse mijoter jusqu’à ce que la viande soit tendre.",
+    "texte_en": "Blend or grate the tomatoes and pour them in. Return the meat with 750 ml of water, the bouillon cube, the bay leaf and the whole chili if you like. Cover and simmer until the meat is tender.",
+    "minuteur": 3600
+   },
+   {
+    "texte": "Pendant ce temps, rince le riz et cuis-le à couvert dans l’eau salée.",
+    "texte_en": "Meanwhile, rinse the rice and cook it, covered, in salted water.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Ajoute le poivron en lanières et laisse réduire à découvert, jusqu’à ce que l’huile remonte. Retire le laurier et sers sur le riz.",
+    "texte_en": "Add the sliced pepper and reduce uncovered until the oil rises. Remove the bay leaf and serve over the rice.",
+    "minuteur": 600
+   }
+  ],
+  "astuce": "Le secret est dans l’huile : tant que la tomate n’est pas bien frite, la sauce reste acide. Prends ton temps à la deuxième étape.",
+  "astuce_en": "The secret is in the oil: until the tomato is well fried, the sauce stays sour. Take your time on the second step.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "sauce-claire",
+  "titre": "Riz, sauce claire",
+  "titre_en": "Rice with clear fish soup",
+  "description": "Un bouillon ivoirien léger et relevé, au poisson et aux aubergines africaines, versé sur du riz blanc. Sans huile ni pâte d’arachide : tout le goût vient des légumes écrasés.",
+  "description_en": "A light, lively Ivorian broth with fish and African eggplant, poured over white rice. No oil, no peanut butter: all the flavour comes from the crushed vegetables.",
+  "photo": null,
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 65,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "riz_long",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poisson_entier",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "aubergine_africaine",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écaille et vide les poissons si ce n’est pas fait, coupe-les en tranches, sale-les et garde-les au frigo.",
+    "texte_en": "Scale and gut the fish if needed, cut it into steaks, salt it and keep it in the fridge.",
+    "minuteur": null
+   },
+   {
+    "texte": "Mets les aubergines sans leur queue, les tomates, les oignons, l’ail et le piment entiers dans une marmite avec 1,5 litre d’eau et le sel. Fais bouillir jusqu’à ce que tout soit tendre.",
+    "texte_en": "Put the trimmed eggplants, the tomatoes, onions, garlic and chili, all whole, in a pot with 1.5 litres of water and the salt. Boil until everything is tender.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Sors les tomates, les oignons, l’ail et la moitié des aubergines. Écrase-les ou mixe-les, puis remets-les dans le bouillon. Mets le piment de côté, chacun en prendra à son goût.",
+    "texte_en": "Take out the tomatoes, onions, garlic and half the eggplants. Crush or blend them, then return them to the broth. Set the chili aside so everyone can take what they like.",
+    "minuteur": null
+   },
+   {
+    "texte": "Pendant ce temps, rince le riz et cuis-le à couvert dans l’eau salée.",
+    "texte_en": "Meanwhile, rinse the rice and cook it, covered, in salted water.",
+    "minuteur": 1200
+   },
+   {
+    "texte": "Ajoute le cube si tu en as, laisse frémir le bouillon, puis glisse le poisson dedans. Laisse cuire sans remuer : la chair doit être opaque et se détacher (70 °C au centre).",
+    "texte_en": "Add the bouillon cube if you have one, bring the broth to a gentle simmer, then slide in the fish. Cook without stirring: the flesh should be opaque and flake easily (70 °C inside).",
+    "minuteur": 900
+   },
+   {
+    "texte": "Goûte, rectifie le sel et sers bien chaud sur le riz. Attention aux arêtes.",
+    "texte_en": "Taste, adjust the salt and serve hot over the rice. Watch out for bones.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Pas d’aubergines africaines ? Une petite aubergine violette épluchée fait l’affaire, en moins amer.",
+  "astuce_en": "No African eggplants? A small peeled purple eggplant works, with less bitterness.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "garba",
+  "titre": "Garba",
+  "titre_en": "Garba, attiéké with fried tuna",
+  "description": "Le roi de la rue à Abidjan : de l’attiéké, du thon frit bien croustillant, des tomates, de l’oignon et du piment. Salé, frais, piquant, et on le mange avec les doigts.",
+  "description_en": "The king of Abidjan’s streets: attiéké, crisp fried tuna, tomato, onion and chili. Salty, fresh, hot, and eaten with your fingers.",
+  "photo": "assets/photos/garba.jpg",
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 35,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "attieke",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "thon_frais",
+    "quantite": 600,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "farine_ble",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 125,
+    "unite": "ml",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 1,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Coupe le thon en gros morceaux et éponge-le bien. Sale-le, puis roule-le dans la farine et secoue l’excédent.",
+    "texte_en": "Cut the tuna into large pieces and pat it dry. Salt it, then roll it in the flour and shake off the excess.",
+    "minuteur": null
+   },
+   {
+    "texte": "Fais chauffer l’huile dans une poêle profonde. Fais frire le thon en le retournant, jusqu’à ce qu’il soit bien doré et cuit au milieu (70 °C au centre).",
+    "texte_en": "Heat the oil in a deep pan. Fry the tuna, turning it, until it is deep golden and cooked in the middle (70 °C inside).",
+    "minuteur": 600
+   },
+   {
+    "texte": "Égoutte le thon et garde un peu d’huile de la poêle.",
+    "texte_en": "Drain the tuna and keep a little oil from the pan.",
+    "minuteur": null
+   },
+   {
+    "texte": "Réchauffe l’attiéké à la vapeur, ou au micro-ondes avec 2 c. à soupe d’eau, puis égrène-le. Mélange-le avec un peu de l’huile du thon et le cube émietté si tu en as.",
+    "texte_en": "Steam the attiéké, or microwave it with 2 tbsp of water, then fluff it. Mix it with a little of the tuna oil and the crumbled bouillon cube if you have one.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Coupe les tomates, l’oignon et le piment en petits dés. Sers-les crus sur l’attiéké, avec le thon.",
+    "texte_en": "Dice the tomatoes, onion and chili. Serve them raw over the attiéké, with the tuna.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Thon surgelé : laisse-le décongeler une nuit au frigo et éponge-le bien, sinon l’huile saute.",
+  "astuce_en": "Frozen tuna: thaw it overnight in the fridge and pat it very dry, or the oil will spit.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "foutou-sauce-graine",
+  "titre": "Foutou banane, sauce graine",
+  "titre_en": "Plantain foutou with palm nut sauce",
+  "description": "Une boule de banane plantain et de manioc pilés, souple et un peu sucrée, dans une sauce rouge de noix de palme. Le grand plat du dimanche en Côte d’Ivoire.",
+  "description_en": "A ball of pounded plantain and cassava, supple and slightly sweet, in a red palm nut sauce. The big Sunday dish of Côte d’Ivoire.",
+  "photo": "assets/photos/foutou-sauce-graine.jpg",
+  "cuisineId": "cote-ivoire",
+  "portionsDeBase": 4,
+  "temps": 100,
+  "niveau": "difficile",
+  "fonctionsRequises": [
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "noix_palme_conserve",
+    "quantite": 800,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "plantain",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "manioc",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "aubergine_africaine",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Sauce : coupe le poulet en morceaux. Fais-le étuver à couvert avec les oignons hachés, les tomates coupées et la moitié du sel, sans eau.",
+    "texte_en": "Sauce: cut the chicken into pieces. Sweat it, covered, with the chopped onions, chopped tomatoes and half the salt, without water.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Délaye le concentré de noix de palme dans 1 litre d’eau et verse-le. Ajoute le cube, les aubergines africaines et le piment entier si tu en as.",
+    "texte_en": "Stir the palm nut concentrate into 1 litre of water and pour it in. Add the bouillon cube, African eggplants and whole chili if you have them.",
+    "minuteur": null
+   },
+   {
+    "texte": "Laisse mijoter à découvert, en remuant de temps en temps, jusqu’à ce que la sauce épaississe, que l’huile rouge remonte et que le poulet soit bien cuit (74 °C au centre).",
+    "texte_en": "Simmer uncovered, stirring now and then, until the sauce thickens, the red oil rises and the chicken is cooked through (74 °C inside).",
+    "minuteur": 3000
+   },
+   {
+    "texte": "Pendant ce temps, épluche le manioc, retire la fibre du centre et coupe-le en morceaux. Épluche les plantains. Fais bouillir le manioc dans l’eau salée, ajoute les plantains à mi-cuisson, et cuis jusqu’à ce que tout soit très tendre.",
+    "texte_en": "Meanwhile, peel the cassava, remove the fibre in the middle and cut it into pieces. Peel the plantains. Boil the cassava in salted water, add the plantains halfway through, and cook until everything is very tender.",
+    "minuteur": 2100
+   },
+   {
+    "texte": "Foutou : égoutte et pile pendant que c’est chaud, au mortier ou au robot par petites quantités, avec un peu d’eau, jusqu’à une pâte lisse et élastique.",
+    "texte_en": "Foutou: drain and pound while hot, in a mortar or in small batches in a food processor, with a little water, until you have a smooth, stretchy dough.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Mouille tes mains, forme des boules et sers-les dans la sauce graine bien chaude.",
+    "texte_en": "Wet your hands, shape balls and serve them in the hot palm nut sauce.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Prends des plantains jaunes, pas trop mûrs : trop mûrs, le foutou colle. Le manioc se mange toujours bien cuit, jamais cru.",
+  "astuce_en": "Choose yellow plantains that are not too ripe, or the foutou turns sticky. Cassava must always be fully cooked, never eaten raw.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cote-ivoire",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "poisson-braise",
+  "titre": "Poisson braisé",
+  "titre_en": "Grilled whole fish, four ways",
+  "description": "Un poisson entier dans une marinade verte au persil, au gingembre et à l’ail, comme au bord de la route à Douala. La peau croustille, la chair reste juteuse, et tu choisis ta cuisson.",
+  "description_en": "A whole fish in a green marinade of parsley, ginger and garlic, like by the roadside in Douala. Crisp skin, juicy flesh, and you choose how to cook it.",
+  "photo": "assets/photos/poisson-braise.jpg",
+  "cuisineId": "cameroun",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "facile",
+  "fonctionsRequises": [],
+  "ingredients": [
+   {
+    "ingredientId": "poisson_entier",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "persil",
+    "quantite": 40,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "celeri",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivron_vert",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ail",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "gingembre",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "lime",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_vegetale",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poivre_noir",
+    "quantite": 2,
+    "unite": "pincee",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "cube_bouillon",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   },
+   {
+    "ingredientId": "piment_frais",
+    "quantite": 1,
+    "unite": "unite",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Écaille et vide les poissons si ce n’est pas fait. Rince-les, éponge-les bien et fais trois entailles de chaque côté, jusqu’à l’arête.",
+    "texte_en": "Scale and gut the fish if needed. Rinse it, pat it very dry and cut three slits on each side, down to the bone.",
+    "minuteur": null
+   },
+   {
+    "texte": "Marinade : mixe un oignon, l’ail, le gingembre, le persil, le céleri et le poivron avec le jus d’une lime, l’huile, le sel et le poivre. Ajoute le cube et le piment si tu en veux. Mets un quart de cette marinade de côté, pour servir.",
+    "texte_en": "Marinade: blend one onion, the garlic, ginger, parsley, celery and pepper with the juice of one lime, the oil, the salt and the black pepper. Add the bouillon cube and chili if you like. Set a quarter of this marinade aside, for serving.",
+    "minuteur": null
+   },
+   {
+    "texte": "Frotte les poissons avec le reste de la marinade, dans les entailles et dans le ventre. Laisse-les au frigo.",
+    "texte_en": "Rub the fish with the rest of the marinade, into the slits and the belly. Leave it in the fridge.",
+    "minuteur": 1800
+   },
+   {
+    "texte": "Choisis ta cuisson. Four : 200 °C (400 °F), 20 à 25 minutes sur une plaque huilée, puis 3 minutes sous le gril. Air fryer : 190 °C (375 °F), 14 à 18 minutes, en retournant à mi-cuisson. Poêle ou gril en fonte : feu moyen, 7 à 9 minutes de chaque côté. Barbecue : braises moyennes et grille bien huilée, 8 à 10 minutes de chaque côté. Le minuteur sonne pour le premier coup d’œil.",
+    "texte_en": "Choose how to cook it. Oven: 200 °C (400 °F), 20 to 25 minutes on an oiled tray, then 3 minutes under the broiler. Air fryer: 190 °C (375 °F), 14 to 18 minutes, turning halfway. Pan or cast-iron grill pan: medium heat, 7 to 9 minutes per side. Barbecue: medium coals and a well-oiled grate, 8 to 10 minutes per side. The timer rings for the first check.",
+    "minuteur": 840
+   },
+   {
+    "texte": "C’est cuit quand la chair est opaque et se détache de l’arête (70 °C au centre, dans la partie la plus épaisse).",
+    "texte_en": "It is done when the flesh is opaque and comes away from the bone (70 °C inside, at the thickest part).",
+    "minuteur": null
+   },
+   {
+    "texte": "Sers avec la marinade mise de côté, le deuxième oignon en rondelles et l’autre lime en quartiers.",
+    "texte_en": "Serve with the marinade you set aside, the second onion in rings and the other lime in wedges.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Bar, dorade ou tilapia, tous vont bien. Pas plus de deux heures dans la marinade : le citron cuit la chair. Jette celle qui a touché le poisson cru.",
+  "astuce_en": "Sea bass, sea bream or tilapia all work. No more than two hours in the marinade: the lime cooks the flesh. Discard any marinade that touched the raw fish.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-cameroun",
+  "validee_par_nom": "Fiche de démonstration",
+  "version": 1
+ },
+ {
+  "id": "couscous-poulet-legumes",
+  "titre": "Couscous au poulet et aux légumes",
+  "titre_en": "Chicken and vegetable couscous",
+  "description": "Une semoule légère, du poulet fondant et des légumes mijotés dans un bouillon au ras el hanout. Le couscous marocain des repas de famille, doux et parfumé.",
+  "description_en": "Fluffy couscous, tender chicken and vegetables simmered in a ras el hanout broth. Moroccan couscous for family meals, gentle and fragrant.",
+  "photo": null,
+  "cuisineId": "maroc",
+  "portionsDeBase": 4,
+  "temps": 75,
+  "niveau": "facile",
+  "fonctionsRequises": [
+   "cuire_plaque",
+   "mijoter"
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "couscous",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "poulet_cuisses",
+    "quantite": 4,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "carotte",
+    "quantite": 3,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "navet",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "courgette",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "pois_chiches",
+    "quantite": 400,
+    "unite": "g",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "tomate",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "oignon",
+    "quantite": 2,
+    "unite": "unite",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "ras_el_hanout",
+    "quantite": 1,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "huile_olive",
+    "quantite": 4,
+    "unite": "c_a_soupe",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "sel",
+    "quantite": 2,
+    "unite": "c_a_the",
+    "optionnel": false
+   },
+   {
+    "ingredientId": "coriandre",
+    "quantite": 2,
+    "unite": "c_a_soupe",
+    "optionnel": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Sale le poulet et fais-le dorer de tous les côtés dans la moitié de l’huile, dans une grande marmite.",
+    "texte_en": "Salt the chicken and brown it on all sides in half the oil, in a large pot.",
+    "minuteur": 600
+   },
+   {
+    "texte": "Ajoute les oignons émincés, les tomates coupées et le ras el hanout. Remue jusqu’à ce que ça embaume.",
+    "texte_en": "Add the sliced onions, chopped tomatoes and ras el hanout. Stir until fragrant.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Verse 1,5 litre d’eau. Ajoute les carottes et les navets en gros morceaux, couvre et laisse mijoter.",
+    "texte_en": "Pour in 1.5 litres of water. Add the carrots and turnips in large pieces, cover and simmer.",
+    "minuteur": 1500
+   },
+   {
+    "texte": "Ajoute les courgettes en gros tronçons et les pois chiches cuits et égouttés. Laisse mijoter jusqu’à ce que les légumes soient fondants et le poulet bien cuit (74 °C au centre).",
+    "texte_en": "Add the zucchini in thick chunks and the cooked, drained chickpeas. Simmer until the vegetables are soft and the chicken is cooked through (74 °C inside).",
+    "minuteur": 900
+   },
+   {
+    "texte": "Pendant ce temps, mélange le couscous avec le reste de l’huile et une pincée de sel. Verse dessus le même volume d’eau bouillante, couvre et laisse gonfler, puis égrène à la fourchette.",
+    "texte_en": "Meanwhile, mix the couscous with the rest of the oil and a pinch of salt. Pour over the same volume of boiling water, cover and let it swell, then fluff it with a fork.",
+    "minuteur": 300
+   },
+   {
+    "texte": "Dresse la semoule en dôme, pose le poulet et les légumes dessus, arrose de bouillon et parsème de coriandre si tu en as.",
+    "texte_en": "Pile up the couscous, set the chicken and vegetables on top, ladle over some broth and scatter with cilantro if you have some.",
+    "minuteur": null
+   }
+  ],
+  "astuce": "Garde un bol de bouillon à table : chacun arrose sa semoule comme il aime.",
+  "astuce_en": "Keep a bowl of broth on the table so everyone can moisten their couscous as they like.",
+  "statut": "validee",
+  "validee_par": "seed-ressource-maroc",
   "validee_par_nom": "Fiche de démonstration",
   "version": 1
  }

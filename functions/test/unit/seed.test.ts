@@ -8,17 +8,52 @@ const ingredients = seedIngredients();
 const ids = new Set(ingredients.map((i) => i.id));
 
 describe("données de départ", () => {
-  it("contient 166 ingrédients uniques, 12 cuisines et 42 recettes", () => {
-    expect(ingredients).toHaveLength(166);
-    expect(ids.size).toBe(166);
+  it("contient 168 ingrédients uniques, 12 cuisines et 56 recettes, sans doublon", () => {
+    expect(ingredients).toHaveLength(168);
+    expect(ids.size).toBe(168);
     expect(seedCuisines()).toHaveLength(12);
-    expect(seedRecipes()).toHaveLength(42);
-    expect(new Set(seedRecipes().map((r) => r.id)).size).toBe(42);
+    expect(seedRecipes()).toHaveLength(56);
+    for (const key of ["id", "titre", "titre_en"] as const) {
+      expect(new Set(seedRecipes().map((r) => simple(r[key]!))).size, key).toBe(56);
+    }
+  });
+
+  it("chaque recette se présente en une ou deux phrases, dans les deux langues", () => {
+    for (const r of seedRecipes()) {
+      for (const text of [r.description, r.description_en]) {
+        expect(text?.trim(), r.id).toBeTruthy();
+        // The bound in firestore.rules: beyond it, a cook could not save the recipe again.
+        expect(text!.length, r.id).toBeLessThanOrEqual(400);
+      }
+      expect(r.description, r.id).not.toBe(r.description_en);
+    }
+  });
+
+  it("chaque épice dit où l'acheter, dans les deux langues", () => {
+    const spices = ingredients.filter((i) => i.zoneParDefaut === "epices");
+    expect(spices.length).toBeGreaterThan(0);
+    for (const i of [...spices, ...ingredients.filter((x) => ["gingembre", "piment_frais", "citronnelle"].includes(x.id))]) {
+      expect(i.ouTrouver?.trim(), i.id).toBeTruthy();
+      expect(i.ouTrouver_en?.trim(), i.id).toBeTruthy();
+    }
+    for (const i of ingredients) expect(Boolean(i.ouTrouver), i.id).toBe(Boolean(i.ouTrouver_en));
+  });
+
+  it("poisson et poulet braisés : four, air fryer, poêle et barbecue, dans les deux langues", () => {
+    for (const id of ["poisson-braise", "poulet-braise-burkina"]) {
+      const steps = seedRecipes().find((r) => r.id === id)!.etapes;
+      const [fr, en] = [steps.map((e) => e.texte).join(" "), steps.map((e) => e.texte_en).join(" ")];
+      for (const word of ["Four", "Air fryer", "Poêle", "barbecue"]) expect(fr.toLowerCase(), `${id} : ${word}`).toContain(word.toLowerCase());
+      for (const word of ["Oven", "Air fryer", "Pan", "barbecue"]) expect(en.toLowerCase(), `${id} : ${word}`).toContain(word.toLowerCase());
+    }
   });
 
   it("les classiques de la diaspora sont là, chacun sur la page de son pays", () => {
     const pages = new Map((seedCuisines() as unknown as { id: string; specialites: { recetteId: string | null }[] }[]).map((c) => [c.id, c.specialites.map((s) => s.recetteId)]));
-    const classics = { "spaghetti-poulet": "burkina", "riz-sauce-tomate-poulet": "burkina", "riz-saute-poulet": "cote-ivoire", "spaghetti-sardines": "cameroun", "omelette-spaghetti": "cameroun", "poulet-roti-pommes-de-terre": "senegal" };
+    const classics = { "spaghetti-poulet": "burkina", "riz-sauce-tomate-poulet": "burkina", "riz-saute-poulet": "cote-ivoire", "spaghetti-sardines": "cameroun", "omelette-spaghetti": "cameroun", "poulet-roti-pommes-de-terre": "senegal",
+      "spaghetti-gras": "burkina", benga: "burkina", "riz-sauce-arachide": "burkina", babenda: "burkina", "riz-soumbala": "burkina", "to-sauce-oseille": "burkina", "ragout-igname": "burkina",
+      "spaghetti-sauce-a-part": "cote-ivoire", "riz-sauce-tomate-boeuf": "cote-ivoire", "sauce-claire": "cote-ivoire", garba: "cote-ivoire", "foutou-sauce-graine": "cote-ivoire",
+      kedjenou: "cote-ivoire", "attieke-poisson": "cote-ivoire", "poisson-braise": "cameroun", "couscous-poulet-legumes": "maroc" };
     for (const [id, cuisineId] of Object.entries(classics)) {
       expect(seedRecipes().find((r) => r.id === id)?.cuisineId, id).toBe(cuisineId);
       expect(pages.get(cuisineId), id).toContain(id);

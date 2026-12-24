@@ -29,6 +29,8 @@ import '../domain/recipe.dart';
 import '../domain/shopping.dart';
 import '../../ingredients/ui/ingredient_image.dart';
 import 'dish_header.dart';
+import 'rating.dart';
+import 'spice_sources.dart';
 
 const maxServings = 20;
 
@@ -160,6 +162,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       Text(craving, style: theme.textTheme.headlineSmall?.copyWith(height: 1.3)),
                       const SizedBox(height: 16),
                     ],
+                    if (recipe.descriptionIn(context.lang) case final description?) ...[
+                      Text(typeset(description), style: theme.textTheme.bodyLarge),
+                      const SizedBox(height: 16),
+                    ],
                     Text.rich(
                       TextSpan(
                         text: '${formatMinutes(recipe.temps)}  ·  ${recipe.niveau.labelIn(context.lang)}  ·  ',
@@ -175,6 +181,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       ),
                       style: theme.textTheme.titleMedium,
                     ),
+                    if (recipe.validee) RatingLine(recipeId: recipe.id),
                     if (!food.known)
                       _SafetyBanner(
                         danger: true,
@@ -326,6 +333,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                               : context.t('Où l’acheter', 'Where to buy it'),
                         ),
                       ),
+                    SpiceSourcesButton(
+                      recipeId: recipe.id,
+                      ingredients: [
+                        for (final i in recipe.ingredients)
+                          if (!unsafeIds.contains(i.ingredientId)) ?list[i.ingredientId],
+                      ],
+                    ),
                     SectionTitle(context.t('Étapes', 'Steps')),
                     for (final (index, step) in recipe.etapes.indexed)
                       Padding(
@@ -367,6 +381,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     if (recipe.astuceIn(context.lang) case final tip?) ...[
                       SectionTitle(context.t('Bon à savoir', 'Good to know')),
                       Text(typeset(tip), style: theme.textTheme.bodyLarge),
+                      const SizedBox(height: 12),
+                    ],
+                    // The rules only take ratings on a published recipe.
+                    if (recipe.validee) ...[
+                      const SizedBox(height: 16),
+                      RateRecipe(recipeId: recipe.id),
                       const SizedBox(height: 12),
                     ],
                     Align(

@@ -37,6 +37,11 @@ CRAVINGS = {
     "samsa": ("De petits beignets de haricot qui craquent, à tremper dans le piment.", "Little bean fritters that crackle, ready for the chili."),
     "brochettes": ("La viande saisie, les bords noircis, les oignons sucrés entre deux bouchées.", "Seared meat, blackened edges, sweet onion between bites."),
     "degue": ("Froid, lacté, à peine sucré, avec les grains de mil qui éclatent sous la dent.", "Cold, milky, barely sweet, with millet grains that pop as you bite."),
+    "spaghetti-gras": ("Des spaghettis brillants qui ont bu toute la sauce, avec des bouts de viande tendre.", "Shiny spaghetti that drank up all the sauce, with bites of tender meat."),
+    "benga": ("Des haricots crémeux, du riz tendre et la sauce rouge qui coule dessus.", "Creamy beans, soft rice and red sauce running over the top."),
+    "riz-sauce-arachide": ("Une sauce épaisse et dorée, l’huile qui perle dessus, le riz qui l’attend.", "A thick golden sauce, beads of oil on top, and rice waiting for it."),
+    "riz-soumbala": ("Du riz brun qui sent le soumbala dès qu’on soulève le couvercle.", "Brown rice that smells of soumbala the moment you lift the lid."),
+    "to-sauce-oseille": ("Un morceau de tô bien chaud trempé dans une sauce verte et acidulée.", "A piece of hot tô dipped in a tangy green sauce."),
     # Côte d'Ivoire
     "attieke-poisson": ("L’attiéké léger comme du sable frais, et le poisson qui s’ouvre d’un coup de doigt.", "Attiéké as light as cool sand, fish that opens at a touch."),
     "kedjenou": ("On soulève le couvercle : tout le jus du poulet est resté dedans.", "Lift the lid: all the chicken’s juices stayed inside."),
@@ -48,6 +53,8 @@ CRAVINGS = {
     "choukouya": ("Des morceaux grillés, fumés, roulés dans les épices et les oignons.", "Smoky grilled pieces tossed in spice and onions."),
     "gnomi": ("De petites galettes de mil dorées, encore tièdes du poêlon.", "Little golden millet cakes, still warm from the pan."),
     "riz-saute-poulet": ("Le riz qui grille un peu, les légumes de toutes les couleurs, le poulet doré.", "Rice toasting a little, vegetables of every colour, golden chicken."),
+    "spaghetti-sauce-a-part": ("La sauce épaisse qu’on verse soi-même, encore fumante, sur les spaghettis.", "Thick, steaming sauce you ladle over the spaghetti yourself."),
+    "riz-sauce-tomate-boeuf": ("Du bœuf qui se défait à la cuillère dans une sauce rouge et brillante.", "Beef that falls apart under the spoon in a glossy red sauce."),
     # Cameroun
     "spaghetti-sardines": ("La tomate bien réduite, les sardines fondantes, le piment qui réveille.", "Well-reduced tomato, melting sardines, a wake-up of chili."),
     "omelette-spaghetti": ("Dorée dehors, moelleuse dedans, comme au coin de la rue.", "Golden outside, soft inside, just like at the street corner."),
@@ -70,6 +77,7 @@ CRAVINGS = {
     "rfissa": ("Le pain feuilleté boit le bouillon au fenugrec, sous le poulet et les lentilles.", "Flaky bread drinks the fenugreek broth under chicken and lentils."),
     "zaalouk": ("L’aubergine fumée et la tomate écrasées, à ramasser avec du pain.", "Smoky mashed eggplant and tomato, scooped up with bread."),
     "msemen": ("Des couches dorées qui se séparent, le beurre et le miel qui coulent entre.", "Golden layers pulling apart, butter and honey running between."),
+    "couscous-poulet-legumes": ("La semoule légère qui boit le bouillon, le poulet qui se détache tout seul.", "Fluffy couscous soaking up the broth, chicken falling off the bone."),
     # Haïti
     "griot": ("Le porc croustille dehors, fond dedans, et le pikliz met le feu.", "Pork crisp outside, melting inside, and pikliz lights the fire."),
     "riz-colle-pois": ("Chaque grain a pris la couleur et le goût des haricots.", "Every grain has taken the colour and taste of the beans."),

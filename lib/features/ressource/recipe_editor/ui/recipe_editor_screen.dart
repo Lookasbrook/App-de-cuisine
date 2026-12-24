@@ -206,6 +206,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     titre: _title.text.trim(),
     // The editor rewrites the whole document: what it does not show must be carried over.
     photo: _saved.photo,
+    description: _saved.description,
+    descriptionEn: _saved.descriptionEn,
     titreEn: _title.text.trim() == _saved.titre.trim() ? _saved.titreEn : null,
     astuce: _tip.text.trim().isEmpty ? null : _tip.text.trim(),
     astuceEn: _tip.text.trim() == (_saved.astuce ?? '').trim() ? _saved.astuceEn : null,

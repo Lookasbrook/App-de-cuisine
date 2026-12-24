@@ -23,6 +23,9 @@ export interface Ingredient {
   rayon: "supermarche" | "epicerie_specialisee";
   zoneParDefaut: Zone;
   substituts: { ingredientId: string; niveau: SubstituteLevel }[];
+  /** Where to buy it, in one or two short sentences: on every spice (`epices`) and on what is hard to find. */
+  ouTrouver?: string;
+  ouTrouver_en?: string;
   /** Health Canada priority allergens it contains. */
   allergenes?: string[];
   /** viande, porc, poisson or fruits_de_mer, for diets. */

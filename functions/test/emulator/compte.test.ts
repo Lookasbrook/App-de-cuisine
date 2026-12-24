@@ -61,6 +61,16 @@ describe("supprimerCompte", () => {
     expect((await db.doc("recettes/yassa-poulet/notes/n1").get()).data()).toMatchObject({ auteurId: OTHER, approuveePar: null });
   });
 
+  it("efface les notes en étoiles de la personne, sur toutes les recettes, et garde celles des autres", async () => {
+    for (const recipe of ["yassa-poulet", "crepes"]) await db.doc(`recettes/${recipe}/avis/${USER}`).set({ note: 5 });
+    await db.doc(`recettes/yassa-poulet/avis/${OTHER}`).set({ note: 3 });
+    await deleteAccount({ db, bucket: () => bucket, deleteLogin: async () => {} }, USER);
+    for (const recipe of ["yassa-poulet", "crepes"]) {
+      expect((await db.doc(`recettes/${recipe}/avis/${USER}`).get()).exists, recipe).toBe(false);
+    }
+    expect((await db.doc(`recettes/yassa-poulet/avis/${OTHER}`).get()).get("note")).toBe(3);
+  });
+
   it("un compte sans données se supprime aussi", async () => {
     const deletedLogins: string[] = [];
     await deleteAccount({ db, bucket: () => bucket, deleteLogin: async (uid) => void deletedLogins.push(uid) }, "nouveau-venu");

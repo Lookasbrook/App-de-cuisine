@@ -102,7 +102,7 @@ describe("Ribo : chaque action", () => {
 describe("Ribo : ce que Gemini reçoit", () => {
   const size = (value: unknown) => JSON.stringify(value).length;
   /** Characters. The old content was about 28 000 for the same dishes; about 3.3 characters make a token. */
-  const BUDGET = 11_100; // 10 500 for 36 dishes, and about 100 for the name of each of the 6 added since.
+  const BUDGET = 12_700; // 10 500 for 36 dishes, and about 110 for the name of each of the 20 added since.
   const listed = (c: ReturnType<typeof compact>) => [c.liste.avecRemplacant, c.liste.sansRemplacant].flatMap((l) => l.split(", ")).map((e) => e.split("=")[0]!);
 
   it("reste court, dans les deux langues", () => {

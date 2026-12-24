@@ -45,8 +45,8 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Ingrédients | indicateur | recherche sans résultat ; photo sans aliment : message et liste | réessayer | `ingredients_confirmes` (nb, source, corriges) ; après une facture, à la place : `facture_confirmee` (nb achetés, ajoutes, corriges, courses retirées de la liste) |
 | Choix de la cuisine | indicateur | « Aucune cuisine n'est prête » | réessayer | `cuisine_choisie` (cuisine) |
 | Trois plats | indicateur | « Aucune recette validée pour l'instant » ; si une autre cuisine a une recette proche, l'app le dit et la montre | réessayer ; « D'autres idées » en échec : les plats restent | `plats_proposes` (nb, cuisine), `plat_choisi` (recette, rang), `autres_idees` (cuisine) |
-| Recette | indicateur | « Cette recette n'est plus disponible » | réessayer | `recette_ouverte` (recette), `portions_modifiees` (portions) |
-| Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `cuisson_ingredients_vus`, `cuisson_reprise` (etape), `commande_voix` (commande), `minuteur_lance`, `minuteur_prolonge`, `cuisson_terminee`, `articles_consommes` (nb) |
+| Recette | indicateur | « Cette recette n'est plus disponible » | réessayer | `recette_ouverte` (recette), `portions_modifiees` (portions), `epices_vues` (recette, nb), `recette_notee` (recette, note) |
+| Mode cuisine | indicateur | recette retirée | réessayer | `cuisson_commencee`, `cuisson_etape` (etape), `cuisson_ingredients_vus`, `cuisson_reprise` (etape), `commande_voix` (commande), `minuteur_lance`, `minuteur_prolonge`, `cuisson_terminee`, `articles_consommes` (nb), `recette_notee` (recette, note) |
 | Signaler (feuille) | bouton inactif | champ vide : envoi impossible | le message écrit est gardé | `signalement_envoye` (recette) |
 | Candidature | bouton inactif | formulaire ; candidature en attente : son état | saisie gardée | `candidature_envoyee` |
 | Studio Cuisinière | indicateur | « Aucune recette » et bouton « Écrire une recette » ; rien d'envoyé : la section est cachée | réessayer | `ressource_ouverte`, `recette_soumise` |

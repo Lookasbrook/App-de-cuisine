@@ -67,6 +67,8 @@ class Ingredient {
     this.allergenes = const {},
     this.animal,
     this.tagged = true,
+    this.ouTrouver,
+    this.ouTrouverEn,
   });
 
   final String id;
@@ -77,6 +79,12 @@ class Ingredient {
   final List<String> synonymes;
 
   String nomIn(Lang lang) => typeset(lang == Lang.en ? (nomEn ?? nom) : nom);
+
+  /// Which kind of shop sells it, in a short sentence: on every spice and on what is hard to find.
+  final String? ouTrouver;
+  final String? ouTrouverEn;
+
+  String? ouTrouverIn(Lang lang) => lang == Lang.en ? ouTrouverEn ?? ouTrouver : ouTrouver;
   final Aisle rayon;
   final Zone zone;
   final List<Substitute> substituts;
@@ -121,7 +129,11 @@ class Ingredient {
     allergenes: {...readStrings(map['allergenes']).map(Allergen.fromId).nonNulls},
     animal: AnimalKind.fromId(map['animal']),
     tagged: _tagsReadable(map),
+    ouTrouver: _text(map['ouTrouver']),
+    ouTrouverEn: _text(map['ouTrouver_en']),
   );
+
+  static String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value : null;
 
   static bool _tagsReadable(Map<String, dynamic> map) {
     final allergens = map['allergenes'];

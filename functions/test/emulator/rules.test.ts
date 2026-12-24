@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, increment, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
+  average, collection, collectionGroup, count, deleteDoc, doc, getAggregateFromServer, getDoc, getDocs, increment, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
 } from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
@@ -95,6 +95,12 @@ describe("recettes : écriture (F4 à F7)", () => {
     await assertFails(setDoc(doc(as(SENEGAL), "recettes/t2"), recipe({ titre_en: "" })));
     await assertFails(setDoc(doc(as(SENEGAL), "recettes/t3"), recipe({ astuce: "a".repeat(401) })));
     await assertFails(setDoc(doc(as(SENEGAL), "recettes/t4"), recipe({ astuce_en: 3 })));
+  });
+  it("F4 description : facultative, dans les deux langues, de longueur limitée", async () => {
+    await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/d1"), recipe({ description: "Du poulet au citron.", description_en: "Lemon chicken." })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/d2"), recipe({ description: "" })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/d3"), recipe({ description: "a".repeat(401) })));
+    await assertFails(setDoc(doc(as(SENEGAL), "recettes/d4"), recipe({ description_en: 3 })));
   });
   it("F4 photo du plat : un asset de l'app ou une image https, rien d'autre", async () => {
     await assertSucceeds(setDoc(doc(as(SENEGAL), "recettes/p1"), recipe({ photo: "assets/photos/yassa-poulet.jpg" })));
@@ -342,6 +348,38 @@ describe("contributions : file d'approbation (F18)", () => {
       await assertFails(setDoc(doc(as(uid), "contributions/c2"), { type: "note", auteurId: uid, statut: "en_attente" }));
       await assertFails(deleteDoc(doc(as(uid), "contributions/c1")));
     }
+  });
+});
+
+describe("notes en étoiles (F19)", () => {
+  const rating = (extra: object = {}) => ({ note: 4, majLe: serverTimestamp(), ...extra });
+  const mine = (uid = USER, of = USER, on = "publiee") => doc(as(uid), "recettes", on, "avis", of);
+
+  it("F19 chacun note en son nom, change d'avis et retire sa note", async () => {
+    await assertSucceeds(setDoc(mine(), rating()));
+    await assertSucceeds(setDoc(mine(), rating({ note: 1 })));
+    await assertFails(setDoc(mine(SENEGAL, USER), rating()));
+    await assertFails(setDoc(mine(ADMIN, USER), rating()));
+    await assertFails(deleteDoc(mine(SENEGAL, USER)));
+    await assertFails(setDoc(doc(visitor(), "recettes/publiee/avis", USER), rating()));
+    await assertSucceeds(deleteDoc(mine()));
+  });
+  it("F19 un entier de 1 à 5, la date du serveur, rien d'autre", async () => {
+    for (const bad of [{ note: 0 }, { note: 6 }, { note: 4.5 }, { note: "5" }, { note: null }, { majLe: new Date(0) }, { commentaire: "Bon" }]) {
+      await assertFails(setDoc(mine(), rating(bad)));
+    }
+    await assertFails(setDoc(mine(), { note: 4 }));
+  });
+  it("F19 seulement sur une recette validée", async () => {
+    await assertFails(setDoc(mine(USER, USER, "brouillon"), rating()));
+    await assertFails(setDoc(mine(USER, USER, "absente"), rating()));
+  });
+  it("F19 lues avec un compte, seules, en liste et en moyenne", async () => {
+    await assertSucceeds(setDoc(mine(), rating()));
+    await assertSucceeds(getDoc(mine(SENEGAL, USER)));
+    await assertSucceeds(getDocs(collection(as(SENEGAL), "recettes/publiee/avis")));
+    await assertSucceeds(getAggregateFromServer(collection(as(SENEGAL), "recettes/publiee/avis"), { nombre: count(), moyenne: average("note") }));
+    await assertFails(getDocs(collection(visitor(), "recettes/publiee/avis")));
   });
 });
 

@@ -41,8 +41,10 @@ service cloud.firestore {
       function validRecipe(d) {
         return d.keys().hasOnly(['titre', 'cuisineId', 'portionsDeBase', 'temps', 'niveau', 'fonctionsRequises',
               'ingredients', 'etapes', 'statut', 'validee_par', 'validee_par_nom', 'version', 'modifieeLe', 'photo',
-              'titre_en', 'astuce', 'astuce_en'])
+              'titre_en', 'astuce', 'astuce_en', 'description', 'description_en'])
           && text(d.titre, 1, 120)
+          && (!('description' in d) || text(d.description, 1, 400))
+          && (!('description_en' in d) || text(d.description_en, 1, 400))
           && (!('titre_en' in d) || text(d.titre_en, 1, 120))
           && (!('astuce' in d) || text(d.astuce, 1, 400))
           && (!('astuce_en' in d) || text(d.astuce_en, 1, 400))
@@ -84,6 +86,19 @@ service cloud.firestore {
       match /notes/{noteId} {
         allow read: if canManage(resource.data.cuisineId);
         allow write: if false;
+      }
+
+      // Star ratings: one per person, under their own uid, only on a recipe people can open.
+      match /avis/{uid} {
+        function validRating(d) {
+          return d.keys().hasOnly(['note', 'majLe']) && d.keys().hasAll(['note', 'majLe'])
+            && whole(d.note, 1, 5)
+            && d.majLe == request.time
+            && get(/databases/$(database)/documents/recettes/$(id)).data.statut == 'validee';
+        }
+        allow read: if signedIn();
+        allow create, update: if isSelf(uid) && validRating(request.resource.data);
+        allow delete: if isSelf(uid);
       }
     }
 

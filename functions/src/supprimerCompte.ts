@@ -11,7 +11,7 @@ export interface DeleteAccountDeps {
 }
 
 /**
- * Deletes everything that belongs to one person, then their login (Apple 5.1.1(v), Loi 25).
+ * Deletes everything that belongs to one person, their recipe ratings included, then their login (Apple 5.1.1(v), Loi 25).
  * Kept: recipes they checked, which belong to their cuisine (the signature they chose stays, the uid goes),
  * and the reports they sent, without their uid, so that cooks can still fix the recipe.
  * Quota counters are left to their 2-day TTL (`expireLe`): erasing today's would let a still-valid token
@@ -32,7 +32,10 @@ export async function deleteAccount(deps: DeleteAccountDeps, uid: string): Promi
   const approvedNotes = await db.collectionGroup("notes").where("approuveePar", "==", uid).get();
   const sent = await db.collection("contributions").where("auteurId", "==", uid).get();
   const reviewed = await db.collection("contributions").where("traiteePar", "==", uid).get();
+  // A star rating is stored under the person's own uid: one known path per recipe, so no index is needed.
+  const allRecipes = await db.collection("recettes").listDocuments();
   const writer = db.bulkWriter();
+  for (const recipe of allRecipes) void writer.delete(recipe.collection("avis").doc(uid));
   for (const doc of reports.docs) void writer.update(doc.ref, { auteurId: FieldValue.delete() });
   for (const doc of cuisines.docs) void writer.update(doc.ref, { ressourcesIds: FieldValue.arrayRemove(uid) });
   for (const doc of recipes.docs) void writer.update(doc.ref, { validee_par: null });

@@ -72,7 +72,7 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 | Le rappel du jour garde un texte général ; chaque ingrédient qui va se perdre a sa propre alerte datée | Une notification répétée ne doit pas nommer un ingrédient qui n'est plus là |
 | « Non merci » au rappel = aucune notification, alertes de péremption comprises ; on peut les activer dans le Profil | Respecter le refus ; la permission n'est demandée qu'avec un choix explicite |
 | Ranger les courses : un article déjà en cuisine garde sa date ; un périmé est remplacé | Ne jamais effacer une date de péremption sans raison |
-| 12 cuisines, 166 ingrédients, 42 recettes de démonstration (`seed/recettes.json`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
+| 12 cuisines, 168 ingrédients, 56 recettes de démonstration (`seed/recettes.json`) | Demande de Guy ; chaque recette reste à valider par une vraie cuisinière |
 | Sur le projet dev, les fiches de démonstration portent un bandeau « une cuisinière doit encore la valider » | Honnête : elles ne sont pas validées par une personne |
 
 ## Ribo qui agit, pays et plats (22 déc., à la demande de Guy)
@@ -113,7 +113,7 @@ Guy a demandé ces fonctions maintenant (« je veux voir tous les écrans », al
 
 | Décision | Raison |
 | --- | --- |
-| `seed/recettes.json` est la seule source des 42 fiches | `tool/seed_world.py` en gardait une vieille copie et l'aurait remise |
+| `seed/recettes.json` est la seule source des 56 fiches | `tool/seed_world.py` en gardait une vieille copie et l'aurait remise |
 | Les textes anglais sont écrits d'avance, pas traduits à la volée | Une traduction automatique pourrait changer une quantité ou une cuisson ; à relire par les cuisinières |
 | Une cuisinière qui change une étape efface son anglais ; l'app remontre alors l'avis « recette en français » | Un ancien texte anglais ne doit pas contredire la fiche |
 | Les quantités écrites dans les étapes suivent les portions ; les temps, non | Avant, la liste disait 8 portions et l'étape 4 |

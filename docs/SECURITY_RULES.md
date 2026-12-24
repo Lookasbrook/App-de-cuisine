@@ -24,6 +24,7 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 | F16 | `users/{uid}/cuisine/courses` et `favoris` : soi seulement, tailles bornées | écrire sa liste | lire celle d'un autre, même en admin ; plus de 150 articles |
 | F17 | `users/{uid}/usage/{jour}` : secondes et visites par section connue, valeurs bornées, jour d'il y a 8 jours au plus et jamais futur, effacé après 90 jours ; refusé si la personne a dit non ; lu par soi et l'admin | ajouter son temps du jour ; effacer | écrire pour un autre ; valeur non entière ; jour futur ; section inconnue ; écrire après un refus |
 | F18 | `contributions` : lues par l'admin et leur auteur ; écrites par les fonctions `enregistrerNoteRecette`, `soumettreRecette` et `traiterContribution` seulement | admin liste la file ; cuisinière liste ses envois | autre cuisinière ou utilisateur lit ; cuisinière ou admin écrit directement |
+| F19 | `recettes/{id}/avis/{uid}` : lus par tout compte ; écrit et effacé par soi seulement, note entière de 1 à 5, heure du serveur, recette validée | noter ; changer sa note ; l'effacer | noter pour un autre ; 0, 6 ou 4,5 ; champ en trop ; noter un brouillon ; sans compte |
 
 ## Storage
 
@@ -38,3 +39,4 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 - **App Check** est exigé par les 9 fonctions appelables (`CALLABLE` dans `functions/src/common.ts`), sauf dans l'émulateur. Un script muni d'un compte est refusé avant que notre code tourne. Firestore ne l'exige pas encore : ses règles le protègent. Installation et passage en production : `docs/APP_CHECK.md`.
 - **Nom affiché** : une personne ressource choisit le nom de son profil. Risque faible, compte accepté à la main.
 - **`cuisines.ressourcesIds`** montre des uid à tout compte connecté. Un uid seul ne donne aucun accès.
+- **`recettes/{id}/avis`** montre de même l'uid de chaque personne à côté de sa note, à tout compte connecté : la moyenne se calcule dans l'app.

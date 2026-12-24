@@ -76,6 +76,7 @@ void main() {
 
     await tapText(tester, 'Crêpes');
     expect(find.text('Fiche de démonstration\u00A0: une cuisinière doit encore la valider.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Tu l’as'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Tu l’as'), findsOneWidget);
     await tapText(tester, 'Commencer à cuisiner');
     for (var i = 0; i < 4; i++) {
@@ -193,6 +194,7 @@ void main() {
     );
     await open(tester, '/recette/yassa-poulet');
     final swap = find.textContaining('tu as lime');
+    await tester.scrollUntilVisible(swap, 200, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(swap);
     await tester.pumpAndSettle();
     await tester.tap(swap);

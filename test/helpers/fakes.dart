@@ -49,7 +49,9 @@ import 'package:app_cuisine/features/stores/data/store_repository.dart';
 import 'package:app_cuisine/features/stores/domain/store.dart';
 import 'package:app_cuisine/features/suggestions/data/suggestion_repository.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
+import 'package:app_cuisine/features/recipe/data/rating_repository.dart';
 import 'package:app_cuisine/features/recipe/data/recipe_repository.dart';
+import 'package:app_cuisine/features/recipe/domain/rating.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -201,6 +203,7 @@ Widget testApp({
   required FakeAuth auth,
   FakeAnalytics? analytics,
   FakeRecipes? recipes,
+  FakeRatings? ratings,
   FakeCuisines? cuisines,
   FakeKitchen? kitchen,
   FakeSuggestions? suggestions,
@@ -232,6 +235,7 @@ Widget testApp({
     authRepositoryProvider.overrideWithValue(auth),
     analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
     recipeRepositoryProvider.overrideWithValue(recipes ?? FakeRecipes()),
+    ratingRepositoryProvider.overrideWithValue(ratings ?? FakeRatings()),
     cuisineRepositoryProvider.overrideWithValue(cuisines ?? FakeCuisines()),
     ingredientRepositoryProvider.overrideWithValue(FakeIngredients()),
     kitchenRepositoryProvider.overrideWithValue(kitchen ?? FakeKitchen()),
@@ -323,6 +327,43 @@ class FakeRecipes implements RecipeRepository {
     });
     put(saved);
     return saved;
+  }
+}
+
+/// Ratings by recipe, then by person.
+class FakeRatings implements RatingRepository {
+  FakeRatings([Map<String, Map<String, int>> initial = const {}])
+    : byRecipe = {
+        for (final MapEntry(:key, :value) in initial.entries) key: {...value},
+      };
+
+  final Map<String, Map<String, int>> byRecipe;
+  final _changes = StreamController<void>.broadcast();
+  Object? nextError;
+  Object? summaryError;
+
+  @override
+  Future<RatingSummary> summary(String recipeId) async {
+    if (summaryError case final error?) throw error;
+    final notes = [...?byRecipe[recipeId]?.values];
+    if (notes.isEmpty) return RatingSummary.none;
+    return RatingSummary(count: notes.length, average: notes.reduce((a, b) => a + b) / notes.length);
+  }
+
+  @override
+  Stream<int?> watchMine(String recipeId, String uid) async* {
+    yield byRecipe[recipeId]?[uid];
+    yield* _changes.stream.map((_) => byRecipe[recipeId]?[uid]);
+  }
+
+  @override
+  Future<void> rate(String recipeId, String uid, int stars) async {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+    byRecipe.putIfAbsent(recipeId, () => {})[uid] = stars;
+    _changes.add(null);
   }
 }
 

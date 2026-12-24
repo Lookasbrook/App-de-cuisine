@@ -22,7 +22,7 @@ ALLERGENS = {
              "mozzarella", "parmesan", "lait_evapore", "lait_concentre_sucre", "feta"],
     "oeufs": ["oeuf", "mayonnaise"],
     "poisson": ["poisson_blanc", "saumon", "thon_conserve", "sardines_conserve", "poisson_entier", "poisson_seche",
-                "sauce_poisson"],
+                "sauce_poisson", "thon_frais"],
     "crustaces_mollusques": ["crevettes", "crevettes_sechees", "yete"],
     "soja": ["tofu", "boisson_soya", "sauce_soya"],
     "ble": ["farine_ble", "pates", "chapelure", "pain", "pate_tarte", "couscous", "pain_pita", "boulgour",
@@ -35,7 +35,7 @@ ANIMAL = {
                "dinde_hachee", "bouillon_poulet"],
     "porc": ["porc_hache", "porc_filet", "jambon", "jarret_jambon", "lard_sale", "bacon", "saucisse"],
     "poisson": ["poisson_blanc", "saumon", "thon_conserve", "sardines_conserve", "poisson_entier", "poisson_seche",
-                "sauce_poisson"],
+                "sauce_poisson", "thon_frais"],
     "fruits_de_mer": ["crevettes", "crevettes_sechees", "yete"],
 }
 

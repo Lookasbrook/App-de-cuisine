@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_cuisine/core/lang.dart';
 import 'package:app_cuisine/features/ingredients/domain/ingredient.dart';
+import 'package:app_cuisine/features/recipe/domain/rating.dart';
 import 'package:app_cuisine/features/recipe/domain/recipe.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,13 +20,48 @@ void main() {
         expect(content[key], map[key], reason: '${recipe.id}.$key');
       }
     }
-    expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(166));
+    expect({for (final i in seed('ingredients')) Ingredient.fromMap(i['id'] as String, i).id}, hasLength(168));
     // Every ingredient has an English name (shown when the person chose English).
     final noEnglish = [
       for (final i in seed('ingredients'))
         if (Ingredient.fromMap(i['id'] as String, i).nomEn == null) i['id'],
     ];
     expect(noEnglish, isEmpty);
+  });
+
+  test('description : dans la langue lue, en français à défaut, absente sans planter', () {
+    const both = Recipe(id: 'r', titre: 'R', cuisineId: 'q', description: 'Doux.', descriptionEn: 'Mellow.');
+    expect((both.descriptionIn(Lang.fr), both.descriptionIn(Lang.en)), ('Doux.', 'Mellow.'));
+    const frenchOnly = Recipe(id: 'r', titre: 'R', titreEn: 'R', cuisineId: 'q', description: 'Doux.');
+    expect(frenchOnly.descriptionIn(Lang.en), 'Doux.');
+    expect(frenchOnly.inEnglish, isFalse);
+    final none = Recipe.fromMap('r', {'titre': 'R', 'description': '  ', 'description_en': 3});
+    expect(none.descriptionIn(Lang.fr), isNull);
+    expect(none.contentToMap().keys, isNot(contains('description')));
+    for (final map in seed('recettes')) {
+      final recipe = Recipe.fromMap(map['id'] as String, map);
+      expect(recipe.description, isNotNull, reason: recipe.id);
+      expect(recipe.inEnglish, isTrue, reason: recipe.id);
+    }
+  });
+
+  test('chaque épice dit où l’acheter, dans les deux langues', () {
+    final spices = [for (final map in seed('ingredients')) Ingredient.fromMap(map['id'] as String, map)]
+        .where((i) => i.zone == Zone.spices);
+    expect(spices, isNotEmpty);
+    for (final i in spices) {
+      expect(i.ouTrouverIn(Lang.fr), isNotNull, reason: i.id);
+      expect(i.ouTrouverIn(Lang.en), isNot(i.ouTrouverIn(Lang.fr)), reason: i.id);
+    }
+    expect(Ingredient.fromMap('x', {'nom': 'X', 'ouTrouver': ''}).ouTrouverIn(Lang.en), isNull);
+  });
+
+  test('note moyenne : une décimale, à la façon de chaque langue', () {
+    const summary = RatingSummary(count: 12, average: 4.75);
+    expect(summary.labelIn(Lang.fr), '★\u00A04,8\u00A0(12)');
+    expect(summary.labelIn(Lang.en), '★\u00A04.8\u00A0(12)');
+    expect(summary.isEmpty, isFalse);
+    expect(RatingSummary.none.isEmpty, isTrue);
   });
 
   test('quantités lisibles', () {
