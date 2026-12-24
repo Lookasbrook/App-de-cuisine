@@ -21,11 +21,21 @@ Fonctions « callable » (2e génération), région `northamerica-northeast1`. T
 2. `config/app.plafondIaParJour` (1500 par défaut) borne les appels de tous les comptes réunis, pour protéger le budget si quelqu'un crée des comptes en série. Les comptes de moins de 24 h n'en partagent que la moitié : des comptes créés en série ne coupent pas l'IA pour les autres. Journaux : `ia_plafond_proche` à 80 %, `ia_plafond_atteint` ensuite. La voix (`parlerTexte`) a son propre plafond, `config/app.plafondVoixParJour` (2000 par défaut), avec les mêmes règles : l'écoute ne coupe jamais le reste de l'IA (`voix: true` dans ces journaux). App Check refuse en plus tout appel qui ne vient pas de l'app (`docs/APP_CHECK.md`) : code `unauthenticated` sans `raison`.
 3. Quota par personne et par jour. Un appel raté est rendu à la personne, 5 fois par jour au plus ; il reste compté dans le plafond commun, car il peut avoir été facturé.
 
+| Appels par jour | Gratuit | Ribo+, admin, cuisinière |
+| --- | --- | --- |
+| `analyserPhoto` | 2 | 30 |
+| `repondreQuestion` | 5 | 100 |
+| `discuterAvecRibo` | 5 | 100 |
+| `parlerTexte` | 50 | 300 |
+| `assistantCuisine`, `structurerRecette`, `interviewerCuisiniere` | 40, 30, 80 | pareil |
+
+Le statut est lu dans `users/{uid}` (`abonnement`, `roles`), dans la même transaction que le compteur (`functions/src/premium.ts`). Les plafonds communs valent pour tous, Ribo+ compris.
+
 Un appel à Gemini dure 30 s au plus et 50 s avec la seconde tentative, faite seulement après une réponse illisible ou une panne passagère (429, 5xx). Chaque appel écrit ses jetons dans les journaux (`ia_appel`), jamais son contenu.
 
 ## `analyserPhoto`
 
-Quota : 20 par jour et par compte.
+Quota : 2 par jour, 30 avec Ribo+.
 
 Entrée : `{"image": "<base64>"}` (JPEG, PNG ou WebP, 4 Mo encodés au plus) : la photo arrive avec l'appel et n'est jamais enregistrée. L'ancienne forme `{"photoPath": "photos/{uid}/{fichier}"}` reste acceptée. `{"reveil": true}` répond tout de suite, sans quota : l'app l'envoie à l'ouverture de l'écran pour réveiller le serveur.
 
@@ -123,7 +133,7 @@ Sortie :
 
 ## `repondreQuestion` (après le MVP, demandée par Guy le 21 déc.)
 
-L'agent pendant la cuisson. Compte requis, quota 30 par jour.
+L'agent pendant la cuisson. Compte requis, quota 5 par jour, 100 avec Ribo+.
 
 Entrée : `{ recetteId, etape: entier | null, question: 3 à 300 caractères, langue: "fr" | "en", portions: 1 à 50 | null, historique: [{ question, reponse }] (3 derniers) }`. Une étape hors de la recette devient `null`.
 
@@ -138,7 +148,7 @@ Sortie : `{ questionId, reponse (600 caractères au plus), etape: index cité | 
 
 ## `discuterAvecRibo` (demandée par Guy le 22 déc.)
 
-Quota : 60 par jour, rendu en cas de panne.
+Quota : 5 par jour, 100 avec Ribo+, rendu en cas de panne.
 
 Entrée : `{"message": "1 à 500 caractères", "historique": [{"role": "moi" | "ribo", "texte": "…", "plats": ["ids montrés"], "ingredients": ["ids vus sur une photo"]}], "langue": "fr" | "en"}` ou `{"reveil": true}`.
 
@@ -196,6 +206,16 @@ Efface : `users/{uid}` et sa cuisine, `candidatures/{uid}`, les photos `photos/{
 Garde, sans l'uid : les signalements envoyés (la recette reste à corriger) ; les recettes validées (`validee_par` passe à `null`, la signature `validee_par_nom` reste, choisie par la cuisinière pour la publication) ; la cuisine perd l'uid dans `ressourcesIds`. Les `quotas` restent jusqu'à leur TTL de 2 jours : les effacer remettrait le quota du jour à zéro.
 
 Limites connues : un jeton déjà émis reste valable jusqu'à une heure après la suppression (Firebase ne vérifie pas la révocation par défaut) ; pas de reconnexion demandée avant de supprimer (à décider, voir DECISIONS.md).
+
+## `webhookRevenueCat`
+
+Appelée par les serveurs de RevenueCat, pas par l'app : simple adresse HTTPS, sans compte ni App Check. L'en-tête `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>` est comparé en temps constant ; un secret de moins de 24 caractères refuse tout. Installation : `docs/PAYMENTS_SETUP.md`.
+
+- Écrit `users/{uid}.abonnement`, et rien d'autre. Compte absent : rien n'est créé.
+- L'accès suit la date de fin, pas le nom de l'événement : après une annulation, il reste jusqu'au bout de la période payée.
+- Événement en double ou en retard : le plus récent gagne (`evenementLe`). La fin de l'ancienne formule ne ferme pas la nouvelle.
+- `TRANSFER` (achats restaurés sur un autre compte) : l'abonnement passe d'un compte à l'autre.
+- Réponses : `200` (`enregistre` ou `ignore`), `400`, `401`, `405`, et `500`, après quoi RevenueCat renvoie l'événement. Aucun uid dans les journaux.
 
 ## `purgerPhotos`
 

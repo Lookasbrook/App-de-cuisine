@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/analytics/analytics.dart';
 import '../features/lists/data/lists_repository.dart';
 import '../features/profile/reminder_planner.dart';
+import '../features/subscription/subscription_providers.dart';
 import 'l10n/lang.dart';
 import 'theme.dart';
 
@@ -50,6 +51,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final shell = widget.shell;
     ref.watch(reminderSyncProvider);
+    // The store delivers here what happened while the app was closed: a renewal, a payment a parent approved.
+    ref.listen(subscriptionStateProvider, (_, _) {});
     final toBuy = ref.watch(shoppingProvider).value?.values.where((i) => !i.done).length ?? 0;
     final p = context.palette;
     return PopScope(

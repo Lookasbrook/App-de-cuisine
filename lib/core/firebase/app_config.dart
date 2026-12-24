@@ -13,6 +13,10 @@ class AppConfig {
     this.googleClientIdIos,
     this.googleClientIdWeb,
     this.appCheckDebugToken,
+    this.revenueCatIosKey,
+    this.revenueCatAndroidKey,
+    this.termsUrl,
+    this.privacyUrl,
   });
 
   final AppEnv env;
@@ -22,6 +26,23 @@ class AppConfig {
 
   /// Proves a hand-installed dev build to App Check, which otherwise only trusts builds from the stores.
   final String? appCheckDebugToken;
+
+  /// RevenueCat's public app keys (docs/PAYMENTS_SETUP.md). Without them nothing can be bought and the paywall says so.
+  final String? revenueCatIosKey;
+  final String? revenueCatAndroidKey;
+
+  /// Shown under the subscription offers: both stores require them there.
+  final String? termsUrl;
+  final String? privacyUrl;
+
+  /// The key of this phone's store. None on the web: Ribo+ is sold in the mobile apps only.
+  String? get revenueCatKey => kIsWeb
+      ? null
+      : switch (defaultTargetPlatform) {
+          TargetPlatform.iOS => revenueCatIosKey,
+          TargetPlatform.android => revenueCatAndroidKey,
+          _ => null,
+        };
 
   bool get isEmulator => env == AppEnv.emulator;
 
@@ -52,6 +73,10 @@ class AppConfig {
     'GOOGLE_CLIENT_ID_IOS': String.fromEnvironment('GOOGLE_CLIENT_ID_IOS'),
     'GOOGLE_CLIENT_ID_WEB': String.fromEnvironment('GOOGLE_CLIENT_ID_WEB'),
     'APP_CHECK_DEBUG_TOKEN': String.fromEnvironment('APP_CHECK_DEBUG_TOKEN'),
+    'REVENUECAT_IOS_KEY': String.fromEnvironment('REVENUECAT_IOS_KEY'),
+    'REVENUECAT_ANDROID_KEY': String.fromEnvironment('REVENUECAT_ANDROID_KEY'),
+    'TERMS_URL': String.fromEnvironment('TERMS_URL'),
+    'PRIVACY_URL': String.fromEnvironment('PRIVACY_URL'),
   };
 
   factory AppConfig.fromEnvironment() => AppConfig.parse(
@@ -104,6 +129,15 @@ class AppConfig {
       throw StateError('APP_CHECK_DEBUG_TOKEN est réservé au développement : retire-le de la configuration prod.');
     }
 
+    // The secret key would let anyone who opens the app file manage every subscriber.
+    for (final key in ['REVENUECAT_IOS_KEY', 'REVENUECAT_ANDROID_KEY']) {
+      if (read(key).startsWith('sk_')) {
+        throw StateError(
+          '$key contient une clé secrète RevenueCat : mets la clé publique de l’app (appl_… ou goog_…).',
+        );
+      }
+    }
+
     return AppConfig(
       env: env,
       options: FirebaseOptions(
@@ -118,6 +152,10 @@ class AppConfig {
       googleClientIdIos: optional('GOOGLE_CLIENT_ID_IOS'),
       googleClientIdWeb: optional('GOOGLE_CLIENT_ID_WEB'),
       appCheckDebugToken: optional('APP_CHECK_DEBUG_TOKEN'),
+      revenueCatIosKey: optional('REVENUECAT_IOS_KEY'),
+      revenueCatAndroidKey: optional('REVENUECAT_ANDROID_KEY'),
+      termsUrl: optional('TERMS_URL'),
+      privacyUrl: optional('PRIVACY_URL'),
     );
   }
 }

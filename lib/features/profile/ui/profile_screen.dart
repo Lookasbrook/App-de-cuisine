@@ -19,6 +19,10 @@ import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../onboarding/data/tips_store.dart';
+import '../../subscription/data/subscription_repository.dart';
+import '../../subscription/domain/subscription.dart';
+import '../../subscription/subscription_providers.dart';
+import '../../subscription/ui/subscription_actions.dart';
 import '../../suggestions/data/suggestion_repository.dart';
 import '../domain/food_profile.dart';
 import '../reminder_planner.dart';
@@ -254,6 +258,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                   ),
                 ] else ...[
+                  SectionTitle(context.t('Abonnement', 'Subscription')),
+                  const _SubscriptionGroup(),
                   SectionTitle(context.t('Ce que je mange', 'How I eat')),
                   _Group(
                     children: [
@@ -649,17 +655,93 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// Free or Ribo+, and what to do about it. A role gives Ribo+: nothing to buy, manage or restore.
+class _SubscriptionGroup extends ConsumerWidget {
+  const _SubscriptionGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subscription = ref.watch(subscriptionStateProvider);
+    final active = subscription.status != SubscriptionStatus.free;
+    return _Group(
+      children: [
+        ListTile(
+          title: Text(active ? context.t('Ribo+ actif', 'Ribo+ active') : context.t('Gratuit', 'Free')),
+          subtitle: Text(
+            subscription.complimentary
+                ? context.t('Compris avec ton rôle dans l’équipe', 'Included with your role on the team')
+                : active
+                ? context.t('Merci de soutenir l’app', 'Thank you for supporting the app')
+                : context.t(
+                    'Recettes, Ma cuisine et liste de courses compris',
+                    'Recipes, My kitchen and shopping list included',
+                  ),
+          ),
+        ),
+        if (!active)
+          _Row(
+            title: context.t('Passer à Ribo+', 'Get Ribo+'),
+            value: context.t('Questions, voix et scans photo illimités', 'Unlimited questions, voice and photo scans'),
+            highlight: true,
+            onTap: () => context.push('/abonnement'),
+          )
+        else if (!subscription.complimentary)
+          _Row(
+            title: context.t('Gérer mon abonnement', 'Manage my subscription'),
+            value: context.t('Changer de formule ou annuler', 'Change plan or cancel'),
+            onTap: () => manageSubscription(context, ref),
+          ),
+        if (!subscription.complimentary)
+          ListTile(
+            title: Text(context.t('Restaurer mes achats', 'Restore purchases')),
+            onTap: () => restoreSubscription(context, ref),
+          ),
+      ],
+    );
+  }
+}
+
+/// The store's identity follows the account: the next person on this phone must not get this one's Ribo+.
+Future<void> _leaveStore(SubscriptionRepository store) async {
+  try {
+    await store.logOut();
+  } catch (error) {
+    // The account is already closed; the next sign-in ties the store to the new one anyway.
+    debugPrint('[abonnement] $error');
+  }
+}
+
 /// Required by Apple and Quebec's Law 25: one confirmation, then everything that is the person's is erased.
 Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   final palette = context.palette;
+  final store = ref.read(subscriptionRepositoryProvider);
+  final subscription = ref.read(subscriptionStateProvider);
+  final paying = subscription.status != SubscriptionStatus.free && !subscription.complimentary;
   final yes = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.t('Supprimer ton compte ?', 'Delete your account?')),
-      content: Text(
-        context.t(
-          'Ta cuisine, tes photos et ta candidature seront effacées pour de bon. Les recettes déjà publiées restent dans l’app.',
-          'Your kitchen, your photos and your application will be erased for good. Recipes already published stay in the app.',
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(
+              context.t(
+                'Ta cuisine, tes photos et ta candidature seront effacées pour de bon. Les recettes déjà publiées restent dans l’app.',
+                'Your kitchen, your photos and your application will be erased for good. Recipes already published stay in the app.',
+              ),
+            ),
+            // Only the store can stop the payments.
+            if (paying)
+              Text(
+                context.t(
+                  'Ton abonnement Ribo+ ne s’arrête pas tout seul\u00A0: annule-le d’abord avec «\u00A0Gérer mon abonnement\u00A0».',
+                  'Your Ribo+ subscription doesn’t stop by itself: cancel it first with “Manage my subscription”.',
+                ),
+              ),
+          ],
         ),
       ),
       actions: [
@@ -691,6 +773,7 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
     final reminders = ref.read(remindersProvider);
     await reminders.cancelDaily();
     await reminders.scheduleExpiry(const []);
+    await _leaveStore(store);
   } catch (error) {
     messenger.showSnackBar(SnackBar(content: Text('$failed ${Failure.from(error).messageIn(lang)}')));
   } finally {
@@ -720,6 +803,7 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final lang = context.lang;
   final reminders = ref.read(remindersProvider);
+  final store = ref.read(subscriptionRepositoryProvider);
   try {
     await ref.read(authRepositoryProvider).signOut();
   } catch (error) {
@@ -729,4 +813,5 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
   // Only once signed out: a failed sign-out keeps the person's reminders.
   await reminders.cancelDaily();
   await reminders.scheduleExpiry(const []);
+  await _leaveStore(store);
 }

@@ -27,6 +27,7 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Un pays et ses plats ➕ | `/cuisine/:id` | compte |
 | Profil ➕ | `/profil` (avatar de l'accueil) | compte |
 | Crédits des photos ➕ | `/credits` | compte |
+| Ribo+ ➕ | `/abonnement` | compte, sauf cuisinière (renvoyée à son Studio) |
 
 Barre d'onglets ➕ : Accueil, Explorer, Cuisiner, Ma cuisine, Courses (pastille du nombre à acheter). `/bienvenue?refaire=1` relance les questions d'accueil depuis le Profil. Toucher l'onglet ouvert le ramène à son début.
 
@@ -54,6 +55,7 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Entretien (`/ressource/recette/:id/affiner`) | « Je prépare ma question… » | « Merci, tu as tout dit là-dessus » | réponse et note gardées, réessayer ; l'enregistrement s'arrête seul : le texte reste | `interview_cuisiniere_ouverte`, `interview_dictee`, `interview_question_passee`, `interview_note_enregistree` (rubrique) |
 | Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
 | Tableau de bord (`?onglet=approuver` ouvre la file) | indicateur | « Aucune candidature », « Rien à approuver » | réessayer | `candidature_traitee` (decision), `contribution_traitee` (type, decision) |
+| Ribo+ | indicateur à la place des formules | aucune offre : traité comme une erreur ; déjà abonné : statut et « Gérer mon abonnement » | réessayer ; un achat refusé dit pourquoi ; fermer la fenêtre de paiement n'est pas une erreur | `abonnement_vu`, `abonnement_formule` (formule), `achat_lance` (formule), `achat_reussi` (formule), `achat_annule` (formule), `achat_echoue` (raison), `achats_restaures` (trouve), `abonnement_gere` |
 
 Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.
 
@@ -65,5 +67,6 @@ Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lanc
 - **Mode cuisine.** « Tout sortir d'abord » ouvre la liste à cocher. Plusieurs minuteurs peuvent tourner ; ils restent visibles d'une étape à l'autre et sur l'accueil, où une carte propose de reprendre. Avec « Lire », on peut commander à la voix : le micro s'ouvre une fois après chaque lecture. À la fin, les ingrédients utilisés sont proposés, décochés par défaut : on a rarement fini le sac de riz.
 - **Trois plats, cuisine vide.** Des idées au hasard, sans classement. « D'autres idées », ou tirer l'écran vers le bas, en propose trois nouvelles.
 - **Studio Cuisinière.** Aucun mot technique. En haut, ce qui est envoyé : « En attente de validation », « Validé et ajouté » ou « À revoir » avec le mot de l'admin. Puis deux gestes : choisir le pays, toucher « Raconter une nouvelle recette (à la voix) ». Zones tactiles de 56 dp au moins.
+- **Limite gratuite du jour.** Dans Cuisiner, Photo et l'assistant de cuisson, le message est suivi de « Passer à Ribo+ », jamais montré à qui l'a déjà, à l'admin ou à une cuisinière.
 - **Entretien.** Un gros micro au centre : « Appuyer pour parler », « Appuyer quand j'ai fini », puis « Envoyer ma réponse ». Après l'envoi, une confirmation ramène au Studio.
 - **Éditeur.** « Garder pour plus tard », « Envoyer ma recette » et « Valider et publier » sont des boutons distincts. Quitter avec des changements demande une confirmation. Une explication dictée est gardée si le réseau échoue.

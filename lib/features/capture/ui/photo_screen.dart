@@ -13,6 +13,8 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/failure.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../ingredients/domain/detection.dart';
+import '../../subscription/subscription_providers.dart';
+import '../../subscription/ui/subscription_actions.dart';
 import '../data/photo_repository.dart';
 import '../domain/photo.dart';
 import 'scan_line.dart';
@@ -202,13 +204,19 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
           MessageView(
             icon: Icons.no_photography_outlined,
             message: failure.messageIn(context.lang),
-            actions: [
-              FilledButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
-              OutlinedButton(
-                onPressed: () => setState(() => _failure = null),
-                child: Text(context.t('Reprendre une photo', 'Retake the photo')),
-              ),
-            ],
+            // Another photo would be refused until tomorrow, unless the person just took Ribo+.
+            actions: isDailyLimit(failure) && !ref.watch(isPremiumProvider)
+                ? [
+                    const UpgradeButton(),
+                    OutlinedButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
+                  ]
+                : [
+                    FilledButton(onPressed: _useList, child: Text(context.t('Utiliser la liste', 'Use the list'))),
+                    OutlinedButton(
+                      onPressed: () => setState(() => _failure = null),
+                      child: Text(context.t('Reprendre une photo', 'Retake the photo')),
+                    ),
+                  ],
           ),
         ),
         _ => _withModes(

@@ -18,6 +18,8 @@ import '../../onboarding/data/tips_store.dart';
 import '../data/ribo_repository.dart';
 import '../domain/ribo_message.dart';
 import '../ribo_chat.dart';
+import '../../subscription/subscription_providers.dart';
+import '../../subscription/ui/subscription_actions.dart';
 import '../../suggestions/ui/today_dishes.dart';
 import 'ribo_cards.dart';
 import 'ribo_thinking.dart';
@@ -144,6 +146,8 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
     final p = context.palette;
     final last = chat.messages.lastOrNull?.reply;
     final error = _micError ?? chat.failure?.messageIn(context.lang);
+    // Trying again would fail until tomorrow, unless the person just took Ribo+.
+    final stopped = isDailyLimit(chat.failure) && _micError == null && !ref.watch(isPremiumProvider);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
@@ -183,7 +187,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                                   Expanded(
                                     child: Text(error, style: TextStyle(color: p.chili)),
                                   ),
-                                  if (chat.retry case final retry? when _micError == null)
+                                  if (chat.retry case final retry? when _micError == null && !stopped)
                                     TextButton(
                                       onPressed: () => _send(retry),
                                       child: Text(context.t('Réessayer', 'Try again')),
@@ -191,6 +195,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                                 ],
                               ),
                             ),
+                          if (stopped) const Padding(padding: EdgeInsets.only(bottom: 16), child: UpgradeButton()),
                           if (chat.messages.any((m) => m.reply?.demo ?? false)) const _DemoNote(),
                           if (!chat.busy && last != null && last.suggestions.isNotEmpty)
                             Wrap(

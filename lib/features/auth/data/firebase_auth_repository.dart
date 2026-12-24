@@ -10,6 +10,7 @@ import '../../../core/firebase/firebase_bootstrap.dart';
 import '../domain/auth_repository.dart';
 import '../domain/session.dart';
 import '../../profile/domain/food_profile.dart';
+import '../../subscription/domain/subscription.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this._config);
@@ -130,6 +131,7 @@ Profile profileOf(Map<String, dynamic> data) {
     food: food,
     // An unreadable profile is not a new account: asking again could not be saved.
     needsWelcome: food.known && !food.completed,
+    subscription: SubscriptionState.fromMap(data['abonnement']),
   );
 }
 

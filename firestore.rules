@@ -178,6 +178,8 @@ service cloud.firestore {
           && p.get('mesureUsage', true) is bool
           && p.get('complet', false) is bool;
       }
+      // `roles` and `abonnement` (Ribo+) open paid or private doors: the server alone writes them. Never add them to
+      // the two lists below, not even for the admin.
       allow read: if isSelf(uid) || isAdmin();
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(['nom', 'preferences'])

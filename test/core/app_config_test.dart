@@ -41,6 +41,18 @@ void main() {
     );
   });
 
+  test('clés RevenueCat : facultatives, et jamais une clé secrète', () {
+    expect(AppConfig.parse(full, platform: 'IOS', isRelease: true).revenueCatIosKey, isNull);
+    expect(
+      AppConfig.parse({...full, 'REVENUECAT_IOS_KEY': 'appl_x'}, platform: 'IOS', isRelease: true).revenueCatIosKey,
+      'appl_x',
+    );
+    expect(
+      () => AppConfig.parse({...full, 'REVENUECAT_ANDROID_KEY': 'sk_x'}, platform: 'IOS', isRelease: false),
+      throwsStateError,
+    );
+  });
+
   test('nomme la clé manquante', () {
     expect(
       () => AppConfig.parse(full, platform: 'ANDROID', isRelease: false),

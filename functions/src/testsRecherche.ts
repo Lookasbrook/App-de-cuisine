@@ -48,6 +48,8 @@ export const CASES: Case[] = [
 
 export async function runSearchTests(db: Firestore, ai: AiProvider, uid: string): Promise<{ total: number; echecs: { message: string; raison: string; obtenu: string }[] }> {
   const echecs = [];
+  // More questions than a free account may ask in a day. Emulator only, like everything here.
+  await db.doc(`users/${uid}`).set({ abonnement: { actif: true, statut: "actif", produit: null, expireLe: null } }, { merge: true });
   for (const c of CASES) {
     try {
       const reply = await chat({ db, ai: () => ai }, uid, { message: c.message, langue: c.langue ?? "fr", historique: c.historique ?? [] });

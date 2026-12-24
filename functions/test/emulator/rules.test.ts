@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  average, collection, collectionGroup, count, deleteDoc, doc, getAggregateFromServer, getDoc, getDocs, increment, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
+  average, collection, collectionGroup, count, deleteDoc, deleteField, doc, getAggregateFromServer, getDoc, getDocs, increment, orderBy, query, serverTimestamp, setDoc, updateDoc, where, type Firestore,
 } from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
@@ -155,6 +155,19 @@ describe("données communes et profils (F8 à F10, F14)", () => {
     await assertFails(updateDoc(doc(as(SENEGAL), "users", SENEGAL), { "roles.ressource": ["senegal", "quebec"] }));
     await assertFails(updateDoc(doc(as(ADMIN), "users", USER), { roles: { admin: true } }));
     await assertSucceeds(updateDoc(doc(as(USER), "users", USER), { preferences: { cuisines: ["senegal"] } }));
+  });
+  it("F9 l'abonnement : jamais écrit par l'app, et il n'empêche pas de changer son profil", async () => {
+    const abonnement = { actif: true, statut: "actif", produit: "ribo_plus_annual", expireLe: null };
+    await assertFails(setDoc(doc(as("pirate"), "users/pirate"), { nom: "P", preferences: {}, abonnement }));
+    for (const uid of [USER, ADMIN]) await assertFails(updateDoc(doc(as(uid), "users", USER), { abonnement }));
+    await assertFails(setDoc(doc(as(USER), "users", USER), { nom: "U", abonnement }, { merge: true }));
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore() as unknown as Firestore;
+      await setDoc(doc(db, "users", USER), { abonnement: { ...abonnement, actif: false } }, { merge: true });
+    });
+    await assertFails(updateDoc(doc(as(USER), "users", USER), { "abonnement.actif": true }));
+    await assertFails(updateDoc(doc(as(USER), "users", USER), { abonnement: deleteField() }));
+    await assertSucceeds(updateDoc(doc(as(USER), "users", USER), { nom: "Awa", preferences: { cuisines: ["senegal"] } }));
   });
   it("F9 un profil n'est lu que par soi et l'admin", async () => {
     await assertSucceeds(getDoc(doc(as(USER), "users", USER)));

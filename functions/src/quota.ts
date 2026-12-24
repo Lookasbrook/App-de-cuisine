@@ -1,13 +1,21 @@
 import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { fail, montrealDay } from "./common.js";
+import { isPremiumProfile } from "./premium.js";
 
+/** Calls a day for a free account. The kitchen setup (`assistantCuisine`) is part of the start: the same for everybody. */
 export const DAILY_LIMITS = {
-  analyserPhoto: 20, structurerRecette: 30, assistantCuisine: 40,
-  repondreQuestion: 30, discuterAvecRibo: 60, interviewerCuisiniere: 80,
-  parlerTexte: 150,
+  analyserPhoto: 2, structurerRecette: 30, assistantCuisine: 40,
+  repondreQuestion: 5, discuterAvecRibo: 5, interviewerCuisiniere: 80,
+  parlerTexte: 50,
 } as const;
 
 type AiFunction = keyof typeof DAILY_LIMITS;
+
+/** With Ribo+, and for admins and cooks: more than a day of cooking asks for, still a limit against abuse. */
+export const PREMIUM_DAILY_LIMITS: Record<AiFunction, number> = {
+  ...DAILY_LIMITS,
+  analyserPhoto: 30, repondreQuestion: 100, discuterAvecRibo: 100, parlerTexte: 300,
+};
 
 /** AI calls allowed per day for everybody together. `config/app.plafondIaParJour` changes it without a new release. */
 export const DEFAULT_DAILY_CEILING = 1500;
@@ -57,7 +65,9 @@ export async function consumeQuota(
       throw fail("agent_coupe", PAUSED[name]);
     }
     const count = (mine!.get("n") as number | undefined) ?? 0;
-    if (count >= DAILY_LIMITS[name]) {
+    // Read in the same transaction as the counters: a subscription counts from its very next call.
+    const limits = isPremiumProfile(user!, now) ? PREMIUM_DAILY_LIMITS : DAILY_LIMITS;
+    if (count >= limits[name]) {
       throw fail("quota_atteint", "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.");
     }
     // Merge: the refund counter must survive each new call.

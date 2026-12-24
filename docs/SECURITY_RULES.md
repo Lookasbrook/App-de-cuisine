@@ -14,7 +14,7 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 | F6 | `recettes` : forme contrôlée ; `validee` exige au moins 1 ingrédient, 1 étape `validee_par` = soi et `validee_par_nom` = le nom de son profil, non vide ; `brouillon` exige `validee_par == null` | valider en son nom | valider au nom d'une autre ; signer d'un autre nom ; valider une fiche vide ; champ inconnu |
 | F7 | Rien ne se supprime depuis l'app | | ressource supprime sa recette |
 | F8 | `cuisines`, `ingredients`, `appareils` : lecture avec compte, écriture serveur seulement | utilisateur lit | utilisateur, ressource et admin écrivent |
-| F9 | `users/{uid}` : lu par soi et l'admin ; créé et modifié par soi, sans jamais toucher `roles` | créer son profil ; changer ses préférences | créer avec `roles` ; ajouter `roles` ; lire un autre profil |
+| F9 | `users/{uid}` : lu par soi et l'admin ; créé et modifié par soi, sans jamais toucher `roles` ni `abonnement` | créer son profil ; changer ses préférences | créer avec `roles` ou `abonnement` ; ajouter, changer ou effacer l'un des deux ; lire un autre profil |
 | F10 | `users/{uid}/cuisine` : soi seulement, documents `config` et `articles`, tailles bornées | écrire ses articles | lire ou écrire la cuisine d'un autre, même en admin ; autre nom de document |
 | F11 | `signalements` : création en son nom, statut `nouveau`, recette validée, `cuisineId` et titre exacts, message de 1 à 1000 caractères, heure du serveur | signaler | au nom d'un autre ; mauvaise cuisine ; message vide ; brouillon |
 | F12 | `signalements` : lus par la ressource de la cuisine et l'admin ; seul `statut` change | ressource du Sénégal lit et résout | ressource du Québec lit ; utilisateur lit ; ressource change le message |

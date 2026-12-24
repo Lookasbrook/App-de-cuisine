@@ -14,6 +14,7 @@ import '../../../core/widgets/ui.dart';
 import '../../recipe/domain/recipe.dart';
 import '../../recipe/domain/step_text.dart';
 import '../../report/ui/report_sheet.dart';
+import '../../subscription/ui/subscription_actions.dart';
 import '../data/agent_repository.dart';
 
 /// One completed question-answer exchange in the cook-mode assistant thread.
@@ -91,6 +92,9 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
   String? _pendingQuestion;
   String? _error;
 
+  /// The error is the free limit of the day.
+  bool _limit = false;
+
   @override
   void initState() {
     super.initState();
@@ -131,6 +135,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
     setState(() {
       _listening = true;
       _error = null;
+      _limit = false;
     });
     final started = await _dictation.start(
       lang: lang,
@@ -167,6 +172,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
     setState(() {
       _busy = true;
       _error = null;
+      _limit = false;
       _pendingQuestion = question;
       _byVoice = false;
     });
@@ -198,6 +204,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
         setState(() {
           _pendingQuestion = null;
           _error = failure.messageIn(lang);
+          _limit = isDailyLimit(failure);
         });
       }
     } finally {
@@ -347,6 +354,7 @@ class _AskAgentSheetState extends ConsumerState<AskAgentSheet> {
                         ),
                       ),
                     ),
+                  if (_limit) const Padding(padding: EdgeInsets.only(top: 10), child: UpgradeButton()),
                 ],
               ),
             ),

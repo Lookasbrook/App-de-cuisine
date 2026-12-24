@@ -113,6 +113,9 @@ L'identifiant est l'uid du candidat : une seule candidature en attente par compt
 | nom ➕ | string (0 à 80) | l'utilisateur ; sert de signature sur les fiches validées, obligatoire pour valider |
 | preferences | voir ci-dessous ➕ | l'utilisateur |
 | roles | {admin?: bool, ressource?: string[]} | le serveur seulement |
+| abonnement ➕ | {actif, statut, produit, expireLe, evenementLe, majLe} | le serveur seulement (`webhookRevenueCat`) ; absent = gratuit |
+
+`abonnement` : `actif` (bool), `statut` (`actif` \| `essai` \| `expire`), `produit` (string \| null), `expireLe` (Timestamp \| null : ne finit jamais), `evenementLe` (date de l'événement RevenueCat, pour écarter ceux qui arrivent en retard), `majLe` (heure du serveur). Ribo+ = `actif` et `expireLe` à venir, ou un rôle admin ou ressource.
 
 ```json
 {"nom": "Awa D.", "preferences": {"cuisines": ["senegal"]}, "roles": {"ressource": ["senegal"]}}

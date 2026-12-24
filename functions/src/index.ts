@@ -13,3 +13,4 @@ export { structurerRecette } from "./structurerRecette.js";
 export { traiterCandidature } from "./traiterCandidature.js";
 export { supprimerCompte } from "./supprimerCompte.js";
 export { trouverMagasins } from "./trouverMagasins.js";
+export { webhookRevenueCat } from "./webhookRevenueCat.js";

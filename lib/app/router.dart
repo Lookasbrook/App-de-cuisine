@@ -35,6 +35,7 @@ import '../features/profile/ui/profile_screen.dart';
 import '../features/profile/ui/credits_screen.dart';
 import '../features/profile/ui/welcome_screen.dart';
 import '../features/ribo/ui/ribo_screen.dart';
+import '../features/subscription/ui/paywall_screen.dart';
 import 'guard.dart';
 import 'shell.dart';
 import 'l10n/lang.dart';
@@ -107,6 +108,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/profil', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/abonnement', builder: (_, _) => const PaywallScreen()),
       GoRoute(path: '/historique', builder: (_, _) => const CookHistoryScreen()),
       GoRoute(path: '/credits', builder: (_, _) => const CreditsScreen()),
       GoRoute(

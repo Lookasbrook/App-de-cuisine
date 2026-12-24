@@ -47,6 +47,9 @@ import 'package:app_cuisine/features/kitchen/domain/kitchen.dart';
 import 'package:app_cuisine/features/stores/data/location.dart';
 import 'package:app_cuisine/features/stores/data/store_repository.dart';
 import 'package:app_cuisine/features/stores/domain/store.dart';
+import 'package:app_cuisine/features/subscription/data/subscription_repository.dart';
+import 'package:app_cuisine/features/subscription/domain/subscription.dart';
+import 'package:app_cuisine/features/subscription/subscription_providers.dart';
 import 'package:app_cuisine/features/suggestions/data/suggestion_repository.dart';
 import 'package:app_cuisine/features/suggestions/domain/suggestion.dart';
 import 'package:app_cuisine/features/recipe/data/rating_repository.dart';
@@ -227,6 +230,7 @@ Widget testApp({
   FakeLocation? location,
   FakeStores? stores,
   FakeMaps? maps,
+  FakeSubscription? subscription,
   Lang? lang = Lang.fr,
   bool introSeen = true,
   bool tipsSeen = true,
@@ -265,6 +269,8 @@ Widget testApp({
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     introStoreProvider.overrideWithValue(MemoryIntroStore(seen: introSeen)),
     tipsStoreProvider.overrideWithValue(tips ?? MemoryTipsStore(tipsSeen ? {...Tip.values} : const {})),
+    // Without one, the app's own stand-in for a build that has no store keys.
+    if (subscription != null) subscriptionRepositoryProvider.overrideWithValue(subscription),
     ...overrides,
   ],
   child: const App(),
@@ -856,6 +862,66 @@ class FakeRibo implements RiboRepository {
 
   @override
   Future<void> wake() async {}
+}
+
+/// A store that sells: [state] is what the store account owns.
+class FakeSubscription implements SubscriptionRepository {
+  FakeSubscription({this.state = SubscriptionState.free});
+
+  SubscriptionState state;
+
+  /// What « Restaurer mes achats » finds.
+  SubscriptionState restored = SubscriptionState.free;
+  Object? nextError;
+  final bought = <SubscriptionPlan>[];
+  final calls = <String>[];
+  final _changes = StreamController<SubscriptionState>.broadcast();
+
+  void _fail() {
+    if (nextError case final error?) {
+      nextError = null;
+      throw error;
+    }
+  }
+
+  SubscriptionState _become(SubscriptionState next) {
+    _changes.add(next);
+    return state = next;
+  }
+
+  @override
+  bool get isPreview => false;
+
+  @override
+  Future<SubscriptionState> logIn(String uid) async {
+    calls.add('logIn $uid');
+    return state;
+  }
+
+  @override
+  Future<void> logOut() async => calls.add('logOut');
+
+  @override
+  Stream<SubscriptionState> get customerInfoStream => _changes.stream;
+
+  @override
+  Future<List<SubscriptionOffering>> getOfferings() async {
+    _fail();
+    return const DemoSubscriptionRepository().getOfferings();
+  }
+
+  @override
+  Future<SubscriptionState> purchase(SubscriptionOffering offering) async {
+    _fail();
+    bought.add(offering.plan);
+    return _become(SubscriptionState(status: SubscriptionStatus.trial, productId: offering.productId));
+  }
+
+  @override
+  Future<SubscriptionState> restorePurchases() async {
+    _fail();
+    return _become(restored);
+  }
 }
 
 class FakeCookRoles implements CookRoleRepository {

@@ -1,4 +1,5 @@
 import '../../profile/domain/food_profile.dart';
+import '../../subscription/domain/subscription.dart';
 
 class Roles {
   const Roles({this.admin = false, this.ressource = const []});
@@ -26,11 +27,15 @@ class Profile {
     this.roles = const Roles(),
     this.food = const FoodProfile(),
     this.needsWelcome = false,
+    this.subscription = SubscriptionState.free,
   });
 
   final String nom;
   final Roles roles;
   final FoodProfile food;
+
+  /// Ribo+ as our server knows it. Screens read `subscriptionStateProvider`, which also asks the store.
+  final SubscriptionState subscription;
 
   /// A new account that has not said how it eats yet: the questions come first.
   final bool needsWelcome;
@@ -40,6 +45,7 @@ class Profile {
     roles: roles,
     food: food ?? this.food,
     needsWelcome: needsWelcome ?? this.needsWelcome,
+    subscription: subscription,
   );
 }
 
