@@ -46,6 +46,12 @@ void main() {
     expect(publishProblems(_draft, nom: '', knownIngredients: {'couscous_mil'}, lang: Lang.en), [
       'Write your name: it shows on the checked recipe.',
     ]);
+
+    await open(tester, '/ressource/recette/yassa-poulet');
+    for (final label in ['Easy', 'Medium', 'Hard', 'An oven']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.text('Facile'), findsNothing);
   });
 
   testWidgets('créer une recette, l’enregistrer puis la publier', (tester) async {

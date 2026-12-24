@@ -1,0 +1,7 @@
+/* Same words as Info.plist. Change both, and en.lproj. */
+"NSAlarmKitUsageDescription" = "Pour faire sonner tes minuteurs de cuisson même quand le téléphone est verrouillé.";
+"NSCameraUsageDescription" = "Pour photographier ton frigo ou ton ticket d'épicerie : une IA y reconnaît tes ingrédients, et tu confirmes. La photo n'est jamais enregistrée.";
+"NSLocationWhenInUseUsageDescription" = "Pour montrer les magasins près de toi. Ta position est arrondie à environ 1 km et n'est pas gardée avec ton compte.";
+"NSMicrophoneUsageDescription" = "Pour cuisiner mains libres (« étape suivante »), poser tes questions, chercher un plat ou dicter une recette. Le micro reste fermé tant que tu n'actives pas la voix.";
+"NSPhotoLibraryUsageDescription" = "Pour choisir une photo de ton frigo ou de ton ticket d'épicerie : une IA y reconnaît tes ingrédients, et tu confirmes. La photo n'est jamais enregistrée.";
+"NSSpeechRecognitionUsageDescription" = "Pour transformer ta voix en texte quand tu poses une question en cuisinant, cherches un plat ou dictes une recette.";

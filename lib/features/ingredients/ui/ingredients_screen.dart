@@ -283,7 +283,8 @@ class _ChecklistState extends ConsumerState<_Checklist> {
           ),
         ),
         SizedBox(
-          height: 44,
+          // At least 48 to the finger, taller with a large text size.
+          height: 32 + MediaQuery.textScalerOf(context).scale(17),
           child: ShaderMask(
             // Fades the right edge: shows that the row scrolls.
             shaderCallback: (rect) => const LinearGradient(
@@ -301,7 +302,7 @@ class _ChecklistState extends ConsumerState<_Checklist> {
                     child: ChoiceChip(
                       showCheckmark: false,
                       avatar: zone == null ? null : Icon(zone.icon, size: 18, color: zone.inkOf(context)),
-                      label: Text(zone?.label ?? context.t('Tout', 'All')),
+                      label: Text(zone?.labelIn(context.lang) ?? context.t('Tout', 'All')),
                       selected: _zone == zone,
                       onSelected: (_) => setState(() => _zone = zone),
                     ),

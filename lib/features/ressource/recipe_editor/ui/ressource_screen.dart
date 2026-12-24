@@ -381,7 +381,7 @@ class _RecipeList extends ConsumerWidget {
       if (recipes.isEmpty) {
         return MessageView(
           icon: Icons.menu_book_outlined,
-          message: context.t('Aucune recette pour ${cuisine.nom}.', 'No recipes for ${cuisine.nom} yet.'),
+          message: context.t('Aucune recette pour ${cuisine.nom}.', 'No recipes for ${cuisine.nomIn(Lang.en)} yet.'),
           actions: [
             OutlinedButton(
               onPressed: () => context.push('/ressource/recette/nouvelle?cuisine=${cuisine.id}'),

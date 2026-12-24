@@ -5,15 +5,15 @@
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Pour faire sonner tes minuteurs de cuisson même quand le téléphone est verrouillé.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Pour reconnaître les aliments de ta cuisine. La photo est supprimée après l'analyse.</string>
+	<string>Pour photographier ton frigo ou ton ticket d'épicerie : une IA y reconnaît tes ingrédients, et tu confirmes. La photo n'est jamais enregistrée.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Pour montrer les magasins près de toi. Ta position est arrondie à environ 1 km et n'est pas gardée avec ton compte.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Pour poser tes questions à l'assistant et dicter une recette à la voix.</string>
+	<string>Pour cuisiner mains libres (« étape suivante »), poser tes questions, chercher un plat ou dicter une recette. Le micro reste fermé tant que tu n'actives pas la voix.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Pour transformer ta voix en texte quand tu poses une question ou dictes une recette.</string>
+	<string>Pour transformer ta voix en texte quand tu poses une question en cuisinant, cherches un plat ou dictes une recette.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pour choisir une photo de ta cuisine. La photo est supprimée après l'analyse.</string>
+	<string>Pour choisir une photo de ton frigo ou de ton ticket d'épicerie : une IA y reconnaît tes ingrédients, et tu confirmes. La photo n'est jamais enregistrée.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
@@ -31,6 +31,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>Ribo</string>
 	<key>CFBundlePackageType</key>

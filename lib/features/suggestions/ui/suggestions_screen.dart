@@ -69,7 +69,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
         child: AsyncView(
           value: dishes,
           loadingLabel: bare
-              ? context.t('Je cherche des idées pour toi…', 'Finding ideas for you…')
+              ? context.t('Recherche d’idées pour toi…', 'Finding ideas for you…')
               : context.t('Comparaison des recettes avec ta cuisine…', 'Comparing recipes with your kitchen…'),
           onRetry: () => ref.invalidate(provider),
           builder: (suggestions) {
@@ -78,7 +78,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
                 icon: Icons.menu_book_outlined,
                 message: context.t(
                   'Aucune recette validée pour l’instant. L’app n’en invente pas.',
-                  'No checked recipe yet. I’d rather tell you than make one up.',
+                  'No checked recipe yet. The app never makes one up.',
                 ),
                 actions: [
                   FilledButton(

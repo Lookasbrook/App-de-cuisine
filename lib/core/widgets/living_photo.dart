@@ -58,7 +58,7 @@ class _LivingPhotoState extends State<LivingPhoto> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final photo = DishPhoto(photo: widget.photo, aspectRatio: widget.aspectRatio, radius: 0);
+    final photo = DishPhoto(photo: widget.photo, aspectRatio: widget.aspectRatio, radius: 0, underText: widget.shade);
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
       child: AspectRatio(

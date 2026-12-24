@@ -161,7 +161,8 @@ class _Favourites extends ConsumerWidget {
       children: [
         SectionTitle(context.t('Mes plats favoris', 'My favourite dishes')),
         SizedBox(
-          height: 176,
+          // The photo keeps its size, the title and the time grow with the text setting.
+          height: 122 + MediaQuery.textScalerOf(context).scale(56),
           child: ListView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,

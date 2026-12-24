@@ -58,6 +58,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_cuisine/app/router.dart';
 import 'package:app_cuisine/features/onboarding/data/intro_store.dart';
+import 'package:app_cuisine/features/onboarding/data/tips_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The smallest bytes the app takes for a photo.
@@ -228,6 +229,8 @@ Widget testApp({
   FakeMaps? maps,
   Lang? lang = Lang.fr,
   bool introSeen = true,
+  bool tipsSeen = true,
+  TipsStore? tips,
   List<Override> overrides = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -261,6 +264,7 @@ Widget testApp({
     mapsAppProvider.overrideWithValue(maps ?? FakeMaps()),
     languageStoreProvider.overrideWithValue(MemoryLanguageStore()..preset(lang)),
     introStoreProvider.overrideWithValue(MemoryIntroStore(seen: introSeen)),
+    tipsStoreProvider.overrideWithValue(tips ?? MemoryTipsStore(tipsSeen ? {...Tip.values} : const {})),
     ...overrides,
   ],
   child: const App(),

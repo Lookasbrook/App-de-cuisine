@@ -11,10 +11,12 @@ import '../../../core/failure.dart';
 import '../../../app/theme.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/coach_tip.dart';
 import '../../../core/widgets/ui.dart';
 import '../../auth/auth_providers.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
+import '../../onboarding/data/tips_store.dart';
 import '../data/kitchen_repository.dart';
 import '../domain/kitchen.dart';
 import 'appliance_grid.dart';
@@ -75,7 +77,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     child: InkWell(
       onTap: () => _openZone(z.zone),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9),
           child: Row(
@@ -188,6 +190,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             builder: (names) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
+                const CoachTip(Tip.kitchen),
                 Row(
                   spacing: 10,
                   children: [
@@ -230,7 +233,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                       selectedBackgroundColor: context.palette.leafSoft,
                       selectedForegroundColor: context.palette.leafDeep,
                       foregroundColor: context.palette.muted,
-                      minimumSize: const Size(0, 40),
+                      minimumSize: const Size(0, 48),
                     ),
                     segments: [
                       ButtonSegment(value: true, label: Text(context.t('Vue 3D', '3D view'))),

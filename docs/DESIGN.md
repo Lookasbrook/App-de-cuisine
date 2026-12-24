@@ -40,13 +40,14 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 - Quantités et dates suivent la langue : « 1,25 kg » / « 1.25 kg », « 30 déc. » / « Dec 30 », « 2 c. à soupe » / « 2 tbsp ».
 - L'assistant d'installation reçoit `langue` et répond dans cette langue. Les messages d'erreur du serveur connus ont leur anglais côté app (`failure.dart`).
 - Les recettes restent dans les mots de leur cuisinière : pas de traduction automatique (l'IA n'écrit jamais de recette). En anglais, la fiche le dit sous « Checked by ».
-- Les outils des cuisinières et de l'admin (`/ressource`, `/admin`) restent en français.
+- Les outils des cuisinières et de l'admin (`/ressource`, `/admin`) existent aussi dans les deux langues. Seules les questions de l'IA pendant l'entretien d'une cuisinière restent en français, comme les titres de ses recettes dans son espace.
+- Les demandes d'autorisation de l'iPhone (appareil photo, micro…) sont dans `ios/Runner/fr.lproj` et `en.lproj` : changer un texte veut dire changer les deux, et `Info.plist`.
 - Les traductions anglaises (écrans et 150 ingrédients) sont à faire relire par une personne anglophone avant la sortie.
 
 ## Images
 
 - Chaque recette et chaque cuisine peut avoir une `photo` : un fichier de l'app (`assets/photos/…`) ou une image `https`. Rien d'autre n'est accepté, ni par le serveur (`parsePhoto`) ni par les règles Firestore.
-- `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, un fond uni avec des couverts discrets la remplace. Jamais d'image cassée. Dans la page d'un pays, un plat sans photo est une ligne de texte (« Eru · Bientôt »), pas une carte vide.
+- `DishPhoto` (`ui.dart`) affiche la photo ; si elle manque ou ne charge pas, une assiette sur un dégradé mangue la remplace (plus foncé quand un texte blanc est posé dessus : `underText`). Jamais de carré gris ni d'image cassée. Dans la page d'un pays, un plat sans photo est une ligne de texte (« Eru · Bientôt »), pas une carte vide.
 - Où : en tête des cartes de plats (4:3 pour le plus faisable, 16:9 pour les autres), en tête de la fiche, sur la page d'un pays, dans les résultats de « Cuisiner ».
 - `LivingPhoto` : la photo s'approche lentement une seule fois et les plats chauds fument. Rien ne bouge si le téléphone demande moins d'animations.
 - Toutes les photos passent par `tool/dish_photos.py` : même cadrage 4:3, même lumière, un peu plus chaude. La liste choisie à l'œil est dans `tool/dish_photos.json`. Un plat sans photo juste reste une ligne de texte : mieux vaut pas de photo qu'un autre plat.
@@ -94,6 +95,7 @@ Les couleurs restent lues dans `context.palette` : changer la palette se fait en
 - `photoShade` : dégradé sous un texte blanc, sur le bas de la photo seulement.
 - `DishPhoto` : photo de plat ou de cuisine, avec fond de remplacement.
 - `MessageView` (`async_view.dart`) : tous les états vides et d'erreur.
+- `CoachTip` (`coach_tip.dart`) : un conseil court en haut d'un écran, à la première visite. Un seul par écran, dans la page et jamais par-dessus, sous les alertes d'allergies. Fermé par « Compris » ou la croix ; Profil › « Réafficher les conseils d'utilisation » les ramène.
 
 ## Règles
 

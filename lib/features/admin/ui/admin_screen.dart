@@ -188,7 +188,9 @@ class _CooksTabState extends ConsumerState<_CooksTab> {
                             MetaPill(
                               icon: Icons.restaurant_menu,
                               tone: PillTone.good,
-                              label: cuisines[id] == null ? id : '${cuisines[id]!.drapeau} ${cuisines[id]!.nom}',
+                              label: cuisines[id] == null
+                                  ? id
+                                  : '${cuisines[id]!.drapeau} ${cuisines[id]!.nomIn(context.lang)}',
                             ),
                         ],
                       ),
@@ -243,7 +245,7 @@ class _CuisinePicker extends StatelessWidget {
           children: [
             for (final c in cuisines)
               FilterChip(
-                label: Text('${c.drapeau} ${c.nom}'),
+                label: Text('${c.drapeau} ${c.nomIn(context.lang)}'),
                 selected: selected.contains(c.id),
                 onSelected: (on) {
                   on ? selected.add(c.id) : selected.remove(c.id);
@@ -356,7 +358,7 @@ class _EditCookDialogState extends State<_EditCookDialog> {
               Text(
                 context.t(
                   'Attention : aucune autre cuisinière n’est assignée à ${orphaned.map((id) => widget.cuisines.where((c) => c.id == id).firstOrNull?.nom ?? id).join(', ')}.',
-                  'Warning: no other cook is assigned to ${orphaned.map((id) => widget.cuisines.where((c) => c.id == id).firstOrNull?.nom ?? id).join(', ')}.',
+                  'Warning: no other cook is assigned to ${orphaned.map((id) => widget.cuisines.where((c) => c.id == id).firstOrNull?.nomIn(Lang.en) ?? id).join(', ')}.',
                 ),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.mangoInk),
               ),

@@ -12,6 +12,8 @@ import '../../../core/analytics/analytics.dart';
 import '../../../core/clock.dart';
 import '../../../core/firebase/feature_flags.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/coach_tip.dart';
+import '../../onboarding/data/tips_store.dart';
 import '../../onboarding/ui/widgets/cook_scene.dart';
 import '../../../core/widgets/ui.dart';
 import '../../admin/data/contribution_repository.dart';
@@ -86,6 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 if (session.profile.roles.admin) const _ApprovalBanner(),
                 const CookingCard(),
+                const CoachTip(Tip.home, padding: EdgeInsets.only(bottom: 12)),
                 _Hero(
                   empty: empty,
                   photo: ref.watch(photoEnabledProvider),

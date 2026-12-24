@@ -108,8 +108,8 @@ object RiboReminders {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Rappels Ribo", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Le plat du jour et les ingrédients à utiliser vite"
+                NotificationChannel(CHANNEL, "Rappels / Reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Le plat du jour et les ingrédients à utiliser vite / Today’s dish and food to use soon"
                 },
             )
         }

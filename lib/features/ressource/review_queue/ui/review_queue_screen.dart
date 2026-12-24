@@ -88,7 +88,12 @@ class _ReportCard extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      report.etape == null ? report.recetteTitre : '${report.recetteTitre}, étape ${report.etape! + 1}',
+                      report.etape == null
+                          ? report.recetteTitre
+                          : context.t(
+                              '${report.recetteTitre}, étape ${report.etape! + 1}',
+                              '${report.recetteTitre}, step ${report.etape! + 1}',
+                            ),
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
@@ -108,7 +113,7 @@ class _ReportCard extends ConsumerWidget {
                 color: done ? context.palette.card : context.palette.ground,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text('« ${report.message} »', style: theme.textTheme.bodyLarge),
+              child: Text(context.t('« ${report.message} »', '“${report.message}”'), style: theme.textTheme.bodyLarge),
             ),
             Wrap(
               spacing: 4,

@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Questions to the assistant and recipe dictation, by voice. -->
+    <!-- Recipes, sign-in and the assistant. Written here so a release never depends on a plugin declaring it. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Questions to the assistant while cooking hands-free, search and recipe dictation, by voice.
+         No CAMERA permission: photos of the fridge or a receipt are taken with the phone's own camera app. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Voice and location are a plus: tablets without them can still install the app. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
     <!-- « Qu'est-ce qu'on mange aujourd'hui ? » and expiry alerts, scheduled on the phone (RiboReminders.kt). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>

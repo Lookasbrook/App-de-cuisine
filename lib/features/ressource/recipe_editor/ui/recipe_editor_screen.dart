@@ -388,7 +388,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
 
   @override
   Widget build(BuildContext context) {
-    final names = {for (final i in widget.all) i.id: i.nom};
+    final names = {for (final i in widget.all) i.id: i.nomIn(context.lang)};
     final headline = Theme.of(context).textTheme.titleLarge;
     final session = ref.watch(sessionProvider);
     final admin = session is SignedIn && session.profile.roles.admin;
@@ -447,7 +447,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 children: [
                   for (final level in Difficulty.values)
                     ChoiceChip(
-                      label: Text(level.label),
+                      label: Text(level.labelIn(context.lang)),
                       selected: _level == level,
                       onSelected: (_) => _change(() => _level = level),
                     ),
@@ -460,7 +460,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 children: [
                   for (final f in CookingFunction.values)
                     FilterChip(
-                      label: Text(capitalize(f.label)),
+                      label: Text(capitalize(context.t(f.label, f.labelEn))),
                       selected: _functions.contains(f.id),
                       onSelected: (on) => _change(() => on ? _functions.add(f.id) : _functions.remove(f.id)),
                     ),
@@ -593,7 +593,10 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               ),
               DropdownButton<Unit>(
                 value: row.unit,
-                items: [for (final unit in Unit.values) DropdownMenuItem(value: unit, child: Text(unit.label))],
+                items: [
+                  for (final unit in Unit.values)
+                    DropdownMenuItem(value: unit, child: Text(unit.labelIn(context.lang))),
+                ],
                 onChanged: (unit) => _change(() => row.unit = unit!),
               ),
               Flexible(

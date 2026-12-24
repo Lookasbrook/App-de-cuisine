@@ -229,8 +229,8 @@ class _CuisineScreenState extends ConsumerState<CuisineScreen> {
   String _summary(BuildContext context, int ready, int soon) {
     final now = ready == 0
         ? context.t(
-            'Aucune recette validée pour l’instant : je préfère te le dire que d’en inventer une.',
-            'No checked recipe yet: I’d rather tell you than make one up.',
+            'Aucune recette validée pour l’instant. L’app n’en invente pas.',
+            'No checked recipe yet. The app never makes one up.',
           )
         : context.t(
             '$ready plat${ready > 1 ? 's' : ''} à cuisiner.',

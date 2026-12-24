@@ -9,6 +9,7 @@ import 'app/l10n/lang.dart';
 import 'features/cook_mode/data/cooking_store.dart';
 import 'features/ingredients/ui/ingredient_image.dart';
 import 'features/onboarding/data/intro_store.dart';
+import 'features/onboarding/data/tips_store.dart';
 import 'core/analytics/analytics.dart';
 import 'core/firebase/app_config.dart';
 import 'core/firebase/crash_reporter.dart';
@@ -39,6 +40,14 @@ Future<void> main() async {
     await reporter.record(error, stack);
     intro = MemoryIntroStore();
   }
+  TipsStore tips;
+  try {
+    tips = await DeviceTipsStore.open();
+  } on Object catch (error, stack) {
+    // The tips just show again.
+    await reporter.record(error, stack);
+    tips = MemoryTipsStore();
+  }
   CookingStore cooking;
   try {
     cooking = await DeviceCookingStore.open();
@@ -58,6 +67,7 @@ Future<void> main() async {
       languageStoreProvider.overrideWithValue(languages),
       cookingStoreProvider.overrideWithValue(cooking),
       introStoreProvider.overrideWithValue(intro),
+      tipsStoreProvider.overrideWithValue(tips),
       ingredientImagesProvider.overrideWithValue(ingredientImages),
       analyticsProvider.overrideWithValue(config.isEmulator ? LogAnalytics() : FirebaseAppAnalytics()),
     ],

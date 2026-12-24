@@ -19,10 +19,12 @@ import '../../../core/clock.dart';
 import '../../../core/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/coach_tip.dart';
 import '../../../core/widgets/ui.dart';
 import '../../ingredients/data/ingredient_repository.dart';
 import '../../ingredients/domain/ingredient.dart';
 import '../../kitchen/data/kitchen_repository.dart';
+import '../../onboarding/data/tips_store.dart';
 import '../../report/ui/report_sheet.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe.dart';
@@ -260,6 +262,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                         ],
                       ),
                     ],
+                    // Under the allergy warnings, which always come first, and right above the servings it talks about.
+                    const CoachTip(Tip.recipe, padding: EdgeInsets.only(top: 16)),
                     const SizedBox(height: 12),
                     Row(
                       spacing: 8,

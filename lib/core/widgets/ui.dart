@@ -184,30 +184,55 @@ class ScaledIcons extends StatelessWidget {
 }
 
 /// A dish or cuisine picture: an app asset, an https image, or, when there is none or it fails to load,
-/// a plain surface in the app's colours so a card never shows a broken image.
+/// a plate on a warm table so a card never shows a grey square or a broken image.
 class DishPhoto extends StatelessWidget {
-  const DishPhoto({super.key, required this.photo, this.aspectRatio = 16 / 9, this.radius = 14, this.icon});
+  const DishPhoto({
+    super.key,
+    required this.photo,
+    this.aspectRatio = 16 / 9,
+    this.radius = 14,
+    this.icon,
+    this.underText = false,
+  });
 
   final String? photo;
   final double aspectRatio;
   final double radius;
 
-  /// Shown on the empty surface; cutlery by default.
+  /// Shown on the plate; cutlery by default.
   final IconData? icon;
+
+  /// White words lie on the bottom of the picture: the drawn background is darker there, and the plate higher.
+  final bool underText;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final placeholder = ColoredBox(
-      color: p.sunken,
-      child: LayoutBuilder(
-        builder: (context, box) => Center(
-          child: Icon(
-            icon ?? Icons.restaurant,
-            size: (box.biggest.shortestSide * 0.3).clamp(18, 44),
-            color: p.leafDeep.withValues(alpha: 0.4),
-          ),
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: underText ? [p.mango, p.mangoInk] : [p.mangoSoft, Color.lerp(p.mangoSoft, p.mango, 0.45)!],
+          stops: underText ? const [0, 0.7] : null,
         ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final icon = (box.biggest.shortestSide * 0.28).clamp(18.0, 44.0);
+          return Align(
+            alignment: Alignment(0, underText ? -0.35 : 0),
+            child: Container(
+              width: icon * 2.1,
+              height: icon * 2.1,
+              decoration: BoxDecoration(
+                color: p.card.withValues(alpha: underText ? 0.2 : 0.85),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(this.icon ?? Icons.restaurant, size: icon, color: underText ? p.card : p.mangoInk),
+            ),
+          );
+        },
       ),
     );
     final source = photo;

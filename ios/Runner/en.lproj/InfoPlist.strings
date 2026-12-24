@@ -1,0 +1,7 @@
+/* English for Info.plist. Keep in step with fr.lproj. */
+"NSAlarmKitUsageDescription" = "To ring your cooking timers even when the phone is locked.";
+"NSCameraUsageDescription" = "To take a photo of your fridge or grocery receipt: an AI spots your ingredients, and you confirm them. The photo is never saved.";
+"NSLocationWhenInUseUsageDescription" = "To show stores near you. Your location is rounded to about 1 km and is not kept with your account.";
+"NSMicrophoneUsageDescription" = "To cook hands-free (“next step”), ask questions, search for a dish or dictate a recipe. The microphone stays off until you turn voice on.";
+"NSPhotoLibraryUsageDescription" = "To choose a photo of your fridge or grocery receipt: an AI spots your ingredients, and you confirm them. The photo is never saved.";
+"NSSpeechRecognitionUsageDescription" = "To turn your voice into text when you ask a question while cooking, search for a dish or dictate a recipe.";

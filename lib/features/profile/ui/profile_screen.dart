@@ -11,12 +11,14 @@ import '../../../core/failure.dart';
 import '../../../core/firebase/app_config.dart';
 import '../../../core/firebase/crash_reporter.dart';
 import '../../../core/reminders.dart';
+import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/ui.dart';
 import '../../admin/data/contribution_repository.dart';
 import '../../auth/auth_providers.dart';
 import '../../auth/domain/session.dart';
 import '../../cuisine_choice/data/cuisine_repository.dart';
 import '../../ingredients/data/ingredient_repository.dart';
+import '../../onboarding/data/tips_store.dart';
 import '../../suggestions/data/suggestion_repository.dart';
 import '../domain/food_profile.dart';
 import '../reminder_planner.dart';
@@ -147,6 +149,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return;
     }
     await _save(food.copyWith(expiryAlerts: on), 'alertes');
+  }
+
+  void _showTipsAgain() {
+    ref.read(analyticsProvider).log('conseils_reaffiches');
+    unawaited(ref.read(seenTipsProvider.notifier).reset());
+    showMessage(
+      context,
+      context.t('C’est fait\u00A0: les conseils reviennent sur chaque écran.', 'Done: tips are back on each screen.'),
+    );
   }
 
   Future<void> _chooseLanguage() async {
@@ -393,6 +404,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         title: context.t('Revoir la présentation', 'Watch the intro again'),
                         value: context.t('Comment ça marche', 'How it works'),
                         onTap: () => context.push('/decouvrir?revoir=1'),
+                      ),
+                      _Row(
+                        title: context.t('Réafficher les conseils d’utilisation', 'Show usage tips again'),
+                        value: context.t('Un petit mot d’aide sur chaque écran', 'A short word of help on each screen'),
+                        onTap: _showTipsAgain,
                       ),
                       _Row(
                         title: context.t('Crédits des photos', 'Photo credits'),
@@ -658,7 +674,7 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   );
   if (yes != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
-  final failed = context.t('La suppression a échoué', 'Deleting failed');
+  final failed = context.t('La suppression a échoué\u00A0:', 'Deleting failed:');
   final lang = context.lang;
   ref.read(analyticsProvider).log('compte_suppression_demandee');
   // Closed in `finally`; not awaited, or the deletion would wait for it.
@@ -676,7 +692,7 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
     await reminders.cancelDaily();
     await reminders.scheduleExpiry(const []);
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text('$failed : ${Failure.from(error).messageIn(lang)}')));
+    messenger.showSnackBar(SnackBar(content: Text('$failed ${Failure.from(error).messageIn(lang)}')));
   } finally {
     if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
   }

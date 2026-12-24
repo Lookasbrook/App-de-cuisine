@@ -12,7 +12,9 @@ import '../../../core/firebase/feature_flags.dart';
 import '../../../core/voice.dart';
 import '../../../core/widgets/living_photo.dart';
 import '../../../core/widgets/chat.dart';
+import '../../../core/widgets/coach_tip.dart';
 import '../../capture/data/photo_repository.dart';
+import '../../onboarding/data/tips_store.dart';
 import '../data/ribo_repository.dart';
 import '../domain/ribo_message.dart';
 import '../ribo_chat.dart';
@@ -214,7 +216,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                     ? IconButton(
                         tooltip: context.t('Envoyer une photo', 'Send a photo'),
                         onPressed: chat.busy ? null : _photo,
-                        style: IconButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: p.leaf),
+                        style: IconButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: p.leaf),
                         icon: const Icon(Icons.photo_camera_outlined),
                       )
                     : null,
@@ -224,7 +226,7 @@ class _RiboScreenState extends ConsumerState<RiboScreen> {
                       : context.t('Dicter', 'Dictate'),
                   isSelected: _listening,
                   onPressed: chat.busy ? null : _listen,
-                  style: IconButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: p.leaf),
+                  style: IconButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: p.leaf),
                   icon: Icon(_listening ? Icons.stop_circle_outlined : Icons.mic_none),
                 ),
               ),
@@ -411,6 +413,7 @@ class _Welcome extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
+        const CoachTip(Tip.ribo),
         Text(context.t('Qu’est-ce qu’on cuisine ?', 'What are we cooking?'), style: theme.textTheme.headlineMedium),
         const SizedBox(height: 16),
         for (final (index, (icon, title, line, open)) in ways.indexed)

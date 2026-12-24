@@ -156,7 +156,10 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                     ),
               style: theme.textTheme.titleMedium,
             ),
-            Text('« ${question.question} »', style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              context.t('« ${question.question} »', '“${question.question}”'),
+              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            ),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
