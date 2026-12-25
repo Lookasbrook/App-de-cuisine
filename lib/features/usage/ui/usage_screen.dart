@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n/lang.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../admin/ui/admin_frame.dart';
 import '../data/usage_repository.dart';
 import '../domain/usage.dart';
 
@@ -19,9 +20,9 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
   int _days = 7;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t('Temps par section', 'Time per section'))),
-    body: PageBody(
+  Widget build(BuildContext context) => AdminFrame(
+    page: AdminPage.usage,
+    child: PageBody(
       maxWidth: 800,
       child: Column(
         children: [

@@ -24,9 +24,22 @@ Future<void> bootstrapFirebase(AppConfig config) async {
       : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android ? '10.0.2.2' : 'localhost');
   // The host is already right for each case; the plugins' own mapping would turn 127.0.0.1 into 10.0.2.2,
   // which breaks a real phone reaching the Mac through `adb reverse` (EMULATOR_HOST=127.0.0.1).
-  await FirebaseAuth.instance.useAuthEmulator(host, 9099, automaticHostMapping: false);
-  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080, automaticHostMapping: false);
-  appFunctions.useFunctionsEmulator(host, 5001, automaticHostMapping: false);
+  // Other ports when the default ones are taken (a second set of emulators): --dart-define=AUTH_PORT=…
+  await FirebaseAuth.instance.useAuthEmulator(
+    host,
+    const int.fromEnvironment('AUTH_PORT', defaultValue: 9099),
+    automaticHostMapping: false,
+  );
+  FirebaseFirestore.instance.useFirestoreEmulator(
+    host,
+    const int.fromEnvironment('FIRESTORE_PORT', defaultValue: 8080),
+    automaticHostMapping: false,
+  );
+  appFunctions.useFunctionsEmulator(
+    host,
+    const int.fromEnvironment('FUNCTIONS_PORT', defaultValue: 5001),
+    automaticHostMapping: false,
+  );
 }
 
 /// Store builds prove themselves through Google or Apple; dev builds with their debug token.
