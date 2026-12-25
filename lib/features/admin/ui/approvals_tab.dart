@@ -11,6 +11,15 @@ import '../../../core/widgets/ui.dart';
 import '../../recipe/data/recipe_repository.dart';
 import '../../ressource/interview/data/interview_repository.dart';
 import '../data/contribution_repository.dart';
+import 'admin_frame.dart';
+
+/// `/admin/approbations`: the queue in the admin space.
+class ApprovalsScreen extends StatelessWidget {
+  const ApprovalsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const AdminFrame(page: AdminPage.approvals, child: ApprovalsTab());
+}
 
 /// What the cooks sent: nothing reaches the AI, or the app, before the admin has read it here.
 class ApprovalsTab extends ConsumerWidget {

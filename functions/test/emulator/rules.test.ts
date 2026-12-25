@@ -308,6 +308,20 @@ describe("signalements et candidatures (F11 à F13)", () => {
   });
 });
 
+describe("journal de l'admin (F20)", () => {
+  it("F20 lu par l'admin seulement, écrit par personne depuis l'app", async () => {
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore() as unknown as Firestore, "journalAdmin", "j1"), { action: "regler_agent", creeLe: new Date() }));
+    await assertSucceeds(getDocs(query(collection(as(ADMIN), "journalAdmin"), orderBy("creeLe", "desc"))));
+    for (const uid of [USER, SENEGAL]) await assertFails(getDoc(doc(as(uid), "journalAdmin", "j1")));
+    for (const uid of [USER, ADMIN]) {
+      await assertFails(setDoc(doc(as(uid), "journalAdmin", "j2"), { action: "faux" }));
+      await assertFails(deleteDoc(doc(as(uid), "journalAdmin", "j1")));
+    }
+    await assertFails(getDoc(doc(as(ADMIN), "config", "app")));
+    await assertFails(setDoc(doc(as(ADMIN), "config", "app"), { agentActif: false }));
+  });
+});
+
 describe("agent : questions, notes et tests (F15)", () => {
   const seed = () => env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore() as unknown as Firestore;

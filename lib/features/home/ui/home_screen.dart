@@ -218,7 +218,7 @@ class _ApprovalBanner extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push('/admin?onglet=approuver'),
+          onTap: () => context.push('/admin/approbations'),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
             child: Row(

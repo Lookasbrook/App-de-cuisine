@@ -25,6 +25,7 @@ Principe : tout est refusé sauf ce qui est écrit ici. Les tests sont dans `fun
 | F17 | `users/{uid}/usage/{jour}` : secondes et visites par section connue, valeurs bornées, jour d'il y a 8 jours au plus et jamais futur, effacé après 90 jours ; refusé si la personne a dit non ; lu par soi et l'admin | ajouter son temps du jour ; effacer | écrire pour un autre ; valeur non entière ; jour futur ; section inconnue ; écrire après un refus |
 | F18 | `contributions` : lues par l'admin et leur auteur ; écrites par les fonctions `enregistrerNoteRecette`, `soumettreRecette` et `traiterContribution` seulement | admin liste la file ; cuisinière liste ses envois | autre cuisinière ou utilisateur lit ; cuisinière ou admin écrit directement |
 | F19 | `recettes/{id}/avis/{uid}` : lus par tout compte ; écrit et effacé par soi seulement, note entière de 1 à 5, heure du serveur, recette validée | noter ; changer sa note ; l'effacer | noter pour un autre ; 0, 6 ou 4,5 ; champ en trop ; noter un brouillon ; sans compte |
+| F20 | `journalAdmin` : lu par l'admin ; écrit par les fonctions admin seulement, dans la transaction de l'action. `config` reste illisible et inécrivable depuis l'app, même pour l'admin | l'admin lit le journal ; une cuisinière retirée par `changerRessource` ne lit plus les brouillons de la cuisine (test `admin.test.ts`) | utilisateur ou ressource lit ; admin écrit ou efface une ligne ; admin écrit `config/app` directement |
 
 ## Storage
 

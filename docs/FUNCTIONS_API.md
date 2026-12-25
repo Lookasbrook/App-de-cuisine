@@ -198,6 +198,18 @@ Admin seulement. Entrée : `{"candidatureId": "uid", "decision": "accepter", "cu
 
 Dans une transaction : statut, `roles.ressource`, `ressourcesIds` et `actif: true`. Sortie : `{"statut": "acceptee", "cuisineId": "senegal"}`. Déjà traitée : `failed-precondition`, raison `deja_traitee`.
 
+## `lireTableauAdmin` et `reglerAgent` (espace admin, `docs/ADMIN_PLAN.md`)
+
+Admin seulement (`role_requis` sinon). `lireTableauAdmin` : entrée `{}` ; renvoie les comptes (`count()` côté serveur) de candidatures `nouvelle`, contributions `en_attente` (`aApprouver`), signalements `nouveau`, recettes validées et brouillons, comptes, le détail par cuisine, l'état de l'IA (`agentActif`, `plafondIaParJour`, appels d'aujourd'hui et d'hier lus dans `quotas/__total_*`) et les 10 dernières lignes de `journalAdmin`. N'écrit rien.
+
+`reglerAgent` : entrée `{"agentActif": false}` et/ou `{"plafondIaParJour": 800}` (entier de 0 à 100 000). Écrit `config/app` en fusion et une ligne de `journalAdmin` dans la même transaction ; renvoie l'état de l'IA. Effet au prochain appel de `consumeQuota`.
+
+`modifierCuisine` : `{"cuisineId": "senegal", "actif": false}`. Afficher une cuisine sans cuisinière est refusé (`deja_traitee`). Écrit `cuisines/{id}.actif` et le journal.
+
+`changerRessource` : `{"cuisineId": "senegal", "action": "ajouter", "courriel": "…"}` (compte trouvé dans Auth par son courriel, jamais créé ; il doit avoir un profil et un courriel vérifié, donc Google ou Apple : un compte par mot de passe passe par une candidature) ou `{"cuisineId": "senegal", "action": "retirer", "uid": "…"}`. Met à jour `users/{uid}.roles.ressource` et `cuisines/{id}.ressourcesIds` dans une transaction, avec le journal. Retirer la dernière cuisinière d'une cuisine visible est refusé. Le retrait marche même si le rôle n'existe que d'un côté ou si le profil a disparu. `supprimerCompte` masque une cuisine dont la dernière cuisinière part (ligne de journal « Automatique ») ; accepter une candidature n'affiche une cuisine existante que si elle n'avait aucune cuisinière. `lireTableauAdmin` renvoie les cuisinières de chaque cuisine (`personnes` : uid et nom).
+
+`traiterCandidature` écrit aussi sa ligne de journal (`accepter_candidature`, `refuser_candidature`).
+
 ## `supprimerCompte` (exigée par Apple et la Loi 25)
 
 Entrée : rien. Sortie : `{"supprime": true}`. Appelée par le bouton « Supprimer mon compte » de l'accueil, après une confirmation.

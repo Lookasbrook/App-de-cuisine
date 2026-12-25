@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/async_view.dart';
 import '../features/admin/ui/admin_screen.dart';
+import '../features/admin/ui/ai_settings_screen.dart';
+import '../features/admin/ui/applications_screen.dart';
+import '../features/admin/ui/approvals_tab.dart';
+import '../features/admin/ui/cuisines_admin_screen.dart';
 import '../features/usage/ui/usage_screen.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/domain/session.dart';
@@ -182,8 +186,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/contribuer', builder: (_, _) => const ContributeScreen()),
       GoRoute(
         path: '/admin',
-        builder: (_, state) => AdminScreen(toApprove: state.uri.queryParameters['onglet'] == 'approuver'),
-        routes: [GoRoute(path: 'temps', builder: (_, _) => const UsageScreen())],
+        // Old links (`?onglet=approuver`) now open their own page.
+        redirect: (_, state) =>
+            state.uri.path == '/admin' && state.uri.queryParameters['onglet'] == 'approuver' ? '/admin/approbations' : null,
+        builder: (_, _) => const AdminScreen(),
+        routes: [
+          GoRoute(path: 'candidatures', builder: (_, _) => const ApplicationsScreen()),
+          GoRoute(path: 'approbations', builder: (_, _) => const ApprovalsScreen()),
+          GoRoute(path: 'cuisines', builder: (_, _) => const CuisinesAdminScreen()),
+          GoRoute(path: 'ia', builder: (_, _) => const AiSettingsScreen()),
+          GoRoute(path: 'temps', builder: (_, _) => const UsageScreen()),
+        ],
       ),
     ],
   );

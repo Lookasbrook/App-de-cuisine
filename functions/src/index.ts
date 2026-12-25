@@ -1,8 +1,8 @@
+export { changerRessource, lireTableauAdmin, modifierCuisine, reglerAgent } from "./admin.js";
 export { analyserPhoto } from "./analyserPhoto.js";
 export { assistantCuisine } from "./assistantCuisine.js";
 export { discuterAvecRibo } from "./discuterAvecRibo.js";
 export { soumettreRecette, traiterContribution } from "./gererContributions.js";
-export { gererRoleCuisiniere, listerCuisinieres } from "./gererCuisiniere.js";
 export { enregistrerNoteRecette, interviewerCuisiniere } from "./interviewerCuisiniere.js";
 export { noterReponse } from "./noterReponse.js";
 export { parlerTexte } from "./parlerTexte.js";

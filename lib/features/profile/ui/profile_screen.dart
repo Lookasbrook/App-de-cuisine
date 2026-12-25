@@ -455,21 +455,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       if (profile.roles.admin)
                         _Row(
-                          title: context.t('Temps par section', 'Time per section'),
-                          value: context.t('Où les gens passent leur temps', 'Where people spend their time'),
-                          onTap: () => context.push('/admin/temps'),
-                        ),
-                      if (profile.roles.admin)
-                        _Row(
-                          title: context.t('Tableau de bord', 'Dashboard'),
+                          title: context.t('Espace admin', 'Admin space'),
                           value: toApprove == 0
-                              ? context.t('Candidatures en attente', 'Pending applications')
+                              ? context.t('Tableau de bord, candidatures, IA', 'Dashboard, applications, AI')
                               : context.t(
                                   '$toApprove contribution${toApprove > 1 ? 's' : ''} à approuver',
                                   '$toApprove contribution${toApprove > 1 ? 's' : ''} to approve',
                                 ),
                           highlight: toApprove > 0,
-                          onTap: () => context.push(toApprove > 0 ? '/admin?onglet=approuver' : '/admin'),
+                          onTap: () => context.push(toApprove > 0 ? '/admin/approbations' : '/admin'),
                         ),
                     ],
                   ),

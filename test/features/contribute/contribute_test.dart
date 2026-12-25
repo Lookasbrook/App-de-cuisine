@@ -42,7 +42,7 @@ void main() {
         applications: applications,
       ),
     );
-    await open(tester, '/admin');
+    await open(tester, '/admin/candidatures');
     await tapText(tester, 'Accepter');
     TextButton give() => tester.widget<TextButton>(find.widgetWithText(TextButton, 'Donner le rôle'));
     expect(give().onPressed, isNull, reason: 'il manque le drapeau de la nouvelle cuisine');

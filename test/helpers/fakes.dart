@@ -1,3 +1,5 @@
+import 'package:app_cuisine/features/admin/data/admin_repository.dart';
+import 'package:app_cuisine/features/admin/domain/admin_dashboard.dart';
 import 'package:app_cuisine/core/timer_alarms.dart';
 import 'package:app_cuisine/features/cook_mode/data/cooking_store.dart';
 
@@ -31,7 +33,6 @@ import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/features/contribute/data/application_repository.dart';
 import 'package:app_cuisine/features/contribute/domain/application.dart';
 import 'package:app_cuisine/features/admin/data/contribution_repository.dart';
-import 'package:app_cuisine/features/admin/data/cook_role_repository.dart';
 import 'package:app_cuisine/features/cook_mode/data/cook_history_repository.dart';
 import 'package:app_cuisine/features/cook_mode/domain/cook_history.dart';
 import 'package:app_cuisine/features/ressource/interview/data/interview_repository.dart';
@@ -213,7 +214,6 @@ Widget testApp({
   FakeSuggestions? suggestions,
   FakeReports? reports,
   FakeApplications? applications,
-  FakeCookRoles? cookRoles,
   FakeContributions? contributions,
   FakeCookHistory? cookHistory,
   FakeInterview? interview,
@@ -227,6 +227,7 @@ Widget testApp({
   FakeTimerAlarms? timerAlarms,
   CookingStore? cooking,
   FakeUsage? usage,
+  FakeAdmin? admin,
   FakeLocation? location,
   FakeStores? stores,
   FakeMaps? maps,
@@ -249,7 +250,6 @@ Widget testApp({
     suggestionRepositoryProvider.overrideWithValue(suggestions ?? FakeSuggestions()),
     reportRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
     applicationRepositoryProvider.overrideWithValue(applications ?? FakeApplications()),
-    cookRoleRepositoryProvider.overrideWithValue(cookRoles ?? FakeCookRoles()),
     contributionRepositoryProvider.overrideWithValue(contributions ?? FakeContributions()),
     cookHistoryRepositoryProvider.overrideWithValue(cookHistory ?? FakeCookHistory()),
     interviewRepositoryProvider.overrideWithValue(interview ?? FakeInterview()),
@@ -263,6 +263,7 @@ Widget testApp({
     cookingStoreProvider.overrideWithValue(cooking ?? MemoryCookingStore()),
     remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
     usageRepositoryProvider.overrideWithValue(usage ?? FakeUsage()),
+    adminRepositoryProvider.overrideWithValue(admin ?? FakeAdmin()),
     phoneLocationProvider.overrideWithValue(location ?? FakeLocation()),
     storeRepositoryProvider.overrideWithValue(stores ?? FakeStores()),
     mapsAppProvider.overrideWithValue(maps ?? FakeMaps()),
@@ -540,6 +541,57 @@ class FakeReports implements ReportRepository {
     }
     _changes.add(null);
   }
+}
+
+class FakeAdmin implements AdminRepository {
+  FakeAdmin([this.board = const AdminDashboard()]);
+
+  AdminDashboard board;
+  Object? error;
+  final changes = <({bool? agentActif, int? plafond})>[];
+
+  @override
+  Future<AdminDashboard> load() async {
+    if (error != null) throw error!;
+    return board;
+  }
+
+  @override
+  Future<AiState> setAgent({bool? agentActif, int? plafondIaParJour}) async {
+    changes.add((agentActif: agentActif, plafond: plafondIaParJour));
+    final ia = board.ia;
+    final next = AiState(
+      agentActif: agentActif ?? ia.agentActif,
+      plafondIaParJour: plafondIaParJour ?? ia.plafondIaParJour,
+      aujourdhui: ia.aujourdhui,
+      hier: ia.hier,
+    );
+    board = AdminDashboard(
+      candidatures: board.candidatures,
+      aApprouver: board.aApprouver,
+      signalements: board.signalements,
+      validees: board.validees,
+      brouillons: board.brouillons,
+      comptes: board.comptes,
+      ia: next,
+      cuisines: board.cuisines,
+      journal: board.journal,
+    );
+    return next;
+  }
+
+  final visibility = <String, bool>{};
+  final added = <(String, String)>[];
+  final removed = <(String, String)>[];
+
+  @override
+  Future<void> setCuisineVisible(String cuisineId, {required bool visible}) async => visibility[cuisineId] = visible;
+
+  @override
+  Future<void> addCook(String cuisineId, String email) async => added.add((cuisineId, email));
+
+  @override
+  Future<void> removeCook(String cuisineId, String uid) async => removed.add((cuisineId, uid));
 }
 
 class FakeApplications implements ApplicationRepository {
@@ -921,47 +973,6 @@ class FakeSubscription implements SubscriptionRepository {
   Future<SubscriptionState> restorePurchases() async {
     _fail();
     return _become(restored);
-  }
-}
-
-class FakeCookRoles implements CookRoleRepository {
-  FakeCookRoles([List<CookAccount> initial = const []]) : cooks = [...initial];
-
-  final List<CookAccount> cooks;
-  Object? nextError;
-  final calls = <({String? uid, String? email, List<String> cuisines})>[];
-
-  @override
-  Future<List<CookAccount>> list() async {
-    if (nextError case final error?) {
-      nextError = null;
-      throw error;
-    }
-    return [...cooks];
-  }
-
-  @override
-  Future<CookAccount> setCuisines({String? uid, String? email, required List<String> cuisines}) async {
-    if (nextError case final error?) {
-      nextError = null;
-      throw error;
-    }
-    calls.add((uid: uid, email: email, cuisines: [...cuisines]));
-    final index = cooks.indexWhere((c) => (uid != null && c.uid == uid) || (email != null && c.email == email));
-    final updated = CookAccount(
-      uid: uid ?? (index >= 0 ? cooks[index].uid : 'cook-${cooks.length + 1}'),
-      nom: index >= 0 ? cooks[index].nom : (email?.split('@').first ?? 'Cuisinière'),
-      email: email ?? (index >= 0 ? cooks[index].email : ''),
-      cuisines: [...cuisines],
-    );
-    if (cuisines.isEmpty) {
-      if (index >= 0) cooks.removeAt(index);
-    } else if (index >= 0) {
-      cooks[index] = updated;
-    } else {
-      cooks.add(updated);
-    }
-    return updated;
   }
 }
 

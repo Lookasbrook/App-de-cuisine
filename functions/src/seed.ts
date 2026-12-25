@@ -44,7 +44,7 @@ export async function seedDatabase(db: Firestore, demo: boolean): Promise<void> 
 export async function seedDemoUsers(db: Firestore): Promise<void> {
   if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error("Comptes de démonstration : émulateur seulement.");
   for (const { uid, email, nom, roles } of DEMO_USERS) {
-    await getAuth().createUser({ uid, email, password: DEMO_PASSWORD }).catch((error: { code?: string }) => {
+    await getAuth().createUser({ uid, email, password: DEMO_PASSWORD, emailVerified: true }).catch((error: { code?: string }) => {
       if (error.code !== "auth/uid-already-exists") throw error;
     });
     await db.doc(`users/${uid}`).set({ nom, preferences: {}, ...(roles ? { roles } : {}) });

@@ -19,6 +19,9 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Éditeur | `/ressource/recette/:id` (`nouvelle` pour créer) | ressource, admin |
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
+| Candidatures | `/admin/candidatures` | admin |
+| Cuisines et cuisinières | `/admin/cuisines` | admin |
+| Intelligence artificielle | `/admin/ia` | admin |
 | Créer un compte ➕ | `/creer-compte` | public ; Google, Apple (iPhone) ou courriel en 3 étapes, puis « Ton compte est prêt » |
 | Bienvenue (six questions) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
 | Explorer ➕ | `/explorer` (onglet) | compte |
@@ -54,7 +57,11 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Éditeur | indicateur | fiche vierge | saisie gardée ; conflit de version expliqué | `recette_enregistree`, `recette_validee`, `recette_soumise`, `recette_dictee` |
 | Entretien (`/ressource/recette/:id/affiner`) | « Je prépare ma question… » | « Merci, tu as tout dit là-dessus » | réponse et note gardées, réessayer ; l'enregistrement s'arrête seul : le texte reste | `interview_cuisiniere_ouverte`, `interview_dictee`, `interview_question_passee`, `interview_note_enregistree` (rubrique) |
 | Signalements | indicateur | « Aucun signalement » | réessayer | `signalement_resolu` |
-| Tableau de bord (`?onglet=approuver` ouvre la file) | indicateur | « Aucune candidature », « Rien à approuver » | réessayer | `candidature_traitee` (decision), `contribution_traitee` (type, decision) |
+| Tableau de bord | indicateur | « Aucune cuisine », « Aucune action » | réessayer | `admin_page_ouverte` (page), à chaque page admin |
+| Candidatures | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
+| Cuisines et cuisinières | indicateur | « Aucune cuisine » | réessayer | `admin_cuisine_masquee`, `admin_cuisine_affichee`, `admin_ressource_ajoutee`, `admin_ressource_retiree` (cuisine) |
+| Intelligence artificielle | indicateur | (toujours un état) | réessayer | `admin_ia_reglee` (agent_actif, plafond) |
+| À approuver (`/admin/approbations`) | indicateur | « Rien à approuver pour l’instant. » | réessayer | `admin_page_ouverte` (page), `contribution_traitee` (type, decision) |
 | Ribo+ | indicateur à la place des formules | aucune offre : traité comme une erreur ; déjà abonné : statut et « Gérer mon abonnement » | réessayer ; un achat refusé dit pourquoi ; fermer la fenêtre de paiement n'est pas une erreur | `abonnement_vu`, `abonnement_formule` (formule), `achat_lance` (formule), `achat_reussi` (formule), `achat_annule` (formule), `achat_echoue` (raison), `achats_restaures` (trouve), `abonnement_gere` |
 
 Indicateurs de succès : « ouvrent une recette » = `recette_ouverte` ; « lancent le mode cuisine » = `cuisson_commencee` ; le retour la semaine suivante vient de la rétention d'Analytics ; `ma_cuisine_vue` (articles ≥ 5) mesure l'intérêt de la vue graphique.

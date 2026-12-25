@@ -43,9 +43,9 @@ void main() {
   testWidgets('approuver une note corrigée, puis une recette soumise', (tester) async {
     final contributions = FakeContributions([_note, _submitted]);
     await tester.pumpWidget(app(contributions));
-    await open(tester, '/admin');
-    expect(find.text('2'), findsOneWidget, reason: 'le nombre est sur l’onglet');
-    await tapText(tester, 'À approuver');
+    // The queue is a page of the admin space; its count is on the dashboard (admin_test.dart).
+    await open(tester, '/admin/approbations');
+    expect(find.text('À approuver'), findsOneWidget, reason: 'titre de la page');
 
     expect(find.text('Awa · Note · Préparation et cuisson · Étape 2'), findsOneWidget);
     expect(find.textContaining('À quel feu ?'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     expect(find.text('Awa · Note · Préparation et cuisson · Étape 2'), findsOneWidget);
 
     await open(tester, '/profil');
-    await tester.scrollUntilVisible(find.text('Tableau de bord'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('Espace admin'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('2 contributions à approuver'), findsOneWidget);
   });
 

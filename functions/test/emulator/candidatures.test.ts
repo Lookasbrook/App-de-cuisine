@@ -17,12 +17,13 @@ beforeEach(async () => {
 describe("traiterCandidature", () => {
   const apply = () => db.doc(`candidatures/${USER}`).set({ nom: "Awa", pays: "Mali", cuisine: "Malienne", exempleDePlat: "Tiguadèguèna", statut: "nouvelle", auteurId: USER });
   const newCuisine = { nom: "Côte d'Ivoire", pays: "Côte d'Ivoire", drapeau: "🇨🇮" };
-  it("accepter donne le rôle et active la cuisine", async () => {
+  it("accepter donne le rôle et ouvre une cuisine qui attendait sa première cuisinière", async () => {
     await apply();
-    await db.doc("cuisines/senegal").update({ actif: false });
+    await db.doc("cuisines/senegal").update({ actif: false, ressourcesIds: ["seed-ressource-senegal"] });
+    await db.doc("cuisines/senegal").update({ ressourcesIds: [] });
     expect(await processApplication(db, "demo-admin", { candidatureId: USER, decision: "accepter", cuisineId: "senegal" })).toEqual({ statut: "acceptee", cuisineId: "senegal" });
     expect((await db.doc(`users/${USER}`).get()).data()).toMatchObject({ nom: "Utilisateur démo", roles: { ressource: ["senegal"] } });
-    expect((await db.doc("cuisines/senegal").get()).data()).toMatchObject({ actif: true, nom: "Sénégal", ressourcesIds: ["seed-ressource-senegal", USER] });
+    expect((await db.doc("cuisines/senegal").get()).data()).toMatchObject({ actif: true, nom: "Sénégal", ressourcesIds: [USER] });
     await expect(processApplication(db, "demo-admin", { candidatureId: USER, decision: "refuser" })).rejects.toMatchObject({ code: "failed-precondition" });
   });
   it("accepter avec une cuisine nouvelle", async () => {
