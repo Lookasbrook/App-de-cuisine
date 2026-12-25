@@ -43,11 +43,14 @@ class FirestoreUsageRepository implements UsageRepository {
   @override
   Future<void> forget(String uid) async {
     final days = await _db.collection('users/$uid/usage').get();
-    final batch = _db.batch();
-    for (final d in days.docs) {
-      batch.delete(d.reference);
+    // Days expire after 90 days, but a lagging TTL can leave more: a batch takes 500 writes at most.
+    for (var i = 0; i < days.docs.length; i += 450) {
+      final batch = _db.batch();
+      for (final d in days.docs.skip(i).take(450)) {
+        batch.delete(d.reference);
+      }
+      await batch.commit();
     }
-    await batch.commit();
   }
 }
 
