@@ -86,12 +86,17 @@ function cleanAppliance(value: unknown): Appliance | null {
 /** The client holds the state, so every turn starts by checking it. */
 export function cleanInstallation(value: unknown, catalogue: Appliance[]): Installation {
   const raw = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  const custom = (Array.isArray(raw.appareilsPerso) ? raw.appareilsPerso : [])
+  // An appliance the admin has since put in the catalogue (`ajouterAppareil`) is the catalogue's now: it is never listed twice.
+  const byName = new Map<string, string>();
+  for (const a of catalogue) for (const name of [a.nom, a.nom_en]) if (name) byName.set(normalize(name), a.id);
+  const all = (Array.isArray(raw.appareilsPerso) ? raw.appareilsPerso : [])
     .map(cleanAppliance).filter((a): a is Appliance => a !== null).slice(0, 20);
+  const adopted = new Map(all.flatMap((a) => (byName.has(normalize(a.nom)) ? [[a.id, byName.get(normalize(a.nom))!] as const] : [])));
+  const custom = all.filter((a) => !adopted.has(a.id));
   const known = new Set([...catalogue, ...custom].map((a) => a.id));
   return {
     typeCuisine: isOneOf(KITCHEN_TYPES, raw.typeCuisine) ? raw.typeCuisine : null,
-    equipement: [...new Set(strings(raw.equipement))].filter((id) => known.has(id)),
+    equipement: [...new Set(strings(raw.equipement).map((id) => adopted.get(id) ?? id))].filter((id) => known.has(id)),
     appareilsPerso: custom,
     zones: ZONES.filter((z) => strings(raw.zones).includes(z)),
   };

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/widgets/async_view.dart';
 import '../features/admin/ui/admin_screen.dart';
 import '../features/admin/ui/ai_settings_screen.dart';
+import '../features/admin/ui/appliances_admin_screen.dart';
 import '../features/admin/ui/applications_screen.dart';
 import '../features/admin/ui/approvals_tab.dart';
 import '../features/admin/ui/cuisines_admin_screen.dart';
@@ -194,6 +195,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'candidatures', builder: (_, _) => const ApplicationsScreen()),
           GoRoute(path: 'approbations', builder: (_, _) => const ApprovalsScreen()),
           GoRoute(path: 'cuisines', builder: (_, _) => const CuisinesAdminScreen()),
+          GoRoute(path: 'appareils', builder: (_, _) => const AppliancesAdminScreen()),
           GoRoute(path: 'ia', builder: (_, _) => const AiSettingsScreen()),
           GoRoute(path: 'temps', builder: (_, _) => const UsageScreen()),
         ],

@@ -1,4 +1,5 @@
 import 'package:app_cuisine/features/admin/domain/admin_dashboard.dart';
+import 'package:app_cuisine/features/admin/domain/unknown_appliance.dart';
 import 'package:app_cuisine/features/auth/domain/session.dart';
 import 'package:app_cuisine/app/router.dart';
 import 'package:flutter/material.dart';
@@ -217,5 +218,57 @@ void main() {
     await tester.tap(give);
     await tester.pumpAndSettle();
     expect(admin.added, [('mali', 'awa@exemple.ca')]);
+  });
+
+  testWidgets('appareils : vide, erreur, puis ajouter le plus fréquent au catalogue', (tester) async {
+    _size(tester, const Size(1400, 1000));
+    final analytics = FakeAnalytics();
+    final admin = FakeAdmin(_board)..error = Exception('réseau');
+    await tester.pumpWidget(_app(admin, analytics: analytics));
+    await open(tester, '/admin/appareils');
+    expect(find.text('Réessayer'), findsOneWidget);
+
+    admin
+      ..error = null
+      ..unknown = const UnknownAppliances(
+        cuisines: 40,
+        appareils: [
+          UnknownAppliance(nom: 'Couscoussier', personnes: 7, fonctions: ['mijoter']),
+          UnknownAppliance(nom: 'Machine à pain', personnes: 1, fonctions: ['cuire_four']),
+        ],
+      );
+    await tapText(tester, 'Réessayer');
+    expect(find.textContaining('Compté sur 40 cuisines'), findsOneWidget);
+    expect(find.text('7 personnes · Cuisson · Mijoter'), findsOneWidget);
+    expect(analytics.parameters['admin_page_ouverte'], {'page': 'appliances'});
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Ajouter').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Ajouter au catalogue'), findsOneWidget);
+    final add = find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Ajouter'));
+    await tester.enterText(find.byType(TextField).at(1), 'Couscous steamer');
+    await tester.tap(find.widgetWithText(FilterChip, 'Mijoter'));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(add).onPressed, isNull, reason: 'aucune fonction choisie');
+    await tester.tap(find.widgetWithText(FilterChip, 'Cuire le riz'));
+    await tester.pump();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+
+    expect(admin.addedAppliances.single.nom, 'Couscoussier');
+    expect(admin.addedAppliances.single.nomEn, 'Couscous steamer');
+    expect(admin.addedAppliances.single.fonctions, ['cuire_riz']);
+    expect(analytics.events, contains('admin_appareil_ajoute'));
+    expect(find.text('Couscoussier'), findsNothing, reason: 'la liste est relue');
+    expect(find.text('Machine à pain'), findsOneWidget);
+
+    admin.unknown = const UnknownAppliances(cuisines: 40);
+    await tester.tap(find.widgetWithText(FilledButton, 'Ajouter').first);
+    await tester.pumpAndSettle();
+    // Opened from the card: name and functions come filled in.
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Cuire au four')).selected, isTrue);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Ajouter')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aucun appareil inconnu'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 export { changerRessource, lireTableauAdmin, modifierCuisine, reglerAgent } from "./admin.js";
+export { ajouterAppareil, listerAppareilsInconnus } from "./appareilsAdmin.js";
 export { analyserPhoto } from "./analyserPhoto.js";
 export { assistantCuisine } from "./assistantCuisine.js";
 export { discuterAvecRibo } from "./discuterAvecRibo.js";

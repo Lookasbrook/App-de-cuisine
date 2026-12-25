@@ -96,6 +96,10 @@ class Failure implements Exception {
     "Cette personne cuisine déjà pour cette cuisine.": 'This person already cooks for this cuisine.',
     "Cette personne ne cuisine pas pour cette cuisine.": 'This person doesn’t cook for this cuisine.',
     "Masque d'abord la cuisine : elle n'aurait plus de cuisinière.": 'Hide the cuisine first: it would have no cook left.',
+    "Type d'appareil invalide.": 'Invalid appliance type.',
+    'Choisis au moins une fonction de cuisson.': 'Choose at least one cooking function.',
+    "Nom d'appareil invalide.": 'Invalid appliance name.',
+    'Cet appareil est déjà au catalogue.': 'This appliance is already in the catalogue.',
     'Réservé à la personne ressource de cette cuisine.': 'For this cuisine’s cook only.',
     "Tu as atteint la limite d'aujourd'hui. Reviens demain, ou continue sans l'assistant.":
         'You’ve reached today’s limit. Come back tomorrow, or continue without the assistant.',

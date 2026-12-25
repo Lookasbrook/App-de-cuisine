@@ -20,7 +20,9 @@ Règle : chaque écran a les états chargement, vide et erreur. L'erreur dit ce 
 | Signalements | `/ressource/signalements` | ressource, admin |
 | Tableau de bord | `/admin` | admin |
 | Candidatures | `/admin/candidatures` | admin |
+| À approuver | `/admin/approbations` (`/admin?onglet=approuver` y mène) | admin |
 | Cuisines et cuisinières | `/admin/cuisines` | admin |
+| Appareils | `/admin/appareils` | admin |
 | Intelligence artificielle | `/admin/ia` | admin |
 | Créer un compte ➕ | `/creer-compte` | public ; Google, Apple (iPhone) ou courriel en 3 étapes, puis « Ton compte est prêt » |
 | Bienvenue (six questions) ➕ | `/bienvenue` | compte, tant que le profil n'est pas complet |
@@ -61,6 +63,7 @@ Sans le rôle, `/ressource` et `/admin` renvoient à l'accueil. Pendant le charg
 | Candidatures | indicateur | « Aucune candidature » | réessayer | `candidature_traitee` (decision) |
 | Cuisines et cuisinières | indicateur | « Aucune cuisine » | réessayer | `admin_cuisine_masquee`, `admin_cuisine_affichee`, `admin_ressource_ajoutee`, `admin_ressource_retiree` (cuisine) |
 | Intelligence artificielle | indicateur | (toujours un état) | réessayer | `admin_ia_reglee` (agent_actif, plafond) |
+| Appareils (`/admin/appareils`) | indicateur | « Aucun appareil inconnu pour l’instant » | réessayer | `admin_page_ouverte` (page), `admin_appareil_ajoute` (type) |
 | À approuver (`/admin/approbations`) | indicateur | « Rien à approuver pour l’instant. » | réessayer | `admin_page_ouverte` (page), `contribution_traitee` (type, decision) |
 | Ribo+ | indicateur à la place des formules | aucune offre : traité comme une erreur ; déjà abonné : statut et « Gérer mon abonnement » | réessayer ; un achat refusé dit pourquoi ; fermer la fenêtre de paiement n'est pas une erreur | `abonnement_vu`, `abonnement_formule` (formule), `achat_lance` (formule), `achat_reussi` (formule), `achat_annule` (formule), `achat_echoue` (raison), `achats_restaures` (trouve), `abonnement_gere` |
 

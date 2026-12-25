@@ -414,6 +414,8 @@ String journalText(BuildContext context, JournalLine line) {
       return context.t('Cuisine $name masquée', 'Cuisine $name hidden');
     case 'afficher_cuisine':
       return context.t('Cuisine $name affichée', 'Cuisine $name shown');
+    case 'ajouter_appareil':
+      return context.t('Appareil $name ajouté au catalogue', 'Appliance $name added to the catalogue');
     case 'ajouter_ressource':
       return context.t('$name cuisine maintenant pour ${d['cuisine']}', '$name now cooks for ${d['cuisine']}');
     case 'retirer_ressource':

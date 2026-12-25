@@ -210,6 +210,12 @@ Admin seulement (`role_requis` sinon). `lireTableauAdmin` : entrée `{}` ; renvo
 
 `traiterCandidature` écrit aussi sa ligne de journal (`accepter_candidature`, `refuser_candidature`).
 
+## `listerAppareilsInconnus` et `ajouterAppareil` (espace admin, lot 3)
+
+Admin seulement (`role_requis` sinon). `listerAppareilsInconnus` : entrée `{}` ; lit `appareilsPerso` dans chaque `users/{uid}/cuisine/config` (`collectionGroup`), ignore ce que le catalogue a déjà (nom français ou anglais, sans accents ni casse), compte chaque personne une fois par appareil quelle que soit l'orthographe, et renvoie `{appareils: [{nom, personnes, type, fonctions}], cuisines}` : les 30 plus fréquents et le nombre de cuisines lues. Aucun uid ne sort. Lit toutes les cuisines à chaque ouverture de la page : à revoir au-delà de quelques milliers de comptes.
+
+`ajouterAppareil` : `{"nom": "Couscoussier", "nom_en": "Couscous steamer", "type": "cuisson", "fonctions": ["mijoter"]}` (`nom_en` facultatif ; au moins une fonction de la liste fermée). Crée `appareils/{id}` (id tiré du nom, jamais `perso_…`) et une ligne `ajouter_appareil` au journal, dans une transaction. Refuse un appareil déjà au catalogue (`deja_traitee`). Les prochaines installations le proposent ; les cuisines qui l'avaient en `perso_…` le gardent tel quel.
+
 ## `supprimerCompte` (exigée par Apple et la Loi 25)
 
 Entrée : rien. Sortie : `{"supprime": true}`. Appelée par le bouton « Supprimer mon compte » de l'accueil, après une confirmation.

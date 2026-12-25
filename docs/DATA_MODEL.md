@@ -71,7 +71,7 @@ Modifier une recette validée la fait repasser en `brouillon`, sauf si on la val
 
 ## `appareils/{appareilId}`
 
-`nom` (string), `type` (`cuisson` \| `preparation`), `fonctions` (string[] parmi `cuire_four`, `cuire_plaque`, `mijoter`, `rechauffer`, `frire_air`, `cuire_pression`, `cuire_riz`, `mixer`, `hacher`, `griller`).
+`nom` (string), `type` (`cuisson` \| `preparation`), `fonctions` (string[] parmi `cuire_four`, `cuire_plaque`, `mijoter`, `rechauffer`, `frire_air`, `cuire_pression`, `cuire_riz`, `mixer`, `hacher`, `griller`). `nom_en` facultatif. L'admin en ajoute depuis `/admin/appareils` (`ajouterAppareil`), jamais l'app.
 
 ```json
 {"nom": "Mijoteuse", "type": "cuisson", "fonctions": ["mijoter"]}

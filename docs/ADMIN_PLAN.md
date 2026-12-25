@@ -2,7 +2,9 @@
 
 Statut : proposé le 23 décembre 2026, relu par Claude (Gemini CLI non connecté), à valider par Guy.
 
-## Ce qui existe
+## Ce qui existait avant ce plan
+
+(Depuis le lot 1, `/admin` est le tableau de bord et les candidatures sont à `/admin/candidatures`.)
 
 - `/admin` : candidatures en attente (accepter, refuser) via `traiterCandidature`.
 - `/admin/temps` : temps par section (lecture `usage` réservée à l'admin).
@@ -83,7 +85,7 @@ Routeur : `/admin` (tableau de bord) avec enfants `candidatures`, `ia`, `cuisine
 | --- | --- | --- |
 | 1 | `journalAdmin` + règle ; `lireTableauAdmin`, `reglerAgent` ; tableau de bord, `/admin/candidatures`, `/admin/ia` ; `traiterCandidature` écrit aussi au journal | Dans l'émulateur : un compte non admin reçoit `role_requis` sur chaque fonction et ne lit pas le journal ; couper l'agent depuis `/admin/ia` fait échouer le prochain appel IA avec `agent_coupe` ; le tableau de bord affiche les bons chiffres sur les données de démo |
 | 2 | `modifierCuisine`, `changerRessource` ; `/admin/cuisines` | Retirer une ressource lui ferme `/ressource` pour cette cuisine tout de suite (règles) ; une cuisine sans ressource ne peut pas être activée ; chaque action apparaît au journal |
-| 3 | Appareils inconnus fréquents, ajout au catalogue | Un appareil ajouté par 3 comptes de démo apparaît avec le compte 3, sans uid ; une fois ajouté, il est proposé dans le chat d'installation |
+| 3 | Appareils inconnus fréquents, ajout au catalogue (fait le 25 déc.) | Un appareil ajouté par 3 comptes de démo apparaît avec le compte 3, sans uid ; une fois ajouté, il est proposé dans le chat d'installation (vérifié dans `appareils_admin.test.ts`) |
 
 ## Tests
 

@@ -1,5 +1,6 @@
 import 'package:app_cuisine/features/admin/data/admin_repository.dart';
 import 'package:app_cuisine/features/admin/domain/admin_dashboard.dart';
+import 'package:app_cuisine/features/admin/domain/unknown_appliance.dart';
 import 'package:app_cuisine/core/timer_alarms.dart';
 import 'package:app_cuisine/features/cook_mode/data/cooking_store.dart';
 
@@ -592,6 +593,25 @@ class FakeAdmin implements AdminRepository {
 
   @override
   Future<void> removeCook(String cuisineId, String uid) async => removed.add((cuisineId, uid));
+
+  UnknownAppliances unknown = const UnknownAppliances();
+  final addedAppliances = <NewAppliance>[];
+
+  @override
+  Future<UnknownAppliances> unknownAppliances() async {
+    if (error != null) throw error!;
+    return unknown;
+  }
+
+  @override
+  Future<void> addAppliance(NewAppliance appliance) async {
+    if (error != null) throw error!;
+    addedAppliances.add(appliance);
+    unknown = UnknownAppliances(
+      appareils: [for (final a in unknown.appareils) if (a.nom != appliance.nom) a],
+      cuisines: unknown.cuisines,
+    );
+  }
 }
 
 class FakeApplications implements ApplicationRepository {
