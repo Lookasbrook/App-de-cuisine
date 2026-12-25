@@ -147,3 +147,10 @@ Détail du tri : `docs/reviews/cuisson-gemini.md`.
 | Les réponses de l'assistant et les signalements passent en bas du Studio, avec des mots, au lieu de deux icônes | Une icône sans libellé se devine ; un signalement doit quand même arriver à la cuisinière |
 | Une recette pas encore dans l'app s'envoie, elle ne s'explique pas en entretien | Le serveur ne pose des questions que sur une recette validée |
 | Le mot de l'admin sur un refus est facultatif, et reste sur la contribution | Il parle à la cuisinière ; l'IA ne doit jamais le lire |
+
+## Espace admin et rapport QA (25 décembre 2026, recommandations de Claude, feu vert de Guy)
+
+- **Compteur global des appels IA (P1.2 du rapport QA)** : un seul document par jour jusqu'à la bêta. Le blocage n'apparaît qu'avec beaucoup d'appels simultanés ; les transactions réessaient. À répartir sur plusieurs documents si `ia_plafond` ou des échecs de transaction apparaissent dans les journaux.
+- **Serveur de carte de secours (P1.5)** : non. Il recevrait la position arrondie des gens ; la liste gardée en mémoire 14 jours sert déjà de secours.
+- **Accueil plus court (P2.4) et illustration animée (P2.5)** : gardés tels quels jusqu'au retour de Guy après un essai sur téléphone.
+- **Gestion des cuisinières** : une seule, `/admin/cuisines` avec `changerRessource` (journalisée, une cuisine visible garde toujours une cuisinière). `gererRoleCuisiniere` et `listerCuisinieres` restent déployées sur dev, sans appel, jusqu'à ce que Guy demande de les retirer.
