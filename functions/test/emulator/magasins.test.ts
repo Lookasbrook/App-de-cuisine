@@ -42,6 +42,14 @@ describe("trouverMagasins", () => {
     expect(JSON.stringify(cached[0]!.data())).not.toContain("personne");
   });
 
+  it("une position tout près de 0 garde la même clé que 0", async () => {
+    const fetcher = answering(CITY);
+    await findStores({ db, fetcher }, "a", { lat: -0.001, lng: -0.004 });
+    await findStores({ db, fetcher }, "b", { lat: 0.001, lng: 0.002 });
+    expect((await db.collection("magasins").get()).docs.map((d) => d.id)).toEqual(["0.00_0.00"]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it("répond depuis la mémoire pour le même quartier, et garde l'ancienne liste si la carte tombe", async () => {
     const fetcher = answering(CITY);
     await findStores({ db, fetcher }, "a", { lat: 45.521, lng: -73.579 });

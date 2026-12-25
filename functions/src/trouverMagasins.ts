@@ -121,7 +121,9 @@ async function count(db: Firestore, uid: string, now: Date): Promise<void> {
 /** About one kilometre: enough to find shops, too vague to find a home. */
 function coordinate(value: unknown, limit: number): number {
   if (typeof value !== "number" || !Number.isFinite(value) || Math.abs(value) > limit) throw fail("entree_invalide", "Position invalide.");
-  return Math.round(value * 100) / 100;
+  const rounded = Math.round(value * 100) / 100;
+  // -0.001 rounds to -0, written « -0.00 »: the same square as 0.00 would get a second cache entry.
+  return rounded === 0 ? 0 : rounded;
 }
 
 export interface StoresResult {
