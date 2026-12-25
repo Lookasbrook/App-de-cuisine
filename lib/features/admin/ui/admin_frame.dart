@@ -76,6 +76,8 @@ class _AdminFrameState extends ConsumerState<AdminFrame> {
           appBar: AppBar(
             title: Text(page.label(context)),
             automaticallyImplyLeading: !wide,
+            // No menu button on a wide screen: the title lines up with the menu below it.
+            titleSpacing: wide ? 24 : null,
             actions: [...widget.actions, const SizedBox(width: 8)],
           ),
           drawer: wide ? null : Drawer(child: SafeArea(child: menu)),

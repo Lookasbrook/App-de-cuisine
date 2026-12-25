@@ -48,7 +48,7 @@ class _Board extends StatelessWidget {
         onTap: () => context.go(AdminPage.applications.path),
       ),
       _Tile(
-        label: context.t('Contributions à approuver', 'Contributions to approve'),
+        label: context.t('À approuver', 'To approve'),
         value: board.aApprouver,
         icon: Icons.fact_check_outlined,
         alert: board.aApprouver > 0,

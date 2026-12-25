@@ -67,7 +67,7 @@ void main() {
       expect(find.text(value), findsWidgets);
     }
     expect(find.text('Candidatures en attente'), findsOneWidget);
-    expect(find.text('Contributions à approuver'), findsOneWidget);
+    expect(find.text('À approuver'), findsWidgets, reason: 'la tuile, et le menu sur grand écran');
     expect(find.text('6'), findsOneWidget);
     expect(find.textContaining('1300 appels aujourd’hui sur 1500'), findsOneWidget);
     expect(find.textContaining('Plafond presque atteint'), findsOneWidget);
